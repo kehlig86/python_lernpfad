@@ -1,6 +1,6 @@
 // Einstufungstest (Stufe 0): eine Aufgabe nach der anderen, ohne Tipps und ohne Musterlösung.
 // Das Ergebnis wird erst gespeichert, wenn die Person es übernimmt.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   auswerten,
   empfohlenerStart,
@@ -36,13 +36,18 @@ export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, onU
   const [phase, setPhase] = useState<'start' | 'test' | 'ergebnis'>('start');
   const [index, setIndex] = useState(0);
   const [antworten, setAntworten] = useState<Record<string, Antwort>>({});
+  const kopf = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => pyRunner.vorbereiten(), []);
+  // Nach jedem Wechsel steht der Fokus auf der Überschrift: Tastatur und Screenreader starten oben.
+  useEffect(() => kopf.current?.focus(), [index, phase]);
 
   if (phase === 'start') {
     return (
       <div className="abschluss einstufung-start">
-        <h1>Einstufung: Was kannst du schon?</h1>
+        <h1 ref={kopf} tabIndex={-1}>
+          Einstufung: Was kannst du schon?
+        </h1>
         <p className="abschluss-lead">
           {aufgaben.length} kurze Aufgaben, etwa {geschaetzteMinuten(aufgaben)} Minuten. Danach siehst du, welche Lektionen du
           überspringen kannst, und jede Lektion startet auf dem passenden Niveau.
@@ -70,7 +75,9 @@ export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, onU
     const start = empfohlenerStart(lektionen, auswertung.konzepte);
     return (
       <div className="abschluss einstufung-ergebnis">
-        <h1>Dein Ergebnis</h1>
+        <h1 ref={kopf} tabIndex={-1}>
+          Dein Ergebnis
+        </h1>
         <p className="abschluss-lead">
           {start ? (
             <>
@@ -150,7 +157,9 @@ export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, onU
           Aufgabe {index + 1} von {aufgaben.length}
           <span className="typ-marke">Thema: {aufgabe.lektion.titel}</span>
         </p>
-        <h1>{aufgabe.schritt.titel.replace(/^Einstufung:\s*/, '')}</h1>
+        <h1 ref={kopf} tabIndex={-1}>
+          {aufgabe.schritt.titel.replace(/^Einstufung:\s*/, '')}
+        </h1>
       </div>
       {aufgabe.schritt.typ === 'vorhersage' ? (
         <VorhersageAufgabe key={aufgabe.schluessel} aufgabe={aufgabe} pyZustand={pyZustand} onAntwort={beantworten} fuss={fuss} />
@@ -269,7 +278,7 @@ function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
         <Markdown text={schritt.text} />
         {!fertig && (
           <p className="einstufung-versuche">
-            {versuche === 0 ? `${VERSUCHE_PRO_AUFGABE} Versuche` : `Noch ${VERSUCHE_PRO_AUFGABE - versuche} Versuch`}
+            {versuche === 0 ? `${VERSUCHE_PRO_AUFGABE} Versuche` : `Noch ${VERSUCHE_PRO_AUFGABE - versuche} ${VERSUCHE_PRO_AUFGABE - versuche === 1 ? 'Versuch' : 'Versuche'}`}
           </p>
         )}
         {fertig === 'falsch' && (

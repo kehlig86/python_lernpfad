@@ -203,6 +203,12 @@ describe('Einstufung', () => {
     expect(empfohlenerStart([l01, dict], e.konzepte)).toBe(dict);
   });
 
+  it('zählt nicht bearbeitete Aufgaben als offen (Einstufung vorzeitig beendet)', () => {
+    const e = auswerten(aufgaben, { [aufgaben[0].schluessel]: 'richtig' });
+    expect(e.lektionen.find((x) => x.lektion === l01)).toMatchObject({ niveau: 'basis', richtig: 1, anzahl: 2 });
+    expect(e.lektionen.find((x) => x.lektion === dict)).toMatchObject({ niveau: 'einstieg', richtig: 0 });
+  });
+
   it('übernimmt das Ergebnis: Niveau pro Lektion folgt der Einstufung, eigene Wahl pro Lektion bleibt vorrangig', () => {
     let f = fortschrittReducer(leererFortschritt(), { typ: 'allgemeines-niveau', niveau: 'basis' });
     f = fortschrittReducer(f, { typ: 'einstufung', konzepte: { print: 'sicher', strings: 'sicher', kommentare: 'sicher' } });

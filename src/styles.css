@@ -1321,6 +1321,12 @@ button.pfad-zeile:hover {
   margin-top: 6px;
 }
 
+.einstufung h1:focus,
+.einstufung-start h1:focus,
+.einstufung-ergebnis h1:focus {
+  outline: none;
+}
+
 .einstufung-regeln {
   margin: 0 0 16px;
   padding-left: 1.1em;

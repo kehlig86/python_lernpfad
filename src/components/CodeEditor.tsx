@@ -84,6 +84,11 @@ export function CodeEditor({ wert, label, nurLesen, fehlerZeile, fehlerText, onA
     if (editor && editor.getValue() !== wert) editor.setValue(wert);
   }, [wert]);
 
+  // Schreibschutz kann sich nach dem Anlegen ändern (z. B. Einstufung: Versuche aufgebraucht).
+  useEffect(() => {
+    editorRef.current?.updateOptions({ readOnly: nurLesen, domReadOnly: nurLesen });
+  }, [nurLesen]);
+
   useEffect(() => {
     const editor = editorRef.current;
     const model = editor?.getModel();

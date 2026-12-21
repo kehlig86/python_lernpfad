@@ -131,6 +131,7 @@ test('Einstufung (Vorschau): Ergebnis übernehmen, Bekanntes ist überspringbar'
 
   // 2: Syntaxfehler reparieren, erster Versuch daneben, zweiter richtig
   await expect(page.getByText('Aufgabe 2 von 4')).toBeVisible();
+  await expect(page.locator('.schritt-kopf h1')).toBeFocused();
   await page.getByRole('button', { name: /^Prüfen/ }).click();
   await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('FEHLER');
   await expect(page.getByText('Noch 1 Versuch')).toBeVisible();
