@@ -39,7 +39,7 @@ export function Startseite({ fortschritt, lektionen, onNiveau, onOeffne, onWiede
   return (
     <div className="start">
       <section className="start-kopf">
-        <h1>Python lernen, mit Ziel Robot Framework</h1>
+        <h1>Python als Grundlage für deine Robot-Tests</h1>
         <p className="start-lead">
           Hier lernst du in kleinen Schritten, eigene Tests zu schreiben: erst Python, dann Robot Framework. Python ist die
           Sprache, die unter Robot Framework arbeitet. Wer sie ein bisschen versteht, versteht auch, was im Test passiert

@@ -9,7 +9,7 @@ interface Props {
 export function Einleitung({ ersterBesuch }: Props) {
   return (
     <details className="einleitung" open={ersterBesuch}>
-      <summary>Warum erst Python, und wie viel Zeit kostet das?</summary>
+      <summary>Warum erst Python? Und wie lange?</summary>
       <div className="einleitung-teile">
         <section aria-labelledby="ein-koennen">
           <h3 id="ein-koennen">Was du danach kannst</h3>

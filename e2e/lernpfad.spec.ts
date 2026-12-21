@@ -63,7 +63,7 @@ test('Startseite zeigt Niveaus und Lernpfad und lädt weder Python noch Editor',
   const anfragen: string[] = [];
   page.on('request', (r) => anfragen.push(r.url()));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Python lernen, mit Ziel Robot Framework' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Python als Grundlage für deine Robot-Tests' })).toBeVisible();
   await expect(page.locator('.niveau-karte')).toHaveCount(3);
   await expect(page.locator('button.pfad-zeile')).toHaveCount(1);
   await page.waitForTimeout(1500);
@@ -76,7 +76,7 @@ test('Einleitung: beim ersten Besuch offen', async ({ page }) => {
   const einleitung = page.locator('details.einleitung');
   await expect(einleitung).toHaveAttribute('open', '');
   await expect(page.getByRole('heading', { name: 'Warum erst Python?' })).toBeVisible();
-  await page.getByText('Warum erst Python, und wie viel Zeit kostet das?').click();
+  await page.getByText('Warum erst Python? Und wie lange?').click();
   await expect(page.getByRole('heading', { name: 'Warum erst Python?' })).toBeHidden();
 });
 
@@ -86,7 +86,7 @@ test('Einleitung: mit Fortschritt zugeklappt, Kurzform sichtbar', async ({ page 
   await expect(page.getByText('Vorkenntnisse brauchst du keine.')).toBeVisible();
   await expect(page.locator('details.einleitung')).not.toHaveAttribute('open', '');
   await expect(page.getByRole('heading', { name: 'Warum erst Python?' })).toBeHidden();
-  await page.getByText('Warum erst Python, und wie viel Zeit kostet das?').click();
+  await page.getByText('Warum erst Python? Und wie lange?').click();
   await expect(page.getByRole('heading', { name: 'Warum erst Python?' })).toBeVisible();
 });
 
