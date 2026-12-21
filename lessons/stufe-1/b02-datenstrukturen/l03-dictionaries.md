@@ -477,3 +477,57 @@ print(len(status))
 status = {"DEV": "gruen"}
 print(status.get("PROD", "fehlt"))
 ```
+
+## Einstufung: Dictionary lesen und ändern {id=einstufung-dictionary-lesen typ=vorhersage zweck=einstufung}
+
+Was gibt der Code aus?
+
+```python code
+status = {"DEV": "gruen", "INT": "gelb"}
+status["INT"] = "rot"
+status["QA"] = "gruen"
+print(status["INT"], len(status))
+```
+
+```text denkfehler
+gelb 3
+---
+`status["INT"] = "rot"` überschreibt den alten Wert.
+```
+
+```text denkfehler
+rot 2
+---
+QA gab es vorher nicht, `status["QA"] = "gruen"` legt einen neuen Eintrag an.
+```
+
+## Einstufung: Fehlender Schlüssel {id=einstufung-fehlender-schluessel typ=bug zweck=einstufung}
+
+**Aufgabe:** Der Code stürzt ab, weil PROD fehlt. Repariere ihn: Fehlt PROD, soll `unbekannt` erscheinen. Gibt es PROD, soll sein Status erscheinen.
+
+```python start
+status = {"DEV": "gruen", "INT": "gelb"}
+print(status["PROD"])
+```
+
+```python check
+pruefe("unbekannt" in ausgabe.splitlines(), "Fehlt PROD, soll unbekannt erscheinen.")
+mit_prod = nochmal(status={"DEV": "gruen", "PROD": "rot"})
+pruefe("rot" in mit_prod.ausgabe.splitlines(), "Gibt es PROD, soll sein Status erscheinen, nicht fest unbekannt.")
+```
+
+```python loesung
+status = {"DEV": "gruen", "INT": "gelb"}
+print(status.get("PROD", "unbekannt"))
+```
+
+```python falsch
+status = {"DEV": "gruen", "INT": "gelb"}
+print("unbekannt")
+```
+
+```python falsch
+status = {"DEV": "gruen", "INT": "gelb"}
+status["PROD"] = "unbekannt"
+print(status["PROD"])
+```

@@ -10,6 +10,12 @@ const CHIP: Record<Status, { text: string; art: string; titel: string }> = {
   ok: { text: 'OK', art: 'neutral', titel: 'Ausgeführt' },
 };
 
+/** Syntax- und Einrückungsfehler: Der Code ist gar nicht erst gestartet (Meldungstexte aus runner.py). */
+function titelFuer(ergebnis: Ergebnis): string {
+  if (ergebnis.status === 'fehler' && /^(Syntaxfehler|Die Einrückung)/.test(ergebnis.meldung)) return 'Der Code startet nicht';
+  return CHIP[ergebnis.status].titel;
+}
+
 export function StatusChip({ status }: { status: Status }) {
   const chip = CHIP[status];
   return (
@@ -73,7 +79,7 @@ export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz }: Prop
     <section className="protokoll" aria-live="polite">
       <div className="protokoll-leiste">
         <StatusChip status={ergebnis.status} />
-        <span className="protokoll-titel">{CHIP[ergebnis.status].titel}</span>
+        <span className="protokoll-titel">{titelFuer(ergebnis)}</span>
         <span className="protokoll-dauer">{ergebnis.dauerMs} ms</span>
       </div>
       {ergebnis.meldung && <p className={`protokoll-meldung meldung-${art}`}>{ergebnis.meldung}</p>}

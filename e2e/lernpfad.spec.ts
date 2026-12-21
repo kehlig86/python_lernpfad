@@ -30,9 +30,10 @@ const bisQa = {
   },
 };
 
-async function oeffneLektion(page: Page) {
+/** Lektion über den Lernpfad öffnen (Standard: Dictionaries) und warten, bis Python bereit ist. */
+async function oeffneLektion(page: Page, titel = 'Dictionaries') {
   await page.goto('/');
-  await page.getByRole('button', { name: /^(Weiter|Starten) mit/ }).click();
+  await page.locator('button.pfad-zeile', { hasText: titel }).click();
   await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
 }
 
@@ -65,7 +66,8 @@ test('Startseite zeigt Niveaus und Lernpfad und lädt weder Python noch Editor',
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Python als Grundlage für deine Robot-Tests' })).toBeVisible();
   await expect(page.locator('.niveau-karte')).toHaveCount(3);
-  await expect(page.locator('button.pfad-zeile')).toHaveCount(1);
+  await expect(page.locator('button.pfad-zeile')).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Starten mit: Ausgabe und Kommentare' })).toBeVisible();
   await page.waitForTimeout(1500);
   expect(anfragen.filter((u) => u.includes('pyodide'))).toEqual([]);
   expect(anfragen.filter((u) => /\/editor[-.]/.test(u))).toEqual([]);
@@ -106,6 +108,49 @@ test('Einstieg: Lückenaufgabe, Merksatz und falsche Antwort', async ({ page }) 
   await expect(page.locator('.merksatz')).toContainText('Neuer Eintrag');
 });
 
+test('Lektion 1: Syntaxfehler reparieren, Debug-Zeile per Kommentar abschalten', async ({ page }) => {
+  await mitFortschritt(page, {
+    's1-b01-l01': {
+      version: 1,
+      aktiv: 'fehler-finden-anfuehrungszeichen',
+      schritte: {
+        'von-oben-nach-unten': { erledigt: true, versuche: 1 },
+        'text-und-notizen': { erledigt: true, versuche: 1 },
+        'was-gibt-der-code-aus': { erledigt: true, versuche: 1, vorhersageRichtig: true },
+        'mehrere-teile': { erledigt: true, versuche: 1, vorhersageRichtig: true },
+      },
+    },
+  });
+  await oeffneLektion(page, 'Ausgabe und Kommentare');
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: Anführungszeichen fehlt');
+  await expect(await ausfuehren(page)).toHaveText('FEHLER');
+  await expect(page.locator('.protokoll-titel')).toHaveText('Der Code startet nicht');
+  await expect(page.locator('.werkbank .protokoll')).toContainText('Syntaxfehler in Zeile 2');
+  await ersetzeCode(page, 'print("Test startet")\nprint("Test fertig")');
+  await expect(await ausfuehren(page)).toHaveText('PASS');
+
+  await page.getByRole('button', { name: 'Weiter zu Schritt 6' }).click();
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Debug-Ausgabe abschalten');
+
+  // Typischer Fehler: # in die Anführungszeichen statt an den Zeilenanfang.
+  await page.locator('.werkbank .monaco-editor').first().click();
+  await page.keyboard.press('Control+Home');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Home');
+  for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowRight');
+  await page.keyboard.type('# ');
+  await expect(await ausfuehren(page)).toHaveText('FAIL');
+
+  await page.getByRole('button', { name: 'Code zurücksetzen' }).click();
+  await page.locator('.werkbank .monaco-editor').first().click();
+  await page.keyboard.press('Control+Home');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Home');
+  await page.keyboard.type('# ');
+  await expect(await ausfuehren(page)).toHaveText('PASS');
+  await expect(page.locator('.merksatz')).toContainText('schaltet eine Zeile ab');
+});
+
 test('Vorhersage erkennt typischen Denkfehler und toleriert Anführungszeichen', async ({ page }) => {
   await oeffneLektion(page);
   await page.getByRole('button', { name: 'Weiter zu Schritt 2' }).click();
@@ -135,7 +180,8 @@ test('Startseite: Sicher gewählt zeigt die Herausforderung', async ({ page }) =
   await page.goto('/');
   await page.locator('.niveau-karte', { hasText: 'Sicher' }).click();
   await page.getByRole('button', { name: /^Starten mit/ }).click();
-  await expect(page.locator('.schritt-liste li')).toHaveCount(8);
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Text und Notizen');
+  await expect(page.locator('.schritt-liste li')).toHaveCount(7);
   await expect(page.locator('.schritt-knopf', { hasText: 'Herausforderung' })).toBeVisible();
   await expect(page.locator('details.hintergrund')).toHaveAttribute('open', '');
 });
@@ -182,8 +228,7 @@ test('alter Fortschritt wird übernommen (umbenannte Schritt-ID)', async ({ page
       }),
     ] as const,
   );
-  await page.goto('/');
-  await page.getByRole('button', { name: /^Weiter mit/ }).click();
+  await oeffneLektion(page);
   await expect(page.locator('.schritt-knopf', { hasText: 'Server-Steckbrief' })).toContainText('erledigt');
 });
 

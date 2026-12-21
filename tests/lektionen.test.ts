@@ -9,7 +9,8 @@
 //   Vorhersage: Code läuft fehlerfrei, Denkfehler weichen von der echten Ausgabe ab
 //   Kursregeln: Lernziele, Robot-Schritt am Ende, Einstieg ergänzt Werte, ab Basis selbst schreiben,
 //               das Gerüst nimmt von Einstieg über Basis zu Sicher ab,
-//               je höher das Niveau, desto weniger Lesen und mehr Schreiben, Wiederholungskarten
+//               je höher das Niveau, desto weniger Lesen und mehr Schreiben, Wiederholungskarten,
+//               1–2 Einstufungsaufgaben, die die neuen Konzepte der Lektion prüfen
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { loadPyodide } from 'pyodide';
@@ -17,6 +18,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   alleStarts,
   istAufgabe,
+  type Schritt,
   LESE_TYPEN,
   NIVEAUS,
   normalisiereAusgabe,
@@ -59,9 +61,9 @@ function bekanntVor(id: string): Set<string> {
   return new Set(planLektionen.slice(0, Math.max(index, 0)).flatMap((l) => l.fuehrt_ein));
 }
 
-/** Aller Python-Code, den Lernende in einer Lektion sehen. */
+/** Aller Python-Code, den Lernende in einer Lektion (und ihren Einstufungsaufgaben) sehen. */
 function gezeigterCode(lektion: Lektion): { wo: string; code: string }[] {
-  return lektion.schritte.flatMap((s) => {
+  return [...lektion.schritte, ...lektion.einstufung].flatMap((s) => {
     const beispiele = [...`${s.text}\n${s.hintergrund ?? ''}`.matchAll(/```python\n([\s\S]*?)\n```/g)].map((m) => m[1]);
     const teile = [
       ...beispiele.map((code) => ({ wo: 'Beispiel', code })),
@@ -107,6 +109,16 @@ describe('Lehrplan', () => {
     const eingefuehrt = planLektionen.flatMap((l) => l.fuehrt_ein);
     expect(eingefuehrt.filter((k, i) => eingefuehrt.indexOf(k) !== i), 'doppelt eingeführt').toEqual([]);
     expect(eingefuehrt.filter((k) => !(k in lehrplan.konzepte)), 'fehlt in "konzepte"').toEqual([]);
+  });
+
+  it('jeder Block endet mit genau einem Mini-Projekt, das keine neuen Konzepte einführt', () => {
+    for (const block of lehrplan.bloecke) {
+      const projekte = block.lektionen.filter((l) => l.titel.startsWith('Mini-Projekt:'));
+      expect(projekte.map((l) => l.id), `Block ${block.block}`).toEqual([block.lektionen.at(-1)!.id]);
+      expect(projekte[0].fuehrt_ein, `${projekte[0].id}`).toEqual([]);
+      const ohneKonzepte = block.lektionen.filter((l) => !l.fuehrt_ein.length && l !== projekte[0]);
+      expect(ohneKonzepte.map((l) => l.id), 'Lektion ohne neue Konzepte').toEqual([]);
+    }
   });
 
   it('die Code-Analyse kennt nur Konzepte aus dem Lehrplan', () => {
@@ -206,6 +218,18 @@ for (const lektion of lektionen) {
         expect(s.schreiben).toBeGreaterThan(e.schreiben);
       });
 
+      it('hat 1 bis 2 Einstufungsaufgaben, die neue Konzepte der Lektion prüfen', () => {
+        expect(lektion.einstufung.length).toBeGreaterThanOrEqual(1);
+        expect(lektion.einstufung.length).toBeLessThanOrEqual(2);
+        for (const s of lektion.einstufung) {
+          const genutzt = konzepteVon(s.loesung ?? s.code!);
+          expect(
+            genutzt.filter((k) => lektion.fuehrtEin.includes(k)),
+            `${s.titel}: prüft keins der neuen Konzepte ${lektion.fuehrtEin.join(', ')}`,
+          ).not.toEqual([]);
+        }
+      });
+
       it('hat mindestens 2 Wiederholungskarten, die fehlerfrei laufen', () => {
         expect(lektion.karten.length).toBeGreaterThanOrEqual(2);
         for (const karte of lektion.karten) {
@@ -216,36 +240,41 @@ for (const lektion of lektionen) {
       });
     });
 
-    for (const schritt of lektion.schritte) {
+    const pruefbar: [Schritt, string][] = [
+      ...lektion.schritte.map((s): [Schritt, string] => [s, s.titel]),
+      ...lektion.einstufung.map((s): [Schritt, string] => [s, s.titel]),
+    ];
+    for (const [schritt, titel] of pruefbar) {
+      const fuerEinstufung = lektion.einstufung.includes(schritt);
       if (schritt.typ === 'vorhersage') {
-        it(`${schritt.titel}: Code läuft fehlerfrei`, () => {
+        it(`${titel}: Code läuft fehlerfrei`, () => {
           const e = lauf(schritt.code!);
           expect(e.status, e.traceback).toBe('ok');
           expect(e.ausgabe.trim()).not.toBe('');
         });
         if (schritt.denkfehler.length) {
-          it(`${schritt.titel}: Denkfehler weichen von der echten Ausgabe ab`, () => {
+          it(`${titel}: Denkfehler weichen von der echten Ausgabe ab`, () => {
             const echt = normalisiereAusgabe(lauf(schritt.code!).ausgabe);
             for (const d of schritt.denkfehler) expect(normalisiereAusgabe(d.antwort)).not.toBe(echt);
           });
         }
       }
       if (istAufgabe(schritt.typ)) {
-        it(`${schritt.titel}: Musterlösung besteht`, () => {
+        it(`${titel}: Musterlösung besteht`, () => {
           const e = lauf(schritt.loesung!, schritt.check);
           expect(e.status, `${e.meldung}\n${e.traceback}`).toBe('bestanden');
         });
         for (const [i, start] of alleStarts(schritt).entries()) {
-          it(`${schritt.titel}: Startcode-Variante ${i + 1} besteht nicht`, () => {
+          it(`${titel}: Startcode-Variante ${i + 1} besteht nicht`, () => {
             expect(lauf(start, schritt.check).status).not.toBe('bestanden');
           });
         }
-        it(`${schritt.titel}: hat typische falsche Lösungen und einen Merksatz`, () => {
+        it(`${titel}: hat typische falsche Lösungen${fuerEinstufung ? '' : ' und einen Merksatz'}`, () => {
           expect(schritt.falsch.length, 'mindestens ein falsch-Block').toBeGreaterThanOrEqual(1);
-          expect(schritt.merksatz, 'merksatz-Block fehlt').toBeTruthy();
+          if (!fuerEinstufung) expect(schritt.merksatz, 'merksatz-Block fehlt').toBeTruthy();
         });
         for (const [i, falsch] of schritt.falsch.entries()) {
-          it(`${schritt.titel}: falsche Lösung ${i + 1} wird abgelehnt`, () => {
+          it(`${titel}: falsche Lösung ${i + 1} wird abgelehnt`, () => {
             const e = lauf(falsch, schritt.check);
             expect(e.status, `fälschlich bestanden:\n${falsch}`).not.toBe('bestanden');
           });
@@ -338,6 +367,10 @@ describe('Konzept-Analyse', () => {
     expect(konzepteVon('def f(x):\n    for i in x:\n        pass\n    return 1')).toEqual(
       expect.arrayContaining(['funktionen', 'for', 'return']),
     );
+  });
+
+  it('überspringt absichtlich kaputten Startcode', () => {
+    expect(konzepteVon('print("Test fertig)')).toEqual([]);
   });
 
   it('erkennt Dictionary-Zugriff und .get()', () => {
