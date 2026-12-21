@@ -3,6 +3,7 @@ import { NIVEAUS, sichtbareSchritte, type Lektion, type Niveau } from '../lib/le
 import { lehrplan } from '../lib/lehrplan';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
 import { angelegteKarten, faelligeKarten } from '../lib/wiederholung';
+import { Einleitung } from './Einleitung';
 
 interface Props {
   fortschritt: Fortschritt;
@@ -38,16 +39,18 @@ export function Startseite({ fortschritt, lektionen, onNiveau, onOeffne, onWiede
   return (
     <div className="start">
       <section className="start-kopf">
-        <h1>Python lernen, mit Ziel Robot Framework</h1>
+        <h1>Python als Grundlage für deine Robot-Tests</h1>
         <p className="start-lead">
-          Lektionen à 30 Minuten. In jeder schreibst du selbst Code, Python läuft direkt im Browser. Dein Fortschritt bleibt
-          in diesem Browser.
+          Hier lernst du in kleinen Schritten, eigene Tests zu schreiben: erst Python, dann Robot Framework. Python ist die
+          Sprache, die unter Robot Framework arbeitet. Wer sie ein bisschen versteht, versteht auch, was im Test passiert
+          und warum er rot wird. Vorkenntnisse brauchst du keine.
         </p>
         {weiterMit && (
           <button type="button" className="knopf knopf-weiter knopf-gross" onClick={() => onOeffne(weiterMit.id)}>
             {fortschritt.lektionen[weiterMit.id] ? 'Weiter mit' : 'Starten mit'}: {weiterMit.titel}
           </button>
         )}
+        <Einleitung ersterBesuch={Object.keys(fortschritt.lektionen).length === 0} />
       </section>
 
       <section className="start-abschnitt" aria-labelledby="niveau-titel">
