@@ -6,11 +6,19 @@ Läuft im Browser (Pyodide im Web Worker) und in den Lektions-Tests
     fuehre_aus(code, check=None) -> JSON-String
 
 Status-Werte: ok | fehler | luecke | bestanden | nicht_bestanden
+
+Im Prüf-Code verfügbar: alle Namen aus dem Code der Lernenden, ausgabe, code,
+pruefe(bedingung, meldung) und nochmal(**variablen): führt den Code erneut aus,
+wobei Zuweisungen auf oberster Ebene (name = ...) durch andere Werte ersetzt werden.
+So prüft man, was der Code tut, statt wie er aussieht.
 """
 
+import ast
+import copy
 import json
 import linecache
 import traceback
+import types
 from contextlib import redirect_stderr, redirect_stdout
 
 DATEI_CODE = "<dein_code>"
@@ -110,6 +118,49 @@ def _zeile(exc):
     return zeile
 
 
+def _mit_ersetzungen(code, ersetzungen):
+    """Kompiliert den Code so, dass Zuweisungen auf oberster Ebene an die genannten Namen ersetzt werden."""
+    baum = ast.parse(code, DATEI_CODE)
+    gefunden = set()
+    for knoten in baum.body:
+        if (
+            isinstance(knoten, ast.Assign)
+            and len(knoten.targets) == 1
+            and isinstance(knoten.targets[0], ast.Name)
+            and knoten.targets[0].id in ersetzungen
+        ):
+            name = knoten.targets[0].id
+            gefunden.add(name)
+            knoten.value = ast.copy_location(
+                ast.Call(func=ast.Name("__ersatz__", ast.Load()), args=[ast.Constant(name)], keywords=[]),
+                knoten.value,
+            )
+    for name in sorted(set(ersetzungen) - gefunden):
+        raise PruefungFehlgeschlagen(
+            f"Lass die Zeile `{name} = ...` im Code stehen, die Prüfung braucht sie für weitere Testfälle."
+        )
+    ast.fix_missing_locations(baum)
+    return compile(baum, DATEI_CODE, "exec")
+
+
+def _nochmal_fuer(code):
+    def nochmal(**ersetzungen):
+        kompiliert = _mit_ersetzungen(code, ersetzungen)
+        namensraum = {
+            "__name__": "__main__",
+            "input": _kein_input,
+            "__ersatz__": lambda name: copy.deepcopy(ersetzungen[name]),
+        }
+        puffer = _Puffer()
+        with redirect_stdout(puffer), redirect_stderr(puffer):
+            exec(kompiliert, namensraum)
+        werte = {k: v for k, v in namensraum.items() if not k.startswith("__")}
+        werte["ausgabe"] = puffer.wert()
+        return types.SimpleNamespace(**werte)
+
+    return nochmal
+
+
 def _ergebnis(status, ausgabe="", meldung="", tb="", zeile=None):
     return json.dumps(
         {"status": status, "ausgabe": ausgabe, "meldung": meldung, "traceback": tb, "zeile": zeile},
@@ -144,7 +195,7 @@ def fuehre_aus(code, check=None):
         return _ergebnis("ok", ausgabe)
 
     # Prüf-Code sieht alle Namen aus dem Code der Lernenden plus ausgabe, code und pruefe().
-    namensraum.update(ausgabe=ausgabe, code=code, pruefe=pruefe)
+    namensraum.update(ausgabe=ausgabe, code=code, pruefe=pruefe, nochmal=_nochmal_fuer(code))
     try:
         with redirect_stdout(_Puffer()), redirect_stderr(_Puffer()):
             exec(compile(check, DATEI_CHECK, "exec"), namensraum)
