@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useReducer, useState, useSyncExternalStore }
 import { Kopf } from './components/Kopf';
 import { Startseite } from './components/Startseite';
 import { einstufungFreigeschaltet, einstufungsAufgaben } from './lib/einstufung';
-import { importiereFortschritt, ladeFortschritt, migriere, speichereFortschritt } from './lib/fortschritt';
+import { importiereFortschritt, ladeFortschritt, leererFortschritt, migriere, speichereFortschritt } from './lib/fortschritt';
 import { fortschrittReducer } from './lib/fortschrittReducer';
 import { lehrplan } from './lib/lehrplan';
 import { lektionen } from './lib/lektionen';
@@ -122,6 +122,11 @@ export function App() {
           onWiederholen={starteWiederholung}
           einstufung={einstufungSichtbar && einstufung.length > 0 ? einstufung : null}
           onEinstufung={() => setAnsicht({ art: 'einstufung' })}
+          onZuruecksetzen={() => {
+            dispatch({ typ: 'ersetzen', fortschritt: leererFortschritt() });
+            setHinweis({ text: 'Fortschritt zurückgesetzt.', art: 'ok' });
+            window.scrollTo({ top: 0 });
+          }}
         />
       </main>
     );

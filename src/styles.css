@@ -1339,6 +1339,38 @@ button.pfad-zeile:hover {
   font-size: 13px;
 }
 
+/* ---------- Fortschritt verwalten ---------- */
+
+.fortschritt-box > p {
+  max-width: 68ch;
+  margin: 0 0 14px;
+  color: var(--tinte-2);
+}
+
+.zuruecksetzen-frage {
+  max-width: 68ch;
+  padding: 16px 18px;
+  border: 1px solid var(--linie);
+  border-left: 3px solid var(--fail);
+  border-radius: 0 10px 10px 0;
+  background: var(--flaeche);
+}
+
+.zuruecksetzen-frage h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.zuruecksetzen-frage p {
+  margin: 0 0 14px;
+  color: var(--tinte-2);
+}
+
+.zuruecksetzen-frage .abschluss-knoepfe {
+  align-items: center;
+}
+
 /* ---------- Einstufung ---------- */
 
 .einstufung-box {
