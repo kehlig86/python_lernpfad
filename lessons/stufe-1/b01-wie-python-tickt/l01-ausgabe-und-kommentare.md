@@ -296,6 +296,13 @@ print("Schritt 1: Seite öffnen")
 print("Ergebnis: PASS")
 ```
 
+```python richtig
+print("Test: Anmeldung")
+print("Schritt 1: Seite öffnen")
+print("Schritt 2: Benutzer anmelden")
+print("Ergebnis: PASS")
+```
+
 ```markdown merksatz
 Ein `print()` pro Zeile. Was in den Anführungszeichen steht, erscheint genau so, mit jedem Leerzeichen.
 ```
@@ -347,6 +354,10 @@ print('Klicke auf "Anmelden"', "Erwartet: 'Willkommen'")
 
 ```python falsch
 print("Klicke auf Anmelden\nErwartet: Willkommen")
+```
+
+```python richtig
+print("Klicke auf \"Anmelden\"\nErwartet: 'Willkommen'")
 ```
 
 ```markdown merksatz

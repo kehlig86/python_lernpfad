@@ -16,6 +16,7 @@ So prüft man, was der Code tut, statt wie er aussieht.
 import ast
 import copy
 import json
+import re
 import linecache
 import traceback
 import types
@@ -71,6 +72,45 @@ def _kein_input(*_args, **_kwargs):
     raise RuntimeError("input() wird in der Lern-App nicht unterstützt. Nutze feste Werte im Code.")
 
 
+_TYPNAMEN = {"int": "ganze Zahl (int)", "float": "Kommazahl (float)", "str": "Text (str)", "bool": "Wahrheitswert (bool)"}
+
+
+def _typ(name):
+    return _TYPNAMEN.get(name, name)
+
+
+def _typfehler(exc):
+    """Die häufigsten Typfehler aus Block 1 auf Deutsch; sonst die Originalmeldung."""
+    text = str(exc)
+    if re.fullmatch(r'can only concatenate str \(not "\w+"\) to str', text) or re.fullmatch(
+        r"unsupported operand type\(s\) for \+: '(int|float)' and 'str'", text
+    ):
+        return ("Text und Zahl lassen sich nicht mit + verbinden. Mach die Zahl mit str() zu Text, "
+                "trenne die Teile in print() mit Komma oder wandle den Text mit int() oder float() in eine Zahl um.")
+    treffer = re.fullmatch(r"can't multiply sequence by non-int of type '(\w+)'", text)
+    if treffer:
+        return (f"Text lässt sich nur mit einer ganzen Zahl malnehmen, hier hat der andere Wert den Typ {treffer[1]}. "
+                "Ist eine Zahl noch Text? Wandle sie vorher mit int() oder float() um.")
+    treffer = re.fullmatch(r"unsupported operand type\(s\) for (\S+): '(\w+)' and '(\w+)'", text)
+    if treffer:
+        return (f"Die Rechnung mit {treffer[1]} geht nicht: links {_typ(treffer[2])}, rechts {_typ(treffer[3])}. "
+                "Wandle vorher um: int(), float() oder str().")
+    return text
+
+
+def _wertfehler(exc):
+    """int() und float() mit unpassendem Text auf Deutsch; sonst die Originalmeldung."""
+    text = str(exc)
+    treffer = re.fullmatch(r"invalid literal for int\(\) with base 10: (.*)", text)
+    if treffer:
+        return (f"int() kann {treffer[1]} nicht in eine ganze Zahl umwandeln. "
+                "Steht ein Punkt drin, erst float(), dann int().")
+    treffer = re.fullmatch(r"could not convert string to float: (.*)", text)
+    if treffer:
+        return f"float() kann {treffer[1]} nicht in eine Kommazahl umwandeln. Erlaubt sind Ziffern und ein Punkt."
+    return text
+
+
 def _hinweis(exc):
     """Kurzer deutscher Hinweis zur Ausnahme. Der echte Traceback wird zusätzlich angezeigt."""
     if isinstance(exc, IndentationError):
@@ -90,7 +130,9 @@ def _hinweis(exc):
     if isinstance(exc, RecursionError):
         return "Zu tiefe Rekursion: Eine Funktion ruft sich endlos selbst auf."
     if isinstance(exc, TypeError):
-        return f"Typfehler: {exc}"
+        return f"Typfehler: {_typfehler(exc)}"
+    if isinstance(exc, ValueError):
+        return f"Wertfehler: {_wertfehler(exc)}"
     if isinstance(exc, AttributeError):
         return f"Dieses Attribut oder diese Methode gibt es nicht: {exc}"
     return f"{type(exc).__name__}: {exc}"
@@ -119,7 +161,11 @@ def _zeile(exc):
 
 
 def _mit_ersetzungen(code, ersetzungen):
-    """Kompiliert den Code so, dass Zuweisungen auf oberster Ebene an die genannten Namen ersetzt werden."""
+    """Kompiliert den Code so, dass die erste Zuweisung auf oberster Ebene an die genannten Namen ersetzt wird.
+
+    Nur die erste: Sie legt den Eingabewert an. Spätere Zuweisungen wie `name = name.upper()` sind Teil der
+    Lösung und müssen mit dem neuen Wert weiterrechnen.
+    """
     baum = ast.parse(code, DATEI_CODE)
     gefunden = set()
     for knoten in baum.body:
@@ -128,6 +174,7 @@ def _mit_ersetzungen(code, ersetzungen):
             and len(knoten.targets) == 1
             and isinstance(knoten.targets[0], ast.Name)
             and knoten.targets[0].id in ersetzungen
+            and knoten.targets[0].id not in gefunden
         ):
             name = knoten.targets[0].id
             gefunden.add(name)

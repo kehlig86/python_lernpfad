@@ -1,5 +1,8 @@
 // End-to-End: echte Oberfläche, echtes Python im Browser.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { parseLektion } from '../src/lib/lektion';
 
 const SPEICHER = 'python-lernpfad:fortschritt:v1';
 
@@ -67,6 +70,26 @@ async function fuelleLuecke(page: Page, zeile: number, rechts: number, text: str
   await page.keyboard.type(text);
 }
 
+/** Startcode (Basis) eines Schritts, direkt aus der Lektionsdatei. */
+function startcode(datei: string, slug: string): string {
+  const lektion = parseLektion(readFileSync(join(process.cwd(), 'lessons', datei), 'utf8'), datei);
+  const schritt = lektion.schritte.find((s) => s.slug === slug);
+  if (!schritt?.start) throw new Error(`${datei}: Schritt ${slug} ohne Startcode`);
+  return schritt.start;
+}
+
+/** Eine Zeile anhand ihres Inhalts ersetzen; die Zeilennummer kommt aus dem Startcode, nicht aus dem Test. */
+async function ersetzeZeile(page: Page, code: string, alt: string, neu: string) {
+  const zeile = code.split('\n').indexOf(alt) + 1;
+  expect(zeile, `Zeile "${alt}" im Startcode`).toBeGreaterThan(0);
+  await page.locator('.werkbank .monaco-editor').first().click();
+  await page.keyboard.press('Control+Home');
+  for (let i = 1; i < zeile; i++) await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Shift+End');
+  await page.keyboard.insertText(neu);
+}
+
 async function ersetzeCode(page: Page, code: string) {
   await page.locator('.werkbank .monaco-editor').first().click();
   await page.keyboard.press('Control+A');
@@ -79,7 +102,7 @@ test('Startseite zeigt Niveaus und Lernpfad und lädt weder Python noch Editor',
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Python als Grundlage für deine Robot-Tests' })).toBeVisible();
   await expect(page.locator('.niveau-karte')).toHaveCount(3);
-  await expect(page.locator('button.pfad-zeile')).toHaveCount(2);
+  await expect(page.locator('button.pfad-zeile')).toHaveCount(6);
   await expect(page.getByRole('button', { name: 'Starten mit: Ausgabe und Kommentare' })).toBeVisible();
   await page.waitForTimeout(1500);
   expect(anfragen.filter((u) => u.includes('pyodide'))).toEqual([]);
@@ -165,14 +188,14 @@ test('Einstufung (Vorschau): Ergebnis übernehmen, Bekanntes ist überspringbar'
   await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
 
   // 1: Vorhersage richtig
-  await expect(page.getByText('Aufgabe 1 von 4')).toBeVisible();
+  await expect(page.getByText('Aufgabe 1 von 10')).toBeVisible();
   await page.getByLabel('Deine Vorhersage').fill('Schritt 1\nFertig');
   await page.getByRole('button', { name: /^Prüfen/ }).click();
   await expect(page.getByText('Vorhersage stimmt')).toBeVisible();
   await page.getByRole('button', { name: 'Nächste Aufgabe' }).click();
 
   // 2: Syntaxfehler reparieren, erster Versuch daneben, zweiter richtig
-  await expect(page.getByText('Aufgabe 2 von 4')).toBeVisible();
+  await expect(page.getByText('Aufgabe 2 von 10')).toBeVisible();
   await expect(page.locator('.schritt-kopf h1')).toBeFocused();
   await page.getByRole('button', { name: /^Prüfen/ }).click();
   await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('FEHLER');
@@ -182,13 +205,14 @@ test('Einstufung (Vorschau): Ergebnis übernehmen, Bekanntes ist überspringbar'
   await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('PASS');
   await page.getByRole('button', { name: 'Nächste Aufgabe' }).click();
 
-  // 3 und 4: Dictionaries unbekannt
-  await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
-  await expect(page.getByText('Aufgabe 4 von 4')).toBeVisible();
-  await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
+  // 3 bis 10: alles Weitere unbekannt (kein Abbruch-Angebot, denn Lektion 1 saß)
+  for (let nr = 3; nr <= 10; nr++) {
+    await expect(page.getByText(`Aufgabe ${nr} von 10`)).toBeVisible();
+    await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
+  }
 
   await expect(page.getByRole('heading', { name: 'Dein Ergebnis' })).toBeVisible();
-  await expect(page.getByText('Empfohlener Start: Dictionaries')).toBeVisible();
+  await expect(page.getByText('Empfohlener Start: Variablen und Zahlen')).toBeVisible();
   await expect(page.locator('.einstufung-zeile', { hasText: 'Ausgabe und Kommentare' })).toContainText('Kannst du schon');
   await expect(page.locator('.einstufung-zeile', { hasText: 'Dictionaries' })).toContainText('Neu für dich');
   await page.getByRole('button', { name: 'Ergebnis übernehmen' }).click();
@@ -201,6 +225,53 @@ test('Einstufung (Vorschau): Ergebnis übernehmen, Bekanntes ist überspringbar'
   await expect(page.getByLabel('Niveau dieser Lektion').locator('option:checked')).toHaveText('Laut Einstufung: Einstieg');
   await expect(page.locator('.vorwissen')).toContainText('„Listen“');
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Zwei Listen, ein Problem');
+});
+
+test('Einstufung (Vorschau): nach drei Themen ohne Treffer Angebot, mit Lektion 1 zu starten', async ({ page }) => {
+  await page.goto('/?vorschau=einstufung');
+  await page.getByRole('button', { name: 'Einstufung starten' }).click();
+  await page.getByRole('button', { name: 'Einstufung starten' }).click();
+  await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
+  for (let nr = 1; nr <= 6; nr++) {
+    await expect(page.getByText(`Aufgabe ${nr} von 10`)).toBeVisible();
+    await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Bisher war alles neu für dich' })).toBeVisible();
+  await expect(page.getByText('Die übrigen 4 Aufgaben')).toBeVisible();
+  await page.getByRole('button', { name: 'Zum Ergebnis' }).click();
+  await expect(page.getByText('Empfohlener Start: Ausgabe und Kommentare')).toBeVisible();
+  await expect(page.locator('.einstufung-zeile', { hasText: 'Neu für dich' })).toHaveCount(5);
+});
+
+test('Mini-Projekt Block 1: Fehler im fremden Skript zurückverfolgen', async ({ page }) => {
+  await mitFortschritt(page, {
+    's1-b01-l05': {
+      version: 1,
+      aktiv: 'fehler-finden-abbruch',
+      schritte: {
+        'fremdes-skript-uebernehmen': { erledigt: true, versuche: 1 },
+        'das-skript-lesen': { erledigt: true, versuche: 1 },
+        'was-gibt-das-skript-aus': { erledigt: true, versuche: 1, vorhersageRichtig: true },
+        'werte-verfolgen': { erledigt: true, versuche: 1, vorhersageRichtig: true },
+      },
+    },
+  });
+  await oeffneLektion(page, 'Mini-Projekt: Konfig-Skript');
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: Der Abbruch liegt woanders');
+  await expect(await ausfuehren(page)).toHaveText('FEHLER');
+  await expect(page.locator('.werkbank .protokoll')).toContainText('Typfehler: Text lässt sich nur mit einer ganzen Zahl malnehmen');
+
+  const start = startcode('stufe-1/b01-wie-python-tickt/l05-mini-projekt-konfig-skript.md', 'fehler-finden-abbruch');
+  // Reparatur an der Abbruchstelle: läuft, aber das Lernziel (zurückverfolgen) ist nicht erreicht.
+  await ersetzeZeile(page, start, 'max_wartezeit = timeout_s * versuche', 'max_wartezeit = timeout_s * int(versuche)');
+  await expect(await ausfuehren(page)).toHaveText('FAIL');
+  await expect(page.locator('.werkbank .protokoll')).toContainText('Repariere die Stelle, an der versuche entsteht');
+
+  // Reparatur an der Ursache: versuche wird beim Aufbereiten eine Zahl.
+  await ersetzeCode(page, start);
+  await ersetzeZeile(page, start, 'versuche = versuche_text.strip()', 'versuche = int(versuche_text)');
+  await expect(await ausfuehren(page)).toHaveText('PASS');
+  await expect(page.locator('.merksatz')).toContainText('Verfolge die Variable');
 });
 
 test('Lektion 1: Syntaxfehler reparieren, Debug-Zeile per Kommentar abschalten', async ({ page }) => {

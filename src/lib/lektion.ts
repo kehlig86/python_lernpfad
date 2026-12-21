@@ -26,7 +26,7 @@ export const LESE_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'robot']
 export const NIVEAUS: readonly Niveau[] = ['einstieg', 'basis', 'sicher'];
 
 // start = Startcode für "basis" und Rückfall für die anderen Niveaus.
-// tipp, denkfehler, falsch und karte dürfen mehrfach vorkommen.
+// tipp, denkfehler, falsch, richtig und karte dürfen mehrfach vorkommen.
 const ROLLEN = [
   'code',
   'start',
@@ -39,11 +39,12 @@ const ROLLEN = [
   'tipp',
   'denkfehler',
   'falsch',
+  'richtig',
   'merksatz',
   'karte',
 ] as const;
 type Rolle = (typeof ROLLEN)[number];
-type Einzelrolle = Exclude<Rolle, 'tipp' | 'denkfehler' | 'falsch' | 'karte'>;
+type Einzelrolle = Exclude<Rolle, 'tipp' | 'denkfehler' | 'falsch' | 'richtig' | 'karte'>;
 
 /** Typische falsche Vorhersage und die Erklärung dazu. */
 export interface Denkfehler {
@@ -72,6 +73,8 @@ export interface Schritt {
   denkfehler: Denkfehler[];
   /** Typische falsche Lösungen: Die Prüfung muss sie ablehnen (prüft npm test). */
   falsch: string[];
+  /** Andere richtige Lösungen, wie Lernende sie schreiben: Die Prüfung muss sie annehmen (prüft npm test). */
+  richtig: string[];
   /** Kurzer Merksatz, erscheint nach dem PASS. */
   merksatz?: string;
 }
@@ -89,6 +92,8 @@ export interface Lektion {
   fuehrtEin: string[];
   braucht: string[];
   ziele: string[];
+  /** Mini-Projekt am Blockende (Frontmatter `art: projekt`): fremdes Skript lesen und erweitern, keine neuen Konzepte. */
+  projekt: boolean;
   schritte: Schritt[];
   /** Wiederholungskarten: kurzer Code, Lernende sagen die Ausgabe voraus. */
   karten: string[];
@@ -173,10 +178,10 @@ const ERLAUBT: Record<SchrittTyp | 'karten', readonly Rolle[]> = {
   info: ['hintergrund'],
   robot: ['hintergrund'],
   vorhersage: ['code', 'erklaerung', 'hintergrund', 'denkfehler'],
-  luecke: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'merksatz'],
-  bug: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'merksatz'],
-  aendern: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'merksatz'],
-  schreiben: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'merksatz'],
+  luecke: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz'],
+  bug: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz'],
+  aendern: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz'],
+  schreiben: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz'],
   karten: ['karte'],
 };
 
@@ -241,6 +246,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     const rollen: Partial<Record<Einzelrolle, string>> = {};
     const tipps: string[] = [];
     const falsch: string[] = [];
+    const richtig: string[] = [];
     const denkfehler: Denkfehler[] = [];
     const rest = zeilen
       .join('\n')
@@ -250,6 +256,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
         if (fuerEinstufung && rolle.startsWith('start-')) fehler(`${wo}: Einstufungsaufgaben haben nur einen "start"-Block`);
         if (rolle === 'tipp') tipps.push(inhalt.trim());
         else if (rolle === 'falsch') falsch.push(inhalt);
+        else if (rolle === 'richtig') richtig.push(inhalt);
         else if (rolle === 'karte') karten.push(inhalt);
         else if (rolle === 'denkfehler') {
           const [antwort, ...erklaerung] = inhalt.split(/^---$/m);
@@ -302,6 +309,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       tipps,
       denkfehler,
       falsch,
+      richtig,
       merksatz: rollen.merksatz?.trim(),
     });
   });
@@ -311,6 +319,8 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     if (!schritte.some((s) => istSichtbar(s, n))) fehler(`Für niveau=${n} bleibt kein Schritt übrig`);
   }
 
+  if (meta.art !== undefined && meta.art !== 'projekt') fehler(`art: nur "projekt" erlaubt (fehlt = reguläre Lektion)`);
+  const projekt = meta.art === 'projekt';
   return {
     id: pflicht('id', 'string') as string,
     titel: pflicht('titel', 'string') as string,
@@ -320,9 +330,11 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     nummer: pflicht('nummer', 'number') as number,
     dauerMin: pflicht('dauer_min', 'number') as number,
     version: meta.version === undefined ? 1 : (pflicht('version', 'number') as number),
-    fuehrtEin: liste('fuehrt_ein', true),
+    // Mini-Projekte führen nichts Neues ein, sie wenden an.
+    fuehrtEin: liste('fuehrt_ein', !projekt),
     braucht: liste('braucht', false),
     ziele: liste('ziele', true),
+    projekt,
     schritte,
     karten,
     einstufung,

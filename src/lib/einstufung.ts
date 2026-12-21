@@ -40,7 +40,7 @@ export function einstufungFreigeschaltet(plan: PlanBlock[], lektionen: Lektion[]
   const vorhanden = new Set(lektionen.map((l) => l.id));
   const noetig = plan
     .filter((b) => b.stufe === 1 && bloecke.includes(b.block))
-    .flatMap((b) => b.lektionen.filter((l) => l.fuehrt_ein.length > 0));
+    .flatMap((b) => b.lektionen.filter((l) => l.art !== 'projekt'));
   return noetig.length > 0 && noetig.every((l) => vorhanden.has(l.id));
 }
 

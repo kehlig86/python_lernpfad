@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Entwurf Stufe 1. Reihenfolge = Lernreihenfolge. fuehrt_ein: Konzepte, die diese Lektion neu einführt. Jeder Block endet mit einem Mini-Projekt (fuehrt_ein leer): fremden Code lesen und erweitern. Die Tests prüfen, dass jede Lektion nur Konzepte aus früheren Lektionen plus ihre eigenen nutzt.",
+  "_hinweis": "Entwurf Stufe 1. Reihenfolge = Lernreihenfolge. fuehrt_ein: Konzepte, die diese Lektion neu einführt. Jeder Block endet mit einem Mini-Projekt (art: projekt, fuehrt_ein leer): fremden Code lesen und erweitern. Die Tests prüfen, dass jede Lektion nur Konzepte aus früheren Lektionen plus ihre eigenen nutzt.",
   "konzepte": {
     "print": "Ausgabe mit print()",
     "strings": "Strings (Text)",
@@ -64,7 +64,7 @@
         { "id": "s1-b01-l02", "titel": "Variablen und Zahlen", "fuehrt_ein": ["variablen", "zahlen", "rechnen"] },
         { "id": "s1-b01-l03", "titel": "Datentypen: alles ist ein Objekt", "fuehrt_ein": ["bool", "type", "typumwandlung", "objekte"] },
         { "id": "s1-b01-l04", "titel": "Strings bearbeiten", "fuehrt_ein": ["methoden", "f-strings"] },
-        { "id": "s1-b01-l05", "titel": "Mini-Projekt: Konfig-Skript lesen und erweitern", "fuehrt_ein": [] }
+        { "id": "s1-b01-l05", "titel": "Mini-Projekt: Konfig-Skript lesen und erweitern", "art": "projekt", "fuehrt_ein": [] }
       ]
     },
     {
@@ -77,7 +77,7 @@
         { "id": "s1-b02-l03", "titel": "Dictionaries", "fuehrt_ein": ["dict", "get"] },
         { "id": "s1-b02-l04", "titel": "Tupel und Sets", "fuehrt_ein": ["tupel", "sets"] },
         { "id": "s1-b02-l05", "titel": "Welche Struktur wann?", "fuehrt_ein": ["verschachtelt"] },
-        { "id": "s1-b02-l06", "titel": "Mini-Projekt: Testdaten pro Umgebung", "fuehrt_ein": [] }
+        { "id": "s1-b02-l06", "titel": "Mini-Projekt: Testdaten pro Umgebung", "art": "projekt", "fuehrt_ein": [] }
       ]
     },
     {
@@ -90,7 +90,7 @@
         { "id": "s1-b03-l03", "titel": "while und break", "fuehrt_ein": ["while", "schleifen-steuerung"] },
         { "id": "s1-b03-l04", "titel": "Zählen und Sammeln: Logzeilen auswerten", "fuehrt_ein": ["zaehlmuster", "assert"] },
         { "id": "s1-b03-l05", "titel": "Comprehensions", "fuehrt_ein": ["comprehensions"] },
-        { "id": "s1-b03-l06", "titel": "Mini-Projekt: Log-Einträge nach Level filtern", "fuehrt_ein": [] }
+        { "id": "s1-b03-l06", "titel": "Mini-Projekt: Log-Einträge nach Level filtern", "art": "projekt", "fuehrt_ein": [] }
       ]
     },
     {
@@ -103,7 +103,7 @@
         { "id": "s1-b04-l03", "titel": "Gültigkeitsbereich", "fuehrt_ein": ["scope"] },
         { "id": "s1-b04-l04", "titel": "Module importieren", "fuehrt_ein": ["module"] },
         { "id": "s1-b04-l05", "titel": "Eigene Module", "fuehrt_ein": ["eigene-module"] },
-        { "id": "s1-b04-l06", "titel": "Mini-Projekt: Eigenes Modul logtools.py", "fuehrt_ein": [] }
+        { "id": "s1-b04-l06", "titel": "Mini-Projekt: Eigenes Modul logtools.py", "art": "projekt", "fuehrt_ein": [] }
       ]
     },
     {
@@ -116,7 +116,7 @@
         { "id": "s1-b05-l03", "titel": "Dateien lesen", "fuehrt_ein": ["dateien", "with"] },
         { "id": "s1-b05-l04", "titel": "Dateien schreiben", "fuehrt_ein": ["dateien-schreiben"] },
         { "id": "s1-b05-l05", "titel": "JSON verarbeiten", "fuehrt_ein": ["json"] },
-        { "id": "s1-b05-l06", "titel": "Mini-Projekt: JSON-Konfiguration prüfen", "fuehrt_ein": [] }
+        { "id": "s1-b05-l06", "titel": "Mini-Projekt: JSON-Konfiguration prüfen", "art": "projekt", "fuehrt_ein": [] }
       ]
     },
     {
@@ -127,7 +127,7 @@
         { "id": "s1-b06-l01", "titel": "Klassen und Objekte", "fuehrt_ein": ["klassen"] },
         { "id": "s1-b06-l02", "titel": "Methoden und Zustand", "fuehrt_ein": ["self", "zustand"] },
         { "id": "s1-b06-l03", "titel": "Wann lohnt sich eine Klasse?", "fuehrt_ein": ["klassen-design"] },
-        { "id": "s1-b06-l04", "titel": "Mini-Projekt: Klasse für Testumgebungen", "fuehrt_ein": [] }
+        { "id": "s1-b06-l04", "titel": "Mini-Projekt: Klasse für Testumgebungen", "art": "projekt", "fuehrt_ein": [] }
       ]
     },
     {
@@ -138,7 +138,7 @@
         { "id": "s1-b07-l01", "titel": "Debugging", "fuehrt_ein": ["debugging"] },
         { "id": "s1-b07-l02", "titel": "Virtuelle Umgebungen", "fuehrt_ein": ["venv"] },
         { "id": "s1-b07-l03", "titel": "Pakete mit pip", "fuehrt_ein": ["pip"] },
-        { "id": "s1-b07-l04", "titel": "Mini-Projekt: Fremdes Skript debuggen und einrichten", "fuehrt_ein": [] }
+        { "id": "s1-b07-l04", "titel": "Mini-Projekt: Fremdes Skript debuggen und einrichten", "art": "projekt", "fuehrt_ein": [] }
       ]
     }
   ]
