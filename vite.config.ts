@@ -27,12 +27,23 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+// Ausgelieferte Version als Meta-Tag. Der Live-Check nach dem Deploy erkennt daran, ob er schon den neuen Stand prüft.
+const VERSION = process.env.GITHUB_SHA ?? process.env.CI_COMMIT_SHA ?? 'lokal';
+
+function versionKennung(): Plugin {
+  return {
+    name: 'version-kennung',
+    apply: 'build',
+    transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'lernpfad-version', content: VERSION }, injectTo: 'head' }],
+  };
+}
+
 export default defineConfig({
   // Relative Pfade: läuft unter jeder GitLab-Pages-URL (https://gruppe.gitlab.io/projekt/) ohne Anpassung.
   base: './',
   // static/ wird 1:1 ausgeliefert (Pyodide, Worker, runner.py).
   publicDir: 'static',
-  plugins: [react(), contentSecurityPolicy()],
+  plugins: [react(), contentSecurityPolicy(), versionKennung()],
   build: {
     // GitLab Pages erwartet das Artefakt im Ordner public/.
     outDir: 'public',

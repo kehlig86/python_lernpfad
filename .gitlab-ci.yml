@@ -11,7 +11,7 @@ default:
   before_script:
     - npm ci --cache .npm --prefer-offline --no-audit --no-fund
 
-stages: [test, deploy]
+stages: [test, deploy, live]
 
 # Läuft auf jedem Branch und in Merge Requests:
 # Musterlösungen müssen bestehen, Startcode darf nicht bestehen, Build muss durchlaufen.
@@ -40,6 +40,25 @@ e2e:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH
+
+# Nach dem Deploy: die ausgelieferte Seite im echten Browser prüfen (Chrome und WebKit als iPhone).
+# Wartet, bis der neue Commit ausgeliefert ist (Meta-Tag lernpfad-version), höchstens 3 Minuten.
+# Nur mit der CI/CD-Variable LIVE_PRUEFEN=ja: Ist Pages auf Projektmitglieder beschränkt, kommt der
+# Runner ohne Anmeldung nicht auf die Seite, und der Job würde immer scheitern.
+live-pruefen:
+  stage: live
+  image: mcr.microsoft.com/playwright:v1.66.1-noble
+  variables:
+    LIVE_URL: $CI_PAGES_URL
+    ERWARTETE_VERSION: $CI_COMMIT_SHA
+  script:
+    - npx playwright test
+  artifacts:
+    when: on_failure
+    paths: [playwright-report]
+    expire_in: 14 days
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $LIVE_PRUEFEN == "ja"
 
 # Nur auf dem Default-Branch: statische Seite nach GitLab Pages.
 pages:

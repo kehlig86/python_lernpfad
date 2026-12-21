@@ -40,10 +40,11 @@ jobs:
       - name: Bauen
         run: npm run build
 
+      # WebKit = Safari-Unterbau: Tests mit @iphone laufen zusätzlich als iPhone.
       - name: Playwright-Browser installieren
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium webkit
 
-      - name: End-to-End-Tests
+      - name: End-to-End-Tests (Chrome, iPhone)
         run: npm run test:e2e
 
       - name: Testbericht bei Fehlern

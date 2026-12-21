@@ -1,5 +1,5 @@
 // Pipeline-Konsistenz: Dinge, die sonst erst in einer anderen Pipeline auffallen.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -9,13 +9,28 @@ describe('Pipelines', () => {
   it('das Playwright-Image der GitLab-Pipeline passt zur Playwright-Version im Lockfile', () => {
     const lock = JSON.parse(datei('package-lock.json')) as { packages: Record<string, { version: string }> };
     const version = lock.packages['node_modules/@playwright/test'].version;
-    const image = datei('.gitlab-ci.yml').match(/mcr\.microsoft\.com\/playwright:v([\d.]+)-/)?.[1];
-    expect(image, 'In .gitlab-ci.yml das Image mcr.microsoft.com/playwright:v<Version>-noble anpassen').toBe(version);
+    const images = [...datei('.gitlab-ci.yml').matchAll(/mcr\.microsoft\.com\/playwright:v([\d.]+)-/g)].map((m) => m[1]);
+    expect(images.length, 'Playwright-Images in .gitlab-ci.yml').toBeGreaterThanOrEqual(2);
+    for (const image of images) {
+      expect(image, 'In .gitlab-ci.yml jedes Image mcr.microsoft.com/playwright:v<Version>-noble anpassen').toBe(version);
+    }
   });
 
-  it('GitHub Actions sind auf Commit-SHAs festgelegt', () => {
-    const uses = [...datei('.github/workflows/pages.yml').matchAll(/uses:\s*(\S+)/g)].map((m) => m[1]);
-    expect(uses.length).toBeGreaterThan(0);
-    for (const u of uses) expect(u, u).toMatch(/@[0-9a-f]{40}$/);
+  it('GitHub Actions sind in allen Workflows auf Commit-SHAs festgelegt', () => {
+    const workflows = readdirSync(join(__dirname, '..', '.github/workflows')).filter((f) => f.endsWith('.yml'));
+    expect(workflows).toEqual(expect.arrayContaining(['pages.yml', 'live-check.yml']));
+    for (const w of workflows) {
+      const uses = [...datei(`.github/workflows/${w}`).matchAll(/uses:\s*(\S+)/g)].map((m) => m[1]);
+      expect(uses.length, w).toBeGreaterThan(0);
+      for (const u of uses) expect(u, `${w}: ${u}`).toMatch(/@[0-9a-f]{40}$/);
+    }
+  });
+
+  it('der Live-Check folgt dem Pages-Workflow und prüft die erwartete Version', () => {
+    const live = datei('.github/workflows/live-check.yml');
+    expect(live).toMatch(/workflows: \[Pages\]/);
+    expect(live).toMatch(/ERWARTETE_VERSION:/);
+    expect(datei('.github/workflows/pages.yml')).toMatch(/^name: Pages$/m);
+    expect(datei('.gitlab-ci.yml')).toMatch(/ERWARTETE_VERSION: \$CI_COMMIT_SHA/);
   });
 });
