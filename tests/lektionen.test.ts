@@ -218,7 +218,17 @@ for (const lektion of lektionen) {
         expect(s.schreiben).toBeGreaterThan(e.schreiben);
       });
 
+      it('Mini-Projekt: zeigt ein fremdes Skript (mind. 20 Codezeilen), keine neuen Konzepte, keine Einstufung', () => {
+        if (!lektion.projekt) return;
+        const codeZeilen = (c = '') => c.split('\n').filter((z) => z.trim() && !z.trim().startsWith('#')).length;
+        const laengstes = Math.max(...lektion.schritte.map((s) => Math.max(codeZeilen(s.code), codeZeilen(s.start))));
+        expect(laengstes, 'längstes gezeigtes Skript').toBeGreaterThanOrEqual(20);
+        expect(lektion.fuehrtEin).toEqual([]);
+        expect(lektion.einstufung).toEqual([]);
+      });
+
       it('hat 1 bis 2 Einstufungsaufgaben, die neue Konzepte der Lektion prüfen', () => {
+        if (lektion.projekt) return;
         expect(lektion.einstufung.length).toBeGreaterThanOrEqual(1);
         expect(lektion.einstufung.length).toBeLessThanOrEqual(2);
         for (const s of lektion.einstufung) {

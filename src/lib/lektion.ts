@@ -89,6 +89,8 @@ export interface Lektion {
   fuehrtEin: string[];
   braucht: string[];
   ziele: string[];
+  /** Mini-Projekt am Blockende (Titel "Mini-Projekt: …"): fremdes Skript lesen und erweitern, keine neuen Konzepte. */
+  projekt: boolean;
   schritte: Schritt[];
   /** Wiederholungskarten: kurzer Code, Lernende sagen die Ausgabe voraus. */
   karten: string[];
@@ -311,18 +313,22 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     if (!schritte.some((s) => istSichtbar(s, n))) fehler(`Für niveau=${n} bleibt kein Schritt übrig`);
   }
 
+  const titel = pflicht('titel', 'string') as string;
+  const projekt = titel.startsWith('Mini-Projekt:');
   return {
     id: pflicht('id', 'string') as string,
-    titel: pflicht('titel', 'string') as string,
+    titel,
     stufe: pflicht('stufe', 'number') as number,
     block: pflicht('block', 'number') as number,
     blockTitel: pflicht('block_titel', 'string') as string,
     nummer: pflicht('nummer', 'number') as number,
     dauerMin: pflicht('dauer_min', 'number') as number,
     version: meta.version === undefined ? 1 : (pflicht('version', 'number') as number),
-    fuehrtEin: liste('fuehrt_ein', true),
+    // Mini-Projekte führen nichts Neues ein, sie wenden an.
+    fuehrtEin: liste('fuehrt_ein', !projekt),
     braucht: liste('braucht', false),
     ziele: liste('ziele', true),
+    projekt,
     schritte,
     karten,
     einstufung,

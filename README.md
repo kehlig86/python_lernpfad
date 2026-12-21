@@ -222,6 +222,7 @@ Regeln für Prüfungen:
 - Testdaten eindeutig wählen: Prüft man eine Ausgabe, darf kein anderer Wert im Code dieselbe Ausgabe erzeugen (nicht `INT` und `QA` beide `gelb`).
 - Verhalten prüfen (`ausgabe`, Variablen, `nochmal`), nicht Code-Text (`"30" in code`). Ausnahme: Die Aufgabe dreht sich um den Code selbst, etwa „mach die Zeile zum Kommentar“ oder „mit einem einzigen `print()`“.
 - Typische Fehler als `falsch` hinterlegen; die Pipeline stellt sicher, dass die Prüfung sie ablehnt.
+- In `nochmal()` alle Eingaben variieren, die das Ergebnis beeinflussen (nicht nur `bestanden`, auch `gesamt`). Sonst besteht eine Lösung mit fest eingetragener Zahl.
 
 Regeln für den Text:
 
@@ -251,6 +252,7 @@ Regeln für den Text:
   - Lesen nimmt von Einstieg zu Sicher ab, Schreiben nimmt zu
   - mindestens 2 Wiederholungskarten
   - 1 bis 2 Einstufungsaufgaben, die mindestens ein neues Konzept der Lektion nutzen; sie werden geprüft wie Aufgaben (Lösung besteht, Startcode und `falsch` nicht)
+  - Mini-Projekt (Titel „Mini-Projekt: …“, letzte Lektion jedes Blocks): keine neuen Konzepte, keine Einstufungsaufgaben, mindestens ein gezeigtes Skript mit 20 oder mehr Codezeilen
 
 ## End-to-End-Tests
 
