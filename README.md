@@ -215,7 +215,7 @@ Regeln für den Text:
 
 ## Was `npm test` prüft
 
-- Lehrplan: jedes Konzept wird genau einmal eingeführt.
+- Lehrplan: jedes Konzept wird genau einmal eingeführt; jeder Block endet mit einem Mini-Projekt (Titel „Mini-Projekt: …“, keine neuen Konzepte).
 - `braucht` enthält nur Konzepte aus früheren Lektionen.
 - Aller gezeigte Code (Beispiele, Startcode, Lösung, Karten, Einstufungsaufgaben) nutzt nur `braucht` + `fuehrt_ein`. Erkannt per AST: Schleifen, Funktionen, if, Dictionaries, f-Strings usw. Methoden nur grob. Absichtlich kaputter Startcode (Syntaxfehler) wird übersprungen; die Musterlösung daneben wird geprüft.
 - Musterlösung besteht, jede Startcode-Variante und jede `falsch`-Lösung besteht nicht; jede Aufgabe hat einen Merksatz.

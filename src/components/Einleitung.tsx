@@ -52,7 +52,7 @@ export function Einleitung({ ersterBesuch }: Props) {
           <ul>
             <li>Eine Lektion dauert etwa 30 Minuten. Dreimal pro Woche reicht.</li>
             <li>
-              Python dauert etwa 10 Wochen, Robot Framework danach etwa 6 bis 8 Wochen, dann auf deinem eigenen Rechner.
+              Python dauert etwa 12 Wochen, Robot Framework danach etwa 6 bis 8 Wochen, dann auf deinem eigenen Rechner.
             </li>
             <li>
               Was du schon kannst, überspringst du. Ein kurzer Einstufungstest kommt noch. Bis dahin wählst du unten

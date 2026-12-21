@@ -111,6 +111,16 @@ describe('Lehrplan', () => {
     expect(eingefuehrt.filter((k) => !(k in lehrplan.konzepte)), 'fehlt in "konzepte"').toEqual([]);
   });
 
+  it('jeder Block endet mit genau einem Mini-Projekt, das keine neuen Konzepte einführt', () => {
+    for (const block of lehrplan.bloecke) {
+      const projekte = block.lektionen.filter((l) => l.titel.startsWith('Mini-Projekt:'));
+      expect(projekte.map((l) => l.id), `Block ${block.block}`).toEqual([block.lektionen.at(-1)!.id]);
+      expect(projekte[0].fuehrt_ein, `${projekte[0].id}`).toEqual([]);
+      const ohneKonzepte = block.lektionen.filter((l) => !l.fuehrt_ein.length && l !== projekte[0]);
+      expect(ohneKonzepte.map((l) => l.id), 'Lektion ohne neue Konzepte').toEqual([]);
+    }
+  });
+
   it('die Code-Analyse kennt nur Konzepte aus dem Lehrplan', () => {
     const unbekannt = alleKonzeptNamen.filter((k) => k !== 'input' && !(k in lehrplan.konzepte));
     expect(unbekannt).toEqual([]);
