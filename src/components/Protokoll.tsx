@@ -1,4 +1,5 @@
 import type { Ergebnis, Status } from '../lib/pyRunner';
+import { AUSFUEHREN_TASTE } from '../lib/tasten';
 import { Markdown } from './Markdown';
 
 const CHIP: Record<Status, { text: string; art: string; titel: string }> = {
@@ -69,7 +70,7 @@ export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft 
             </>
           ) : (
             <span>
-              Noch nicht ausgeführt. <kbd>Strg</kbd> + <kbd>Enter</kbd> führt den Code aus.
+              Noch nicht ausgeführt. <kbd>{AUSFUEHREN_TASTE}</kbd> + <kbd>Enter</kbd> führt den Code aus.
             </span>
           )}
         </div>

@@ -68,7 +68,9 @@ export function CodeEditor({ wert, label, nurLesen, fehlerZeile, fehlerText, onA
     editor.addAction({
       id: 'lernpfad.ausfuehren',
       label: 'Code ausführen',
-      keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter],
+      // CtrlCmd = Strg, auf dem Mac ⌘. WinCtrl = auf dem Mac die Strg-Taste: Wer dort Strg+Enter drückt,
+      // bekommt sonst eine Leerzeile statt eines Laufs.
+      keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, monaco.KeyMod.WinCtrl | monaco.KeyCode.Enter],
       run: () => rueckrufe.current.onAusfuehren?.(editor.getValue()),
     });
 
