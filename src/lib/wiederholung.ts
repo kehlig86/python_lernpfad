@@ -1,0 +1,69 @@
+// Wiederholung nach dem Leitner-Prinzip: richtig -> nächste Box, längerer Abstand; falsch -> zurück auf Box 0.
+import type { Fortschritt, KartenStand } from './fortschritt';
+import type { Lektion } from './lektion';
+
+/** Tage bis zur nächsten Wiederholung je Box. */
+export const ABSTAND_TAGE = [1, 3, 7, 14, 30];
+
+export interface Karte {
+  schluessel: string;
+  lektion: Lektion;
+  code: string;
+}
+
+export function heute(datum = new Date()): string {
+  const d = new Date(datum.getTime() - datum.getTimezoneOffset() * 60_000);
+  return d.toISOString().slice(0, 10);
+}
+
+export function plusTage(tag: string, tage: number): string {
+  const [j, m, d] = tag.split('-').map(Number);
+  return heute(new Date(j, m - 1, d + tage));
+}
+
+export function kartenVon(lektion: Lektion): Karte[] {
+  return lektion.karten.map((code, i) => ({ schluessel: `${lektion.id}#${i + 1}`, lektion, code }));
+}
+
+/**
+ * Karten einer abgeschlossenen Lektion anlegen. Lief die Lektion holprig
+ * (Musterlösung oder falsche Vorhersage), sind die Karten sofort fällig, sonst morgen.
+ */
+export function kartenAnlegen(
+  karten: Record<string, KartenStand> | undefined,
+  lektion: Lektion,
+  holprig: boolean,
+): Record<string, KartenStand> {
+  const neu = { ...karten };
+  const tag = heute();
+  for (const k of kartenVon(lektion)) {
+    if (!neu[k.schluessel]) neu[k.schluessel] = { box: 0, faellig: holprig ? tag : plusTage(tag, 1), richtig: 0, falsch: 0 };
+  }
+  return neu;
+}
+
+export function kartenBewerten(stand: KartenStand, richtig: boolean): KartenStand {
+  const box = richtig ? Math.min(stand.box + 1, ABSTAND_TAGE.length - 1) : 0;
+  return {
+    box,
+    faellig: plusTage(heute(), richtig ? ABSTAND_TAGE[box] : 1),
+    richtig: stand.richtig + (richtig ? 1 : 0),
+    falsch: stand.falsch + (richtig ? 0 : 1),
+  };
+}
+
+/** Karten aus abgeschlossenen Lektionen; fällige zuerst, dann nach Fälligkeit sortiert. */
+export function angelegteKarten(fortschritt: Fortschritt, lektionen: Lektion[]): (Karte & { stand: KartenStand })[] {
+  return lektionen
+    .flatMap(kartenVon)
+    .flatMap((k) => {
+      const stand = fortschritt.karten?.[k.schluessel];
+      return stand ? [{ ...k, stand }] : [];
+    })
+    .sort((a, b) => a.stand.faellig.localeCompare(b.stand.faellig) || a.stand.box - b.stand.box);
+}
+
+export function faelligeKarten(fortschritt: Fortschritt, lektionen: Lektion[], ausser?: string) {
+  const tag = heute();
+  return angelegteKarten(fortschritt, lektionen).filter((k) => k.stand.faellig <= tag && k.lektion.id !== ausser);
+}

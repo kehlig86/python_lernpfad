@@ -87,6 +87,10 @@ kbd {
 
 .marke {
   white-space: nowrap;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -185,28 +189,50 @@ kbd {
   gap: 24px;
 }
 
-.lektionen {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.lektion-knopf {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 100%;
-  padding: 10px 12px;
-  text-align: left;
-  border: 1px solid transparent;
-  border-radius: 8px;
+.zurueck {
+  align-self: flex-start;
+  padding: 4px 8px;
+  margin: -4px 0 -8px -8px;
+  border: 0;
+  border-radius: 6px;
   background: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--blau);
   cursor: pointer;
 }
 
-.lektion-knopf[aria-current='page'] {
-  border-color: var(--linie);
+.zurueck:hover {
   background: var(--papier);
+}
+
+.lektion-karte {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  background: var(--papier);
+}
+
+.niveau-wahl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tinte-2);
+}
+
+.niveau-wahl select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  background: var(--flaeche);
+  color: var(--tinte);
+  font: 400 14px var(--sans);
 }
 
 .lektion-ort {
@@ -334,72 +360,6 @@ kbd {
   height: 100%;
   background: var(--pass);
   transition: width 0.3s ease;
-}
-
-/* ---------- Niveau-Wahl ---------- */
-
-.niveau {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.niveau legend {
-  padding: 0;
-  margin-bottom: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--tinte-2);
-}
-
-.niveau-knoepfe {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: 3px;
-  border: 1px solid var(--linie);
-  border-radius: 8px;
-  background: var(--papier);
-}
-
-.niveau-knopf {
-  position: relative;
-  padding: 6px 4px;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  text-align: center;
-  color: var(--tinte-2);
-  cursor: pointer;
-}
-
-.niveau-knopf input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.niveau-knopf.gewaehlt {
-  background: var(--tinte);
-  color: #fff;
-}
-
-.niveau-knopf:has(input:focus-visible) {
-  outline: 2px solid var(--blau);
-  outline-offset: 2px;
-}
-
-.niveau-text {
-  margin: 8px 0 0;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--tinte-2);
-}
-
-.niveau-hinweis {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--tinte-3);
 }
 
 /* ---------- Hauptbereich ---------- */
@@ -944,6 +904,355 @@ kbd {
   margin: 0 0 20px;
 }
 
+
+/* ---------- Startseite ---------- */
+
+.haupt-breit {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.start {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.start-kopf h1 {
+  margin: 8px 0 8px;
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.start-lead {
+  max-width: 62ch;
+  margin: 0 0 20px;
+  font-size: 17px;
+  color: var(--tinte-2);
+}
+
+.knopf-gross {
+  padding: 12px 18px;
+  font-size: 15px;
+}
+
+.start-abschnitt h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.start-hinweis {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--tinte-3);
+}
+
+.niveau-karten {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.niveau-karte {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 18px 16px;
+  border: 1.5px solid var(--linie);
+  border-radius: 10px;
+  background: var(--flaeche);
+  cursor: pointer;
+}
+
+.niveau-karte:hover {
+  border-color: var(--tinte-3);
+}
+
+.niveau-karte.gewaehlt {
+  border-color: var(--tinte);
+  box-shadow: inset 0 4px 0 var(--gelb);
+}
+
+.niveau-karte input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.niveau-karte:has(input:focus-visible) {
+  outline: 2px solid var(--blau);
+  outline-offset: 2px;
+}
+
+.niveau-karte-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.niveau-karte-fuer {
+  font-size: 14px;
+  color: var(--tinte-3);
+}
+
+.niveau-karte-text {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.niveau-karte ul {
+  margin: 6px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--linie);
+  list-style: none;
+  font-size: 14px;
+  color: var(--tinte-2);
+}
+
+.niveau-karte li {
+  padding: 2px 0 2px 18px;
+  position: relative;
+}
+
+.niveau-karte li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.72em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tinte-3);
+}
+
+.niveau-karte.gewaehlt li::before {
+  background: var(--pass);
+}
+
+.wiederholung-box {
+  padding: 18px 20px;
+  border: 1px solid var(--linie);
+  border-radius: 10px;
+  background: var(--flaeche);
+}
+
+.wiederholung-box p {
+  margin: 0;
+  color: var(--tinte-2);
+}
+
+.wiederholung-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pfad-block {
+  margin-bottom: 20px;
+}
+
+.pfad-block h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tinte-2);
+}
+
+.pfad-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--linie);
+}
+
+.pfad-liste > li {
+  border-bottom: 1px solid var(--linie);
+}
+
+.pfad-zeile {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto 96px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 6px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: 15px;
+}
+
+button.pfad-zeile {
+  cursor: pointer;
+}
+
+button.pfad-zeile:hover {
+  background: var(--flaeche);
+}
+
+.pfad-nr {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--tinte-3);
+  font: 500 12px/1 var(--mono);
+  color: var(--tinte-2);
+}
+
+.pfad-fertig .pfad-nr {
+  background: var(--pass);
+  border-color: var(--pass);
+  color: #fff;
+}
+
+.pfad-laeuft .pfad-nr {
+  border-color: var(--tinte);
+  box-shadow: 0 0 0 3px var(--gelb);
+}
+
+.pfad-titel {
+  font-weight: 500;
+}
+
+.pfad-status {
+  font-size: 13px;
+  color: var(--tinte-3);
+}
+
+.pfad-balken {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--linie);
+  overflow: hidden;
+}
+
+.pfad-balken span {
+  display: block;
+  height: 100%;
+  background: var(--pass);
+}
+
+.pfad-zeile.geplant {
+  color: var(--tinte-3);
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+}
+
+.pfad-zeile.geplant .pfad-nr {
+  border-style: dashed;
+  opacity: 0.7;
+}
+
+.pfad-zeile.geplant .pfad-titel {
+  font-weight: 400;
+}
+
+/* ---------- Lernziele, Hinweise, Wiederholung ---------- */
+
+.lernziele {
+  max-width: 68ch;
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+}
+
+.lernziele h2 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tinte-2);
+}
+
+.lernziele ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.lernziele-erreicht li::marker {
+  content: '✓  ';
+  color: var(--pass);
+}
+
+.vorschlag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--gelb);
+  border-radius: 0 8px 8px 0;
+  background: #fdf1d2;
+}
+
+.vorschlag p {
+  flex: 1 1 320px;
+  margin: 0;
+}
+
+.abschluss-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hinweis-leiste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  background: var(--flaeche);
+  font-size: 15px;
+}
+
+.werkbank-schmal {
+  position: static;
+  max-width: 760px;
+}
+
+.denkfehler {
+  margin: 0 16px 14px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--gelb);
+  border-radius: 0 6px 6px 0;
+  background: var(--werkbank-2);
+}
+
+.denkfehler h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gelb);
+}
+
+.denkfehler .prosa > :last-child {
+  margin-bottom: 0;
+}
+
+.denkfehler code {
+  background: var(--werkbank);
+  color: var(--werkbank-text);
+}
+
+.typ-robot {
+  background: #e7e2f5;
+  color: #4b3a8c;
+}
+
 /* ---------- Meldungen ---------- */
 
 .toast {
@@ -978,6 +1287,20 @@ kbd {
 
   .werkbank {
     position: static;
+  }
+}
+
+@media (max-width: 900px) {
+  .niveau-karten {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pfad-zeile {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+  }
+
+  .pfad-balken {
+    display: none;
   }
 }
 

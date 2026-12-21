@@ -2,23 +2,27 @@
 //
 // Aufbau einer Lektion:
 //   ---                                 Frontmatter: id, titel, stufe, block, block_titel, nummer, dauer_min,
-//                                       fuehrt_ein: [...], braucht: [...]
+//                                       fuehrt_ein: [...], braucht: [...], ziele: (Liste mit "  - ")
+//   ---
 //   ## Titel {typ=luecke niveau=einstieg,basis}
 //                                       ein Schritt pro "## "-Überschrift
-//                                       typ: info | vorhersage | luecke | bug | aendern | schreiben
+//                                       typ: info | vorhersage | luecke | bug | aendern | schreiben | robot
 //                                       niveau (optional): Schritt nur für diese Niveaus zeigen
 //   ```python start                     Rollen-Blöcke, siehe ROLLEN
+//   ## Wiederholung {typ=karten}        kein Schritt: sammelt ```python karte```-Blöcke
 //
 // Code-Blöcke ohne Rolle bleiben normaler Text (Beispiele).
 
-export type SchrittTyp = 'info' | 'vorhersage' | 'luecke' | 'bug' | 'aendern' | 'schreiben';
+export type SchrittTyp = 'info' | 'vorhersage' | 'luecke' | 'bug' | 'aendern' | 'schreiben' | 'robot';
 export type Niveau = 'einstieg' | 'basis' | 'sicher';
 
-export const SCHRITT_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'luecke', 'bug', 'aendern', 'schreiben'];
+export const SCHRITT_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'luecke', 'bug', 'aendern', 'schreiben', 'robot'];
 export const AUFGABEN_TYPEN: readonly SchrittTyp[] = ['luecke', 'bug', 'aendern', 'schreiben'];
+export const LESE_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'robot'];
 export const NIVEAUS: readonly Niveau[] = ['einstieg', 'basis', 'sicher'];
 
 // start = Startcode für "basis" und Rückfall für die anderen Niveaus.
+// tipp, denkfehler und karte dürfen mehrfach vorkommen.
 const ROLLEN = [
   'code',
   'start',
@@ -29,8 +33,17 @@ const ROLLEN = [
   'erklaerung',
   'hintergrund',
   'tipp',
+  'denkfehler',
+  'karte',
 ] as const;
 type Rolle = (typeof ROLLEN)[number];
+type Einzelrolle = Exclude<Rolle, 'tipp' | 'denkfehler' | 'karte'>;
+
+/** Typische falsche Vorhersage und die Erklärung dazu. */
+export interface Denkfehler {
+  antwort: string;
+  erklaerung: string;
+}
 
 export interface Schritt {
   slug: string;
@@ -47,6 +60,7 @@ export interface Schritt {
   erklaerung?: string;
   hintergrund?: string;
   tipps: string[];
+  denkfehler: Denkfehler[];
 }
 
 export interface Lektion {
@@ -59,7 +73,10 @@ export interface Lektion {
   dauerMin: number;
   fuehrtEin: string[];
   braucht: string[];
+  ziele: string[];
   schritte: Schritt[];
+  /** Wiederholungskarten: kurzer Code, Lernende sagen die Ausgabe voraus. */
+  karten: string[];
   quelle: string;
 }
 
@@ -100,15 +117,27 @@ export function slugify(text: string): string {
 
 type Wert = string | number | string[];
 
+// Frontmatter: "schluessel: wert", "schluessel: [a, b]" oder eine Liste in Folgezeilen ("  - eintrag").
 function parseFrontmatter(block: string, fehler: (m: string) => never): Record<string, Wert> {
   const werte: Record<string, Wert> = {};
+  let offeneListe: string[] | null = null;
   for (const zeile of block.split('\n')) {
     if (!zeile.trim() || zeile.trim().startsWith('#')) continue;
+    const eintrag = /^\s+-\s+(.+)$/.exec(zeile);
+    if (eintrag) {
+      if (!offeneListe) fehler(`Listeneintrag ohne Schlüssel: "${zeile}"`);
+      offeneListe!.push(eintrag[1].trim());
+      continue;
+    }
     const m = /^([a-z_]+):\s*(.*)$/.exec(zeile);
     if (!m) fehler(`Ungültige Frontmatter-Zeile: "${zeile}"`);
     const [, schluessel, roh] = m!;
     const wert = roh.trim();
-    if (wert.startsWith('[') && wert.endsWith(']')) {
+    offeneListe = null;
+    if (wert === '') {
+      offeneListe = [];
+      werte[schluessel] = offeneListe;
+    } else if (wert.startsWith('[') && wert.endsWith(']')) {
       werte[schluessel] = wert.slice(1, -1).split(',').map((s) => s.trim()).filter(Boolean);
     } else if (/^\d+$/.test(wert)) {
       werte[schluessel] = Number(wert);
@@ -134,6 +163,17 @@ function parseKopf(kopf: string, fehler: (m: string) => never) {
   return { titel, attribute };
 }
 
+const ERLAUBT: Record<SchrittTyp | 'karten', readonly Rolle[]> = {
+  info: ['hintergrund'],
+  robot: ['hintergrund'],
+  vorhersage: ['code', 'erklaerung', 'hintergrund', 'denkfehler'],
+  luecke: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp'],
+  bug: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp'],
+  aendern: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp'],
+  schreiben: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp'],
+  karten: ['karte'],
+};
+
 export function parseLektion(roh: string, quelle: string): Lektion {
   const fehler = (meldung: string): never => {
     throw new LektionsFehler(`${quelle}: ${meldung}`);
@@ -151,11 +191,11 @@ export function parseLektion(roh: string, quelle: string): Lektion {
   const liste = (schluessel: string, erforderlich: boolean): string[] => {
     const wert = meta[schluessel];
     if (wert === undefined && !erforderlich) return [];
-    if (!Array.isArray(wert)) fehler(`Frontmatter "${schluessel}" muss eine Liste sein: [a, b]`);
+    if (!Array.isArray(wert) || (erforderlich && !wert.length)) fehler(`Frontmatter "${schluessel}" muss eine nicht leere Liste sein`);
     return wert as string[];
   };
 
-  // In Abschnitte zerlegen: "## " außerhalb von Code-Blöcken startet einen Schritt.
+  // In Abschnitte zerlegen: "## " außerhalb von Code-Blöcken startet einen Abschnitt.
   const abschnitte: { kopf: string; zeilen: string[] }[] = [];
   let imCodeBlock = false;
   for (const zeile of text.slice(fm![0].length).split('\n')) {
@@ -168,14 +208,16 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     else if (zeile.trim()) fehler('Text vor dem ersten Schritt (## …) ist nicht erlaubt');
   }
   if (imCodeBlock) fehler('Ein Code-Block wird nicht geschlossen (```)');
-  if (!abschnitte.length) fehler('Keine Schritte gefunden (## …)');
 
   const slugs = new Set<string>();
-  const schritte = abschnitte.map(({ kopf, zeilen }, index): Schritt => {
-    const wo = `Schritt ${index + 1} "${kopf}"`;
+  const schritte: Schritt[] = [];
+  const karten: string[] = [];
+
+  abschnitte.forEach(({ kopf, zeilen }, index) => {
+    const wo = `Abschnitt ${index + 1} "${kopf}"`;
     const { titel, attribute } = parseKopf(kopf, (m) => fehler(`${wo}: ${m}`));
-    const typ = (attribute.typ ?? 'info') as SchrittTyp;
-    if (!SCHRITT_TYPEN.includes(typ)) fehler(`${wo}: unbekannter typ "${typ}"`);
+    const typ = (attribute.typ ?? 'info') as SchrittTyp | 'karten';
+    if (typ !== 'karten' && !SCHRITT_TYPEN.includes(typ)) fehler(`${wo}: unbekannter typ "${typ}"`);
 
     let niveaus: Niveau[] | undefined;
     if (attribute.niveau) {
@@ -183,35 +225,35 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       for (const n of niveaus) if (!NIVEAUS.includes(n)) fehler(`${wo}: unbekanntes niveau "${n}"`);
     }
 
-    const rollen: Partial<Record<Exclude<Rolle, 'tipp'>, string>> = {};
+    const rollen: Partial<Record<Einzelrolle, string>> = {};
     const tipps: string[] = [];
+    const denkfehler: Denkfehler[] = [];
     const rest = zeilen
       .join('\n')
       .replace(/^```[\w-]*[ \t]+([a-z-]+)[ \t]*\n([\s\S]*?)\n```[ \t]*$/gm, (_ganz, rolle: string, inhalt: string) => {
         if (!(ROLLEN as readonly string[]).includes(rolle)) fehler(`${wo}: unbekannte Rolle "${rolle}"`);
-        if (rolle === 'tipp') {
-          tipps.push(inhalt.trim());
-          return '';
+        if (!ERLAUBT[typ].includes(rolle as Rolle)) fehler(`${wo}: Rolle "${rolle}" passt nicht zu typ=${typ}`);
+        if (rolle === 'tipp') tipps.push(inhalt.trim());
+        else if (rolle === 'karte') karten.push(inhalt);
+        else if (rolle === 'denkfehler') {
+          const [antwort, ...erklaerung] = inhalt.split(/^---$/m);
+          if (!erklaerung.length || !antwort.trim()) fehler(`${wo}: denkfehler braucht "Antwort\\n---\\nErklärung"`);
+          denkfehler.push({ antwort: antwort.trim(), erklaerung: erklaerung.join('---').trim() });
+        } else {
+          const r = rolle as Einzelrolle;
+          if (rollen[r] !== undefined) fehler(`${wo}: Rolle "${rolle}" doppelt`);
+          rollen[r] = inhalt;
         }
-        const r = rolle as Exclude<Rolle, 'tipp'>;
-        if (rollen[r] !== undefined) fehler(`${wo}: Rolle "${rolle}" doppelt`);
-        rollen[r] = inhalt;
         return '';
       })
       .replace(/\n{3,}/g, '\n\n')
       .trim();
 
-    const vorhanden = Object.keys(rollen) as Rolle[];
-    const erlaubt: Record<SchrittTyp, readonly Rolle[]> = {
-      info: ['hintergrund'],
-      vorhersage: ['code', 'erklaerung', 'hintergrund'],
-      luecke: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund'],
-      bug: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund'],
-      aendern: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund'],
-      schreiben: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund'],
-    };
-    for (const r of vorhanden) if (!erlaubt[typ].includes(r)) fehler(`${wo}: Rolle "${r}" passt nicht zu typ=${typ}`);
-    if (tipps.length && !istAufgabe(typ)) fehler(`${wo}: Tipps gibt es nur bei Aufgaben`);
+    if (typ === 'karten') {
+      if (rest) fehler(`${wo}: Im Abschnitt typ=karten steht nur Code mit der Rolle "karte"`);
+      return;
+    }
+
     if (typ === 'vorhersage' && !rollen.code) fehler(`${wo}: typ=vorhersage braucht einen "code"-Block`);
     if (istAufgabe(typ)) {
       for (const r of ['start', 'check', 'loesung'] as const) {
@@ -223,7 +265,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     if (!slug || slugs.has(slug)) fehler(`${wo}: Titel muss eindeutig sein`);
     slugs.add(slug);
 
-    return {
+    schritte.push({
       slug,
       titel,
       typ,
@@ -237,9 +279,11 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       erklaerung: rollen.erklaerung,
       hintergrund: rollen.hintergrund,
       tipps,
-    };
+      denkfehler,
+    });
   });
 
+  if (!schritte.length) fehler('Keine Schritte gefunden (## …)');
   for (const n of NIVEAUS) {
     if (!schritte.some((s) => istSichtbar(s, n))) fehler(`Für niveau=${n} bleibt kein Schritt übrig`);
   }
@@ -254,12 +298,14 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     dauerMin: pflicht('dauer_min', 'number') as number,
     fuehrtEin: liste('fuehrt_ein', true),
     braucht: liste('braucht', false),
+    ziele: liste('ziele', true),
     schritte,
+    karten,
     quelle,
   };
 }
 
-/** Vergleich für Vorhersage-Schritte: Leerzeichen am Zeilenende und Leerzeilen am Rand zählen nicht. */
+/** Vergleich für Vorhersagen: Leerzeichen am Zeilenende und Leerzeilen am Rand zählen nicht. */
 export function normalisiereAusgabe(text: string): string {
   return text
     .replace(/\r\n/g, '\n')
@@ -267,4 +313,30 @@ export function normalisiereAusgabe(text: string): string {
     .map((z) => z.trimEnd())
     .join('\n')
     .trim();
+}
+
+function ohneAnfuehrungszeichen(text: string): string {
+  return text
+    .split('\n')
+    .map((z) => z.trim().replace(/^(['"])(.*)\1$/, '$2'))
+    .join('\n');
+}
+
+export interface Vergleich {
+  richtig: boolean;
+  /** Zusatzhinweis, wenn die Vorhersage nur in der Schreibweise abweicht. */
+  hinweis?: string;
+  /** Erkannter typischer Denkfehler. */
+  denkfehler?: Denkfehler;
+}
+
+export function vergleicheVorhersage(vorhersage: string, ausgabe: string, denkfehler: Denkfehler[] = []): Vergleich {
+  const v = normalisiereAusgabe(vorhersage);
+  const a = normalisiereAusgabe(ausgabe);
+  if (v === a) return { richtig: true };
+  if (ohneAnfuehrungszeichen(v) === a) {
+    return { richtig: true, hinweis: 'Stimmt. print() zeigt Text allerdings ohne Anführungszeichen.' };
+  }
+  const treffer = denkfehler.find((d) => normalisiereAusgabe(d.antwort) === v || ohneAnfuehrungszeichen(normalisiereAusgabe(d.antwort)) === ohneAnfuehrungszeichen(v));
+  return { richtig: false, denkfehler: treffer };
 }

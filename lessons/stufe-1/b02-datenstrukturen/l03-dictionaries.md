@@ -5,9 +5,13 @@ stufe: 1
 block: 2
 block_titel: Datenstrukturen
 nummer: 3
-dauer_min: 25
+dauer_min: 30
 fuehrt_ein: [dict, get]
 braucht: [print, strings, kommentare, variablen, zahlen, bool, methoden, f-strings, listen, index, len]
+ziele:
+  - Werte in einem Dictionary über ihren Schlüssel nachschlagen
+  - Einträge ändern und neu anlegen
+  - Mit .get() nachschlagen, ohne dass das Programm abstürzt
 ---
 
 ## Zwei Listen, ein Problem {typ=info niveau=einstieg}
@@ -47,7 +51,7 @@ Darum dürfen sich Schlüssel nicht verändern: Strings und Zahlen gehen, Listen
 
 ## Was gibt der Code aus? {typ=vorhersage}
 
-Lies den Code. Tippe ein, was er ausgibt: eine Zeile pro `print()`. Dann führst du ihn aus und vergleichst.
+Lies den Code. Tippe ein, was er ausgibt: eine Zeile pro `print()`, so wie es auf dem Bildschirm erscheint. Dann führst du ihn aus und vergleichst.
 
 ```python code
 status = {"DEV": "gruen", "INT": "gelb", "PROD": "gruen"}
@@ -55,11 +59,25 @@ print(status["PROD"])
 print(len(status))
 ```
 
+```text denkfehler
+gruen
+6
+---
+`len()` zählt die **Einträge**, also die Paare aus Schlüssel und Wert. Drei Paare ergeben 3, nicht 6.
+```
+
+```text denkfehler
+PROD
+3
+---
+`status["PROD"]` liefert den **Wert** zum Schlüssel PROD, also `gruen`. Den Schlüssel selbst kennst du ja schon.
+```
+
 ```markdown erklaerung
 `len()` zählt die **Einträge**, also die Paare. Hier sind es 3, nicht 6.
 ```
 
-## Ändern und ergänzen {typ=vorhersage niveau=einstieg,basis}
+## Ändern und ergänzen {typ=vorhersage niveau=einstieg}
 
 Mit derselben Schreibweise änderst du einen Wert oder legst einen neuen Eintrag an. Was gibt dieser Code aus?
 
@@ -69,6 +87,20 @@ status["INT"] = "rot"
 status["PROD"] = "gruen"
 print(status["INT"])
 print(len(status))
+```
+
+```text denkfehler
+gelb
+3
+---
+Die Zeile `status["INT"] = "rot"` **überschreibt** den alten Wert. Danach steht bei INT `rot`.
+```
+
+```text denkfehler
+rot
+2
+---
+PROD gab es vorher nicht. `status["PROD"] = "gruen"` legt deshalb einen **neuen Eintrag** an. Danach sind es 3.
 ```
 
 ```markdown erklaerung
@@ -201,13 +233,16 @@ print(status.get("PROD", "unbekannt"))
 Gib danach Name und Port im Format `INT:8443` aus.
 
 ```python start-einstieg
-server = {
-    "name": ___,
-    "port": ___,
-    "aktiv": ___,
-}
+# 1. Lege das Dictionary server an. Es braucht drei Einträge:
+#    "name"  mit dem Text "INT"
+#    "port"  mit der Zahl 8443
+#    "aktiv" mit True
+#    Aufbau: server = {"schluessel": wert, "schluessel": wert}
 
-print(f"{server['name']}:{server[___]}")
+
+# 2. Gib Name und Port im Format INT:8443 aus.
+#    Den Namen holst du mit server["name"].
+
 ```
 
 ```python start
@@ -249,4 +284,85 @@ server = {
 }
 
 print(f"{server['name']}:{server['port']}")
+```
+
+## Herausforderung: Konfiguration pro Umgebung {typ=schreiben niveau=sicher}
+
+In `standard` stehen die Grundeinstellungen. `int_config` überschreibt einige davon für die INT-Umgebung.
+
+**Aufgabe:** Baue das Dictionary `wirksam` mit den Schlüsseln `timeout`, `retries` und `log`. Steht ein Wert in `int_config`, gilt er. Sonst gilt der Wert aus `standard`. Gib danach aus:
+
+`timeout=30 retries=0 log=DEBUG`
+
+Schreib keine Werte ab, hol sie aus den beiden Dictionaries. `standard` soll unverändert bleiben.
+
+```python start
+standard = {"timeout": 30, "retries": 3, "log": "INFO"}
+int_config = {"retries": 0, "log": "DEBUG"}
+
+# Dein Code
+```
+
+```text tipp
+Für jeden Schlüssel gilt: Wert aus int_config, sonst aus standard. Genau das macht `.get()` mit einem Ersatzwert.
+```
+
+```text tipp
+Pass auf bei `retries`: 0 ist ein gültiger Wert und muss erhalten bleiben.
+```
+
+```python check
+pruefe(standard == {"timeout": 30, "retries": 3, "log": "INFO"}, "standard soll unverändert bleiben. Bau ein neues Dictionary wirksam.")
+pruefe(isinstance(wirksam, dict), "wirksam soll ein Dictionary sein.")
+pruefe(wirksam.get("retries") == 0, "retries soll 0 sein: Der Wert aus int_config gilt, auch wenn er 0 ist.")
+pruefe(wirksam == {"timeout": 30, "retries": 0, "log": "DEBUG"}, f"wirksam ist {wirksam!r}. INT-Werte gelten, fehlende kommen aus standard.")
+pruefe(code.count("30") <= 1 and code.count("DEBUG") <= 1, "Schreib die Werte nicht ab. Hol sie mit [] oder .get() aus den Dictionaries.")
+pruefe("timeout=30 retries=0 log=DEBUG" in ausgabe.splitlines(), "Die Ausgabe soll genau so lauten: timeout=30 retries=0 log=DEBUG")
+```
+
+```python loesung
+standard = {"timeout": 30, "retries": 3, "log": "INFO"}
+int_config = {"retries": 0, "log": "DEBUG"}
+
+wirksam = {
+    "timeout": int_config.get("timeout", standard["timeout"]),
+    "retries": int_config.get("retries", standard["retries"]),
+    "log": int_config.get("log", standard["log"]),
+}
+
+print(f"timeout={wirksam['timeout']} retries={wirksam['retries']} log={wirksam['log']}")
+```
+
+## Wofür in Robot Framework? {typ=robot}
+
+In Robot Framework heißen Dictionaries **Dictionary-Variablen**. Sie beginnen mit `&` statt `$`. Auf einen Wert greifst du wie in Python mit eckigen Klammern zu.
+
+```robot
+*** Variables ***
+&{SERVER}    name=INT    port=8443
+
+*** Test Cases ***
+Server-Adresse protokollieren
+    Log    ${SERVER}[name]:${SERVER}[port]
+```
+
+Genau so legst du später die Konfiguration pro Umgebung ab, also DEV, INT und PROD, in Resource-Dateien. Und die Python-Libraries, die du in Stufe 2 schreibst, bekommen solche Dictionaries als Parameter.
+
+## Wiederholung {typ=karten}
+
+```python karte
+status = {"DEV": "gruen", "INT": "gelb"}
+print(status["INT"])
+```
+
+```python karte
+status = {"DEV": "gruen"}
+status["DEV"] = "rot"
+status["QA"] = "gelb"
+print(len(status))
+```
+
+```python karte
+status = {"DEV": "gruen"}
+print(status.get("PROD", "fehlt"))
 ```
