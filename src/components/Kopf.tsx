@@ -1,5 +1,4 @@
 import { useRef, useSyncExternalStore } from 'react';
-import { exportiereFortschritt, type Fortschritt } from '../lib/fortschritt';
 import { pyRunner } from '../lib/pyRunner';
 
 function PythonStatus() {
@@ -15,13 +14,12 @@ function PythonStatus() {
 }
 
 interface Props {
-  fortschritt: Fortschritt;
   onStart: () => void;
   onImport: (datei: File) => void;
-  onHinweis: (text: string) => void;
+  onExport: () => void;
 }
 
-export function Kopf({ fortschritt, onStart, onImport, onHinweis }: Props) {
+export function Kopf({ onStart, onImport, onExport }: Props) {
   const importFeld = useRef<HTMLInputElement>(null);
   return (
     <header className="kopf">
@@ -33,14 +31,7 @@ export function Kopf({ fortschritt, onStart, onImport, onHinweis }: Props) {
       </button>
       <div className="kopf-rechts">
         <PythonStatus />
-        <button
-          type="button"
-          className="knopf knopf-hell"
-          onClick={() => {
-            exportiereFortschritt(fortschritt);
-            onHinweis('Fortschritt als JSON-Datei heruntergeladen.');
-          }}
-        >
+        <button type="button" className="knopf knopf-hell" onClick={onExport}>
           Fortschritt exportieren
         </button>
         <button type="button" className="knopf knopf-hell" onClick={() => importFeld.current?.click()}>

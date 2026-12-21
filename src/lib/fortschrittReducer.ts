@@ -14,7 +14,8 @@ export type Aktion =
   | { typ: 'gehe-zu'; lektion: Lektion; schritte: Schritt[]; ziel: number | typeof ABSCHLUSS }
   | { typ: 'lektions-niveau'; lektion: Lektion; niveau: Niveau | undefined }
   | { typ: 'karte-bewertet'; schluessel: string; richtig: boolean }
-  | { typ: 'einstufung'; konzepte: Record<string, Niveau> };
+  | { typ: 'einstufung'; konzepte: Record<string, Niveau> }
+  | { typ: 'gesichert'; am: string };
 
 function lektionStand(f: Fortschritt, lektion: Lektion): LektionStand {
   return f.lektionen[lektion.id] ?? { schritte: {}, version: lektion.version };
@@ -24,7 +25,7 @@ function mitLektion(f: Fortschritt, lektion: Lektion, neu: LektionStand): Fortsc
   return { ...f, lektionen: { ...f.lektionen, [lektion.id]: neu } };
 }
 
-function aendern(f: Fortschritt, a: Exclude<Aktion, { typ: 'ersetzen' }>): Fortschritt {
+function aendern(f: Fortschritt, a: Exclude<Aktion, { typ: 'ersetzen' | 'gesichert' }>): Fortschritt {
   switch (a.typ) {
     case 'allgemeines-niveau':
       return { ...f, niveau: a.niveau };
@@ -77,5 +78,7 @@ function aendern(f: Fortschritt, a: Exclude<Aktion, { typ: 'ersetzen' }>): Forts
 
 export function fortschrittReducer(f: Fortschritt, a: Aktion): Fortschritt {
   if (a.typ === 'ersetzen') return a.fortschritt;
+  // Ein Export ändert keinen Lernstand: geaendertAm bleibt, sonst wäre direkt danach wieder etwas „ungesichert“.
+  if (a.typ === 'gesichert') return { ...f, gesichertAm: a.am };
   return { ...aendern(f, a), geaendertAm: new Date().toISOString() };
 }

@@ -362,11 +362,122 @@ kbd {
   transition: width 0.3s ease;
 }
 
+/* Kopfzeile der Seitenleiste: zurück, (schmal) Lektionstitel, Ein-/Ausklappen. */
+.seite-leiste {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.seite-leiste .zurueck {
+  display: inline-flex;
+  gap: 4px;
+  margin: 0 0 0 -8px;
+}
+
+.seite-kurz {
+  display: none;
+}
+
+.seite-schalter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  background: var(--flaeche);
+  color: var(--tinte-2);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.seite-schalter:hover {
+  background: var(--papier);
+  color: var(--tinte);
+}
+
+.seite-schalter-text {
+  display: none;
+}
+
+/* Winkel: zeigt nach links (einklappen) oder rechts (ausklappen). */
+.seite-schalter-pfeil {
+  width: 7px;
+  height: 7px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateX(1px) rotate(45deg);
+}
+
+.seite-zu .seite-schalter-pfeil {
+  transform: translateX(-1px) rotate(-135deg);
+}
+
+.seite-inhalt {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Eingeklappt (breit): schmale Leiste mit den Schrittmarkern; Titel bleiben für Screenreader und als Tooltip. */
+.rumpf.seite-zu {
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+
+.seite-zu .seite {
+  padding: 16px 8px;
+  gap: 16px;
+}
+
+.seite-zu .seite-leiste {
+  flex-direction: column-reverse;
+}
+
+.seite-zu .seite-leiste .zurueck {
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.seite-zu .zurueck-text,
+.seite-zu .lektion-karte,
+.seite-zu .niveau-wahl,
+.seite-zu .fortschritt p {
+  display: none;
+}
+
+.seite-zu .schritt-knopf {
+  grid-template-columns: 26px;
+  justify-content: center;
+  padding: 6px 0;
+}
+
+.seite-zu .schritt-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* ---------- Hauptbereich ---------- */
 
 .haupt {
   padding: 32px 40px 72px;
   min-width: 0;
+  /* Aufgaben richten sich nach der Breite, die neben der Seitenleiste bleibt, nicht nach dem Fenster. */
+  container-type: inline-size;
 }
 
 .schritt-kopf {
@@ -566,9 +677,20 @@ kbd {
 
 /* ---------- Werkbank ---------- */
 
+.werkbank-spalte {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.werkbank-spalte .tipps {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
 .werkbank {
-  position: sticky;
-  top: 80px;
   border-radius: 10px;
   overflow: hidden;
   background: var(--werkbank);
@@ -1347,6 +1469,39 @@ button.pfad-zeile:hover {
   color: var(--tinte-2);
 }
 
+.fortschritt-box > p.sicherung {
+  font-size: 14px;
+}
+
+.fortschritt-box > p.sicherung-faellig {
+  color: var(--warn);
+  font-weight: 500;
+}
+
+.sichern {
+  max-width: 68ch;
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--gelb);
+  border-radius: 0 8px 8px 0;
+  background: #fdf1d2;
+}
+
+.sichern h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.sichern p {
+  margin: 0 0 12px;
+}
+
+.sichern .sichern-ok {
+  margin: 0;
+  font-weight: 500;
+  color: var(--pass);
+}
+
 .zuruecksetzen-frage {
   max-width: 68ch;
   padding: 16px 18px;
@@ -1574,14 +1729,10 @@ h1[tabindex='-1']:focus {
 
 /* ---------- Kleinere Bildschirme ---------- */
 
-@media (max-width: 1180px) {
+@container (max-width: 899px) {
   .aufgabe {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
-  }
-
-  .werkbank {
-    position: static;
   }
 }
 
@@ -1613,6 +1764,64 @@ h1[tabindex='-1']:focus {
     height: auto;
     border-right: 0;
     border-bottom: 1px solid var(--linie);
+  }
+
+  .rumpf.seite-zu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .seite,
+  .seite-zu .seite {
+    padding: 12px 16px;
+    gap: 16px;
+  }
+
+  .seite-zu .seite-leiste {
+    flex-direction: row;
+  }
+
+  .seite-zu .seite-leiste .zurueck {
+    width: auto;
+    height: auto;
+    margin: 0 0 0 -8px;
+    font-size: 14px;
+  }
+
+  .seite-zu .zurueck-text {
+    display: inline;
+  }
+
+  .seite-kurz {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Ausgeklappt steht der Titel in der Lektionskarte darunter. */
+  .rumpf:not(.seite-zu) .seite-kurz {
+    visibility: hidden;
+  }
+
+  .seite-schalter-text {
+    display: inline;
+  }
+
+  /* Winkel: nach unten (ausklappen) oder oben (einklappen). */
+  .seite-schalter-pfeil {
+    transform: translateY(1px) rotate(135deg);
+  }
+
+  .seite-zu .seite-schalter-pfeil {
+    transform: translateY(-2px) rotate(-45deg);
+  }
+
+  .seite-zu .seite-inhalt {
+    display: none;
   }
 
   .haupt {

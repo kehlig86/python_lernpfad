@@ -47,6 +47,8 @@ export interface Fortschritt {
   karten?: Record<string, KartenStand>;
   /** Zuletzt geöffnete Lektion, für "Weiter, wo du warst". */
   zuletzt?: string;
+  /** Zeitpunkt des letzten Exports; steuert die Erinnerung zum Sichern. */
+  gesichertAm?: string;
   geaendertAm: string;
 }
 
@@ -124,6 +126,7 @@ function bereinige(f: Fortschritt): Fortschritt {
     ...(alsText(f.eingestuftAm) && { eingestuftAm: alsText(f.eingestuftAm) }),
     ...(Object.keys(karten).length && { karten }),
     ...(alsText(f.zuletzt) && { zuletzt: alsText(f.zuletzt) }),
+    ...(alsText(f.gesichertAm) && { gesichertAm: alsText(f.gesichertAm) }),
     geaendertAm: alsText(f.geaendertAm) ?? new Date().toISOString(),
   };
 }
@@ -169,6 +172,23 @@ export function exportiereFortschritt(fortschritt: Fortschritt): void {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Safari löscht Website-Daten nach sieben Tagen Nutzung ohne Besuch der Seite. Eine Woche ist deshalb die Grenze.
+const SICHERN_NACH_TAGEN = 7;
+
+/**
+ * Erinnerung zum Sichern: Es gibt erledigte Schritte, und sie stecken in keinem Export,
+ * oder der letzte Export ist mindestens eine Woche alt und seitdem hat sich etwas geändert.
+ */
+export function sicherungFaellig(f: Fortschritt, jetzt = new Date()): boolean {
+  const etwasGeschafft = Object.values(f.lektionen).some((l) => Object.values(l.schritte).some((s) => s.erledigt));
+  if (!etwasGeschafft) return false;
+  if (!f.gesichertAm) return true;
+  const gesichert = Date.parse(f.gesichertAm);
+  if (Number.isNaN(gesichert)) return true;
+  const alt = jetzt.getTime() - gesichert >= SICHERN_NACH_TAGEN * 24 * 60 * 60 * 1000;
+  return alt && Date.parse(f.geaendertAm) > gesichert;
 }
 
 export function importiereFortschritt(text: string): Fortschritt {

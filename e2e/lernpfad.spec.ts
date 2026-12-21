@@ -136,6 +136,9 @@ test('Einstieg: Lückenaufgabe, Merksatz und falsche Antwort', async ({ page }) 
   await fuelleLuecke(page, 5, 0, '"wartung');
   await fuelleLuecke(page, 6, 2, '"INT');
   await expect(await ausfuehren(page)).toHaveText('FAIL');
+  // Tipps stehen direkt unter der Werkbank, dort, wo man nach einem FAIL hinschaut.
+  await expect(page.locator('.werkbank-spalte > .werkbank + .tipps')).toBeVisible();
+  await expect(page.locator('.lesen .tipps')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Code zurücksetzen' }).click();
   await fuelleLuecke(page, 5, 0, '"wartung');
@@ -424,9 +427,61 @@ test('Lektion abschließen legt Wiederholungskarten an', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Lektion abgeschlossen' })).toBeVisible();
   await expect(page.locator('.abschluss-hinweis')).toContainText('schon heute fällig');
 
+  // Noch nie exportiert: Erinnerung zum Sichern; nach dem Export bleibt sie als Bestätigung stehen.
+  const sichern = page.getByRole('region', { name: 'Fortschritt sichern' });
+  await expect(sichern).toContainText('Safari löscht ihn');
+  const download = page.waitForEvent('download');
+  await sichern.getByRole('button', { name: 'Fortschritt exportieren' }).click();
+  expect((await download).suggestedFilename()).toMatch(/^python-lernpfad-fortschritt-\d{4}-\d{2}-\d{2}\.json$/);
+  await expect(sichern.getByRole('status')).toHaveText('Gesichert. Die Datei liegt in deinen Downloads.');
+
   await page.locator('.abschluss').getByRole('button', { name: 'Zum Lernpfad' }).click();
+  await expect(page.locator('.sicherung')).toContainText('Zuletzt gesichert am');
+  await expect(page.locator('.sicherung')).not.toContainText('Exportiere ihn');
   await page.getByRole('button', { name: 'Jetzt wiederholen' }).click();
   await page.locator('.vorhersage textarea').fill('gelb');
   await page.getByRole('button', { name: 'Vergleichen' }).click();
   await expect(page.locator('.protokoll-titel')).toHaveText('Vorhersage stimmt');
+});
+
+test('Seitenleiste: einklappen lässt die Schrittmarker stehen und bleibt nach dem Neuladen eingeklappt', async ({ page }) => {
+  await mitFortschritt(page, bisQa);
+  await oeffneLektion(page);
+  const schalter = page.getByRole('button', { name: 'Schritte und Niveau' });
+  await expect(schalter).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByLabel('Niveau dieser Lektion')).toBeVisible();
+
+  await schalter.click();
+  await expect(schalter).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByLabel('Niveau dieser Lektion')).toBeHidden();
+  // Die Marker bleiben bedienbar, ihr Titel bleibt der zugängliche Name.
+  await page.getByRole('button', { name: /^Schlüssel und Wert/ }).click();
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Schlüssel und Wert');
+
+  // Neu laden landet auf der Startseite; die nächste Lektion öffnet eingeklappt.
+  await page.reload();
+  await oeffneLektion(page);
+  await expect(page.getByRole('button', { name: 'Schritte und Niveau' })).toHaveAttribute('aria-expanded', 'false');
+  await page.getByRole('button', { name: 'Schritte und Niveau' }).click();
+  await expect(page.getByLabel('Niveau dieser Lektion')).toBeVisible();
+});
+
+test('Handy: Aufgabe steht oben, Schritte klappen auf und nach der Wahl wieder zu', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mitFortschritt(page, bisQa);
+  // Schmal ist die Python-Anzeige im Kopf ausgeblendet; bereit heißt hier: Ausführen ist bedienbar.
+  await page.goto('/');
+  await page.locator('button.pfad-zeile', { hasText: 'Dictionaries' }).click();
+  await expect(page.getByRole('button', { name: /^Ausführen/ })).toBeEnabled({ timeout: 60_000 });
+  const schalter = page.getByRole('button', { name: 'Schritte und Niveau' });
+  await expect(schalter).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.schritt-kopf h1')).toBeInViewport();
+  await expect(page.locator('.schritt-liste')).toBeHidden();
+
+  await schalter.click();
+  await expect(page.locator('.schritt-liste')).toBeVisible();
+  await page.getByRole('button', { name: /^Schlüssel und Wert/ }).click();
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Schlüssel und Wert');
+  await expect(schalter).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.schritt-kopf h1')).toBeInViewport();
 });
