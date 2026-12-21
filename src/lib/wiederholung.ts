@@ -3,7 +3,7 @@ import type { Fortschritt, KartenStand } from './fortschritt';
 import type { Lektion } from './lektion';
 
 /** Tage bis zur nächsten Wiederholung je Box. */
-export const ABSTAND_TAGE = [1, 3, 7, 14, 30];
+const ABSTAND_TAGE = [1, 3, 7, 14, 30];
 
 export interface Karte {
   schluessel: string;
@@ -21,7 +21,7 @@ export function plusTage(tag: string, tage: number): string {
   return heute(new Date(j, m - 1, d + tage));
 }
 
-export function kartenVon(lektion: Lektion): Karte[] {
+function kartenVon(lektion: Lektion): Karte[] {
   return lektion.karten.map((code, i) => ({ schluessel: `${lektion.id}#${i + 1}`, lektion, code }));
 }
 

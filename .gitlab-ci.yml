@@ -18,6 +18,7 @@ stages: [test, deploy]
 lektionen-pruefen:
   stage: test
   script:
+    - npm run lint:unused
     - npm test
     - npm run build
   rules:

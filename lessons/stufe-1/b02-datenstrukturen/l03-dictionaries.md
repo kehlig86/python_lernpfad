@@ -384,6 +384,8 @@ pruefe("timeout=30 retries=0 log=DEBUG" in ausgabe.splitlines(), "Die Ausgabe so
 fall = nochmal(standard={"timeout": 60, "retries": 5, "log": "WARN"}, int_config={"timeout": 10})
 pruefe(fall.wirksam == {"timeout": 10, "retries": 5, "log": "WARN"},
        "Mit anderen Daten stimmt wirksam nicht. Funktioniert dein Code auch, wenn int_config andere Schlüssel enthält?")
+pruefe("timeout=10 retries=5 log=WARN" in fall.ausgabe.splitlines(),
+       "Die Ausgabe soll die Werte aus wirksam zeigen, nicht fest geschriebenen Text.")
 leer = nochmal(int_config={})
 pruefe(leer.wirksam == {"timeout": 30, "retries": 3, "log": "INFO"}, "Ist int_config leer, soll wirksam genau standard entsprechen.")
 ```
@@ -425,6 +427,17 @@ int_config = {"retries": 0, "log": "DEBUG"}
 standard.update(int_config)
 wirksam = standard
 print(f"timeout={wirksam['timeout']} retries={wirksam['retries']} log={wirksam['log']}")
+```
+
+```python falsch
+standard = {"timeout": 30, "retries": 3, "log": "INFO"}
+int_config = {"retries": 0, "log": "DEBUG"}
+wirksam = {
+    "timeout": int_config.get("timeout", standard["timeout"]),
+    "retries": int_config.get("retries", standard["retries"]),
+    "log": int_config.get("log", standard["log"]),
+}
+print("timeout=30 retries=0 log=DEBUG")
 ```
 
 ```markdown merksatz
