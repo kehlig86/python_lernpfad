@@ -9,8 +9,9 @@ Stand: Durchstich mit einer Lektion (Stufe 1, Block 2, Lektion 3: Dictionaries) 
 ```bash
 npm ci
 npm run dev        # http://localhost:5173
-npm test           # Lehrplan und Lektionen gegen echtes Python prüfen
+npm test           # Lehrplan, Lektionen und App-Logik prüfen (Vitest + Pyodide)
 npm run build      # Ausgabe in public/
+npm run test:e2e   # Oberfläche im Browser testen (Playwright, nach dem Build)
 npm run preview    # gebaute Seite lokal ansehen
 ```
 
@@ -27,7 +28,10 @@ Voraussetzung: Node.js 22. `npm run dev` und `npm run build` kopieren Pyodide au
 | Python-Worker | `static/py-worker.mjs` | lädt Pyodide im Web Worker |
 | Runner | `static/runner.py` | führt Code aus, wertet Prüfungen aus, kürzt Tracebacks |
 | Timeout | `src/lib/pyRunner.ts` | beendet den Worker nach 5 s und startet ihn neu |
-| Fortschritt | `src/lib/fortschritt.ts` | localStorage + Export/Import als JSON |
+| Fortschritt | `src/lib/fortschritt.ts` | localStorage, Export/Import als JSON, Migration |
+| Änderungen | `src/lib/fortschrittReducer.ts` | alle Änderungen am Fortschritt als Aktionen, ohne Browser testbar |
+| Ablauf | `src/lib/ablauf.ts` | aktiver Schritt, Sperren, Abschluss |
+| Wiederholung | `src/lib/wiederholung.ts` | Leitner-Boxen, Fälligkeit |
 | Konzept-Analyse | `tests/konzepte.py` | erkennt per AST, welche Konzepte Code benutzt |
 
 Entscheidungen:
@@ -36,6 +40,8 @@ Entscheidungen:
 - **Worker statt Haupt-Thread.** Eine Endlosschleife friert die Seite nicht ein. Abbruch per `worker.terminate()`, weil GitLab Pages keine COOP/COEP-Header für SharedArrayBuffer-Interrupts setzen kann. Neustart dauert ca. 2 s.
 - **Relative Pfade** (`base: './'`). Funktioniert unter jeder Pages-URL ohne Konfiguration.
 - **Gleicher Runner in Browser und CI.** Die Tests laden `static/runner.py` in Pyodide unter Node.
+- **Spätes Laden.** Startseite ohne Editor und ohne Python (Haupt-Bundle ca. 260 KB). Monaco und Pyodide laden erst mit der ersten Lektion.
+- **DOMPurify** bereinigt das HTML aus Markdown. Monacos eigene, veraltete DOMPurify-Kopie wird per `overrides` in `package.json` auf dieselbe Version gehoben (`npm audit`: 0 Schwachstellen).
 - **Ein Grundtext, Hilfen pro Niveau.** Keine drei Textfassungen pro Lektion. Das Niveau steuert Zusatzschritte, Startcode, Tipps und den Hintergrund.
 
 ## Niveaus
@@ -218,20 +224,31 @@ Regeln für den Text:
   - Lesen nimmt von Einstieg zu Sicher ab, Schreiben nimmt zu
   - mindestens 2 Wiederholungskarten
 
+## End-to-End-Tests
+
+`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser: Startseite ohne Python, Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
+
+```bash
+npm run build
+npx playwright install chromium     # einmalig
+npm run test:e2e
+# oder mit vorhandenem Chrome: PW_CHROMIUM_PATH=/usr/bin/google-chrome npm run test:e2e
+```
+
 ## Deployment
 
 Beide Pipelines machen dasselbe: Lektionen prüfen, bauen, Default-Branch als statische Seite ausliefern.
 
 **GitHub** (`.github/workflows/pages.yml`)
 
-- Pull Requests: prüfen und bauen.
+- Pull Requests: prüfen, bauen, End-to-End-Tests.
 - Push auf `main`: zusätzlich nach GitHub Pages deployen.
 - Einmalig: *Settings → Pages → Source: GitHub Actions*.
 - URL: https://kehlig86.github.io/python_lernpfad/
 
 **GitLab** (`.gitlab-ci.yml`)
 
-- Prüft auf jedem Branch und deployt den Default-Branch nach GitLab Pages.
+- Prüft auf jedem Branch (inkl. End-to-End-Tests im Playwright-Image) und deployt den Default-Branch nach GitLab Pages.
 - URL danach unter *Deploy → Pages*. Sichtbarkeit auf Projektmitglieder einschränken: *Settings → General → Visibility → Pages*.
 
 ## Grenzen

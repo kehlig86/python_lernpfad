@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { vergleicheVorhersage, type Vergleich } from '../lib/lektion';
 import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
 import type { Karte } from '../lib/wiederholung';
@@ -20,6 +20,8 @@ export function Wiederholung({ karten, pyZustand, onBewertet, onFertig }: Props)
   const [vergleich, setVergleich] = useState<Vergleich | null>(null);
   const [laeuft, setLaeuft] = useState(false);
   const [richtigGesamt, setRichtigGesamt] = useState(0);
+
+  useEffect(() => pyRunner.vorbereiten(), []);
 
   if (index >= karten.length) {
     return (
@@ -97,7 +99,7 @@ export function Wiederholung({ karten, pyZustand, onBewertet, onFertig }: Props)
         <div className="werkbank-aktionen">
           {!vergleich ? (
             <button type="button" className="knopf knopf-ausfuehren" onClick={vergleichen} disabled={leer || laeuft || pyZustand !== 'bereit'}>
-              {pyZustand === 'laedt' ? 'Python lädt …' : leer ? 'Erst Vorhersage eintippen' : 'Vergleichen'}
+              {pyZustand === 'laedt' || pyZustand === 'aus' ? 'Python lädt …' : leer ? 'Erst Vorhersage eintippen' : 'Vergleichen'}
             </button>
           ) : (
             <button type="button" className="knopf knopf-weiter" onClick={naechste}>

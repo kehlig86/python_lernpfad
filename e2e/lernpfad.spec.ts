@@ -1,0 +1,200 @@
+// End-to-End: echte Oberfläche, echtes Python im Browser.
+import { expect, test, type Page } from '@playwright/test';
+
+const SPEICHER = 'python-lernpfad:fortschritt:v1';
+const LEKTION = 's1-b02-l03';
+
+/** Fortschritt vorgeben, damit ein Test direkt bei einem Schritt starten kann. */
+async function mitFortschritt(page: Page, lektionen: object, extra: object = {}) {
+  await page.addInitScript(
+    ([schluessel, wert]) => {
+      if (!sessionStorage.getItem('vorbelegt')) {
+        localStorage.setItem(schluessel, wert);
+        sessionStorage.setItem('vorbelegt', '1');
+      }
+    },
+    [SPEICHER, JSON.stringify({ version: 2, geaendertAm: '2026-12-01T00:00:00Z', lektionen, ...extra })] as const,
+  );
+}
+
+const bisQa = {
+  [LEKTION]: {
+    version: 2,
+    aktiv: 'neue-umgebung-qa',
+    schritte: {
+      'zwei-listen-ein-problem': { erledigt: true, versuche: 1 },
+      'schluessel-und-wert': { erledigt: true, versuche: 1 },
+      'was-gibt-der-code-aus': { erledigt: true, versuche: 1, vorhersageRichtig: true },
+      'aendern-und-ergaenzen': { erledigt: true, versuche: 1, vorhersageRichtig: true },
+    },
+  },
+};
+
+async function oeffneLektion(page: Page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^(Weiter|Starten) mit/ }).click();
+  await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
+}
+
+async function ausfuehren(page: Page) {
+  await page.getByRole('button', { name: /^Ausführen/ }).click();
+  await expect(page.locator('.protokoll[aria-busy="true"]')).toHaveCount(0, { timeout: 15_000 });
+  return page.locator('.werkbank .protokoll .chip').first();
+}
+
+/** Zeile anspringen, die drei Zeichen ___ vor den letzten `rechts` Zeichen markieren und überschreiben. */
+async function fuelleLuecke(page: Page, zeile: number, rechts: number, text: string) {
+  await page.locator('.werkbank .monaco-editor').first().click();
+  await page.keyboard.press('Control+Home');
+  for (let i = 1; i < zeile; i++) await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('End');
+  for (let i = 0; i < rechts; i++) await page.keyboard.press('ArrowLeft');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowLeft');
+  await page.keyboard.type(text);
+}
+
+async function ersetzeCode(page: Page, code: string) {
+  await page.locator('.werkbank .monaco-editor').first().click();
+  await page.keyboard.press('Control+A');
+  await page.keyboard.insertText(code);
+}
+
+test('Startseite zeigt Niveaus und Lernpfad und lädt noch kein Python', async ({ page }) => {
+  const anfragen: string[] = [];
+  page.on('request', (r) => anfragen.push(r.url()));
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Python lernen, mit Ziel Robot Framework' })).toBeVisible();
+  await expect(page.locator('.niveau-karte')).toHaveCount(3);
+  await expect(page.locator('button.pfad-zeile')).toHaveCount(1);
+  await page.waitForTimeout(1500);
+  expect(anfragen.filter((u) => u.includes('pyodide'))).toEqual([]);
+});
+
+test('Einstieg: Lückenaufgabe, Merksatz und falsche Antwort', async ({ page }) => {
+  await mitFortschritt(page, bisQa);
+  await oeffneLektion(page);
+  await expect(page.locator('.schritt-kopf .typ-marke')).toHaveText('Lücken füllen');
+
+  await fuelleLuecke(page, 5, 0, '"wartung');
+  await fuelleLuecke(page, 6, 2, '"INT');
+  await expect(await ausfuehren(page)).toHaveText('FAIL');
+
+  await page.getByRole('button', { name: 'Code zurücksetzen' }).click();
+  await fuelleLuecke(page, 5, 0, '"wartung');
+  await fuelleLuecke(page, 6, 2, '"QA');
+  await expect(await ausfuehren(page)).toHaveText('PASS');
+  await expect(page.locator('.merksatz')).toContainText('Neuer Eintrag');
+});
+
+test('Vorhersage erkennt typischen Denkfehler und toleriert Anführungszeichen', async ({ page }) => {
+  await oeffneLektion(page);
+  await page.getByRole('button', { name: 'Weiter zu Schritt 2' }).click();
+  await page.getByRole('button', { name: 'Weiter zu Schritt 3' }).click();
+  await page.locator('.vorhersage textarea').fill('gruen\n6');
+  await page.getByRole('button', { name: /Ausführen und vergleichen/ }).click();
+  await expect(page.locator('.denkfehler')).toContainText('Paare');
+
+  await page.getByRole('button', { name: 'Weiter zu Schritt 4' }).click();
+  await page.locator('.vorhersage textarea').fill("'rot'\n3");
+  await page.getByRole('button', { name: /Ausführen und vergleichen/ }).click();
+  await expect(page.locator('.protokoll-titel')).toHaveText('Vorhersage stimmt');
+});
+
+test('Endlosschleife wird abgebrochen, danach läuft Python wieder', async ({ page }) => {
+  await mitFortschritt(page, bisQa);
+  await oeffneLektion(page);
+  await ersetzeCode(page, 'while True:\n');
+  await page.keyboard.type('pass');
+  await expect(await ausfuehren(page)).toHaveText('TIMEOUT');
+  await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
+  await page.getByRole('button', { name: 'Code zurücksetzen' }).click();
+  await expect(await ausfuehren(page)).toHaveText('LÜCKE');
+});
+
+test('Startseite: Sicher gewählt zeigt die Herausforderung', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.niveau-karte', { hasText: 'Sicher' }).click();
+  await page.getByRole('button', { name: /^Starten mit/ }).click();
+  await expect(page.locator('.schritt-liste li')).toHaveCount(8);
+  await expect(page.locator('.schritt-knopf', { hasText: 'Herausforderung' })).toBeVisible();
+  await expect(page.locator('details.hintergrund')).toHaveAttribute('open', '');
+});
+
+test('Sicher: Herausforderung mit versteckten Testfällen', async ({ page }) => {
+  const erledigt = { erledigt: true, versuche: 1 };
+  await mitFortschritt(page, {
+    [LEKTION]: {
+      version: 2,
+      niveau: 'sicher',
+      aktiv: 'herausforderung-konfiguration-pro-umgebung',
+      schritte: {
+        'schluessel-und-wert': erledigt,
+        'was-gibt-der-code-aus': { ...erledigt, vorhersageRichtig: true },
+        'neue-umgebung-qa': erledigt,
+        'fehler-finden-schluessel-fehlt': erledigt,
+        'sicher-nachschlagen-mit-get': erledigt,
+        'server-steckbrief': erledigt,
+      },
+    },
+  });
+  await oeffneLektion(page);
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Herausforderung: Konfiguration pro Umgebung');
+
+  const kopf = 'standard = {"timeout": 30, "retries": 3, "log": "INFO"}\nint_config = {"retries": 0, "log": "DEBUG"}\n';
+  const ausgabe = "print(f\"timeout={wirksam['timeout']} retries={wirksam['retries']} log={wirksam['log']}\")";
+  await ersetzeCode(page, `${kopf}wirksam = {"timeout": standard["timeout"], "retries": int_config["retries"], "log": int_config["log"]}\n${ausgabe}`);
+  await expect(await ausfuehren(page)).toHaveText('FAIL');
+
+  const get = (k: string) => `"${k}": int_config.get("${k}", standard["${k}"])`;
+  await ersetzeCode(page, `${kopf}wirksam = {${get('timeout')}, ${get('retries')}, ${get('log')}}\n${ausgabe}`);
+  await expect(await ausfuehren(page)).toHaveText('PASS');
+});
+
+test('alter Fortschritt wird übernommen (umbenannte Schritt-ID)', async ({ page }) => {
+  await page.addInitScript(
+    ([schluessel, wert]) => localStorage.setItem(schluessel, wert),
+    [
+      SPEICHER,
+      JSON.stringify({
+        version: 1,
+        geaendertAm: '2026-12-01T00:00:00Z',
+        lektionen: { [LEKTION]: { schritte: { 'selbst-schreiben-server-steckbrief': { erledigt: true, versuche: 1 } } } },
+      }),
+    ] as const,
+  );
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Weiter mit/ }).click();
+  await expect(page.locator('.schritt-knopf', { hasText: 'Server-Steckbrief' })).toContainText('erledigt');
+});
+
+test('Lektion abschließen legt Wiederholungskarten an', async ({ page }) => {
+  const alle = {
+    [LEKTION]: {
+      version: 2,
+      aktiv: 'wofuer-in-robot-framework',
+      schritte: Object.fromEntries(
+        [
+          'zwei-listen-ein-problem',
+          'schluessel-und-wert',
+          'was-gibt-der-code-aus',
+          'aendern-und-ergaenzen',
+          'neue-umgebung-qa',
+          'fehler-finden-schluessel-fehlt',
+          'sicher-nachschlagen-mit-get',
+          'server-steckbrief',
+        ].map((id) => [id, { erledigt: true, versuche: 1, mitLoesung: id === 'server-steckbrief' }]),
+      ),
+    },
+  };
+  await mitFortschritt(page, alle);
+  await oeffneLektion(page);
+  await page.getByRole('button', { name: 'Lektion abschließen' }).click();
+  await expect(page.getByRole('heading', { name: 'Lektion abgeschlossen' })).toBeVisible();
+  await expect(page.locator('.abschluss-hinweis')).toContainText('schon heute fällig');
+
+  await page.locator('.abschluss').getByRole('button', { name: 'Zum Lernpfad' }).click();
+  await page.getByRole('button', { name: 'Jetzt wiederholen' }).click();
+  await page.locator('.vorhersage textarea').fill('gelb');
+  await page.getByRole('button', { name: 'Vergleichen' }).click();
+  await expect(page.locator('.protokoll-titel')).toHaveText('Vorhersage stimmt');
+});

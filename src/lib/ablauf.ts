@@ -1,0 +1,44 @@
+// Ablauf einer Lektion: welcher Schritt aktiv ist, was gesperrt ist, ob sie abgeschlossen ist. Reine Funktionen.
+import type { LektionStand, SchrittStand } from './fortschritt';
+import type { Schritt } from './lektion';
+
+export const ABSCHLUSS = '__abschluss';
+
+export const LEERER_SCHRITT: SchrittStand = { erledigt: false, versuche: 0 };
+
+export function schrittStand(stand: LektionStand | undefined, slug: string): SchrittStand {
+  return stand?.schritte[slug] ?? LEERER_SCHRITT;
+}
+
+/** Holprig: Musterlösung gebraucht oder eine Vorhersage daneben. Dann sind die Wiederholungskarten sofort fällig. */
+export function istHolprig(schritte: Schritt[], stand: LektionStand | undefined): boolean {
+  return schritte.some((s) => {
+    const st = schrittStand(stand, s.slug);
+    return !!st.mitLoesung || (s.typ === 'vorhersage' && st.erledigt && !st.vorhersageRichtig);
+  });
+}
+
+export interface Ablauf {
+  aktivIndex: number;
+  erledigt: number;
+  allesErledigt: boolean;
+  zeigeAbschluss: boolean;
+  /** Gesperrt, solange ein früherer Pflichtschritt offen ist. Zusatzschritte (niveau=…) sperren nichts. */
+  gesperrt: (index: number) => boolean;
+}
+
+export function ablauf(schritte: Schritt[], stand: LektionStand | undefined): Ablauf {
+  const erledigt = schritte.map((s) => schrittStand(stand, s.slug).erledigt);
+  const ersterOffener = erledigt.indexOf(false);
+  const allesErledigt = ersterOffener === -1;
+  const gesperrt = (index: number) => schritte.slice(0, index).some((s, j) => !s.niveaus && !erledigt[j]);
+  let aktivIndex = schritte.findIndex((s) => s.slug === stand?.aktiv);
+  if (aktivIndex === -1 || gesperrt(aktivIndex)) aktivIndex = allesErledigt ? schritte.length - 1 : ersterOffener;
+  return {
+    aktivIndex,
+    erledigt: erledigt.filter(Boolean).length,
+    allesErledigt,
+    zeigeAbschluss: allesErledigt && stand?.aktiv === ABSCHLUSS,
+    gesperrt,
+  };
+}

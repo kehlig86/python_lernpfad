@@ -13,22 +13,23 @@ export interface Ergebnis {
   dauerMs: number;
 }
 
-export type RunnerZustand = 'laedt' | 'bereit' | 'fehler';
+export type RunnerZustand = 'aus' | 'laedt' | 'bereit' | 'fehler';
 
 export const TIMEOUT_MS = 5000;
 
 class PyRunner {
   private worker: Worker | null = null;
   private bereit: Promise<void> = Promise.resolve();
-  private zustand: RunnerZustand = 'laedt';
+  private zustand: RunnerZustand = 'aus';
   private ladefehler = '';
   private hoerer = new Set<() => void>();
   private offen = new Map<number, (e: Omit<Ergebnis, 'dauerMs'>) => void>();
   private naechsteId = 1;
 
-  constructor() {
-    this.starten();
-  }
+  /** Startet Pyodide, falls noch nicht geschehen. Die Startseite lädt kein Python. */
+  vorbereiten = (): void => {
+    if (!this.worker) this.starten();
+  };
 
   get aktuellerZustand(): RunnerZustand {
     return this.zustand;
@@ -88,6 +89,7 @@ class PyRunner {
   }
 
   async ausfuehren(code: string, check?: string): Promise<Ergebnis> {
+    this.vorbereiten();
     await this.bereit;
     const worker = this.worker!;
     const id = this.naechsteId++;
@@ -114,5 +116,5 @@ class PyRunner {
   }
 }
 
-// Startet beim Laden der App, damit Python bereit ist, bis die erste Aufgabe kommt.
+// Startet erst mit der ersten Lektion (vorbereiten), nicht schon auf der Startseite.
 export const pyRunner = new PyRunner();

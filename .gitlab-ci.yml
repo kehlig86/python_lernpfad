@@ -24,6 +24,22 @@ lektionen-pruefen:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH
 
+# Oberfläche im echten Browser testen. Image-Version = Version von @playwright/test in package.json.
+# Annahme: Der Runner darf mcr.microsoft.com erreichen (sonst Image in die eigene Registry spiegeln).
+e2e:
+  stage: test
+  image: mcr.microsoft.com/playwright:v1.66.1-noble
+  script:
+    - npm run build
+    - npm run test:e2e
+  artifacts:
+    when: on_failure
+    paths: [playwright-report]
+    expire_in: 7 days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
 # Nur auf dem Default-Branch: statische Seite nach GitLab Pages.
 pages:
   stage: deploy
