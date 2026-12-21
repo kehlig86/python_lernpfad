@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ABSCHLUSS, ablauf } from '../src/lib/ablauf';
 import {
+  abbruchAnbieten,
   auswerten,
   einstufungFreigeschaltet,
   einstufungsAufgaben,
@@ -183,11 +184,12 @@ describe('Einstufung', () => {
     expect(einstufungFreigeschaltet(lehrplan.bloecke, regulaer, [9])).toBe(false);
   });
 
-  it('bewertet pro Lektion: alles richtig = sicher, mindestens die Hälfte = basis, sonst einstieg', () => {
+  it('bewertet pro Lektion: alles richtig (mind. 2) = sicher, mindestens die Hälfte = basis, sonst einstieg', () => {
     expect(niveauAusAntworten(['richtig', 'richtig'])).toBe('sicher');
     expect(niveauAusAntworten(['richtig', 'falsch'])).toBe('basis');
     expect(niveauAusAntworten(['falsch', 'offen'])).toBe('einstieg');
-    expect(niveauAusAntworten(['richtig'])).toBe('sicher');
+    // Eine einzelne Aufgabe reicht nicht zum Überspringen.
+    expect(niveauAusAntworten(['richtig'])).toBe('basis');
     expect(niveauAusAntworten(['offen'])).toBe('einstieg');
     expect(niveauAusAntworten([])).toBe('einstieg');
   });
@@ -222,8 +224,23 @@ describe('Einstufung', () => {
     expect(f.einstufung).toMatchObject({ print: 'basis', strings: 'sicher' });
   });
 
-  it('schätzt die Dauer auf etwa eine Minute pro Aufgabe', () => {
-    expect(geschaetzteMinuten(aufgaben.slice(0, 4))).toBe(5);
-    expect(geschaetzteMinuten(Array(16).fill(aufgaben[0]))).toBe(15);
+  it('schätzt die Dauer nach Aufgabentyp: Vorhersage 1 Minute, Code 2,5 Minuten', () => {
+    const vorhersage = aufgaben.find((a) => a.schritt.typ === 'vorhersage')!;
+    const code = aufgaben.find((a) => a.schritt.typ !== 'vorhersage')!;
+    expect(geschaetzteMinuten([vorhersage, code])).toBe(5);
+    expect(geschaetzteMinuten([...Array(9).fill(vorhersage), ...Array(9).fill(code)])).toBe(30);
+  });
+
+  it('bietet nach drei Themen ohne Treffer an, aufzuhören, und nur an einem Themenwechsel', () => {
+    const themen = ['a', 'b', 'c', 'd'].map((id) => ({ ...l01, id }));
+    const test = themen.flatMap((lektion) =>
+      [0, 1].map((i) => ({ schluessel: `${lektion.id}#${i}`, lektion, schritt: aufgaben[i].schritt })),
+    );
+    const alle = (antwort: Antwort, bis: number) => Object.fromEntries(test.slice(0, bis).map((a) => [a.schluessel, antwort]));
+    expect(abbruchAnbieten(test, alle('offen', 6), 6)).toBe(true);
+    expect(abbruchAnbieten(test, alle('falsch', 4), 4)).toBe(false); // erst zwei Themen
+    expect(abbruchAnbieten(test, alle('offen', 5), 5)).toBe(false); // mitten im dritten Thema
+    expect(abbruchAnbieten(test, { ...alle('offen', 6), 'b#1': 'richtig' }, 6)).toBe(false);
+    expect(abbruchAnbieten(test, alle('offen', 8), 8)).toBe(false); // keine Aufgabe mehr
   });
 });

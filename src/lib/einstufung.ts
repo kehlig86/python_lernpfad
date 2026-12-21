@@ -19,6 +19,12 @@ export type Antwort = 'richtig' | 'falsch' | 'offen';
 /** Höchstens so viele Prüfungen pro Aufgabe, danach zählt sie als falsch. */
 export const VERSUCHE_PRO_AUFGABE = 2;
 
+/** Überspringbar (Sicher) erst ab so vielen richtigen Aufgaben einer Lektion: eine einzelne ist zu wenig Beleg. */
+const MIN_RICHTIG_FUER_SICHER = 2;
+
+/** Nach so vielen Themen ohne einen Treffer bietet die Einstufung an, aufzuhören. */
+const THEMEN_OHNE_TREFFER = 3;
+
 /** Aufgaben in Lernreihenfolge aus allen vorhandenen Lektionen der abgedeckten Blöcke. */
 export function einstufungsAufgaben(lektionen: Lektion[], bloecke = EINSTUFUNG_BLOECKE): EinstufungsAufgabe[] {
   return lektionen
@@ -38,10 +44,12 @@ export function einstufungFreigeschaltet(plan: PlanBlock[], lektionen: Lektion[]
   return noetig.length > 0 && noetig.every((l) => vorhanden.has(l.id));
 }
 
-/** Alle Aufgaben einer Lektion richtig -> sicher; mindestens die Hälfte -> basis; sonst einstieg. */
+/**
+ * Alle Aufgaben einer Lektion richtig (mindestens zwei) -> sicher; mindestens die Hälfte -> basis; sonst einstieg.
+ */
 export function niveauAusAntworten(antworten: Antwort[]): Niveau {
   const richtig = antworten.filter((a) => a === 'richtig').length;
-  if (antworten.length > 0 && richtig === antworten.length) return 'sicher';
+  if (richtig === antworten.length && richtig >= MIN_RICHTIG_FUER_SICHER) return 'sicher';
   if (richtig > 0 && richtig * 2 >= antworten.length) return 'basis';
   return 'einstieg';
 }
@@ -85,7 +93,20 @@ export function empfohlenerStart(lektionen: Lektion[], einstufung: Fortschritt['
   return lektionen.find((l) => !istUeberspringbar(l, einstufung));
 }
 
-/** Grobe Dauer: etwa eine Minute pro Aufgabe, mindestens 5 Minuten. */
+/**
+ * Abbruch-Angebot vor der Aufgabe mit Index `naechster`: Sie beginnt ein neues Thema, und in allen bisherigen
+ * Themen (mindestens THEMEN_OHNE_TREFFER) war keine Aufgabe richtig. Dann ist Lektion 1 der richtige Start.
+ */
+export function abbruchAnbieten(aufgaben: EinstufungsAufgabe[], antworten: Record<string, Antwort>, naechster: number): boolean {
+  if (naechster <= 0 || naechster >= aufgaben.length) return false;
+  if (aufgaben[naechster].lektion === aufgaben[naechster - 1].lektion) return false;
+  const bisher = aufgaben.slice(0, naechster);
+  const themen = new Set(bisher.map((a) => a.lektion)).size;
+  return themen >= THEMEN_OHNE_TREFFER && bisher.every((a) => antworten[a.schluessel] !== 'richtig');
+}
+
+/** Grobe Dauer: Vorhersage etwa 1 Minute, Code-Aufgabe etwa 2,5 Minuten; auf 5 Minuten gerundet, mindestens 5. */
 export function geschaetzteMinuten(aufgaben: EinstufungsAufgabe[]): number {
-  return Math.max(5, Math.round(aufgaben.length / 5) * 5);
+  const summe = aufgaben.reduce((m, a) => m + (a.schritt.typ === 'vorhersage' ? 1 : 2.5), 0);
+  return Math.max(5, Math.round(summe / 5) * 5);
 }

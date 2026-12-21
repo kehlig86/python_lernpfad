@@ -2,6 +2,7 @@
 // Das Ergebnis wird erst gespeichert, wenn die Person es übernimmt.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
+  abbruchAnbieten,
   auswerten,
   empfohlenerStart,
   geschaetzteMinuten,
@@ -33,7 +34,8 @@ const ERGEBNIS_TEXT: Record<Niveau, string> = {
 };
 
 export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, onUebernehmen, onAbbrechen }: Props) {
-  const [phase, setPhase] = useState<'start' | 'test' | 'ergebnis'>('start');
+  const [phase, setPhase] = useState<'start' | 'test' | 'angebot' | 'ergebnis'>('start');
+  const [angebotGezeigt, setAngebotGezeigt] = useState(false);
   const [index, setIndex] = useState(0);
   const [antworten, setAntworten] = useState<Record<string, Antwort>>({});
   const kopf = useRef<HTMLHeadingElement>(null);
@@ -56,6 +58,7 @@ export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, onU
           <li>Es gibt keine Tipps und keine Musterlösung. Das Ergebnis siehst nur du.</li>
           <li>Pro Aufgabe hast du {VERSUCHE_PRO_AUFGABE} Versuche.</li>
           <li>Weißt du etwas nicht, klick auf „Weiß ich nicht“. Das hilft genauso wie eine richtige Antwort.</li>
+          <li>Ist vieles noch neu für dich, bist du deutlich schneller fertig.</li>
         </ul>
         <p className="abschluss-hinweis">Neu bei Python? Dann brauchst du die Einstufung nicht. Starte einfach mit Lektion 1.</p>
         <div className="abschluss-knoepfe">
@@ -64,6 +67,29 @@ export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, onU
           </button>
           <button type="button" className="knopf knopf-hell" onClick={onAbbrechen}>
             Zurück zum Lernpfad
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === 'angebot') {
+    const rest = aufgaben.length - index;
+    return (
+      <div className="abschluss einstufung-start">
+        <h1 ref={kopf} tabIndex={-1}>
+          Bisher war alles neu für dich
+        </h1>
+        <p className="abschluss-lead">
+          Das ist völlig in Ordnung. Starte am besten mit Lektion 1, dort fängt alles ganz vorne an. Die übrigen {rest} Aufgaben
+          kannst du dir sparen.
+        </p>
+        <div className="abschluss-knoepfe">
+          <button type="button" className="knopf knopf-weiter" onClick={() => setPhase('ergebnis')}>
+            Zum Ergebnis
+          </button>
+          <button type="button" className="knopf knopf-hell" onClick={() => setPhase('test')}>
+            Trotzdem weitermachen
           </button>
         </div>
       </div>
@@ -98,7 +124,7 @@ export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, onU
                 </span>
               </span>
               <span className={`einstufung-wert einstufung-${e.niveau}`}>
-                {ERGEBNIS_TEXT[e.niveau]}
+                {e.niveau === 'basis' && e.richtig === e.anzahl ? 'Bekannt' : ERGEBNIS_TEXT[e.niveau]}
                 {e.niveau !== 'sicher' && <span className="einstufung-niveau">Niveau {NIVEAU_INFO[e.niveau].name}</span>}
               </span>
             </li>
@@ -122,7 +148,15 @@ export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, onU
 
   const aufgabe = aufgaben[index];
   const beantworten = (antwort: Antwort) => setAntworten((a) => ({ ...a, [aufgabe.schluessel]: antwort }));
-  const weiter = () => (index + 1 < aufgaben.length ? setIndex(index + 1) : setPhase('ergebnis'));
+  const weiter = () => {
+    const naechster = index + 1;
+    if (naechster >= aufgaben.length) return setPhase('ergebnis');
+    setIndex(naechster);
+    if (!angebotGezeigt && abbruchAnbieten(aufgaben, antworten, naechster)) {
+      setAngebotGezeigt(true);
+      setPhase('angebot');
+    }
+  };
   const beantwortet = antworten[aufgabe.schluessel] !== undefined;
 
   // Steht links unter dem Aufgabentext, damit "Weiß ich nicht" immer im Blick ist.
@@ -234,7 +268,7 @@ function VorhersageAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps
             <AusfuehrenKnopf pyZustand={pyZustand} laeuft={laeuft} text="Prüfen" gesperrt={leer} onClick={() => void pruefen()} />
           </div>
         )}
-        <VergleichAnzeige vergleich={vergleich} ergebnis={ergebnis} vorhersage={vorhersage} />
+        <VergleichAnzeige vergleich={vergleich} ergebnis={ergebnis} vorhersage={vorhersage} sanft />
       </section>
     </div>
   );
@@ -304,7 +338,7 @@ function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
             <AusfuehrenKnopf pyZustand={pyZustand} laeuft={laeuft} text="Prüfen" onClick={() => void pruefen()} />
           </div>
         )}
-        <Protokoll ergebnis={ergebnis} laeuft={laeuft} bereitsBestanden={false} />
+        <Protokoll ergebnis={ergebnis} laeuft={laeuft} bereitsBestanden={false} sanft />
       </section>
     </div>
   );

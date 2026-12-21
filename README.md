@@ -72,8 +72,10 @@ Jede Lektion bringt Wiederholungskarten mit: kurzer Code, Lernende sagen die Aus
 
 Der Einstufungstest setzt sich aus den Einstufungsaufgaben der Lektionen zusammen (Abschnitte mit `zweck=einstufung`), erste Version: Block 1 und 2 in Lernreihenfolge.
 
-- Ablauf: keine Tipps, keine Musterlösung. Bei Vorhersagen zählt die erste, Codeaufgaben haben 2 Versuche. „Weiß ich nicht“ und „Einstufung beenden“ gehen jederzeit.
-- Bewertung pro Lektion: alle Aufgaben richtig = Sicher, mindestens die Hälfte = Basis, sonst Einstieg. Das Ergebnis gilt für jedes Konzept, das die Lektion einführt (`fortschritt.einstufung`), und wird erst mit „Ergebnis übernehmen“ gespeichert.
+- Ablauf: keine Tipps, keine Musterlösung. Bei Vorhersagen zählt die erste, Codeaufgaben haben 2 Versuche. „Weiß ich nicht“ und „Einstufung beenden“ gehen jederzeit. Fehlschläge erscheinen neutral („NOTIERT“, „NOCH NICHT“), nicht als rotes FAIL.
+- Abbruch-Angebot: Waren die ersten drei Themen ohne einen Treffer, bietet die Einstufung beim nächsten Themenwechsel an, aufzuhören und mit Lektion 1 zu starten.
+- Dauer-Schätzung: Vorhersage etwa 1 Minute, Codeaufgabe etwa 2,5 Minuten.
+- Bewertung pro Lektion: alle Aufgaben richtig und mindestens zwei = Sicher (überspringbar), mindestens die Hälfte = Basis, sonst Einstieg. Das Ergebnis gilt für jedes Konzept, das die Lektion einführt (`fortschritt.einstufung`), und wird erst mit „Ergebnis übernehmen“ gespeichert.
 - Niveau einer Lektion: eigene Wahl pro Lektion > Einstufung > allgemeines Niveau > Einstieg.
 - Sitzen alle Konzepte einer Lektion, zeigt der Lernpfad sie als „überspringbar“. Abgehakt wird nichts.
 - Freischaltung: Die Einstufung erscheint auf der Startseite, sobald alle regulären Lektionen aus Block 1 und 2 vorhanden sind (Mini-Projekte zählen nicht). Vorher lässt sie sich über `?vorschau=einstufung` ausprobieren.
