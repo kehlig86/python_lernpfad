@@ -13,7 +13,8 @@ export type Aktion =
   | { typ: 'schritt'; lektion: Lektion; slug: string; aenderung: StandAenderung }
   | { typ: 'gehe-zu'; lektion: Lektion; schritte: Schritt[]; ziel: number | typeof ABSCHLUSS }
   | { typ: 'lektions-niveau'; lektion: Lektion; niveau: Niveau | undefined }
-  | { typ: 'karte-bewertet'; schluessel: string; richtig: boolean };
+  | { typ: 'karte-bewertet'; schluessel: string; richtig: boolean }
+  | { typ: 'einstufung'; konzepte: Record<string, Niveau> };
 
 function lektionStand(f: Fortschritt, lektion: Lektion): LektionStand {
   return f.lektionen[lektion.id] ?? { schritte: {}, version: lektion.version };
@@ -62,6 +63,10 @@ function aendern(f: Fortschritt, a: Exclude<Aktion, { typ: 'ersetzen' }>): Forts
       }
       return mitLektion(f, a.lektion, { ...stand, niveau: a.niveau, schritte });
     }
+
+    // Neue Einstufung überschreibt die getesteten Konzepte, andere bleiben. Pro Lektion gewählte Niveaus bleiben vorrangig.
+    case 'einstufung':
+      return { ...f, einstufung: { ...f.einstufung, ...a.konzepte }, eingestuftAm: new Date().toISOString() };
 
     case 'karte-bewertet': {
       const alt = f.karten?.[a.schluessel];

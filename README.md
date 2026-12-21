@@ -68,6 +68,16 @@ Beim Wechsel des Niveaus folgt unveränderter Startcode dem neuen Niveau, eigene
 
 Jede Lektion bringt Wiederholungskarten mit: kurzer Code, Lernende sagen die Ausgabe voraus. Nach dem Abschluss einer Lektion werden ihre Karten angelegt, ab morgen fällig. Lief die Lektion holprig (Musterlösung oder falsche Vorhersage), sind sie sofort fällig. Richtig beantwortete Karten kommen nach 1, 3, 7, 14, 30 Tagen wieder (Leitner), falsche am nächsten Tag. Fällige Karten zeigt die Startseite und der Beginn jeder neuen Lektion.
 
+## Einstufung (Stufe 0)
+
+Der Einstufungstest setzt sich aus den Einstufungsaufgaben der Lektionen zusammen (Abschnitte mit `zweck=einstufung`), erste Version: Block 1 und 2 in Lernreihenfolge.
+
+- Ablauf: keine Tipps, keine Musterlösung. Bei Vorhersagen zählt die erste, Codeaufgaben haben 2 Versuche. „Weiß ich nicht“ und „Einstufung beenden“ gehen jederzeit.
+- Bewertung pro Lektion: alle Aufgaben richtig = Sicher, mindestens die Hälfte = Basis, sonst Einstieg. Das Ergebnis gilt für jedes Konzept, das die Lektion einführt (`fortschritt.einstufung`), und wird erst mit „Ergebnis übernehmen“ gespeichert.
+- Niveau einer Lektion: eigene Wahl pro Lektion > Einstufung > allgemeines Niveau > Einstieg.
+- Sitzen alle Konzepte einer Lektion, zeigt der Lernpfad sie als „überspringbar“. Abgehakt wird nichts.
+- Freischaltung: Die Einstufung erscheint auf der Startseite, sobald alle regulären Lektionen aus Block 1 und 2 vorhanden sind (Mini-Projekte zählen nicht). Vorher lässt sie sich über `?vorschau=einstufung` ausprobieren.
+
 ## Lektion schreiben
 
 1. Lektion in `lessons/lehrplan.json` eintragen (falls noch nicht da).
@@ -234,7 +244,7 @@ Regeln für den Text:
 
 ## End-to-End-Tests
 
-`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser: Startseite ohne Python, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
+`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser: Startseite ohne Python, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Einstufung (ohne Freischaltung unsichtbar; Vorschau bis zum übernommenen Ergebnis), Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
 
 ```bash
 npm run build

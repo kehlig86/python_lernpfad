@@ -1,17 +1,26 @@
 import { lazy, Suspense, useEffect, useReducer, useState, useSyncExternalStore } from 'react';
 import { Kopf } from './components/Kopf';
 import { Startseite } from './components/Startseite';
+import { einstufungFreigeschaltet, einstufungsAufgaben } from './lib/einstufung';
 import { importiereFortschritt, ladeFortschritt, migriere, speichereFortschritt } from './lib/fortschritt';
 import { fortschrittReducer } from './lib/fortschrittReducer';
+import { lehrplan } from './lib/lehrplan';
 import { lektionen } from './lib/lektionen';
 import { pyRunner } from './lib/pyRunner';
 import { angelegteKarten, faelligeKarten, type Karte } from './lib/wiederholung';
 
-// Editor (Monaco) und Python werden erst geladen, wenn eine Lektion oder die Wiederholung geöffnet wird.
+// Editor (Monaco) und Python werden erst geladen, wenn eine Lektion, die Wiederholung oder die Einstufung geöffnet wird.
 const LektionsAnsicht = lazy(() => import('./components/LektionsAnsicht'));
 const Wiederholung = lazy(() => import('./components/Wiederholung').then((m) => ({ default: m.Wiederholung })));
+const EinstufungsAnsicht = lazy(() => import('./components/EinstufungsAnsicht'));
 
-type Ansicht = { art: 'start' } | { art: 'lektion'; id: string } | { art: 'wiederholung'; karten: Karte[] };
+type Ansicht = { art: 'start' } | { art: 'lektion'; id: string } | { art: 'wiederholung'; karten: Karte[] } | { art: 'einstufung' };
+
+const einstufung = einstufungsAufgaben(lektionen);
+// Sichtbar, sobald Block 1 und 2 komplett sind. Vorher nur zum Ausprobieren über ?vorschau=einstufung.
+const einstufungSichtbar =
+  einstufungFreigeschaltet(lehrplan.bloecke, lektionen) ||
+  new URLSearchParams(window.location.search).get('vorschau') === 'einstufung';
 
 export function App() {
   const [fortschritt, dispatch] = useReducer(fortschrittReducer, undefined, () => migriere(ladeFortschritt(), lektionen));
@@ -71,6 +80,24 @@ export function App() {
         />
       </Suspense>
     );
+  } else if (ansicht.art === 'einstufung') {
+    inhalt = (
+      <main className="haupt haupt-breit">
+        <Suspense fallback={laden}>
+          <EinstufungsAnsicht
+            aufgaben={einstufung}
+            lektionen={lektionen}
+            pyZustand={pyZustand}
+            onUebernehmen={(konzepte) => {
+              dispatch({ typ: 'einstufung', konzepte });
+              setHinweis({ text: 'Einstufung übernommen.', art: 'ok' });
+              zumStart();
+            }}
+            onAbbrechen={zumStart}
+          />
+        </Suspense>
+      </main>
+    );
   } else if (ansicht.art === 'wiederholung') {
     inhalt = (
       <main className="haupt haupt-breit">
@@ -93,6 +120,8 @@ export function App() {
           onNiveau={(niveau) => dispatch({ typ: 'allgemeines-niveau', niveau })}
           onOeffne={oeffneLektion}
           onWiederholen={starteWiederholung}
+          einstufung={einstufungSichtbar && einstufung.length > 0 ? einstufung : null}
+          onEinstufung={() => setAnsicht({ art: 'einstufung' })}
         />
       </main>
     );

@@ -1,4 +1,5 @@
 import type { Fortschritt } from '../lib/fortschritt';
+import { geschaetzteMinuten, istUeberspringbar, type EinstufungsAufgabe } from '../lib/einstufung';
 import { NIVEAUS, sichtbareSchritte, type Lektion, type Niveau } from '../lib/lektion';
 import { lehrplan } from '../lib/lehrplan';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
@@ -11,6 +12,9 @@ interface Props {
   onNiveau: (niveau: Niveau) => void;
   onOeffne: (id: string) => void;
   onWiederholen: (alle: boolean) => void;
+  /** Aufgaben des Einstufungstests; null, solange er noch nicht freigeschaltet ist. */
+  einstufung: EinstufungsAufgabe[] | null;
+  onEinstufung: () => void;
 }
 
 function datumText(tag: string): string {
@@ -18,7 +22,7 @@ function datumText(tag: string): string {
   return new Date(j, m - 1, d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
-export function Startseite({ fortschritt, lektionen, onNiveau, onOeffne, onWiederholen }: Props) {
+export function Startseite({ fortschritt, lektionen, onNiveau, onOeffne, onWiederholen, einstufung, onEinstufung }: Props) {
   const niveau = fortschritt.niveau ?? 'einstieg';
   const zuletzt = lektionen.find((l) => l.id === fortschritt.zuletzt);
   const ersteOffene = lektionen.find((l) => !fortschritt.lektionen[l.id]?.abgeschlossenAm) ?? lektionen[0];
@@ -33,6 +37,7 @@ export function Startseite({ fortschritt, lektionen, onNiveau, onOeffne, onWiede
     const erledigt = schritte.filter((s) => stand?.schritte[s.slug]?.erledigt).length;
     if (stand?.abgeschlossenAm) return { text: 'abgeschlossen', art: 'fertig', anteil: 1 };
     if (erledigt) return { text: `${erledigt} von ${schritte.length} Schritten`, art: 'laeuft', anteil: erledigt / schritte.length };
+    if (istUeberspringbar(l, fortschritt.einstufung)) return { text: 'überspringbar', art: 'ueberspringbar', anteil: 0 };
     return { text: `ca. ${l.dauerMin} Min`, art: 'offen', anteil: 0 };
   };
 
@@ -55,10 +60,34 @@ export function Startseite({ fortschritt, lektionen, onNiveau, onOeffne, onWiede
 
       <section className="start-abschnitt" aria-labelledby="niveau-titel">
         <h2 id="niveau-titel">Wie steigst du ein?</h2>
-        <p className="start-hinweis">
-          Gilt für alle Lektionen. Pro Lektion kannst du es in der Seitenleiste ändern. Später stellt der Einstufungstest
-          das automatisch ein.
-        </p>
+        {einstufung ? (
+          <>
+            <div className="einstufung-box">
+              <div>
+                <h3>Einstufung: Was kannst du schon?</h3>
+                <p>
+                  {einstufung.length} kurze Aufgaben, etwa {geschaetzteMinuten(einstufung)} Minuten. Danach siehst du, welche
+                  Lektionen du überspringen kannst, und jede Lektion startet auf dem passenden Niveau.
+                </p>
+                {fortschritt.eingestuftAm && (
+                  <p className="start-hinweis">Zuletzt eingestuft am {new Date(fortschritt.eingestuftAm).toLocaleDateString('de-DE')}.</p>
+                )}
+              </div>
+              <button type="button" className="knopf knopf-hell" onClick={onEinstufung}>
+                {fortschritt.eingestuftAm ? 'Einstufung wiederholen' : 'Einstufung starten'}
+              </button>
+            </div>
+            <p className="start-hinweis">
+              Oder wähle selbst. Das gilt für alle Lektionen, die die Einstufung nicht festlegt. Pro Lektion kannst du es in der
+              Seitenleiste ändern.
+            </p>
+          </>
+        ) : (
+          <p className="start-hinweis">
+            Gilt für alle Lektionen. Pro Lektion kannst du es in der Seitenleiste ändern. Später stellt der Einstufungstest
+            das automatisch ein.
+          </p>
+        )}
         <div className="niveau-karten" role="radiogroup" aria-labelledby="niveau-titel">
           {NIVEAUS.map((n) => {
             const info = NIVEAU_INFO[n];

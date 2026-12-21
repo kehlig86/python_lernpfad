@@ -46,9 +46,10 @@ export function lektionsNiveau(lektion: Lektion, fortschritt: Fortschritt): Nive
   return fortschritt.lektionen[lektion.id]?.niveau ?? ausEinstufung(lektion, fortschritt) ?? fortschritt.niveau ?? 'einstieg';
 }
 
-/** Niveau, das ohne Überschreiben für diese Lektion gälte. */
-export function standardNiveau(lektion: Lektion, fortschritt: Fortschritt): Niveau {
-  return ausEinstufung(lektion, fortschritt) ?? fortschritt.niveau ?? 'einstieg';
+/** Niveau, das ohne Überschreiben für diese Lektion gälte, und woher es kommt. */
+export function standardNiveau(lektion: Lektion, fortschritt: Fortschritt): { niveau: Niveau; quelle: 'einstufung' | 'allgemein' } {
+  const eingestuft = ausEinstufung(lektion, fortschritt);
+  return eingestuft ? { niveau: eingestuft, quelle: 'einstufung' } : { niveau: fortschritt.niveau ?? 'einstieg', quelle: 'allgemein' };
 }
 
 /**

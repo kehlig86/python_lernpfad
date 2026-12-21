@@ -102,7 +102,9 @@ export default function LektionsAnsicht({ lektion, fortschritt, pyZustand, dispa
             value={stand?.niveau ?? ''}
             onChange={(e) => dispatch({ typ: 'lektions-niveau', lektion, niveau: (e.target.value || undefined) as Niveau | undefined })}
           >
-            <option value="">Allgemein: {NIVEAU_INFO[standard].name}</option>
+            <option value="">
+              {standard.quelle === 'einstufung' ? 'Laut Einstufung' : 'Allgemein'}: {NIVEAU_INFO[standard.niveau].name}
+            </option>
             {NIVEAUS.map((n) => (
               <option key={n} value={n}>
                 {NIVEAU_INFO[n].name}
