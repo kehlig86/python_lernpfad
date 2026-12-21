@@ -52,7 +52,7 @@ print(float("2.5") * 2) # 5.0
 ```markdown hintergrund
 In Python ist **alles ein Objekt**: jede Zahl, jeder Text, sogar `True`. Ein Objekt weiß, zu welcher Klasse es gehört. Darum zeigt `type()` etwas wie `<class 'int'>`.
 
-Die Klasse legt fest, was ein Objekt kann. Zahlen können rechnen, Texte können zum Beispiel sich selbst in Großbuchstaben umwandeln. Diese Fähigkeiten heißen Methoden, sie kommen in der nächsten Lektion.
+Die Klasse legt fest, was ein Objekt kann. Zahlen können rechnen, ein Text kann zum Beispiel eine Fassung von sich in Großbuchstaben liefern. Diese Fähigkeiten heißen Methoden, sie kommen in der nächsten Lektion.
 ```
 
 ## Was gibt der Code aus? {id=was-gibt-der-code-aus typ=vorhersage}
@@ -210,6 +210,12 @@ timeout = "30"
 print("Doppelte Wartezeit:", str(timeout) * 2)
 ```
 
+```python richtig
+timeout = "30"
+timeout = int(timeout)
+print("Doppelte Wartezeit:", timeout * 2)
+```
+
 ```markdown merksatz
 Werte von außen, aus Dateien, Eingaben oder Robot-Variablen, sind oft Text. Vor dem Rechnen mit `int()` oder `float()` umwandeln.
 ```
@@ -288,6 +294,15 @@ print("Nächster Port:", port_zahl + 1)
 print("Timeout doppelt:", timeout_zahl * 2)
 ```
 
+```python richtig
+port = "8443"
+timeout = "2.5"
+port = int(port)
+timeout = float(timeout)
+print("Nächster Port:", port + 1)
+print("Timeout doppelt:", timeout * 2)
+```
+
 ```markdown merksatz
 `int()` für ganze Zahlen, `float()` für Kommazahlen. Erst umwandeln, dann rechnen.
 ```
@@ -344,6 +359,13 @@ antwort = "1234.567"
 print("Antwortzeit: 1 s 234 ms")
 ```
 
+```python richtig
+antwort = "1234.567"
+antwort = int(float(antwort))
+sekunden = antwort // 1000
+print("Antwortzeit:", sekunden, "s", antwort % 1000, "ms")
+```
+
 ```markdown merksatz
 Text mit Nachkommastellen erst mit `float()` umwandeln, dann mit `int()` abschneiden. `int()` rundet nicht.
 ```
@@ -359,13 +381,16 @@ ${PORT_ZAHL}     ${8443}
 
 *** Test Cases ***
 Port prüfen
-    Should Be Equal As Integers    ${PORT}    8443
+    Should Be Equal As Integers    ${PORT}    ${PORT_ZAHL}
     ${port}=    Convert To Integer    ${PORT}
+    Should Be Equal    ${port}    ${PORT_ZAHL}
     ${naechster}=    Evaluate    ${port} + 1
     Log To Console    Nächster Port: ${naechster}
 ```
 
-`Should Be Equal` würde `"8443"` und `8443` als verschieden melden, genau wie in Python. `Should Be Equal As Integers` wandelt vorher um. `Convert To Integer` ist das `int()` von Robot Framework. Läuft ein Test mit „8443 != 8443“ rot, ist fast immer der Typ schuld.
+`Should Be Equal    ${PORT}    ${PORT_ZAHL}` liefe rot: Text gegen Zahl, genau wie in Python. Die Meldung lautet `8443 (string) != 8443 (integer)`. `Should Be Equal As Integers` wandelt vorher beide um. `Convert To Integer` ist das `int()` von Robot Framework, danach ist auch `Should Be Equal` grün.
+
+Achtung: `Should Be Equal    ${PORT}    8443` ist grün, denn eine Zahl direkt im Test ist auch Text. Steht in einer Meldung derselbe Wert mit zwei verschiedenen Typen in Klammern, ist der Typ schuld.
 
 ## Wiederholung {typ=karten}
 

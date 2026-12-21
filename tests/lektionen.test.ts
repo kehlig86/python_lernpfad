@@ -38,7 +38,7 @@ interface Ergebnis {
 }
 interface Lehrplan {
   konzepte: Record<string, string>;
-  bloecke: { stufe: number; block: number; titel: string; lektionen: { id: string; titel: string; fuehrt_ein: string[] }[] }[];
+  bloecke: { stufe: number; block: number; titel: string; lektionen: { id: string; titel: string; art?: 'projekt'; fuehrt_ein: string[] }[] }[];
 }
 
 const WURZEL = join(__dirname, '..');
@@ -70,9 +70,33 @@ function gezeigterCode(lektion: Lektion): { wo: string; code: string }[] {
       ...(s.code ? [{ wo: 'code', code: s.code }] : []),
       ...(istAufgabe(s.typ) ? alleStarts(s).map((code) => ({ wo: 'start', code })) : []),
       ...(s.loesung ? [{ wo: 'loesung', code: s.loesung }] : []),
+      // Nicht gezeigt, aber so schreiben Lernende mit dem Wissen bis hierher: gleiche Konzept-Grenzen.
+      ...s.richtig.map((code) => ({ wo: 'richtig', code })),
     ];
     return teile.map((t) => ({ wo: `${s.titel} (${t.wo})`, code: t.code }));
   }).concat(lektion.karten.map((code, i) => ({ wo: `Wiederholungskarte ${i + 1}`, code })));
+}
+
+/** Zeilen der Referenz, die in der Kopie fehlen oder geändert sind (über die längste gemeinsame Teilfolge). */
+function fehlendeZeilen(referenz: string[], kopie: string[]): { fehlend: number[]; gemeinsam: number } {
+  const n = referenz.length;
+  const m = kopie.length;
+  const t = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) t[i][j] = referenz[i] === kopie[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+  }
+  const fehlend: number[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (referenz[i] === kopie[j]) {
+      i++;
+      j++;
+    } else if (t[i + 1][j] >= t[i][j + 1]) fehlend.push(i++);
+    else j++;
+  }
+  while (i < n) fehlend.push(i++);
+  return { fehlend, gemeinsam: t[0][0] };
 }
 
 function zaehle(lektion: Lektion, niveau: Niveau) {
@@ -113,9 +137,11 @@ describe('Lehrplan', () => {
 
   it('jeder Block endet mit genau einem Mini-Projekt, das keine neuen Konzepte einführt', () => {
     for (const block of lehrplan.bloecke) {
-      const projekte = block.lektionen.filter((l) => l.titel.startsWith('Mini-Projekt:'));
+      const projekte = block.lektionen.filter((l) => l.art === 'projekt');
       expect(projekte.map((l) => l.id), `Block ${block.block}`).toEqual([block.lektionen.at(-1)!.id]);
       expect(projekte[0].fuehrt_ein, `${projekte[0].id}`).toEqual([]);
+      // Der Titel kündigt es an; entscheidend ist "art".
+      for (const l of block.lektionen) expect(l.titel.startsWith('Mini-Projekt:'), l.id).toBe(l.art === 'projekt');
       const ohneKonzepte = block.lektionen.filter((l) => !l.fuehrt_ein.length && l !== projekte[0]);
       expect(ohneKonzepte.map((l) => l.id), 'Lektion ohne neue Konzepte').toEqual([]);
     }
@@ -134,6 +160,7 @@ for (const lektion of lektionen) {
     it('steht im Lehrplan mit denselben neuen Konzepten', () => {
       expect(plan, `${lektion.id} fehlt in lessons/lehrplan.json`).toBeDefined();
       expect([...lektion.fuehrtEin].sort()).toEqual([...plan!.fuehrt_ein].sort());
+      expect(lektion.projekt, 'art: projekt wie im Lehrplan').toBe(plan!.art === 'projekt');
     });
 
     it('braucht nur Konzepte aus früheren Lektionen', () => {
@@ -227,6 +254,33 @@ for (const lektion of lektionen) {
         expect(lektion.einstufung).toEqual([]);
       });
 
+      it('Mini-Projekt: Kopien des Skripts weichen nur gezielt vom Skript der Vorhersage ab', () => {
+        if (!lektion.projekt) return;
+        // Das Skript steht in vielen Blöcken (Startcode, Lösung, falsch …). Ändert jemand eine Zeile nur in einem Teil
+        // der Kopien, weicht diese Zeile in vielen Kopien ab. Gewollte Abweichungen (Fehler, Aufgabe) betreffen wenige.
+        const referenz = lektion.schritte
+          .filter((s) => s.typ === 'vorhersage')
+          .map((s) => s.code!)
+          .reduce((a, b) => (b.split('\n').length > a.split('\n').length ? b : a))
+          .split('\n');
+        const kopien = [...lektion.schritte]
+          .flatMap((s) => [
+            ...[...s.text.matchAll(/```python\n([\s\S]*?)\n```/g)].map((m) => m[1]),
+            ...(s.code ? [s.code] : []),
+            ...(istAufgabe(s.typ) ? alleStarts(s) : []),
+            ...(s.loesung ? [s.loesung] : []),
+            ...s.falsch,
+            ...s.richtig,
+          ])
+          .map((c) => ({ code: c, ...fehlendeZeilen(referenz, c.split('\n')) }))
+          .filter((k) => k.gemeinsam >= referenz.length * (2 / 3));
+        expect(kopien.length, 'Kopien des Skripts').toBeGreaterThanOrEqual(5);
+        const abweichend = new Map<number, number>();
+        for (const k of kopien) for (const i of k.fehlend) abweichend.set(i, (abweichend.get(i) ?? 0) + 1);
+        const zuOft = [...abweichend].filter(([, n]) => n > kopien.length / 3).map(([i, n]) => `${n}/${kopien.length}: ${referenz[i]}`);
+        expect(zuOft, 'Zeilen, die in vielen Kopien anders sind: alle Kopien angleichen').toEqual([]);
+      });
+
       it('hat 1 bis 2 Einstufungsaufgaben, die neue Konzepte der Lektion prüfen', () => {
         if (lektion.projekt) return;
         expect(lektion.einstufung.length).toBeGreaterThanOrEqual(1);
@@ -289,6 +343,17 @@ for (const lektion of lektionen) {
             expect(e.status, `fälschlich bestanden:\n${falsch}`).not.toBe('bestanden');
           });
         }
+        if (schritt.typ === 'schreiben') {
+          it(`${titel}: hat mindestens eine andere richtige Lösung (richtig)`, () => {
+            expect(schritt.richtig.length, 'richtig-Block fehlt: eine Lösung, wie Lernende sie anders schreiben').toBeGreaterThanOrEqual(1);
+          });
+        }
+        for (const [i, richtig] of schritt.richtig.entries()) {
+          it(`${titel}: andere richtige Lösung ${i + 1} besteht`, () => {
+            const e = lauf(richtig, schritt.check);
+            expect(e.status, `fälschlich abgelehnt: ${e.meldung}\n${richtig}`).toBe('bestanden');
+          });
+        }
       }
     }
   });
@@ -343,6 +408,29 @@ describe('runner.py', () => {
     expect(ok.status).toBe('bestanden');
     const fest = lauf('preise = {"a": 1}\nsumme = 2\nprint(summe)', 'pruefe(nochmal(preise={"a": 5}).summe == 10, "fest verdrahtet")');
     expect(fest).toMatchObject({ status: 'nicht_bestanden', meldung: 'fest verdrahtet' });
+  });
+
+  it('nochmal() ersetzt nur die erste Zuweisung, spätere rechnen mit dem neuen Wert weiter', () => {
+    const code = 'name = "login"\nname = name.upper()\nprint(name)';
+    const e = lauf(code, 'pruefe(nochmal(name="abmelden").ausgabe == "ABMELDEN\\n", "neu zugewiesen")');
+    expect(e.status).toBe('bestanden');
+    // Wer den Wert später fest überschreibt, fällt weiter durch.
+    const fest = lauf('name = "login"\nname = "LOGIN"\nprint(name)', 'pruefe(nochmal(name="abmelden").ausgabe == "ABMELDEN\\n", "fest")');
+    expect(fest).toMatchObject({ status: 'nicht_bestanden', meldung: 'fest' });
+  });
+
+  it('erklärt die häufigsten Typ- und Wertfehler auf Deutsch, die Originalmeldung bleibt im Traceback', () => {
+    const plus = lauf('port = 8443\nprint("Port: " + port)\n');
+    expect(plus.meldung).toContain('Text und Zahl lassen sich nicht mit + verbinden');
+    expect(plus.traceback).toContain('can only concatenate str');
+    expect(lauf('x = 2.5 * "3"').meldung).toContain('Text lässt sich nur mit einer ganzen Zahl malnehmen');
+    const wert = lauf('ms = int("1234.567")');
+    expect(wert.meldung).toBe("Wertfehler: int() kann '1234.567' nicht in eine ganze Zahl umwandeln. Steht ein Punkt drin, erst float(), dann int().");
+    expect(wert.traceback).toContain('ValueError');
+    expect(lauf('float("abc")').meldung).toContain("float() kann 'abc' nicht in eine Kommazahl umwandeln");
+    expect(lauf('x = "a" - 1').meldung).toContain('Die Rechnung mit - geht nicht: links Text (str), rechts ganze Zahl (int)');
+    // Unbekannte Muster: Originalmeldung statt falscher Übersetzung.
+    expect(lauf('x = [] + 1').meldung).toBe('Typfehler: can only concatenate list (not "int") to list');
   });
 
   it('nochmal() meldet, wenn die Datenzeile fehlt', () => {

@@ -4,6 +4,8 @@ import type { Lektion } from './lektion';
 interface PlanLektion {
   id: string;
   titel: string;
+  /** "projekt" = Mini-Projekt am Blockende; fehlt bei regulären Lektionen. */
+  art?: 'projekt';
   fuehrt_ein: string[];
 }
 

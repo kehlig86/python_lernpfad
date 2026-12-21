@@ -249,9 +249,9 @@ zeilen = [z.strip() for z in ausgabe.splitlines()]
 pruefe("Gesamt: 630 Sekunden" in zeilen, "Die Zeile Gesamt: 630 Sekunden fehlt noch oder ist anders geschrieben.")
 pruefe("Das sind 10 Minuten und 30 Sekunden" in zeilen, "Die Zeile Das sind 10 Minuten und 30 Sekunden fehlt noch. Tipp: // 60 und % 60.")
 fall = nochmal(tests=3)
-pruefe("Das sind 2 Minuten und 15 Sekunden" in fall.ausgabe.splitlines(), "Mit 3 Tests stimmt die Rechnung nicht. Rechne mit den Variablen statt mit festen Zahlen.")
-fall = nochmal(tests=5, dauer=45)
-pruefe("Das sind 3 Minuten und 45 Sekunden" in fall.ausgabe.splitlines(), "Mit 5 Tests stimmt die Rechnung nicht: 225 Sekunden sind 3 Minuten und 45 Sekunden. Nicht runden, sondern // 60 und % 60.")
+pruefe("Das sind 2 Minuten und 15 Sekunden" in [z.strip() for z in fall.ausgabe.splitlines()], "Mit 3 Tests stimmt die Rechnung nicht. Rechne mit den Variablen statt mit festen Zahlen.")
+fall = nochmal(tests=7, dauer=30)
+pruefe("Das sind 3 Minuten und 30 Sekunden" in [z.strip() for z in fall.ausgabe.splitlines()], "Mit 7 Tests zu je 30 Sekunden stimmt die Rechnung nicht: 210 Sekunden sind 3 Minuten und 30 Sekunden. Rechne mit tests und dauer, und nicht runden, sondern // 60 und % 60.")
 ```
 
 ```python loesung
@@ -285,6 +285,22 @@ dauer = 45
 gesamt = tests * dauer
 print("Gesamt:", gesamt, "Sekunden")
 print("Das sind", round(gesamt / 60), "Minuten und", gesamt % 60, "Sekunden")
+```
+
+```python falsch
+tests = 14
+dauer = 45
+gesamt = tests * 45
+print("Gesamt:", gesamt, "Sekunden")
+print("Das sind", gesamt // 60, "Minuten und", gesamt % 60, "Sekunden")
+```
+
+```python richtig
+tests = 14
+dauer = 45
+gesamt = tests * dauer
+print("Gesamt:", gesamt, "Sekunden")
+print("Das sind", gesamt // 60, "Minuten und", gesamt % 60, "Sekunden")
 ```
 
 ```markdown merksatz
@@ -354,6 +370,16 @@ bestanden = 37
 print("Bestanden:", bestanden, "von", gesamt)
 print("Fehlgeschlagen:", 40 - bestanden)
 print("Quote:", bestanden / 40 * 100, "Prozent")
+```
+
+```python richtig
+gesamt = 40
+bestanden = 37
+fehlgeschlagen = gesamt - bestanden
+quote = 100 * bestanden / gesamt
+print("Bestanden:", bestanden, "von", gesamt)
+print("Fehlgeschlagen:", fehlgeschlagen)
+print("Quote:", quote, "Prozent")
 ```
 
 ```markdown merksatz
@@ -447,4 +473,11 @@ print("3 Minuten 20 Sekunden")
 ```python falsch
 sekunden = 200
 print(sekunden / 60, "Minuten", sekunden % 60, "Sekunden")
+```
+
+```python richtig
+sekunden = 200
+minuten = sekunden // 60
+sekunden = sekunden % 60
+print(minuten, "Minuten", sekunden, "Sekunden")
 ```

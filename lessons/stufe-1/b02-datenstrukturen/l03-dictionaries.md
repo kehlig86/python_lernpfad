@@ -346,6 +346,13 @@ server = {"name": "INT", "port": 8443, "aktiv": True}
 print(f"{server['name']}:{server['aktiv']}")
 ```
 
+```python richtig
+server = {"name": "INT", "port": 8443, "aktiv": True}
+name = server["name"]
+port = server["port"]
+print(f"{name}:{port}")
+```
+
 ```markdown merksatz
 Text steht in Anführungszeichen, Zahlen und `True` nicht. Ein Dictionary darf Werte verschiedener Typen mischen.
 ```
@@ -438,6 +445,16 @@ wirksam = {
     "log": int_config.get("log", standard["log"]),
 }
 print("timeout=30 retries=0 log=DEBUG")
+```
+
+```python richtig
+standard = {"timeout": 30, "retries": 3, "log": "INFO"}
+int_config = {"retries": 0, "log": "DEBUG"}
+wirksam = {}
+wirksam["timeout"] = int_config.get("timeout", standard["timeout"])
+wirksam["retries"] = int_config.get("retries", standard["retries"])
+wirksam["log"] = int_config.get("log", standard["log"])
+print(f"timeout={wirksam['timeout']} retries={wirksam['retries']} log={wirksam['log']}")
 ```
 
 ```markdown merksatz

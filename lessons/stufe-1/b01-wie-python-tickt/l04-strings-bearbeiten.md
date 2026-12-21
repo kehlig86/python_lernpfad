@@ -54,7 +54,7 @@ Zahlen brauchen im f-String kein `str()`. Hinter einem Doppelpunkt steht das For
 ```markdown hintergrund
 Texte sind in Python **unveränderlich**. Eine Methode wie `.upper()` ändert den Text nicht, sie liefert einen neuen. Wer das Ergebnis behalten will, muss es ablegen: `name = name.upper()`.
 
-Hier zeigt sich, dass alles ein Objekt ist: Der Text weiß selbst, wie er sich in Großbuchstaben verwandelt. Darum steht die Methode am Wert, `name.upper()`, und nicht als eigene Funktion davor.
+Hier zeigt sich, dass alles ein Objekt ist: Der Text bringt die Methode mit, die eine Fassung in Großbuchstaben liefert. Darum steht die Methode am Wert, `name.upper()`, und nicht als eigene Funktion davor.
 ```
 
 ## Was gibt der Code aus? {id=was-gibt-der-code-aus typ=vorhersage}
@@ -158,6 +158,13 @@ eingabe = "  PROD  "
 print("Umgebung: prod")
 ```
 
+```python richtig
+eingabe = "  PROD  "
+eingabe = eingabe.strip()
+umgebung = eingabe.lower()
+print(f"Umgebung: {umgebung}")
+```
+
 ```markdown merksatz
 Eine Methode läuft erst mit Klammern: `.lower()`. Ohne Klammern bekommst du die Methode selbst. Methoden lassen sich verketten: `.strip().lower()`.
 ```
@@ -185,8 +192,8 @@ Ein f-String beginnt mit `f"` und setzt Werte in `{ }` ein.
 
 ```python check
 pruefe("https://int.example.com/api/status" in ausgabe.splitlines(), "Die Ausgabe soll https://int.example.com/api/status bleiben.")
-fall = nochmal(umgebung="qa")
-pruefe("https://qa.example.com/api/status" in fall.ausgabe.splitlines(), "Die Umgebung soll aus der Variable kommen, nicht fest im Text stehen.")
+fall = nochmal(umgebung="qa", pfad="/health")
+pruefe("https://qa.example.com/health" in fall.ausgabe.splitlines(), "Umgebung und Pfad sollen aus den Variablen kommen, nicht fest im Text stehen.")
 url_zeile = [z for z in code.splitlines() if z.strip().startswith("url")]
 pruefe(url_zeile and ('f"' in url_zeile[0] or "f'" in url_zeile[0]) and "+" not in url_zeile[0], "Schreib die url-Zeile als f-String ohne +.")
 ```
@@ -215,7 +222,21 @@ print(url)
 ```python falsch
 umgebung = "int"
 pfad = "/api/status"
+url = f"https://{umgebung}.example.com/api/status"
+print(url)
+```
+
+```python falsch
+umgebung = "int"
+pfad = "/api/status"
 url = "https://" + umgebung + ".example.com" + pfad
+print(url)
+```
+
+```python richtig
+umgebung = "int"
+pfad = "/api/status"
+url = f'https://{umgebung}.example.com{pfad}'
 print(url)
 ```
 
@@ -277,6 +298,14 @@ print(f"Testname: {name}")
 ```python falsch
 titel = "  Login mit falschem Passwort  "
 print("Testname: login_mit_falschem_passwort")
+```
+
+```python richtig
+titel = "  Login mit falschem Passwort  "
+titel = titel.strip()
+titel = titel.lower()
+titel = titel.replace(" ", "_")
+print("Testname: " + titel)
 ```
 
 ```markdown merksatz
@@ -345,6 +374,16 @@ dauer = 2.3456
 bestanden = 37
 gesamt = 40
 print(f"{name.upper()}: {dauer:.2f} s, {bestanden}/40 bestanden ({bestanden / 40 * 100:.1f} %)")
+```
+
+```python richtig
+name = "login"
+dauer = 2.3456
+bestanden = 37
+gesamt = 40
+name = name.upper()
+quote = bestanden / gesamt * 100
+print(f"{name}: {dauer:.2f} s, {bestanden}/{gesamt} bestanden ({quote:.1f} %)")
 ```
 
 ```markdown merksatz
@@ -434,4 +473,11 @@ print("Server qa:8080 (QA)")
 host = "qa"
 port = 8080
 print(f"Server {host}:{port} ({host})")
+```
+
+```python richtig
+host = "qa"
+port = 8080
+gross = host.upper()
+print(f"Server {host}:{port} ({gross})")
 ```

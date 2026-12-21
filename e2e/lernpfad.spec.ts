@@ -1,5 +1,8 @@
 // End-to-End: echte Oberfläche, echtes Python im Browser.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { parseLektion } from '../src/lib/lektion';
 
 const SPEICHER = 'python-lernpfad:fortschritt:v1';
 
@@ -65,6 +68,26 @@ async function fuelleLuecke(page: Page, zeile: number, rechts: number, text: str
   for (let i = 0; i < rechts; i++) await page.keyboard.press('ArrowLeft');
   for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowLeft');
   await page.keyboard.type(text);
+}
+
+/** Startcode (Basis) eines Schritts, direkt aus der Lektionsdatei. */
+function startcode(datei: string, slug: string): string {
+  const lektion = parseLektion(readFileSync(join(process.cwd(), 'lessons', datei), 'utf8'), datei);
+  const schritt = lektion.schritte.find((s) => s.slug === slug);
+  if (!schritt?.start) throw new Error(`${datei}: Schritt ${slug} ohne Startcode`);
+  return schritt.start;
+}
+
+/** Eine Zeile anhand ihres Inhalts ersetzen; die Zeilennummer kommt aus dem Startcode, nicht aus dem Test. */
+async function ersetzeZeile(page: Page, code: string, alt: string, neu: string) {
+  const zeile = code.split('\n').indexOf(alt) + 1;
+  expect(zeile, `Zeile "${alt}" im Startcode`).toBeGreaterThan(0);
+  await page.locator('.werkbank .monaco-editor').first().click();
+  await page.keyboard.press('Control+Home');
+  for (let i = 1; i < zeile; i++) await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Shift+End');
+  await page.keyboard.insertText(neu);
 }
 
 async function ersetzeCode(page: Page, code: string) {
@@ -236,15 +259,17 @@ test('Mini-Projekt Block 1: Fehler im fremden Skript zurückverfolgen', async ({
   await oeffneLektion(page, 'Mini-Projekt: Konfig-Skript');
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: Der Abbruch liegt woanders');
   await expect(await ausfuehren(page)).toHaveText('FEHLER');
-  await expect(page.locator('.werkbank .protokoll')).toContainText('Typfehler');
+  await expect(page.locator('.werkbank .protokoll')).toContainText('Typfehler: Text lässt sich nur mit einer ganzen Zahl malnehmen');
 
-  // Reparatur an der Ursache: versuche wird beim Aufbereiten wieder eine Zahl.
-  await page.locator('.werkbank .monaco-editor').first().click();
-  await page.keyboard.press('Control+Home');
-  for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Home');
-  await page.keyboard.press('Shift+End');
-  await page.keyboard.insertText('versuche = int(versuche_text)');
+  const start = startcode('stufe-1/b01-wie-python-tickt/l05-mini-projekt-konfig-skript.md', 'fehler-finden-abbruch');
+  // Reparatur an der Abbruchstelle: läuft, aber das Lernziel (zurückverfolgen) ist nicht erreicht.
+  await ersetzeZeile(page, start, 'max_wartezeit = timeout_s * versuche', 'max_wartezeit = timeout_s * int(versuche)');
+  await expect(await ausfuehren(page)).toHaveText('FAIL');
+  await expect(page.locator('.werkbank .protokoll')).toContainText('Repariere die Stelle, an der versuche entsteht');
+
+  // Reparatur an der Ursache: versuche wird beim Aufbereiten eine Zahl.
+  await ersetzeCode(page, start);
+  await ersetzeZeile(page, start, 'versuche = versuche_text.strip()', 'versuche = int(versuche_text)');
   await expect(await ausfuehren(page)).toHaveText('PASS');
   await expect(page.locator('.merksatz')).toContainText('Verfolge die Variable');
 });

@@ -1,6 +1,7 @@
 ---
 id: s1-b01-l05
 titel: Mini-Projekt: Konfig-Skript lesen und erweitern
+art: projekt
 stufe: 1
 block: 1
 block_titel: Wie Python tickt
@@ -196,6 +197,7 @@ for soll in ["Umgebung: INT", "Adresse: https://int.example.com:8443", "Wartezei
     pruefe(soll in zeilen, f"Die Zeile {soll} fehlt noch.")
 fall = nochmal(versuche_text="4", timeout_text="1.5")
 pruefe("Wartezeit: bis 6.0 s" in fall.ausgabe.splitlines(), "Mit versuche_text = \"4\" und timeout_text = \"1.5\" soll die Wartezeit 6.0 s sein. Die Wartezeit muss weiter aus timeout_s und versuche gerechnet werden.")
+pruefe(isinstance(versuche, int), "Das Skript läuft, aber versuche ist weiter Text: Du hast an der Abbruchstelle umgewandelt. Repariere die Stelle, an der versuche entsteht, beim Aufbereiten. Dann ist versuche überall eine Zahl.")
 ```
 
 ```python loesung
@@ -284,6 +286,66 @@ quote = bestanden / gesamt * 100
 print(f"Umgebung: {umgebung.upper()}")
 print(f"Adresse: {url}")
 print("Wartezeit: bis 7.5 s")
+print(f"Ergebnis: {bestanden}/{gesamt} bestanden ({quote:.1f} %)")
+```
+
+```python falsch
+# Konfiguration: Werte als Text, wie aus der Datei
+umgebung_text = "  int "
+port_text = "8443"
+timeout_text = "2.5"
+versuche_text = "3"
+gesamt_text = "40"
+bestanden_text = "37"
+
+# Aufbereiten: Leerzeichen weg, in Zahlen umwandeln
+umgebung = umgebung_text.strip().lower()
+port = int(port_text)
+timeout_s = float(timeout_text)
+versuche = versuche_text.strip()
+gesamt = int(gesamt_text)
+bestanden = int(bestanden_text)
+
+# Ableiten: was der Bericht braucht
+host = f"{umgebung}.example.com"
+url = f"https://{host}:{port}"
+max_wartezeit = timeout_s * int(versuche)
+quote = bestanden / gesamt * 100
+
+# Bericht
+print(f"Umgebung: {umgebung.upper()}")
+print(f"Adresse: {url}")
+print(f"Wartezeit: bis {max_wartezeit} s")
+print(f"Ergebnis: {bestanden}/{gesamt} bestanden ({quote:.1f} %)")
+```
+
+```python richtig
+# Konfiguration: Werte als Text, wie aus der Datei
+umgebung_text = "  int "
+port_text = "8443"
+timeout_text = "2.5"
+versuche_text = "3"
+gesamt_text = "40"
+bestanden_text = "37"
+
+# Aufbereiten: Leerzeichen weg, in Zahlen umwandeln
+umgebung = umgebung_text.strip().lower()
+port = int(port_text)
+timeout_s = float(timeout_text)
+versuche = int(versuche_text.strip())
+gesamt = int(gesamt_text)
+bestanden = int(bestanden_text)
+
+# Ableiten: was der Bericht braucht
+host = f"{umgebung}.example.com"
+url = f"https://{host}:{port}"
+max_wartezeit = timeout_s * versuche
+quote = bestanden / gesamt * 100
+
+# Bericht
+print(f"Umgebung: {umgebung.upper()}")
+print(f"Adresse: {url}")
+print(f"Wartezeit: bis {max_wartezeit} s")
 print(f"Ergebnis: {bestanden}/{gesamt} bestanden ({quote:.1f} %)")
 ```
 
@@ -402,6 +464,36 @@ print(f"Ergebnis: {bestanden}/{gesamt} bestanden ({quote:.1f} %)")
 # Konfiguration: Werte als Text, wie aus der Datei
 umgebung_text = "QA"
 port_text = "8443"
+timeout_text = "2.5"
+versuche_text = "3"
+gesamt_text = "40"
+bestanden_text = "37"
+
+# Aufbereiten: Leerzeichen weg, in Zahlen umwandeln
+umgebung = umgebung_text.strip().lower()
+port = int(port_text)
+timeout_s = float(timeout_text)
+versuche = int(versuche_text)
+gesamt = int(gesamt_text)
+bestanden = int(bestanden_text)
+
+# Ableiten: was der Bericht braucht
+host = f"{umgebung}.example.com"
+url = f"https://{host}:{port}"
+max_wartezeit = timeout_s * versuche
+quote = bestanden / gesamt * 100
+
+# Bericht
+print(f"Umgebung: {umgebung.upper()}")
+print(f"Adresse: {url}")
+print(f"Wartezeit: bis {max_wartezeit} s")
+print(f"Ergebnis: {bestanden}/{gesamt} bestanden ({quote:.1f} %)")
+```
+
+```python richtig
+# Konfiguration: Werte als Text, wie aus der Datei
+umgebung_text = "qa"
+port_text = "9443"
 timeout_text = "2.5"
 versuche_text = "3"
 gesamt_text = "40"
@@ -679,6 +771,37 @@ print(f"Ergebnis: {bestanden}/{gesamt} bestanden ({quote:.1f} %)")
 print(f"Fehlgeschlagen: {fehlgeschlagen}")
 ```
 
+```python richtig
+# Konfiguration: Werte als Text, wie aus der Datei
+umgebung_text = "  int "
+port_text = "8443"
+timeout_text = "2.5"
+versuche_text = "3"
+gesamt_text = "40"
+bestanden_text = "37"
+
+# Aufbereiten: Leerzeichen weg, in Zahlen umwandeln
+umgebung = umgebung_text.strip().lower()
+port = int(port_text)
+timeout_s = float(timeout_text)
+versuche = int(versuche_text)
+gesamt = int(gesamt_text)
+bestanden = int(bestanden_text)
+
+# Ableiten: was der Bericht braucht
+host = f"{umgebung}.example.com"
+url = f"https://{host}:{port}"
+max_wartezeit = timeout_s * versuche
+quote = bestanden / gesamt * 100
+
+# Bericht
+print(f"Umgebung: {umgebung.upper()}")
+print(f"Adresse: {url}")
+print(f"Wartezeit: bis {max_wartezeit} s")
+print(f"Ergebnis: {bestanden}/{gesamt} bestanden ({quote:.1f} %)")
+print("Fehlgeschlagen:", gesamt - bestanden)
+```
+
 ```markdown merksatz
 Erweitern heißt: neue Werte dort ableiten, wo die anderen entstehen, und sie im Bericht ausgeben. Rechne immer mit den aufbereiteten Zahlen.
 ```
@@ -730,20 +853,122 @@ Der Pfad hat Leerzeichen am Rand: `pfad_text.strip()`.
 ```
 
 ```text tipp
-`max_wartezeit * 1000` ist eine Kommazahl, `7500.0`. Ganze Millisekunden bekommst du mit `int()`.
+`max_wartezeit * 1000` ist eine Kommazahl, `7500.0`. Ganze Millisekunden bekommst du mit `round()`: Es rundet auf die nächste ganze Zahl.
 ```
 
 ```python check
 zeilen = [z.strip() for z in ausgabe.splitlines()]
 pruefe("Status-URL: https://int.example.com:8443/api/status" in zeilen, "Die Zeile Status-URL: https://int.example.com:8443/api/status fehlt noch oder ist anders geschrieben.")
 pruefe("Wartezeit in ms: 7500" in zeilen, "Die Zeile Wartezeit in ms: 7500 fehlt noch, als ganze Zahl.")
-fall = nochmal(pfad_text=" /health ", timeout_text="0.4", versuche_text="5")
+fall = nochmal(pfad_text=" /health ", umgebung_text="qa", port_text="9443", timeout_text="0.4", versuche_text="5")
 neu = [z.strip() for z in fall.ausgabe.splitlines()]
-pruefe("Status-URL: https://int.example.com:8443/health" in neu, "Mit einem anderen Pfad stimmt die Status-URL nicht. Setze sie aus url und dem bereinigten Pfad zusammen.")
+pruefe("Status-URL: https://qa.example.com:9443/health" in neu, "Mit anderer Umgebung, anderem Port und anderem Pfad stimmt die Status-URL nicht. Setze sie aus url und dem bereinigten Pfad zusammen.")
 pruefe("Wartezeit in ms: 2000" in neu, "Mit timeout_text = \"0.4\" und versuche_text = \"5\" sollen es 2000 ms sein. Rechne aus max_wartezeit.")
+krumm = nochmal(timeout_text="0.7", versuche_text="3")
+pruefe("Wartezeit in ms: 2100" in [z.strip() for z in krumm.ausgabe.splitlines()], "Mit timeout_text = \"0.7\" und versuche_text = \"3\" sollen es 2100 ms sein. Kommazahlen sind nicht ganz genau: 0.7 * 3 * 1000 ergibt 2099.9999…, und int() schneidet das auf 2099 ab. Runde mit round().")
 ```
 
 ```python loesung
+# Konfiguration: Werte als Text, wie aus der Datei
+umgebung_text = "  int "
+port_text = "8443"
+timeout_text = "2.5"
+versuche_text = "3"
+gesamt_text = "40"
+bestanden_text = "37"
+pfad_text = " /api/status "
+
+# Aufbereiten: Leerzeichen weg, in Zahlen umwandeln
+umgebung = umgebung_text.strip().lower()
+port = int(port_text)
+timeout_s = float(timeout_text)
+versuche = int(versuche_text)
+gesamt = int(gesamt_text)
+bestanden = int(bestanden_text)
+
+# Ableiten: was der Bericht braucht
+host = f"{umgebung}.example.com"
+url = f"https://{host}:{port}"
+status_url = f"{url}{pfad_text.strip()}"
+max_wartezeit = timeout_s * versuche
+quote = bestanden / gesamt * 100
+
+# Bericht
+print(f"Umgebung: {umgebung.upper()}")
+print(f"Adresse: {url}")
+print(f"Wartezeit: bis {max_wartezeit} s")
+print(f"Ergebnis: {bestanden}/{gesamt} bestanden ({quote:.1f} %)")
+print(f"Status-URL: {status_url}")
+print(f"Wartezeit in ms: {round(max_wartezeit * 1000)}")
+```
+
+```python falsch
+# Konfiguration: Werte als Text, wie aus der Datei
+umgebung_text = "  int "
+port_text = "8443"
+timeout_text = "2.5"
+versuche_text = "3"
+gesamt_text = "40"
+bestanden_text = "37"
+pfad_text = " /api/status "
+
+# Aufbereiten: Leerzeichen weg, in Zahlen umwandeln
+umgebung = umgebung_text.strip().lower()
+port = int(port_text)
+timeout_s = float(timeout_text)
+versuche = int(versuche_text)
+gesamt = int(gesamt_text)
+bestanden = int(bestanden_text)
+
+# Ableiten: was der Bericht braucht
+host = f"{umgebung}.example.com"
+url = f"https://{host}:{port}"
+max_wartezeit = timeout_s * versuche
+quote = bestanden / gesamt * 100
+
+# Bericht
+print(f"Umgebung: {umgebung.upper()}")
+print(f"Adresse: {url}")
+print(f"Wartezeit: bis {max_wartezeit} s")
+print(f"Ergebnis: {bestanden}/{gesamt} bestanden ({quote:.1f} %)")
+print(f"Status-URL: {url}{pfad_text}")
+print(f"Wartezeit in ms: {round(max_wartezeit * 1000)}")
+```
+
+```python falsch
+# Konfiguration: Werte als Text, wie aus der Datei
+umgebung_text = "  int "
+port_text = "8443"
+timeout_text = "2.5"
+versuche_text = "3"
+gesamt_text = "40"
+bestanden_text = "37"
+pfad_text = " /api/status "
+
+# Aufbereiten: Leerzeichen weg, in Zahlen umwandeln
+umgebung = umgebung_text.strip().lower()
+port = int(port_text)
+timeout_s = float(timeout_text)
+versuche = int(versuche_text)
+gesamt = int(gesamt_text)
+bestanden = int(bestanden_text)
+
+# Ableiten: was der Bericht braucht
+host = f"{umgebung}.example.com"
+url = f"https://{host}:{port}"
+max_wartezeit = timeout_s * versuche
+quote = bestanden / gesamt * 100
+
+# Bericht
+print(f"Umgebung: {umgebung.upper()}")
+print(f"Adresse: {url}")
+print(f"Wartezeit: bis {max_wartezeit} s")
+print(f"Ergebnis: {bestanden}/{gesamt} bestanden ({quote:.1f} %)")
+print(f"Status-URL: {url}{pfad_text.strip()}")
+print(f"Wartezeit in ms: {max_wartezeit * 1000}")
+```
+
+```python falsch
 # Konfiguration: Werte als Text, wie aus der Datei
 umgebung_text = "  int "
 port_text = "8443"
@@ -798,6 +1023,7 @@ bestanden = int(bestanden_text)
 # Ableiten: was der Bericht braucht
 host = f"{umgebung}.example.com"
 url = f"https://{host}:{port}"
+status_url = f"https://int.example.com:8443{pfad_text.strip()}"
 max_wartezeit = timeout_s * versuche
 quote = bestanden / gesamt * 100
 
@@ -806,11 +1032,11 @@ print(f"Umgebung: {umgebung.upper()}")
 print(f"Adresse: {url}")
 print(f"Wartezeit: bis {max_wartezeit} s")
 print(f"Ergebnis: {bestanden}/{gesamt} bestanden ({quote:.1f} %)")
-print(f"Status-URL: {url}{pfad_text}")
-print(f"Wartezeit in ms: {int(max_wartezeit * 1000)}")
+print(f"Status-URL: {status_url}")
+print(f"Wartezeit in ms: {round(max_wartezeit * 1000)}")
 ```
 
-```python falsch
+```python richtig
 # Konfiguration: Werte als Text, wie aus der Datei
 umgebung_text = "  int "
 port_text = "8443"
@@ -831,6 +1057,8 @@ bestanden = int(bestanden_text)
 # Ableiten: was der Bericht braucht
 host = f"{umgebung}.example.com"
 url = f"https://{host}:{port}"
+pfad_text = pfad_text.strip()
+status_url = url + pfad_text
 max_wartezeit = timeout_s * versuche
 quote = bestanden / gesamt * 100
 
@@ -839,12 +1067,12 @@ print(f"Umgebung: {umgebung.upper()}")
 print(f"Adresse: {url}")
 print(f"Wartezeit: bis {max_wartezeit} s")
 print(f"Ergebnis: {bestanden}/{gesamt} bestanden ({quote:.1f} %)")
-print(f"Status-URL: {url}{pfad_text.strip()}")
-print(f"Wartezeit in ms: {max_wartezeit * 1000}")
+print(f"Status-URL: {status_url}")
+print(f"Wartezeit in ms: {round(timeout_s * versuche * 1000)}")
 ```
 
 ```markdown merksatz
-Auch neue Werte aus der Konfiguration erst aufbereiten, dann benutzen. `int()` macht aus `7500.0` eine ganze Zahl.
+Auch neue Werte aus der Konfiguration erst aufbereiten, dann benutzen. Für ganze Millisekunden `round()` nehmen: Kommazahlen sind nicht exakt, und `int()` schneidet `2099.9999…` auf `2099` ab.
 ```
 
 ## Wofür in Robot Framework? {id=wofuer-in-robot-framework typ=robot}

@@ -198,7 +198,9 @@ Schritt-Typen in PRIMM-Reihenfolge (vorhersagen, ausführen, untersuchen, änder
 | `schreiben` | `start`, `check`, `loesung` | selbst schreiben |
 | `robot` | – | „Wofür in Robot Framework?“, immer der letzte Schritt |
 
-Pflicht bei Aufgaben außerdem: mindestens ein `falsch` (typische falsche Lösung, die die Prüfung ablehnen muss) und ein `merksatz` (erscheint nach dem PASS). Optional: `start-einstieg`, `start-sicher`, beliebig viele `tipp`. Bei allen Typen außer `robot`: `hintergrund`.
+Pflicht bei Aufgaben außerdem: mindestens ein `falsch` (typische falsche Lösung, die die Prüfung ablehnen muss) und ein `merksatz` (erscheint nach dem PASS). Schreibaufgaben brauchen zusätzlich mindestens ein `richtig`: eine andere richtige Lösung, so wie Lernende sie schreiben (neu zuweisen wie `name = name.upper()`, Zwischenvariable, andere Schreibweise). Die Prüfung muss sie annehmen; Lernende sehen sie nie. Optional: `start-einstieg`, `start-sicher`, beliebig viele `tipp`. Bei allen Typen außer `robot`: `hintergrund`.
+
+Mini-Projekte am Blockende tragen `art: projekt` im Frontmatter (und im Lehrplan); der Titel beginnt mit „Mini-Projekt:“, entscheidend ist aber `art`.
 
 Überschrift: `id=` ist Pflicht und ändert sich nie, der Fortschritt hängt daran. Muss eine ID doch wechseln, kommt die alte in `alt=`, ihr Fortschritt wird übernommen. Ändert sich der Inhalt einer Lektion so, dass gespeicherter Code nicht mehr passt, wird `version:` im Frontmatter erhöht: Gespeicherter Code offener Schritte wird dann verworfen, erledigte Schritte bleiben erledigt. `denkfehler`: typische falsche Vorhersage, dann `---`, dann die Erklärung. Der Vergleich ignoriert Leerzeichen am Zeilenende und Anführungszeichen um ganze Zeilen.
 
@@ -210,7 +212,7 @@ Einstufungsaufgaben: Ein Abschnitt mit `zweck=einstufung` in der Überschrift er
 
 Im `check`-Block verfügbar: alle Namen aus dem Code der Lernenden, `ausgabe` (stdout als String), `code` (Quelltext), `pruefe(bedingung, meldung)` und `nochmal(**variablen)`.
 
-`nochmal()` führt den Code der Lernenden erneut aus und ersetzt dabei Zuweisungen auf oberster Ebene durch andere Werte. Ergebnis: alle Variablen plus `ausgabe`. So prüft man das Verhalten, statt Code-Text zu durchsuchen:
+`nochmal()` führt den Code der Lernenden erneut aus und ersetzt dabei die erste Zuweisung auf oberster Ebene an jeden genannten Namen durch den neuen Wert. Spätere Zuweisungen wie `name = name.upper()` bleiben und rechnen mit dem neuen Wert weiter. Ergebnis: alle Variablen plus `ausgabe`. So prüft man das Verhalten, statt Code-Text zu durchsuchen:
 
 ```python
 fall = nochmal(int_config={"timeout": 10})
@@ -222,6 +224,7 @@ Regeln für Prüfungen:
 - Testdaten eindeutig wählen: Prüft man eine Ausgabe, darf kein anderer Wert im Code dieselbe Ausgabe erzeugen (nicht `INT` und `QA` beide `gelb`).
 - Verhalten prüfen (`ausgabe`, Variablen, `nochmal`), nicht Code-Text (`"30" in code`). Ausnahme: Die Aufgabe dreht sich um den Code selbst, etwa „mach die Zeile zum Kommentar“ oder „mit einem einzigen `print()`“.
 - Typische Fehler als `falsch` hinterlegen; die Pipeline stellt sicher, dass die Prüfung sie ablehnt.
+- Andere richtige Lösungen als `richtig` hinterlegen; die Pipeline stellt sicher, dass die Prüfung sie annimmt. Prüfungen in beide Richtungen ausprobieren: Wird Falsches abgelehnt? Wird anders geschriebenes Richtiges angenommen?
 - In `nochmal()` alle Eingaben variieren, die das Ergebnis beeinflussen (nicht nur `bestanden`, auch `gesamt`). Sonst besteht eine Lösung mit fest eingetragener Zahl.
 
 Regeln für den Text:
@@ -234,10 +237,10 @@ Regeln für den Text:
 
 ## Was `npm test` prüft
 
-- Lehrplan: jedes Konzept wird genau einmal eingeführt; jeder Block endet mit einem Mini-Projekt (Titel „Mini-Projekt: …“, keine neuen Konzepte).
+- Lehrplan: jedes Konzept wird genau einmal eingeführt; jeder Block endet mit einem Mini-Projekt (`art: projekt`, Titel „Mini-Projekt: …“, keine neuen Konzepte).
 - `braucht` enthält nur Konzepte aus früheren Lektionen.
-- Aller gezeigte Code (Beispiele, Startcode, Lösung, Karten, Einstufungsaufgaben) nutzt nur `braucht` + `fuehrt_ein`. Erkannt per AST: Schleifen, Funktionen, if, Dictionaries, f-Strings usw. Methoden nur grob. Absichtlich kaputter Startcode (Syntaxfehler) wird übersprungen; die Musterlösung daneben wird geprüft.
-- Musterlösung besteht, jede Startcode-Variante und jede `falsch`-Lösung besteht nicht; jede Aufgabe hat einen Merksatz.
+- Aller gezeigte Code (Beispiele, Startcode, Lösung, Karten, Einstufungsaufgaben) und jede `richtig`-Lösung nutzt nur `braucht` + `fuehrt_ein`. Erkannt per AST: Schleifen, Funktionen, if, Dictionaries, f-Strings usw. Methoden nur grob. Absichtlich kaputter Startcode (Syntaxfehler) wird übersprungen; die Musterlösung daneben wird geprüft.
+- Musterlösung und jede `richtig`-Lösung bestehen, jede Startcode-Variante und jede `falsch`-Lösung besteht nicht; jede Aufgabe hat einen Merksatz, jede Schreibaufgabe mindestens ein `richtig`.
 - Vorhersage-Code und Karten laufen fehlerfrei, Denkfehler weichen von der echten Ausgabe ab.
 - Pipelines: GitHub Actions sind auf Commit-SHAs festgelegt; das Playwright-Image in `.gitlab-ci.yml` passt zur Playwright-Version im Lockfile.
 - Fortschritt: kaputte oder fremde Werte beim Import werden bereinigt, gültige bleiben unverändert.
@@ -252,11 +255,11 @@ Regeln für den Text:
   - Lesen nimmt von Einstieg zu Sicher ab, Schreiben nimmt zu
   - mindestens 2 Wiederholungskarten
   - 1 bis 2 Einstufungsaufgaben, die mindestens ein neues Konzept der Lektion nutzen; sie werden geprüft wie Aufgaben (Lösung besteht, Startcode und `falsch` nicht)
-  - Mini-Projekt (Titel „Mini-Projekt: …“, letzte Lektion jedes Blocks): keine neuen Konzepte, keine Einstufungsaufgaben, mindestens ein gezeigtes Skript mit 20 oder mehr Codezeilen
+  - Mini-Projekt (`art: projekt`, letzte Lektion jedes Blocks): keine neuen Konzepte, keine Einstufungsaufgaben, mindestens ein gezeigtes Skript mit 20 oder mehr Codezeilen. Das Skript steht in vielen Blöcken; jede Zeile des Skripts aus der Vorhersage darf nur in höchstens einem Drittel der Kopien anders sein. So fällt auf, wenn eine Änderung nicht in alle Kopien übernommen wurde.
 
 ## End-to-End-Tests
 
-`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser, in jedem Test ohne Verstoß gegen die Content Security Policy: Startseite ohne Python, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Fortschritt zurücksetzen (erst nach Rückfrage), Einstufung (ohne Freischaltung unsichtbar; Vorschau bis zum übernommenen Ergebnis), Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
+`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser, in jedem Test ohne Verstoß gegen die Content Security Policy: Startseite ohne Python, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Fortschritt zurücksetzen (erst nach Rückfrage), Einstufung (ohne Freischaltung unsichtbar; Vorschau bis zum übernommenen Ergebnis; Abbruch-Angebot), Mini-Projekt (deutscher Typfehler-Hinweis, Reparatur an der Abbruchstelle wird abgelehnt, an der Ursache angenommen), Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
 
 ```bash
 npm run build

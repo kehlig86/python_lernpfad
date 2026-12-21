@@ -178,7 +178,7 @@ describe('Einstufung', () => {
     expect(einstufungFreigeschaltet(lehrplan.bloecke, [l01, dict])).toBe(false);
     const regulaer = lehrplan.bloecke
       .filter((b) => b.stufe === 1 && [1, 2].includes(b.block))
-      .flatMap((b) => b.lektionen.filter((l) => l.fuehrt_ein.length).map((l) => ({ ...l01, id: l.id })));
+      .flatMap((b) => b.lektionen.filter((l) => l.art !== 'projekt').map((l) => ({ ...l01, id: l.id })));
     expect(einstufungFreigeschaltet(lehrplan.bloecke, regulaer)).toBe(true);
     expect(einstufungFreigeschaltet(lehrplan.bloecke, regulaer.slice(1))).toBe(false);
     expect(einstufungFreigeschaltet(lehrplan.bloecke, regulaer, [9])).toBe(false);
