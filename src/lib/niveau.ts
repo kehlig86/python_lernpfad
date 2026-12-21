@@ -14,8 +14,8 @@ export const NIVEAU_INFO: Record<Niveau, NiveauInfo> = {
     name: 'Einstieg',
     fuerWen: 'Ich fange gerade an.',
     beschreibung:
-      'Du liest Beispiele, sagst ihre Ausgabe voraus und ergänzt Code. Am Ende jeder Lektion schreibst du ein kleines Stück selbst, Kommentare zeigen dir den Weg.',
-    merkmale: ['Ausführliche Erklärungen', 'Zwei Vorhersagen pro Lektion', 'Schreiben mit Anleitung', 'Tipps sofort'],
+      'Du liest Beispiele, sagst ihre Ausgabe voraus und ergänzt einzelne Werte in fertigem Code. Ganze Zeilen selbst schreiben kommt ab Basis.',
+    merkmale: ['Ausführliche Erklärungen', 'Zwei Vorhersagen pro Lektion', 'Einzelne Werte ergänzen', 'Tipps sofort'],
     tippsAbFehlversuch: 0,
   },
   basis: {

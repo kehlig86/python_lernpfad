@@ -122,10 +122,9 @@ print(status["PROD"])
 status = {"DEV": "gruen", "INT": "gelb", "PROD": "gruen"}
 print(status["PROD"])
 
-# 1. Lege QA mit dem Status "gelb" an:
-
-# 2. Gib den Status von QA aus:
-
+# QA mit dem Status "gelb" anlegen und ausgeben:
+status["QA"] = ___
+print(status[___])
 ```
 
 ```text tipp
@@ -220,7 +219,7 @@ print(status.get("INT", "unbekannt"))
 print(status.get("PROD", "unbekannt"))
 ```
 
-## Selbst schreiben: Server-Steckbrief {typ=schreiben}
+## Server-Steckbrief {typ=schreiben}
 
 **Aufgabe:** Lege ein Dictionary `server` mit drei Einträgen an:
 
@@ -233,16 +232,15 @@ print(status.get("PROD", "unbekannt"))
 Gib danach Name und Port im Format `INT:8443` aus.
 
 ```python start-einstieg
-# 1. Lege das Dictionary server an. Es braucht drei Einträge:
-#    "name"  mit dem Text "INT"
-#    "port"  mit der Zahl 8443
-#    "aktiv" mit True
-#    Aufbau: server = {"schluessel": wert, "schluessel": wert}
+# Ergänze die Werte: name ist "INT", port ist 8443, aktiv ist True
+server = {
+    "name": ___,
+    "port": ___,
+    "aktiv": ___,
+}
 
-
-# 2. Gib Name und Port im Format INT:8443 aus.
-#    Den Namen holst du mit server["name"].
-
+# Welcher Schlüssel fehlt für den Port?
+print(f"{server['name']}:{server[___]}")
 ```
 
 ```python start
