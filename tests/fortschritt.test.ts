@@ -125,6 +125,12 @@ describe('Erinnerung zum Sichern', () => {
     expect(sicherungFaellig(mit({ gesichertAm: '2026-12-01T12:00:00Z', geaendertAm: '2026-12-01T11:00:00Z' }), jetzt)).toBe(false);
   });
 
+  it('ein unlesbares Sicherungsdatum aus einer Datei wird verworfen, statt „Invalid Date“ anzuzeigen', () => {
+    const f = importiereFortschritt(JSON.stringify({ ...mit({}), gesichertAm: 'gestern' }));
+    expect(f.gesichertAm).toBeUndefined();
+    expect(sicherungFaellig(f, jetzt)).toBe(true);
+  });
+
   it('ein Export setzt gesichertAm, ohne geaendertAm zu verschieben', () => {
     const vorher = mit({});
     const nachher = fortschrittReducer(vorher, { typ: 'gesichert', am: '2026-12-10T12:00:00Z' });

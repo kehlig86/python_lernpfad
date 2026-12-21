@@ -69,6 +69,7 @@ function istFortschritt(wert: unknown): wert is Fortschritt {
 const istObjekt = (w: unknown): w is Record<string, unknown> => !!w && typeof w === 'object' && !Array.isArray(w);
 const istNiveau = (w: unknown): w is Niveau => NIVEAUS.includes(w as Niveau);
 const alsText = (w: unknown): string | undefined => (typeof w === 'string' ? w : undefined);
+const alsDatum = (w: unknown): string | undefined => (typeof w === 'string' && !Number.isNaN(Date.parse(w)) ? w : undefined);
 const alsZahl = (w: unknown, standard: number): number => (typeof w === 'number' && Number.isFinite(w) && w >= 0 ? w : standard);
 
 function bereinigeSchritt(w: unknown): SchrittStand | undefined {
@@ -126,7 +127,7 @@ function bereinige(f: Fortschritt): Fortschritt {
     ...(alsText(f.eingestuftAm) && { eingestuftAm: alsText(f.eingestuftAm) }),
     ...(Object.keys(karten).length && { karten }),
     ...(alsText(f.zuletzt) && { zuletzt: alsText(f.zuletzt) }),
-    ...(alsText(f.gesichertAm) && { gesichertAm: alsText(f.gesichertAm) }),
+    ...(alsDatum(f.gesichertAm) && { gesichertAm: alsDatum(f.gesichertAm) }),
     geaendertAm: alsText(f.geaendertAm) ?? new Date().toISOString(),
   };
 }

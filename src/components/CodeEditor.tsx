@@ -43,6 +43,8 @@ export function CodeEditor({ wert, label, nurLesen, fehlerZeile, fehlerText, onA
       renderLineHighlight: nurLesen ? 'none' : 'line',
       padding: { top: 12, bottom: 12 },
       scrollbar: { alwaysConsumeMouseWheel: false },
+      // Achtung: .haupt ist ein Container (container-type) und damit Bezugsrahmen für position: fixed.
+      // Hover und Vorschläge sind derzeit nicht gebündelt; wer sie dazunimmt, prüft ihre Lage im Browser.
       fixedOverflowWidgets: true,
       // Lernende sollen selbst tippen: keine Wort-Vorschläge.
       quickSuggestions: false,

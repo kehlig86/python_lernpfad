@@ -8,7 +8,7 @@ import { lektionen } from '../lib/lektionen';
 import { lektionsNiveau, NIVEAU_INFO, standardNiveau } from '../lib/niveau';
 import { pyRunner, type RunnerZustand } from '../lib/pyRunner';
 import { faelligeKarten } from '../lib/wiederholung';
-import { istSchmal, merkeSeiteEingeklappt, seiteEingeklapptGemerkt } from '../lib/ansicht';
+import { beobachteSchmal, istSchmal, merkeSeiteEingeklappt, seiteEingeklapptGemerkt } from '../lib/ansicht';
 import { Abschluss } from './Abschluss';
 import { AufgabeSchritt, InfoSchritt, VorhersageSchritt } from './Schritte';
 
@@ -62,6 +62,8 @@ function FehlendesVorwissen({ lektion }: { lektion: Lektion }) {
  */
 function useSeitenleiste() {
   const [eingeklappt, setEingeklappt] = useState(() => istSchmal() || seiteEingeklapptGemerkt());
+  // Wird es schmal (Tablet hochkant), steht die Aufgabe wieder oben; wird es breit, gilt die gemerkte Einstellung.
+  useEffect(() => beobachteSchmal((schmal) => setEingeklappt(schmal || seiteEingeklapptGemerkt())), []);
   const umschalten = () =>
     setEingeklappt((alt) => {
       if (!istSchmal()) merkeSeiteEingeklappt(!alt);

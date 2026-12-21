@@ -75,7 +75,7 @@ export function App() {
     const am = new Date().toISOString();
     exportiereFortschritt({ ...fortschritt, gesichertAm: am });
     dispatch({ typ: 'gesichert', am });
-    setHinweis({ text: 'Fortschritt als JSON-Datei heruntergeladen.', art: 'ok' });
+    setHinweis({ text: 'Export gestartet. Die Datei landet meist im Ordner Downloads.', art: 'ok' });
   };
 
   const zumStart = () => setAnsicht({ art: 'start' });

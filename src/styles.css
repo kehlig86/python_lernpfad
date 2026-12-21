@@ -436,8 +436,9 @@ kbd {
   gap: 16px;
 }
 
+/* Wie im DOM: erst zurück, dann der Schalter. So stimmen Tab-Reihenfolge und Anblick überein. */
 .seite-zu .seite-leiste {
-  flex-direction: column-reverse;
+  flex-direction: column;
 }
 
 .seite-zu .seite-leiste .zurueck {
@@ -1768,6 +1769,12 @@ h1[tabindex='-1']:focus {
 
   .rumpf.seite-zu {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Rückfall für Browser ohne Container Queries (Safari vor 16): schmal immer untereinander. */
+  .aufgabe {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
 
   .seite,

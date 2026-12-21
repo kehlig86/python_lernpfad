@@ -34,3 +34,12 @@ const SCHMAL = '(max-width: 820px)';
 export function istSchmal(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia(SCHMAL).matches;
 }
+
+/** Meldet Wechsel zwischen schmal und breit (Tablet drehen, Fenster ziehen). Liefert die Abmeldung. */
+export function beobachteSchmal(rueckruf: (schmal: boolean) => void): () => void {
+  if (typeof window.matchMedia !== 'function') return () => {};
+  const abfrage = window.matchMedia(SCHMAL);
+  const wechsel = () => rueckruf(abfrage.matches);
+  abfrage.addEventListener('change', wechsel);
+  return () => abfrage.removeEventListener('change', wechsel);
+}

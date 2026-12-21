@@ -16,7 +16,10 @@ interface Props {
   onExport: () => void;
 }
 
-/** Erinnerung zum Sichern. Bleibt nach dem Export stehen und bestätigt ihn, statt mitsamt dem Knopf zu verschwinden. */
+/**
+ * Erinnerung zum Sichern. Bleibt nach dem Export stehen, statt mitsamt dem Knopf zu verschwinden.
+ * Ob die Datei wirklich gespeichert wurde, verrät der Browser nicht: deshalb „gestartet“, nicht „gesichert“.
+ */
 function Sichern({ faellig, onExport }: { faellig: boolean; onExport: () => void }) {
   const [gesichert, setGesichert] = useState(false);
   if (!faellig && !gesichert) return null;
@@ -24,12 +27,13 @@ function Sichern({ faellig, onExport }: { faellig: boolean; onExport: () => void
     <section className="sichern" aria-labelledby="sichern-titel">
       <h2 id="sichern-titel">Fortschritt sichern</h2>
       <p>
-        Dein Fortschritt liegt nur in diesem Browser. Safari löscht ihn, wenn du die Seite etwa eine Woche nicht öffnest.
-        Auch „Browserdaten löschen“ entfernt ihn. Ein Export sichert ihn als Datei, mit „Importieren“ holst du ihn zurück.
+        Dein Fortschritt liegt nur in diesem Browser. Manche Browser, etwa Safari, löschen ihn, wenn du die Seite etwa eine
+        Woche nicht öffnest. Auch „Browserdaten löschen“ entfernt ihn. Ein Export sichert ihn als Datei, mit „Importieren“
+        holst du ihn zurück.
       </p>
       {gesichert ? (
         <p className="sichern-ok" role="status">
-          Gesichert. Die Datei liegt in deinen Downloads.
+          Export gestartet. Schau kurz nach, ob die Datei angekommen ist, meist im Ordner Downloads.
         </p>
       ) : (
         <button

@@ -429,11 +429,11 @@ test('Lektion abschließen legt Wiederholungskarten an', async ({ page }) => {
 
   // Noch nie exportiert: Erinnerung zum Sichern; nach dem Export bleibt sie als Bestätigung stehen.
   const sichern = page.getByRole('region', { name: 'Fortschritt sichern' });
-  await expect(sichern).toContainText('Safari löscht ihn');
+  await expect(sichern).toContainText('etwa Safari, löschen ihn');
   const download = page.waitForEvent('download');
   await sichern.getByRole('button', { name: 'Fortschritt exportieren' }).click();
   expect((await download).suggestedFilename()).toMatch(/^python-lernpfad-fortschritt-\d{4}-\d{2}-\d{2}\.json$/);
-  await expect(sichern.getByRole('status')).toHaveText('Gesichert. Die Datei liegt in deinen Downloads.');
+  await expect(sichern.getByRole('status')).toContainText('Export gestartet. Schau kurz nach, ob die Datei angekommen ist');
 
   await page.locator('.abschluss').getByRole('button', { name: 'Zum Lernpfad' }).click();
   await expect(page.locator('.sicherung')).toContainText('Zuletzt gesichert am');
@@ -464,6 +464,13 @@ test('Seitenleiste: einklappen lässt die Schrittmarker stehen und bleibt nach d
   await expect(page.getByRole('button', { name: 'Schritte und Niveau' })).toHaveAttribute('aria-expanded', 'false');
   await page.getByRole('button', { name: 'Schritte und Niveau' }).click();
   await expect(page.getByLabel('Niveau dieser Lektion')).toBeVisible();
+
+  // Tablet hochkant: schmal wird eingeklappt, damit die Aufgabe oben steht; quer gilt wieder die gemerkte Einstellung.
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect(page.getByRole('button', { name: 'Schritte und Niveau' })).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.schritt-kopf h1')).toBeInViewport();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.getByRole('button', { name: 'Schritte und Niveau' })).toHaveAttribute('aria-expanded', 'true');
 });
 
 test('Handy: Aufgabe steht oben, Schritte klappen auf und nach der Wahl wieder zu', async ({ page }) => {
