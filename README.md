@@ -40,18 +40,26 @@ Entscheidungen:
 
 ## Niveaus
 
+Jede Lektion fordert selbst geschriebenen Code, auf jedem Niveau. Je höher das Niveau, desto weniger Lesen und desto mehr Schreiben.
+
 | | Einstieg | Basis | Sicher |
 | --- | --- | --- | --- |
-| Zusatzschritte (`niveau=…`) | ja | je nach Schritt | je nach Schritt |
+| Für wen | „Ich fange gerade an.“ | „Ich kenne die Grundbegriffe.“ | „Ich lese Python und will es anwenden.“ |
+| Erklärung | ausführlich, mit Aufwärm-Schritt | kurz | kompakt, „Warum“ aufgeklappt |
+| Vorhersagen | 2 | 1 | 0–1 |
+| Selbst schreiben | 1, Kommentare geben die Schritte vor (keine `___`) | 1, ohne Vorlage | 2: normal + Herausforderung mit Sonderfällen |
 | Startcode | `start-einstieg`, sonst `start` | `start` | `start-sicher`, sonst `start` |
 | Tipps | sofort | nach 1 Fehlversuch | nach 2 Fehlversuchen |
-| „Warum ist das so?“ | eingeklappt | eingeklappt | offen |
 
 Musterlösung: erst nach 2 Fehlversuchen und wenn alle Tipps aufgedeckt sind.
 
-Das Niveau wählt man pro Lektion in der Seitenleiste. Später setzt der Einstufungstest (Stufe 0) `fortschritt.einstufung` pro Konzept; ohne Handauswahl gilt dann das schwächste Konzept der Lektion. Ohne Einstufung: Einstieg.
+Welches Niveau gilt: für diese Lektion gewählt (Seitenleiste) > Einstufungstest (Stufe 0, folgt) > allgemein gewählt (Startseite) > Einstieg. Nach jeder Lektion schlägt die App ein anderes Niveau vor, wenn alles glatt lief oder öfter die Musterlösung nötig war.
 
-Beim Wechsel des Niveaus folgt unveränderter Startcode dem neuen Niveau, eigener Code bleibt. Zusatzschritte sperren nachfolgende Schritte nicht. Wer das Niveau mitten in der Lektion senkt, bleibt an seiner Stelle.
+Beim Wechsel des Niveaus folgt unveränderter Startcode dem neuen Niveau, eigener Code bleibt. Zusatzschritte (mit `niveau=…`) sperren nachfolgende Schritte nicht.
+
+## Wiederholung
+
+Jede Lektion bringt Wiederholungskarten mit: kurzer Code, Lernende sagen die Ausgabe voraus. Nach dem Abschluss einer Lektion werden ihre Karten angelegt, ab morgen fällig. Lief die Lektion holprig (Musterlösung oder falsche Vorhersage), sind sie sofort fällig. Richtig beantwortete Karten kommen nach 1, 3, 7, 14, 30 Tagen wieder (Leitner), falsche am nächsten Tag. Fällige Karten zeigt die Startseite und der Beginn jeder neuen Lektion.
 
 ## Lektion schreiben
 
@@ -67,35 +75,42 @@ stufe: 1
 block: 2
 block_titel: Datenstrukturen
 nummer: 3
-dauer_min: 25
+dauer_min: 30
 fuehrt_ein: [dict, get]
 braucht: [print, strings, variablen, listen, index, len]
+ziele:
+  - Werte in einem Dictionary über ihren Schlüssel nachschlagen
+  - Mit .get() nachschlagen, ohne dass das Programm abstürzt
 ---
 
 ## Zwei Listen, ein Problem {typ=info niveau=einstieg}
 
 Nur für Einstieg sichtbar.
 
-## Schlüssel und Wert {typ=info}
+## Was gibt der Code aus? {typ=vorhersage}
 
-Erklärtext. Code-Blöcke ohne Rolle sind Beispiele.
-
-```markdown hintergrund
-Das Warum. Für Einstieg und Basis eingeklappt.
+```python code
+status = {"DEV": "gruen", "INT": "gelb"}
+print(len(status))
 ```
 
-## Neue Umgebung QA {typ=aendern}
+```text denkfehler
+4
+---
+`len()` zählt die Paare, nicht die einzelnen Werte.
+```
+
+## Selbst schreiben: Server-Steckbrief {typ=schreiben}
 
 **Aufgabe:** …
 
-```python start
-status = {"DEV": "gruen"}
+```python start-einstieg
+# 1. Lege das Dictionary server an …
+# 2. Gib Name und Port aus …
 ```
 
-```python start-einstieg
-status = {"DEV": "gruen"}
-
-# 1. Lege QA an:
+```python start
+# Dein Code
 ```
 
 ```text tipp
@@ -103,11 +118,28 @@ Erster Tipp. Beliebig viele, sie werden der Reihe nach aufgedeckt.
 ```
 
 ```python check
-pruefe(status.get("QA") == "gelb", "Verständliche Meldung, was noch fehlt.")
+pruefe(server.get("port") == 8443, "Verständliche Meldung, was noch fehlt.")
 ```
 
 ```python loesung
-status = {"DEV": "gruen", "QA": "gelb"}
+server = {"name": "INT", "port": 8443}
+```
+
+## Herausforderung: … {typ=schreiben niveau=sicher}
+
+…
+
+## Wofür in Robot Framework? {typ=robot}
+
+```robot
+&{SERVER}    name=INT    port=8443
+```
+
+## Wiederholung {typ=karten}
+
+```python karte
+status = {"DEV": "gruen"}
+print(status.get("PROD", "fehlt"))
 ```
 ````
 
@@ -116,13 +148,14 @@ Schritt-Typen in PRIMM-Reihenfolge (vorhersagen, ausführen, untersuchen, änder
 | typ | Pflicht-Blöcke | Ablauf |
 | --- | --- | --- |
 | `info` | – | lesen, weiter |
-| `vorhersage` | `code` (optional `erklaerung`) | Ausgabe tippen, ausführen, vergleichen; die erste Vorhersage zählt |
+| `vorhersage` | `code` (optional `erklaerung`, `denkfehler`) | Ausgabe tippen, ausführen, vergleichen; die erste Vorhersage zählt |
 | `aendern` | `start`, `check`, `loesung` | funktionierenden Code an einer Stelle anpassen |
 | `luecke` | `start`, `check`, `loesung` | `___` ersetzen |
 | `bug` | `start`, `check`, `loesung` | Fehler finden und beheben |
 | `schreiben` | `start`, `check`, `loesung` | selbst schreiben |
+| `robot` | – | „Wofür in Robot Framework?“, immer der letzte Schritt |
 
-Optional bei Aufgaben: `start-einstieg`, `start-sicher`, beliebig viele `tipp`. Bei allen Typen: `hintergrund`.
+Optional bei Aufgaben: `start-einstieg`, `start-sicher`, beliebig viele `tipp`. Bei allen Typen außer `robot`: `hintergrund`. `denkfehler`: typische falsche Vorhersage, dann `---`, dann die Erklärung. Der Vergleich ignoriert Leerzeichen am Zeilenende und Anführungszeichen um ganze Zeilen.
 
 Im `check`-Block verfügbar: alle Namen aus dem Code der Lernenden, `ausgabe` (stdout als String), `code` (Quelltext) und `pruefe(bedingung, meldung)`.
 
@@ -137,9 +170,17 @@ Regeln für den Text:
 
 - Lehrplan: jedes Konzept wird genau einmal eingeführt.
 - `braucht` enthält nur Konzepte aus früheren Lektionen.
-- Aller gezeigte Code (Beispiele, Startcode, Lösung) nutzt nur `braucht` + `fuehrt_ein`. Erkannt per AST: Schleifen, Funktionen, if, Dictionaries, f-Strings usw. Methoden nur grob.
+- Aller gezeigte Code (Beispiele, Startcode, Lösung, Karten) nutzt nur `braucht` + `fuehrt_ein`. Erkannt per AST: Schleifen, Funktionen, if, Dictionaries, f-Strings usw. Methoden nur grob.
 - Musterlösung besteht, jede Startcode-Variante besteht nicht.
-- Vorhersage-Code läuft fehlerfrei.
+- Vorhersage-Code und Karten laufen fehlerfrei, Denkfehler weichen von der echten Ausgabe ab.
+- Kursregeln:
+  - 1 bis 3 Lernziele
+  - genau ein `robot`-Schritt, als letzter Schritt, für alle Niveaus
+  - mindestens eine Aufgabe `schreiben` auf jedem Niveau
+  - Einstieg: kein `___` im Startcode von Schreibaufgaben
+  - Sicher: mindestens zwei Schreibaufgaben
+  - Lesen nimmt von Einstieg zu Sicher ab, Schreiben nimmt zu
+  - mindestens 2 Wiederholungskarten
 
 ## Deployment
 

@@ -5,12 +5,25 @@
 //   Lektion:   braucht nur Konzepte aus früheren Lektionen; der gezeigte Code nutzt
 //              nur braucht + fuehrt_ein (per AST geprüft)
 //   Aufgaben:  Musterlösung besteht, jede Startcode-Variante besteht NICHT
-//   Vorhersage: Code läuft fehlerfrei
+//   Vorhersage: Code läuft fehlerfrei, Denkfehler weichen von der echten Ausgabe ab
+//   Kursregeln: Lernziele, Robot-Schritt am Ende, Schreiben auf jedem Niveau,
+//               je höher das Niveau, desto weniger Lesen und mehr Schreiben, Wiederholungskarten
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { loadPyodide } from 'pyodide';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { alleStarts, istAufgabe, parseLektion, type Lektion } from '../src/lib/lektion';
+import {
+  alleStarts,
+  istAufgabe,
+  LESE_TYPEN,
+  NIVEAUS,
+  normalisiereAusgabe,
+  parseLektion,
+  sichtbareSchritte,
+  startFuer,
+  type Lektion,
+  type Niveau,
+} from '../src/lib/lektion';
 
 interface Ergebnis {
   status: string;
@@ -55,7 +68,16 @@ function gezeigterCode(lektion: Lektion): { wo: string; code: string }[] {
       ...(s.loesung ? [{ wo: 'loesung', code: s.loesung }] : []),
     ];
     return teile.map((t) => ({ wo: `${s.titel} (${t.wo})`, code: t.code }));
-  });
+  }).concat(lektion.karten.map((code, i) => ({ wo: `Wiederholungskarte ${i + 1}`, code })));
+}
+
+function zaehle(lektion: Lektion, niveau: Niveau) {
+  const schritte = sichtbareSchritte(lektion, niveau);
+  return {
+    lesen: schritte.filter((s) => LESE_TYPEN.includes(s.typ)).length,
+    schreiben: schritte.filter((s) => s.typ === 'schreiben').length,
+    schritte,
+  };
 }
 
 let fuehreAus: (code: string, check: string | null) => string;
@@ -115,6 +137,54 @@ for (const lektion of lektionen) {
       expect(verstoesse, 'Konzept noch nicht eingeführt (oder in braucht ergänzen)').toEqual([]);
     });
 
+    describe('Kursregeln', () => {
+      it('hat 1 bis 3 Lernziele', () => {
+        expect(lektion.ziele.length).toBeGreaterThanOrEqual(1);
+        expect(lektion.ziele.length).toBeLessThanOrEqual(3);
+      });
+
+      it('endet mit genau einem Schritt "Wofür in Robot Framework?"', () => {
+        expect(lektion.schritte.filter((s) => s.typ === 'robot')).toHaveLength(1);
+        expect(lektion.schritte.at(-1)?.typ).toBe('robot');
+        expect(lektion.schritte.at(-1)?.niveaus).toBeUndefined();
+      });
+
+      for (const niveau of NIVEAUS) {
+        it(`${niveau}: mindestens eine Aufgabe "Selbst schreiben"`, () => {
+          expect(zaehle(lektion, niveau).schreiben).toBeGreaterThanOrEqual(1);
+        });
+      }
+
+      it('Einstieg schreibt selbst: kein ___ im Startcode von Schreibaufgaben', () => {
+        const mitLuecke = zaehle(lektion, 'einstieg')
+          .schritte.filter((s) => s.typ === 'schreiben' && startFuer(s, 'einstieg').includes('___'))
+          .map((s) => s.titel);
+        expect(mitLuecke).toEqual([]);
+      });
+
+      it('Sicher: mindestens zwei Schreibaufgaben', () => {
+        expect(zaehle(lektion, 'sicher').schreiben).toBeGreaterThanOrEqual(2);
+      });
+
+      it('je höher das Niveau, desto weniger Lesen und mehr Schreiben', () => {
+        const [e, b, s] = NIVEAUS.map((n) => zaehle(lektion, n));
+        expect(e.lesen).toBeGreaterThanOrEqual(b.lesen);
+        expect(b.lesen).toBeGreaterThanOrEqual(s.lesen);
+        expect(e.schreiben).toBeLessThanOrEqual(b.schreiben);
+        expect(b.schreiben).toBeLessThanOrEqual(s.schreiben);
+        expect(s.schreiben).toBeGreaterThan(e.schreiben);
+      });
+
+      it('hat mindestens 2 Wiederholungskarten, die fehlerfrei laufen', () => {
+        expect(lektion.karten.length).toBeGreaterThanOrEqual(2);
+        for (const karte of lektion.karten) {
+          const e = lauf(karte);
+          expect(e.status, e.traceback).toBe('ok');
+          expect(e.ausgabe.trim()).not.toBe('');
+        }
+      });
+    });
+
     for (const schritt of lektion.schritte) {
       if (schritt.typ === 'vorhersage') {
         it(`${schritt.titel}: Code läuft fehlerfrei`, () => {
@@ -122,6 +192,12 @@ for (const lektion of lektionen) {
           expect(e.status, e.traceback).toBe('ok');
           expect(e.ausgabe.trim()).not.toBe('');
         });
+        if (schritt.denkfehler.length) {
+          it(`${schritt.titel}: Denkfehler weichen von der echten Ausgabe ab`, () => {
+            const echt = normalisiereAusgabe(lauf(schritt.code!).ausgabe);
+            for (const d of schritt.denkfehler) expect(normalisiereAusgabe(d.antwort)).not.toBe(echt);
+          });
+        }
       }
       if (istAufgabe(schritt.typ)) {
         it(`${schritt.titel}: Musterlösung besteht`, () => {
@@ -185,6 +261,20 @@ describe('runner.py', () => {
     const e = lauf('name = input("Name? ")');
     expect(e.status).toBe('fehler');
     expect(e.meldung).toContain('input()');
+  });
+});
+
+describe('Vorhersage-Vergleich', () => {
+  it('toleriert Anführungszeichen und Leerzeichen am Rand', async () => {
+    const { vergleicheVorhersage } = await import('../src/lib/lektion');
+    expect(vergleicheVorhersage("'gelb'\n3  ", 'gelb\n3\n')).toMatchObject({ richtig: true });
+    expect(vergleicheVorhersage('gelb\n3', 'gelb\n3').hinweis).toBeUndefined();
+  });
+
+  it('erkennt hinterlegte Denkfehler', async () => {
+    const { vergleicheVorhersage } = await import('../src/lib/lektion');
+    const v = vergleicheVorhersage('gruen\n6', 'gruen\n3', [{ antwort: 'gruen\n6', erklaerung: 'len zählt Paare' }]);
+    expect(v).toMatchObject({ richtig: false, denkfehler: { erklaerung: 'len zählt Paare' } });
   });
 });
 

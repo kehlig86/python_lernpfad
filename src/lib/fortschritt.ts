@@ -17,17 +17,31 @@ export interface SchrittStand {
 
 export interface LektionStand {
   schritte: Record<string, SchrittStand>;
-  /** Von Hand gewähltes Niveau; sonst gilt die Einstufung. */
+  /** Niveau nur für diese Lektion; sonst gilt Einstufung bzw. das allgemeine Niveau. */
   niveau?: Niveau;
   aktiv?: string;
   abgeschlossenAm?: string;
 }
 
+/** Leitner-Box einer Wiederholungskarte. Schlüssel: "<lektions-id>#<nummer>". */
+export interface KartenStand {
+  box: number;
+  /** Fällig ab diesem Tag (YYYY-MM-DD, lokale Zeit). */
+  faellig: string;
+  richtig: number;
+  falsch: number;
+}
+
 export interface Fortschritt {
   version: 1;
   lektionen: Record<string, LektionStand>;
+  /** Allgemeines Niveau, auf der Startseite gewählt. */
+  niveau?: Niveau;
   /** Niveau pro Konzept aus dem Einstufungstest (Stufe 0, folgt). */
   einstufung?: Record<string, Niveau>;
+  karten?: Record<string, KartenStand>;
+  /** Zuletzt geöffnete Lektion, für "Weiter, wo du warst". */
+  zuletzt?: string;
   geaendertAm: string;
 }
 

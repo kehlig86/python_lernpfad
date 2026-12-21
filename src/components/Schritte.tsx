@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import type { SchrittStand } from '../lib/fortschritt';
-import { normalisiereAusgabe, startFuer, type Niveau, type Schritt } from '../lib/lektion';
+import { startFuer, vergleicheVorhersage, type Niveau, type Schritt, type Vergleich } from '../lib/lektion';
 import { NIVEAU_INFO } from '../lib/niveau';
 import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
 import { CodeEditor } from './CodeEditor';
 import { Markdown } from './Markdown';
-import { Protokoll, StatusChip } from './Protokoll';
+import { Protokoll } from './Protokoll';
+import { VergleichAnzeige } from './VergleichAnzeige';
 
 export type StandAenderung = Partial<SchrittStand> | ((stand: SchrittStand) => Partial<SchrittStand>);
 
@@ -115,7 +116,7 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
     try {
       const e = await pyRunner.ausfuehren(schritt.code!);
       setErgebnis(e);
-      const richtig = e.status === 'ok' && normalisiereAusgabe(e.ausgabe) === normalisiereAusgabe(vorhersage);
+      const richtig = e.status === 'ok' && vergleicheVorhersage(vorhersage, e.ausgabe).richtig;
       // Gewertet wird die erste Vorhersage; danach darf man weiter ausprobieren.
       onStand((s) => (s.erledigt ? {} : { erledigt: true, versuche: 1, vorhersageRichtig: richtig }));
     } catch (fehler) {
@@ -125,7 +126,13 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
     }
   };
 
-  const richtig = ergebnis ? normalisiereAusgabe(ergebnis.ausgabe) === normalisiereAusgabe(vorhersage) : stand.vorhersageRichtig;
+  const vergleich: Vergleich | null = ergebnis
+    ? ergebnis.status === 'ok'
+      ? vergleicheVorhersage(vorhersage, ergebnis.ausgabe, schritt.denkfehler)
+      : { richtig: false }
+    : stand.erledigt
+      ? { richtig: !!stand.vorhersageRichtig }
+      : null;
 
   return (
     <div className="aufgabe">
@@ -169,28 +176,7 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
             </button>
           )}
         </div>
-        {(ergebnis || stand.erledigt) && (
-          <section className="protokoll" aria-live="polite">
-            <div className="protokoll-leiste">
-              <StatusChip status={richtig ? 'bestanden' : 'nicht_bestanden'} />
-              <span className="protokoll-titel">{richtig ? 'Vorhersage stimmt' : 'Vorhersage weicht ab'}</span>
-            </div>
-            {ergebnis?.status === 'ok' && (
-              <div className="vergleich">
-                <div className="protokoll-block">
-                  <h3>Deine Vorhersage</h3>
-                  <pre>{vorhersage}</pre>
-                </div>
-                <div className="protokoll-block">
-                  <h3>Tatsächliche Ausgabe</h3>
-                  <pre>{ergebnis.ausgabe}</pre>
-                </div>
-              </div>
-            )}
-            {ergebnis && ergebnis.status !== 'ok' && <p className="protokoll-meldung meldung-fail">{ergebnis.meldung}</p>}
-            {schritt.erklaerung && <Markdown text={schritt.erklaerung} className="erklaerung" />}
-          </section>
-        )}
+        <VergleichAnzeige vergleich={vergleich} ergebnis={ergebnis} vorhersage={vorhersage} erklaerung={schritt.erklaerung} />
       </section>
     </div>
   );

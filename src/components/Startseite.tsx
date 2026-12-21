@@ -1,0 +1,146 @@
+import type { Fortschritt } from '../lib/fortschritt';
+import { NIVEAUS, sichtbareSchritte, type Lektion, type Niveau } from '../lib/lektion';
+import { lehrplan } from '../lib/lehrplan';
+import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
+import { angelegteKarten, faelligeKarten } from '../lib/wiederholung';
+
+interface Props {
+  fortschritt: Fortschritt;
+  lektionen: Lektion[];
+  onNiveau: (niveau: Niveau) => void;
+  onOeffne: (id: string) => void;
+  onWiederholen: (alle: boolean) => void;
+}
+
+function datumText(tag: string): string {
+  const [j, m, d] = tag.split('-').map(Number);
+  return new Date(j, m - 1, d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+export function Startseite({ fortschritt, lektionen, onNiveau, onOeffne, onWiederholen }: Props) {
+  const niveau = fortschritt.niveau ?? 'einstieg';
+  const zuletzt = lektionen.find((l) => l.id === fortschritt.zuletzt);
+  const ersteOffene = lektionen.find((l) => !fortschritt.lektionen[l.id]?.abgeschlossenAm) ?? lektionen[0];
+  const weiterMit = zuletzt && !fortschritt.lektionen[zuletzt.id]?.abgeschlossenAm ? zuletzt : ersteOffene;
+  const faellig = faelligeKarten(fortschritt, lektionen);
+  const angelegt = angelegteKarten(fortschritt, lektionen);
+  const verfuegbar = new Map(lektionen.map((l) => [l.id, l]));
+
+  const status = (l: Lektion) => {
+    const stand = fortschritt.lektionen[l.id];
+    const schritte = sichtbareSchritte(l, lektionsNiveau(l, fortschritt));
+    const erledigt = schritte.filter((s) => stand?.schritte[s.slug]?.erledigt).length;
+    if (stand?.abgeschlossenAm) return { text: 'abgeschlossen', art: 'fertig', anteil: 1 };
+    if (erledigt) return { text: `${erledigt} von ${schritte.length} Schritten`, art: 'laeuft', anteil: erledigt / schritte.length };
+    return { text: `ca. ${l.dauerMin} Min`, art: 'offen', anteil: 0 };
+  };
+
+  return (
+    <div className="start">
+      <section className="start-kopf">
+        <h1>Python lernen, mit Ziel Robot Framework</h1>
+        <p className="start-lead">
+          Lektionen à 30 Minuten. In jeder schreibst du selbst Code, Python läuft direkt im Browser. Dein Fortschritt bleibt
+          in diesem Browser.
+        </p>
+        {weiterMit && (
+          <button type="button" className="knopf knopf-weiter knopf-gross" onClick={() => onOeffne(weiterMit.id)}>
+            {fortschritt.lektionen[weiterMit.id] ? 'Weiter mit' : 'Starten mit'}: {weiterMit.titel}
+          </button>
+        )}
+      </section>
+
+      <section className="start-abschnitt" aria-labelledby="niveau-titel">
+        <h2 id="niveau-titel">Wie steigst du ein?</h2>
+        <p className="start-hinweis">
+          Gilt für alle Lektionen. Pro Lektion kannst du es in der Seitenleiste ändern. Später stellt der Einstufungstest
+          das automatisch ein.
+        </p>
+        <div className="niveau-karten" role="radiogroup" aria-labelledby="niveau-titel">
+          {NIVEAUS.map((n) => {
+            const info = NIVEAU_INFO[n];
+            return (
+              <label key={n} className={n === niveau ? 'niveau-karte gewaehlt' : 'niveau-karte'}>
+                <input type="radio" name="niveau-allgemein" value={n} checked={n === niveau} onChange={() => onNiveau(n)} />
+                <span className="niveau-karte-name">{info.name}</span>
+                <span className="niveau-karte-fuer">„{info.fuerWen}“</span>
+                <span className="niveau-karte-text">{info.beschreibung}</span>
+                <ul>
+                  {info.merkmale.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+              </label>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="start-abschnitt wiederholung-box" aria-labelledby="wdh-titel">
+        <h2 id="wdh-titel">Wiederholung</h2>
+        {angelegt.length === 0 ? (
+          <p>Nach jeder abgeschlossenen Lektion kommen kurze Wiederholungskarten dazu. Sie kommen in wachsenden Abständen wieder.</p>
+        ) : (
+          <div className="wiederholung-zeile">
+            <p>
+              {faellig.length
+                ? `${faellig.length} ${faellig.length === 1 ? 'Karte ist' : 'Karten sind'} fällig.`
+                : `Heute ist nichts fällig. Nächste Karte am ${datumText(angelegt[0].stand.faellig)}.`}
+            </p>
+            {faellig.length ? (
+              <button type="button" className="knopf knopf-weiter" onClick={() => onWiederholen(false)}>
+                Jetzt wiederholen
+              </button>
+            ) : (
+              <button type="button" className="knopf knopf-hell" onClick={() => onWiederholen(true)}>
+                Trotzdem üben ({angelegt.length})
+              </button>
+            )}
+          </div>
+        )}
+      </section>
+
+      <section className="start-abschnitt" aria-labelledby="pfad-titel">
+        <h2 id="pfad-titel">Lernpfad</h2>
+        {lehrplan.bloecke.map((block) => (
+          <div key={`${block.stufe}-${block.block}`} className="pfad-block">
+            <h3>
+              Stufe {block.stufe}, Block {block.block}: {block.titel}
+            </h3>
+            <ol className="pfad-liste">
+              {block.lektionen.map((plan, i) => {
+                const l = verfuegbar.get(plan.id);
+                if (!l) {
+                  return (
+                    <li key={plan.id} className="pfad-zeile geplant">
+                      <span className="pfad-nr">{i + 1}</span>
+                      <span className="pfad-titel">{plan.titel}</span>
+                      <span className="pfad-status">geplant</span>
+                    </li>
+                  );
+                }
+                const st = status(l);
+                return (
+                  <li key={plan.id}>
+                    <button type="button" className={`pfad-zeile pfad-${st.art}`} onClick={() => onOeffne(l.id)}>
+                      <span className="pfad-nr">{st.art === 'fertig' ? '✓' : i + 1}</span>
+                      <span className="pfad-titel">{l.titel}</span>
+                      <span className="pfad-status">{st.text}</span>
+                      <span className="pfad-balken" aria-hidden="true">
+                        <span style={{ width: `${st.anteil * 100}%` }} />
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        ))}
+        <div className="pfad-block">
+          <h3>Stufe 2: Robot Framework</h3>
+          <p className="start-hinweis">Folgt nach Stufe 1: Tests schreiben, Selektoren, Testdesign, eigene Python-Libraries.</p>
+        </div>
+      </section>
+    </div>
+  );
+}
