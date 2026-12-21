@@ -1,10 +1,12 @@
+import DOMPurify from 'dompurify';
 import { marked } from 'marked';
 import { useEffect, useMemo, useRef } from 'react';
 import { monaco } from '../lib/monaco';
 
-// Lektionstexte stammen aus dem Repo (Review per Merge Request), daher kein HTML-Sanitizing.
+// Lektionstexte kommen per Merge Request ins Repo. DOMPurify entfernt trotzdem Skripte und Event-Handler,
+// bevor das HTML auf der öffentlichen Seite landet.
 export function Markdown({ text, className = '' }: { text: string; className?: string }) {
-  const html = useMemo(() => marked.parse(text, { async: false, gfm: true }) as string, [text]);
+  const html = useMemo(() => DOMPurify.sanitize(marked.parse(text, { async: false, gfm: true }) as string), [text]);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

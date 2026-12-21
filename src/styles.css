@@ -1376,3 +1376,8 @@ button.pfad-zeile:hover {
     transition: none;
   }
 }
+
+.laden {
+  padding: 48px;
+  color: var(--tinte-3);
+}

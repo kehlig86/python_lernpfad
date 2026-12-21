@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { SchrittStand } from '../lib/fortschritt';
+import type { StandAenderung } from '../lib/fortschrittReducer';
 import { startFuer, vergleicheVorhersage, type Niveau, type Schritt, type Vergleich } from '../lib/lektion';
 import { NIVEAU_INFO } from '../lib/niveau';
 import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
@@ -8,7 +9,6 @@ import { Markdown } from './Markdown';
 import { Protokoll } from './Protokoll';
 import { VergleichAnzeige } from './VergleichAnzeige';
 
-export type StandAenderung = Partial<SchrittStand> | ((stand: SchrittStand) => Partial<SchrittStand>);
 
 interface SchrittProps {
   schritt: Schritt;
@@ -41,7 +41,7 @@ function AusfuehrenKnopf({ pyZustand, laeuft, onClick, text = 'Ausführen', gesp
   const bereit = pyZustand === 'bereit';
   return (
     <button type="button" className="knopf knopf-ausfuehren" onClick={onClick} disabled={!bereit || laeuft || gesperrt}>
-      {pyZustand === 'laedt' ? 'Python lädt …' : laeuft ? 'Läuft …' : text}
+      {pyZustand === 'laedt' || pyZustand === 'aus' ? 'Python lädt …' : laeuft ? 'Läuft …' : text}
       {bereit && !laeuft && !gesperrt && <kbd className="kbd-dunkel">Strg+Enter</kbd>}
     </button>
   );
