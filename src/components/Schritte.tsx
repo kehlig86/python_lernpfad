@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import type { SchrittStand } from '../lib/fortschritt';
 import type { StandAenderung } from '../lib/fortschrittReducer';
-import { startFuer, vergleicheVorhersage, type Niveau, type Schritt, type Vergleich } from '../lib/lektion';
+import { startFuer, type Niveau, type Schritt, type Vergleich } from '../lib/lektion';
 import { NIVEAU_INFO } from '../lib/niveau';
 import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
 import { CodeEditor } from './CodeEditor';
 import { Markdown } from './Markdown';
 import { Protokoll } from './Protokoll';
 import { VergleichAnzeige } from './VergleichAnzeige';
+import { ladefehlerErgebnis, useVorhersage, VorhersageEingabe } from './Vorhersage';
 
 
 interface SchrittProps {
@@ -20,16 +21,6 @@ interface SchrittProps {
   onWeiter: () => void;
 }
 
-function ladefehlerErgebnis(fehler: unknown): Ergebnis {
-  return {
-    status: 'fehler',
-    ausgabe: '',
-    meldung: `Python konnte nicht geladen werden: ${fehler instanceof Error ? fehler.message : String(fehler)}`,
-    traceback: '',
-    zeile: null,
-    dauerMs: 0,
-  };
-}
 
 export function AusfuehrenKnopf({ pyZustand, laeuft, onClick, text = 'Ausführen', gesperrt = false }: {
   pyZustand: RunnerZustand;
@@ -105,34 +96,19 @@ export function InfoSchritt({ schritt, niveau, weiterText, onWeiter }: SchrittPr
 }
 
 export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterText, onStand, onWeiter }: SchrittProps) {
-  const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
-  const [laeuft, setLaeuft] = useState(false);
+  const { ergebnis, vergleich: neuerVergleich, laeuft, vergleichen: pruefen } = useVorhersage(schritt.code!, schritt.denkfehler);
   const vorhersage = stand.vorhersage ?? '';
   const leer = !vorhersage.trim();
 
   const vergleichen = async () => {
     if (laeuft || pyZustand !== 'bereit' || leer) return;
-    setLaeuft(true);
-    try {
-      const e = await pyRunner.ausfuehren(schritt.code!);
-      setErgebnis(e);
-      const richtig = e.status === 'ok' && vergleicheVorhersage(vorhersage, e.ausgabe).richtig;
-      // Gewertet wird die erste Vorhersage; danach darf man weiter ausprobieren.
-      onStand((s) => (s.erledigt ? {} : { erledigt: true, versuche: 1, vorhersageRichtig: richtig }));
-    } catch (fehler) {
-      setErgebnis(ladefehlerErgebnis(fehler));
-    } finally {
-      setLaeuft(false);
-    }
+    const v = await pruefen(vorhersage);
+    // Gewertet wird die erste Vorhersage; danach darf man weiter ausprobieren.
+    if (v) onStand((s) => (s.erledigt ? {} : { erledigt: true, versuche: 1, vorhersageRichtig: v.richtig }));
   };
 
-  const vergleich: Vergleich | null = ergebnis
-    ? ergebnis.status === 'ok'
-      ? vergleicheVorhersage(vorhersage, ergebnis.ausgabe, schritt.denkfehler)
-      : { richtig: false }
-    : stand.erledigt
-      ? { richtig: !!stand.vorhersageRichtig }
-      : null;
+  // Nach dem Neuladen gibt es kein Ergebnis mehr, aber die gespeicherte Wertung.
+  const vergleich: Vergleich | null = neuerVergleich ?? (stand.erledigt ? { richtig: !!stand.vorhersageRichtig } : null);
 
   return (
     <div className="aufgabe">
@@ -146,22 +122,12 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
           <span className="werkbank-hinweis">nur lesen</span>
         </div>
         <CodeEditor wert={schritt.code!} label="Beispielcode, nur lesen" nurLesen />
-        <label className="vorhersage">
-          <span>Deine Vorhersage</span>
-          <textarea
-            value={vorhersage}
-            rows={4}
-            spellCheck={false}
-            placeholder="Eine Zeile pro print()"
-            onChange={(e) => onStand({ vorhersage: e.target.value })}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                e.preventDefault();
-                void vergleichen();
-              }
-            }}
-          />
-        </label>
+        <VorhersageEingabe
+          wert={vorhersage}
+          zeilen={4}
+          onAenderung={(neu) => onStand({ vorhersage: neu })}
+          onAbschicken={() => void vergleichen()}
+        />
         <div className="werkbank-aktionen">
           <AusfuehrenKnopf
             pyZustand={pyZustand}

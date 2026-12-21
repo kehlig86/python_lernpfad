@@ -10,7 +10,7 @@ import {
   type Antwort,
   type EinstufungsAufgabe,
 } from '../lib/einstufung';
-import { vergleicheVorhersage, type Lektion, type Niveau, type Vergleich } from '../lib/lektion';
+import type { Lektion, Niveau } from '../lib/lektion';
 import { NIVEAU_INFO } from '../lib/niveau';
 import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
 import { CodeEditor } from './CodeEditor';
@@ -18,6 +18,7 @@ import { Markdown } from './Markdown';
 import { Protokoll } from './Protokoll';
 import { AusfuehrenKnopf } from './Schritte';
 import { VergleichAnzeige } from './VergleichAnzeige';
+import { ladefehlerErgebnis, useVorhersage, VorhersageEingabe } from './Vorhersage';
 
 interface Props {
   aufgaben: EinstufungsAufgabe[];
@@ -215,23 +216,13 @@ interface AufgabeProps {
 function VorhersageAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
   const { schritt } = aufgabe;
   const [vorhersage, setVorhersage] = useState('');
-  const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
-  const [vergleich, setVergleich] = useState<Vergleich | null>(null);
-  const [laeuft, setLaeuft] = useState(false);
+  const { ergebnis, vergleich, laeuft, vergleichen } = useVorhersage(schritt.code!, schritt.denkfehler);
   const leer = !vorhersage.trim();
 
   const pruefen = async () => {
     if (laeuft || pyZustand !== 'bereit' || leer || vergleich) return;
-    setLaeuft(true);
-    try {
-      const e = await pyRunner.ausfuehren(schritt.code!);
-      const v = e.status === 'ok' ? vergleicheVorhersage(vorhersage, e.ausgabe, schritt.denkfehler) : { richtig: false };
-      setErgebnis(e);
-      setVergleich(v);
-      onAntwort(v.richtig ? 'richtig' : 'falsch');
-    } finally {
-      setLaeuft(false);
-    }
+    const v = await vergleichen(vorhersage);
+    if (v) onAntwort(v.richtig ? 'richtig' : 'falsch');
   };
 
   return (
@@ -246,23 +237,7 @@ function VorhersageAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps
           <span className="werkbank-hinweis">nur lesen</span>
         </div>
         <CodeEditor wert={schritt.code!} label="Code der Aufgabe" nurLesen />
-        <label className="vorhersage">
-          <span>Deine Vorhersage</span>
-          <textarea
-            value={vorhersage}
-            rows={3}
-            spellCheck={false}
-            placeholder="Eine Zeile pro print()"
-            readOnly={!!vergleich}
-            onChange={(e) => setVorhersage(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                e.preventDefault();
-                void pruefen();
-              }
-            }}
-          />
-        </label>
+        <VorhersageEingabe wert={vorhersage} nurLesen={!!vergleich} onAenderung={setVorhersage} onAbschicken={() => void pruefen()} />
         {!vergleich && (
           <div className="werkbank-aktionen">
             <AusfuehrenKnopf pyZustand={pyZustand} laeuft={laeuft} text="Prüfen" gesperrt={leer} onClick={() => void pruefen()} />
@@ -288,7 +263,7 @@ function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
     if (laeuft || pyZustand !== 'bereit' || fertig) return;
     setLaeuft(true);
     try {
-      const e = await pyRunner.ausfuehren(aktuell, schritt.check);
+      const e = await pyRunner.ausfuehren(aktuell, schritt.check).catch(ladefehlerErgebnis);
       setErgebnis(e);
       // Eine offene Lücke ist kein Versuch.
       if (e.status === 'luecke') return;

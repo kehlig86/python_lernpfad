@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { ABSCHLUSS, ablauf, schrittStand } from '../lib/ablauf';
 import type { Fortschritt } from '../lib/fortschritt';
 import type { Aktion, StandAenderung } from '../lib/fortschrittReducer';
 import { istAufgabe, NIVEAUS, sichtbareSchritte, startFuer, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
+import { fehlendesVorwissen } from '../lib/lehrplan';
 import { lektionen } from '../lib/lektionen';
 import { lektionsNiveau, NIVEAU_INFO, standardNiveau } from '../lib/niveau';
 import { pyRunner, type RunnerZustand } from '../lib/pyRunner';
@@ -39,6 +40,21 @@ function Lernziele({ ziele }: { ziele: string[] }) {
   );
 }
 
+/** Lektion setzt Wissen aus Lektionen voraus, die noch in Arbeit sind: ehrlich sagen, damit niemand an sich zweifelt. */
+function FehlendesVorwissen({ lektion }: { lektion: Lektion }) {
+  const fehlend = fehlendesVorwissen(lektion, lektionen);
+  if (!fehlend.length) return null;
+  return (
+    <section className="vorwissen" aria-label="Vorwissen aus Lektionen in Arbeit">
+      <h2>Vorwissen aus Lektionen, die noch in Arbeit sind</h2>
+      <p>
+        {fehlend.map((l) => `„${l.titel}“`).join(', ')}. Kommt dir hier etwas fremd vor, liegt das daran und nicht an dir.
+        Die Tipps helfen weiter.
+      </p>
+    </section>
+  );
+}
+
 interface Props {
   lektion: Lektion;
   fortschritt: Fortschritt;
@@ -50,6 +66,7 @@ interface Props {
 
 export default function LektionsAnsicht({ lektion, fortschritt, pyZustand, dispatch, onLernpfad, onWiederholen }: Props) {
   useEffect(() => pyRunner.vorbereiten(), []);
+  const kopf = useRef<HTMLHeadingElement>(null);
 
   const stand = fortschritt.lektionen[lektion.id];
   const niveau = lektionsNiveau(lektion, fortschritt);
@@ -59,6 +76,9 @@ export default function LektionsAnsicht({ lektion, fortschritt, pyZustand, dispa
   const schritt = schritte[aktivIndex];
   const istLetzter = aktivIndex === schritte.length - 1;
   const faelligAndere = faelligeKarten(fortschritt, lektionen, lektion.id).length;
+
+  // Nach jedem Schrittwechsel steht der Fokus auf der Überschrift: Tastatur und Screenreader starten oben.
+  useEffect(() => kopf.current?.focus({ preventScroll: true }), [aktivIndex, schritt?.slug]);
 
   const geheZu = (ziel: number | typeof ABSCHLUSS) => {
     dispatch({ typ: 'gehe-zu', lektion, schritte, ziel });
@@ -190,9 +210,12 @@ export default function LektionsAnsicht({ lektion, fortschritt, pyZustand, dispa
                 Schritt {aktivIndex + 1} von {schritte.length}
                 <span className={`typ-marke typ-${schritt.typ}`}>{typName(schritt, niveau)}</span>
               </p>
-              <h1>{schritt.titel}</h1>
+              <h1 ref={kopf} tabIndex={-1}>
+                {schritt.titel}
+              </h1>
             </div>
             {aktivIndex === 0 && <Lernziele ziele={lektion.ziele} />}
+            {aktivIndex === 0 && <FehlendesVorwissen lektion={lektion} />}
             {(schritt.typ === 'info' || schritt.typ === 'robot') && <InfoSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
             {schritt.typ === 'vorhersage' && <VorhersageSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
             {istAufgabe(schritt.typ) && <AufgabeSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}

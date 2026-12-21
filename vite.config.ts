@@ -1,12 +1,38 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+
+// Content Security Policy als Meta-Tag: GitHub/GitLab Pages können keine Header setzen.
+// Zweite Absicherung neben DOMPurify: Nur eigene Skripte laufen, nichts wird von fremden Servern geladen.
+// Nur im Build, weil der Dev-Server Inline-Skripte für das Neuladen braucht.
+// Worker (Python, Monaco) bekommen ihre Policy nicht vom Meta-Tag, sondern aus ihren eigenen Antwort-Headern.
+// style-src 'unsafe-inline': Monaco erzeugt Styles zur Laufzeit, React nutzt style-Attribute (Fortschrittsbalken).
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self' data:",
+  "worker-src 'self' blob:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join('; ');
+
+function contentSecurityPolicy(): Plugin {
+  return {
+    name: 'content-security-policy',
+    apply: 'build',
+    transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' }],
+  };
+}
 
 export default defineConfig({
   // Relative Pfade: läuft unter jeder GitLab-Pages-URL (https://gruppe.gitlab.io/projekt/) ohne Anpassung.
   base: './',
   // static/ wird 1:1 ausgeliefert (Pyodide, Worker, runner.py).
   publicDir: 'static',
-  plugins: [react()],
+  plugins: [react(), contentSecurityPolicy()],
   build: {
     // GitLab Pages erwartet das Artefakt im Ordner public/.
     outDir: 'public',

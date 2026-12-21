@@ -26,7 +26,9 @@ export function Abschluss({ lektion, schritte, stand, niveau, onZuSchritt, onNiv
   const vorschlag = niveauVorschlag(niveau, schritte, stand);
   return (
     <div className="abschluss">
-      <h1>Lektion abgeschlossen</h1>
+      <h1 ref={(h) => h?.focus({ preventScroll: true })} tabIndex={-1}>
+        Lektion abgeschlossen
+      </h1>
       <p className="abschluss-lead">{lektion.titel}</p>
 
       <section className="lernziele lernziele-erreicht" aria-label="Erreichte Lernziele">

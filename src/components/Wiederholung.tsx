@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { vergleicheVorhersage, type Vergleich } from '../lib/lektion';
-import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
+import { pyRunner, type RunnerZustand } from '../lib/pyRunner';
 import type { Karte } from '../lib/wiederholung';
 import { CodeEditor } from './CodeEditor';
 import { VergleichAnzeige } from './VergleichAnzeige';
+import { useVorhersage, VorhersageEingabe } from './Vorhersage';
 
 interface Props {
   karten: Karte[];
@@ -16,10 +16,9 @@ interface Props {
 export function Wiederholung({ karten, pyZustand, onBewertet, onFertig }: Props) {
   const [index, setIndex] = useState(0);
   const [vorhersage, setVorhersage] = useState('');
-  const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
-  const [vergleich, setVergleich] = useState<Vergleich | null>(null);
-  const [laeuft, setLaeuft] = useState(false);
   const [richtigGesamt, setRichtigGesamt] = useState(0);
+  const karte = karten[Math.min(index, karten.length - 1)];
+  const { ergebnis, vergleich, laeuft, vergleichen: pruefen, zuruecksetzen } = useVorhersage(karte?.code ?? '');
 
   useEffect(() => pyRunner.vorbereiten(), []);
 
@@ -38,29 +37,20 @@ export function Wiederholung({ karten, pyZustand, onBewertet, onFertig }: Props)
     );
   }
 
-  const karte = karten[index];
   const leer = !vorhersage.trim();
 
   const vergleichen = async () => {
     if (laeuft || pyZustand !== 'bereit' || leer || vergleich) return;
-    setLaeuft(true);
-    try {
-      const e = await pyRunner.ausfuehren(karte.code);
-      const v = e.status === 'ok' ? vergleicheVorhersage(vorhersage, e.ausgabe) : { richtig: false };
-      setErgebnis(e);
-      setVergleich(v);
-      onBewertet(karte.schluessel, v.richtig);
-      if (v.richtig) setRichtigGesamt((n) => n + 1);
-    } finally {
-      setLaeuft(false);
-    }
+    const v = await pruefen(vorhersage);
+    if (!v) return;
+    onBewertet(karte.schluessel, v.richtig);
+    if (v.richtig) setRichtigGesamt((n) => n + 1);
   };
 
   const naechste = () => {
     setIndex((i) => i + 1);
     setVorhersage('');
-    setErgebnis(null);
-    setVergleich(null);
+    zuruecksetzen();
   };
 
   return (
@@ -78,24 +68,12 @@ export function Wiederholung({ karten, pyZustand, onBewertet, onFertig }: Props)
           <span className="werkbank-hinweis">nur lesen</span>
         </div>
         <CodeEditor key={karte.schluessel} wert={karte.code} label="Code der Wiederholungskarte" nurLesen />
-        <label className="vorhersage">
-          <span>Deine Vorhersage</span>
-          <textarea
-            value={vorhersage}
-            rows={3}
-            spellCheck={false}
-            placeholder="Eine Zeile pro print()"
-            readOnly={!!vergleich}
-            onChange={(e) => setVorhersage(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                e.preventDefault();
-                if (vergleich) naechste();
-                else void vergleichen();
-              }
-            }}
-          />
-        </label>
+        <VorhersageEingabe
+          wert={vorhersage}
+          nurLesen={!!vergleich}
+          onAenderung={setVorhersage}
+          onAbschicken={() => (vergleich ? naechste() : void vergleichen())}
+        />
         <div className="werkbank-aktionen">
           {!vergleich ? (
             <button type="button" className="knopf knopf-ausfuehren" onClick={vergleichen} disabled={leer || laeuft || pyZustand !== 'bereit'}>

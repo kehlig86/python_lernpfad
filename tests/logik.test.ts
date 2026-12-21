@@ -14,7 +14,7 @@ import {
   niveauAusAntworten,
   type Antwort,
 } from '../src/lib/einstufung';
-import { lehrplan } from '../src/lib/lehrplan';
+import { fehlendesVorwissen, lehrplan } from '../src/lib/lehrplan';
 import { lektionen as alleLektionen } from '../src/lib/lektionen';
 import { leererFortschritt, type Fortschritt, type LektionStand } from '../src/lib/fortschritt';
 import { fortschrittReducer } from '../src/lib/fortschrittReducer';
@@ -242,5 +242,24 @@ describe('Einstufung', () => {
     expect(abbruchAnbieten(test, alle('offen', 5), 5)).toBe(false); // mitten im dritten Thema
     expect(abbruchAnbieten(test, { ...alle('offen', 6), 'b#1': 'richtig' }, 6)).toBe(false);
     expect(abbruchAnbieten(test, alle('offen', 8), 8)).toBe(false); // keine Aufgabe mehr
+  });
+});
+
+describe('Vorwissen aus Lektionen in Arbeit', () => {
+  const l01 = alleLektionen.find((l) => l.id === 's1-b01-l01')!;
+  const dict = alleLektionen.find((l) => l.id === 's1-b02-l03')!;
+
+  it('nennt jede fehlende Lektion einmal, deren Konzepte vorausgesetzt werden', () => {
+    const fehlend = fehlendesVorwissen(dict, [l01, dict]).map((l) => l.id);
+    expect(fehlend).toContain('s1-b01-l02');
+    expect(fehlend).toContain('s1-b02-l01');
+    expect(fehlend).not.toContain('s1-b01-l01');
+    expect(new Set(fehlend).size).toBe(fehlend.length);
+  });
+
+  it('verschwindet, sobald alle Lektionen da sind', () => {
+    const alle = lehrplan.bloecke.flatMap((b) => b.lektionen.map((l) => ({ ...l01, id: l.id })));
+    expect(fehlendesVorwissen(dict, alle)).toEqual([]);
+    expect(fehlendesVorwissen(l01, [l01])).toEqual([]);
   });
 });
