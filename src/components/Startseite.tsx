@@ -1,4 +1,5 @@
-import type { Fortschritt } from '../lib/fortschritt';
+import { useState } from 'react';
+import { exportiereFortschritt, type Fortschritt } from '../lib/fortschritt';
 import { geschaetzteMinuten, istUeberspringbar, type EinstufungsAufgabe } from '../lib/einstufung';
 import { NIVEAUS, sichtbareSchritte, type Lektion, type Niveau } from '../lib/lektion';
 import { lehrplan } from '../lib/lehrplan';
@@ -15,6 +16,57 @@ interface Props {
   /** Aufgaben des Einstufungstests; null, solange er noch nicht freigeschaltet ist. */
   einstufung: EinstufungsAufgabe[] | null;
   onEinstufung: () => void;
+  onZuruecksetzen: () => void;
+}
+
+/** Fortschritt sichern oder komplett zurücksetzen. Löschen nur nach Rückfrage, mit Hinweis auf den Export. */
+function FortschrittVerwalten({ fortschritt, onZuruecksetzen }: { fortschritt: Fortschritt; onZuruecksetzen: () => void }) {
+  const [bestaetigen, setBestaetigen] = useState(false);
+  return (
+    <section className="start-abschnitt fortschritt-box" aria-labelledby="fortschritt-titel">
+      <h2 id="fortschritt-titel">Dein Fortschritt</h2>
+      <p>
+        Er liegt nur in diesem Browser. Mit einem Export sicherst du ihn als Datei und kannst ihn auf einem anderen Gerät
+        importieren.
+      </p>
+      {bestaetigen ? (
+        <div className="zuruecksetzen-frage" role="alertdialog" aria-labelledby="zuruecksetzen-titel" aria-describedby="zuruecksetzen-text">
+          <h3 id="zuruecksetzen-titel">Fortschritt wirklich zurücksetzen?</h3>
+          <p id="zuruecksetzen-text">
+            Gelöscht werden alle Lektionen, Wiederholungskarten, Niveaus und die Einstufung in diesem Browser. Das lässt sich
+            nicht rückgängig machen. Willst du ihn später wiederhaben, exportiere ihn vorher.
+          </p>
+          <div className="abschluss-knoepfe">
+            <button type="button" className="knopf knopf-hell" onClick={() => exportiereFortschritt(fortschritt)}>
+              Erst exportieren
+            </button>
+            <button
+              type="button"
+              className="knopf knopf-gefahr"
+              onClick={() => {
+                setBestaetigen(false);
+                onZuruecksetzen();
+              }}
+            >
+              Ja, Fortschritt löschen
+            </button>
+            <button type="button" className="knopf-text" autoFocus onClick={() => setBestaetigen(false)}>
+              Abbrechen
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="abschluss-knoepfe">
+          <button type="button" className="knopf knopf-hell" onClick={() => exportiereFortschritt(fortschritt)}>
+            Exportieren
+          </button>
+          <button type="button" className="knopf knopf-hell" onClick={() => setBestaetigen(true)}>
+            Fortschritt zurücksetzen …
+          </button>
+        </div>
+      )}
+    </section>
+  );
 }
 
 function datumText(tag: string): string {
@@ -22,7 +74,7 @@ function datumText(tag: string): string {
   return new Date(j, m - 1, d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
-export function Startseite({ fortschritt, lektionen, onNiveau, onOeffne, onWiederholen, einstufung, onEinstufung }: Props) {
+export function Startseite({ fortschritt, lektionen, onNiveau, onOeffne, onWiederholen, einstufung, onEinstufung, onZuruecksetzen }: Props) {
   const niveau = fortschritt.niveau ?? 'einstieg';
   const zuletzt = lektionen.find((l) => l.id === fortschritt.zuletzt);
   const ersteOffene = lektionen.find((l) => !fortschritt.lektionen[l.id]?.abgeschlossenAm) ?? lektionen[0];
@@ -173,6 +225,8 @@ export function Startseite({ fortschritt, lektionen, onNiveau, onOeffne, onWiede
           <p className="start-hinweis">Folgt nach Stufe 1: Tests schreiben, Selektoren, Testdesign, eigene Python-Libraries.</p>
         </div>
       </section>
+
+      <FortschrittVerwalten fortschritt={fortschritt} onZuruecksetzen={onZuruecksetzen} />
     </div>
   );
 }

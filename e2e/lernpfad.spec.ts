@@ -121,6 +121,28 @@ test('Einstieg: Lückenaufgabe, Merksatz und falsche Antwort', async ({ page }) 
   await expect(page.locator('.merksatz')).toContainText('Neuer Eintrag');
 });
 
+test('Fortschritt zurücksetzen: erst nach Rückfrage, danach alles leer', async ({ page }) => {
+  await mitFortschritt(page, bisQa, { niveau: 'basis', zuletzt: LEKTION, einstufung: { print: 'sicher' } });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Weiter mit: Dictionaries – nachschlagen statt zählen' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Fortschritt zurücksetzen …' }).click();
+  await expect(page.getByRole('alertdialog')).toContainText('Fortschritt wirklich zurücksetzen?');
+  await expect(page.getByRole('button', { name: 'Abbrechen' })).toBeFocused();
+  await page.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  expect(await page.evaluate((k) => Object.keys(JSON.parse(localStorage.getItem(k)!).lektionen), SPEICHER)).toEqual([LEKTION]);
+
+  await page.getByRole('button', { name: 'Fortschritt zurücksetzen …' }).click();
+  await page.getByRole('button', { name: 'Ja, Fortschritt löschen' }).click();
+  await expect(page.getByText('Fortschritt zurückgesetzt.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Starten mit: Ausgabe und Kommentare' })).toBeVisible();
+  const gespeichert = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), SPEICHER);
+  expect(gespeichert).toMatchObject({ lektionen: {} });
+  expect(gespeichert.niveau).toBeUndefined();
+  expect(gespeichert.einstufung).toBeUndefined();
+});
+
 test('Content Security Policy ist gesetzt', async ({ page }) => {
   await page.goto('/');
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');

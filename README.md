@@ -254,7 +254,7 @@ Regeln für den Text:
 
 ## End-to-End-Tests
 
-`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser, in jedem Test ohne Verstoß gegen die Content Security Policy: Startseite ohne Python, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Einstufung (ohne Freischaltung unsichtbar; Vorschau bis zum übernommenen Ergebnis), Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
+`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser, in jedem Test ohne Verstoß gegen die Content Security Policy: Startseite ohne Python, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Fortschritt zurücksetzen (erst nach Rückfrage), Einstufung (ohne Freischaltung unsichtbar; Vorschau bis zum übernommenen Ergebnis), Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
 
 ```bash
 npm run build
@@ -284,6 +284,7 @@ Beide Pipelines machen dasselbe: Lektionen prüfen, bauen, Default-Branch als st
 
 - `input()` geht nicht; Aufgaben arbeiten mit festen Werten.
 - Fortschritt gilt pro Browser. Wechsel des Rechners: exportieren und importieren.
+- Zurücksetzen: Startseite ganz unten, „Dein Fortschritt“ → „Fortschritt zurücksetzen …“ (mit Rückfrage und Hinweis auf den Export). Löscht nur die Daten dieser App, nicht die anderer Seiten unter derselben Pages-Adresse.
 - Ab Stufe 2 (Robot Framework) braucht es lokales Python; Robot Framework läuft nicht im Browser.
 - Erstes Laden: ca. 13 MB Pyodide, danach aus dem Browser-Cache.
 - Solange Lektionen fehlen, zeigt eine Lektion an, welches Vorwissen aus noch nicht fertigen Lektionen sie voraussetzt (`fehlendesVorwissen` in `src/lib/lehrplan.ts`).
