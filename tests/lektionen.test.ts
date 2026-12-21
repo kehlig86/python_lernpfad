@@ -6,7 +6,7 @@
 //              nur braucht + fuehrt_ein (per AST geprüft)
 //   Aufgaben:  Musterlösung besteht, jede Startcode-Variante besteht NICHT
 //   Vorhersage: Code läuft fehlerfrei, Denkfehler weichen von der echten Ausgabe ab
-//   Kursregeln: Lernziele, Robot-Schritt am Ende, Schreiben auf jedem Niveau,
+//   Kursregeln: Lernziele, Robot-Schritt am Ende, Einstieg ergänzt Werte, ab Basis selbst schreiben,
 //               je höher das Niveau, desto weniger Lesen und mehr Schreiben, Wiederholungskarten
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -155,11 +155,29 @@ for (const lektion of lektionen) {
         });
       }
 
-      it('Einstieg schreibt selbst: kein ___ im Startcode von Schreibaufgaben', () => {
-        const mitLuecke = zaehle(lektion, 'einstieg')
-          .schritte.filter((s) => s.typ === 'schreiben' && startFuer(s, 'einstieg').includes('___'))
-          .map((s) => s.titel);
-        expect(mitLuecke).toEqual([]);
+      it('Einstieg ergänzt nur einzelne Werte: Gerüst = Musterlösung mit Lücken', () => {
+        const ohneKommentare = (c: string) =>
+          c.split('\n').filter((z) => z.trim() && !z.trim().startsWith('#')).join('\n');
+        const schreiben = zaehle(lektion, 'einstieg').schritte.filter((s) => s.typ === 'schreiben');
+        for (const s of schreiben) {
+          const start = ohneKommentare(startFuer(s, 'einstieg'));
+          expect(start, `${s.titel}: Einstieg braucht Lücken ___`).toContain('___');
+          const muster = new RegExp(
+            '^' + start.split('___').map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$',
+          );
+          const treffer = muster.exec(ohneKommentare(s.loesung!));
+          expect(treffer, `${s.titel}: Gerüst passt nicht zur Musterlösung`).not.toBeNull();
+          for (const wert of treffer!.slice(1)) expect(wert.length, `Lücke zu groß: ${wert}`).toBeLessThanOrEqual(40);
+        }
+      });
+
+      it('Basis und Sicher schreiben selbst: kein ___ im Startcode von Schreibaufgaben', () => {
+        for (const niveau of ['basis', 'sicher'] as const) {
+          const mitLuecke = zaehle(lektion, niveau)
+            .schritte.filter((s) => s.typ === 'schreiben' && startFuer(s, niveau).includes('___'))
+            .map((s) => `${niveau}: ${s.titel}`);
+          expect(mitLuecke).toEqual([]);
+        }
       });
 
       it('Sicher: mindestens zwei Schreibaufgaben', () => {

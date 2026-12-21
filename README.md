@@ -40,14 +40,14 @@ Entscheidungen:
 
 ## Niveaus
 
-Jede Lektion fordert selbst geschriebenen Code, auf jedem Niveau. Je höher das Niveau, desto weniger Lesen und desto mehr Schreiben.
+Einstieg ergänzt einzelne Werte in fertigem Code. Ab Basis wird selbst geschrieben. Je höher das Niveau, desto weniger Lesen und desto mehr Schreiben.
 
 | | Einstieg | Basis | Sicher |
 | --- | --- | --- | --- |
 | Für wen | „Ich fange gerade an.“ | „Ich kenne die Grundbegriffe.“ | „Ich lese Python und will es anwenden.“ |
 | Erklärung | ausführlich, mit Aufwärm-Schritt | kurz | kompakt, „Warum“ aufgeklappt |
 | Vorhersagen | 2 | 1 | 0–1 |
-| Selbst schreiben | 1, Kommentare geben die Schritte vor (keine `___`) | 1, ohne Vorlage | 2: normal + Herausforderung mit Sonderfällen |
+| Schreibaufgabe | 1, als Gerüst: einzelne Werte in `___` ergänzen | 1, selbst schreiben ohne Vorlage | 2: normal + Herausforderung mit Sonderfällen |
 | Startcode | `start-einstieg`, sonst `start` | `start` | `start-sicher`, sonst `start` |
 | Tipps | sofort | nach 1 Fehlversuch | nach 2 Fehlversuchen |
 
@@ -105,8 +105,8 @@ print(len(status))
 **Aufgabe:** …
 
 ```python start-einstieg
-# 1. Lege das Dictionary server an …
-# 2. Gib Name und Port aus …
+# Ergänze die Werte
+server = {"name": ___, "port": ___}
 ```
 
 ```python start
@@ -177,7 +177,8 @@ Regeln für den Text:
   - 1 bis 3 Lernziele
   - genau ein `robot`-Schritt, als letzter Schritt, für alle Niveaus
   - mindestens eine Aufgabe `schreiben` auf jedem Niveau
-  - Einstieg: kein `___` im Startcode von Schreibaufgaben
+  - Einstieg: `start-einstieg` einer Schreibaufgabe ist die Musterlösung mit Lücken `___`; jede Lücke ist ein einzelner Wert (eine Zeile, höchstens 40 Zeichen; Kommentarzeilen zählen nicht)
+  - Basis und Sicher: kein `___` im Startcode von Schreibaufgaben
   - Sicher: mindestens zwei Schreibaufgaben
   - Lesen nimmt von Einstieg zu Sicher ab, Schreiben nimmt zu
   - mindestens 2 Wiederholungskarten

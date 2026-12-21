@@ -11,7 +11,7 @@ import {
   type LektionStand,
   type SchrittStand,
 } from './lib/fortschritt';
-import { alleStarts, istAufgabe, NIVEAUS, sichtbareSchritte, type Lektion, type Niveau, type Schritt, type SchrittTyp } from './lib/lektion';
+import { alleStarts, istAufgabe, NIVEAUS, sichtbareSchritte, startFuer, type Lektion, type Niveau, type Schritt, type SchrittTyp } from './lib/lektion';
 import { lektionen } from './lib/lektionen';
 import { lektionsNiveau, NIVEAU_INFO, niveauVorschlag, standardNiveau } from './lib/niveau';
 import { pyRunner, type RunnerZustand } from './lib/pyRunner';
@@ -22,12 +22,18 @@ const ABSCHLUSS = '__abschluss';
 const TYP_NAME: Record<SchrittTyp, string> = {
   info: 'Erklärung',
   vorhersage: 'Ausgabe vorhersagen',
-  luecke: 'Lücke füllen',
+  luecke: 'Lücken füllen',
   bug: 'Fehler finden',
   aendern: 'Code ändern',
   schreiben: 'Selbst schreiben',
   robot: 'Robot Framework',
 };
+
+/** Bezeichnung im Niveau: Hat der Startcode Lücken, ist es für dieses Niveau eine Lückenaufgabe. */
+function typName(schritt: Schritt, niveau: Niveau): string {
+  if (istAufgabe(schritt.typ) && schritt.typ !== 'luecke' && startFuer(schritt, niveau).includes('___')) return 'Lücken füllen';
+  return TYP_NAME[schritt.typ];
+}
 
 const LEERER_SCHRITT: SchrittStand = { erledigt: false, versuche: 0 };
 
@@ -444,7 +450,7 @@ function LektionsAnsicht({ lektion, fortschritt, pyZustand, aendere, onLernpfad,
                   <span className="schritt-text">
                     <span className="schritt-titel">{s.titel}</span>
                     <span className="schritt-typ">
-                      {TYP_NAME[s.typ]}
+                      {typName(s, niveau)}
                       {st.erledigt ? ', erledigt' : zu ? ', gesperrt' : s.niveaus ? ', Zusatzschritt' : ''}
                     </span>
                   </span>
@@ -499,7 +505,7 @@ function LektionsAnsicht({ lektion, fortschritt, pyZustand, aendere, onLernpfad,
             <div className="schritt-kopf">
               <p className="schritt-ort">
                 Schritt {aktivIndex + 1} von {schritte.length}
-                <span className={`typ-marke typ-${schritt.typ}`}>{TYP_NAME[schritt.typ]}</span>
+                <span className={`typ-marke typ-${schritt.typ}`}>{typName(schritt, niveau)}</span>
               </p>
               <h1>{schritt.titel}</h1>
             </div>
