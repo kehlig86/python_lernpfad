@@ -6,6 +6,7 @@ import {
   exportiereFortschritt,
   importiereFortschritt,
   ladeFortschritt,
+  migriere,
   speichereFortschritt,
   type Fortschritt,
   type LektionStand,
@@ -155,7 +156,7 @@ function Abschluss({ lektion, schritte, stand, niveau, karten, onZuSchritt, onNi
 }
 
 export function App() {
-  const [fortschritt, setFortschritt] = useState<Fortschritt>(ladeFortschritt);
+  const [fortschritt, setFortschritt] = useState<Fortschritt>(() => migriere(ladeFortschritt(), lektionen));
   const [speicherOk, setSpeicherOk] = useState(true);
   const [hinweis, setHinweis] = useState<{ text: string; art: 'ok' | 'fehler' } | null>(null);
   const [ansicht, setAnsicht] = useState<Ansicht>({ art: 'start' });
@@ -193,7 +194,7 @@ export function App() {
 
   const importieren = async (datei: File) => {
     try {
-      const neu = importiereFortschritt(await datei.text());
+      const neu = migriere(importiereFortschritt(await datei.text()), lektionen);
       setFortschritt(neu);
       setHinweis({ text: 'Fortschritt importiert.', art: 'ok' });
     } catch (fehler) {
@@ -342,7 +343,10 @@ function LektionsAnsicht({ lektion, fortschritt, pyZustand, aendere, onLernpfad,
   const faelligAndere = faelligeKarten(fortschritt, lektionen, lektion.id).length;
 
   const aendereLektion = (aenderung: (s: LektionStand) => LektionStand) => {
-    aendere((f) => ({ ...f, lektionen: { ...f.lektionen, [lektion.id]: aenderung(f.lektionen[lektion.id] ?? { schritte: {} }) } }));
+    aendere((f) => ({
+      ...f,
+      lektionen: { ...f.lektionen, [lektion.id]: aenderung(f.lektionen[lektion.id] ?? { schritte: {}, version: lektion.version }) },
+    }));
   };
 
   const aendereSchritt = (slug: string, aenderung: StandAenderung) => {
@@ -355,7 +359,7 @@ function LektionsAnsicht({ lektion, fortschritt, pyZustand, aendere, onLernpfad,
 
   const geheZu = (ziel: number | typeof ABSCHLUSS) => {
     aendere((f) => {
-      const alt = f.lektionen[lektion.id] ?? { schritte: {} };
+      const alt = f.lektionen[lektion.id] ?? { schritte: {}, version: lektion.version };
       const fertig = ziel === ABSCHLUSS;
       const neu: LektionStand = {
         ...alt,

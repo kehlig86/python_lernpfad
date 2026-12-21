@@ -269,7 +269,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
             </button>
           )}
         </div>
-        <Protokoll ergebnis={ergebnis} laeuft={laeuft} bereitsBestanden={stand.erledigt} />
+        <Protokoll ergebnis={ergebnis} laeuft={laeuft} bereitsBestanden={stand.erledigt} merksatz={schritt.merksatz} />
       </section>
     </div>
   );

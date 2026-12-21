@@ -1,4 +1,5 @@
 import type { Ergebnis, Status } from '../lib/pyRunner';
+import { Markdown } from './Markdown';
 
 const CHIP: Record<Status, { text: string; art: string; titel: string }> = {
   bestanden: { text: 'PASS', art: 'pass', titel: 'Bestanden' },
@@ -22,9 +23,20 @@ interface Props {
   ergebnis: Ergebnis | null;
   laeuft: boolean;
   bereitsBestanden: boolean;
+  merksatz?: string;
 }
 
-export function Protokoll({ ergebnis, laeuft, bereitsBestanden }: Props) {
+function Merksatz({ text }: { text?: string }) {
+  if (!text) return null;
+  return (
+    <div className="merksatz">
+      <h3>Merke</h3>
+      <Markdown text={text} />
+    </div>
+  );
+}
+
+export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz }: Props) {
   if (laeuft) {
     return (
       <section className="protokoll" aria-live="polite" aria-busy="true">
@@ -51,6 +63,7 @@ export function Protokoll({ ergebnis, laeuft, bereitsBestanden }: Props) {
             </span>
           )}
         </div>
+        {bereitsBestanden && <Merksatz text={merksatz} />}
       </section>
     );
   }
@@ -70,6 +83,7 @@ export function Protokoll({ ergebnis, laeuft, bereitsBestanden }: Props) {
           <pre>{ergebnis.ausgabe}</pre>
         </div>
       )}
+      {ergebnis.status === 'bestanden' && <Merksatz text={merksatz} />}
       {ergebnis.traceback && (
         <details className="protokoll-block traceback" open={ergebnis.status === 'fehler'}>
           <summary>Traceback</summary>

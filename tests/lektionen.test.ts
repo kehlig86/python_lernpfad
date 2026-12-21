@@ -4,9 +4,11 @@
 //   Lehrplan:  jedes Konzept wird genau einmal eingeführt
 //   Lektion:   braucht nur Konzepte aus früheren Lektionen; der gezeigte Code nutzt
 //              nur braucht + fuehrt_ein (per AST geprüft)
-//   Aufgaben:  Musterlösung besteht, jede Startcode-Variante besteht NICHT
+//   Aufgaben:  Musterlösung besteht, jede Startcode-Variante und jede hinterlegte
+//              falsche Lösung besteht NICHT, Merksatz vorhanden
 //   Vorhersage: Code läuft fehlerfrei, Denkfehler weichen von der echten Ausgabe ab
 //   Kursregeln: Lernziele, Robot-Schritt am Ende, Einstieg ergänzt Werte, ab Basis selbst schreiben,
+//               das Gerüst nimmt von Einstieg über Basis zu Sicher ab,
 //               je höher das Niveau, desto weniger Lesen und mehr Schreiben, Wiederholungskarten
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -180,6 +182,17 @@ for (const lektion of lektionen) {
         }
       });
 
+      it('das Gerüst nimmt ab: Einstieg > Basis > Sicher (Codezeilen im Startcode)', () => {
+        const codeZeilen = (c: string) => c.split('\n').filter((z) => z.trim() && !z.trim().startsWith('#')).length;
+        const fuerAlle = lektion.schritte.filter((s) => s.typ === 'schreiben' && !s.niveaus);
+        expect(fuerAlle.length, 'mindestens eine Schreibaufgabe für alle Niveaus').toBeGreaterThanOrEqual(1);
+        for (const s of fuerAlle) {
+          const [e, b, z] = NIVEAUS.map((n) => codeZeilen(startFuer(s, n)));
+          expect(e, `${s.titel}: Einstieg muss mehr Gerüst haben als Basis`).toBeGreaterThan(b);
+          expect(b, `${s.titel}: Basis muss mehr Gerüst haben als Sicher`).toBeGreaterThan(z);
+        }
+      });
+
       it('Sicher: mindestens zwei Schreibaufgaben', () => {
         expect(zaehle(lektion, 'sicher').schreiben).toBeGreaterThanOrEqual(2);
       });
@@ -225,6 +238,16 @@ for (const lektion of lektionen) {
         for (const [i, start] of alleStarts(schritt).entries()) {
           it(`${schritt.titel}: Startcode-Variante ${i + 1} besteht nicht`, () => {
             expect(lauf(start, schritt.check).status).not.toBe('bestanden');
+          });
+        }
+        it(`${schritt.titel}: hat typische falsche Lösungen und einen Merksatz`, () => {
+          expect(schritt.falsch.length, 'mindestens ein falsch-Block').toBeGreaterThanOrEqual(1);
+          expect(schritt.merksatz, 'merksatz-Block fehlt').toBeTruthy();
+        });
+        for (const [i, falsch] of schritt.falsch.entries()) {
+          it(`${schritt.titel}: falsche Lösung ${i + 1} wird abgelehnt`, () => {
+            const e = lauf(falsch, schritt.check);
+            expect(e.status, `fälschlich bestanden:\n${falsch}`).not.toBe('bestanden');
           });
         }
       }
@@ -273,6 +296,20 @@ describe('runner.py', () => {
     expect(e.status).toBe('ok');
     expect(e.ausgabe.length).toBeLessThan(21_000);
     expect(e.ausgabe).toContain('abgeschnitten');
+  });
+
+  it('nochmal() führt den Code mit anderen Daten erneut aus', () => {
+    const code = 'preise = {"a": 1}\nsumme = preise["a"] * 2\nprint(summe)';
+    const ok = lauf(code, 'pruefe(nochmal(preise={"a": 5}).summe == 10)');
+    expect(ok.status).toBe('bestanden');
+    const fest = lauf('preise = {"a": 1}\nsumme = 2\nprint(summe)', 'pruefe(nochmal(preise={"a": 5}).summe == 10, "fest verdrahtet")');
+    expect(fest).toMatchObject({ status: 'nicht_bestanden', meldung: 'fest verdrahtet' });
+  });
+
+  it('nochmal() meldet, wenn die Datenzeile fehlt', () => {
+    const e = lauf('print(1)', 'nochmal(preise={})');
+    expect(e.status).toBe('nicht_bestanden');
+    expect(e.meldung).toContain('preise = ...');
   });
 
   it('lehnt input() verständlich ab', () => {

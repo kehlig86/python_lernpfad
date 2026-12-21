@@ -4,10 +4,12 @@
 //   ---                                 Frontmatter: id, titel, stufe, block, block_titel, nummer, dauer_min,
 //                                       fuehrt_ein: [...], braucht: [...], ziele: (Liste mit "  - ")
 //   ---
-//   ## Titel {typ=luecke niveau=einstieg,basis}
+//   ## Titel {id=steckbrief typ=luecke niveau=einstieg,basis alt=alter-name}
 //                                       ein Schritt pro "## "-Überschrift
+//                                       id: feste ID (Fortschritt hängt daran, nie ändern)
 //                                       typ: info | vorhersage | luecke | bug | aendern | schreiben | robot
 //                                       niveau (optional): Schritt nur für diese Niveaus zeigen
+//                                       alt (optional): frühere IDs, Fortschritt wird übernommen
 //   ```python start                     Rollen-Blöcke, siehe ROLLEN
 //   ## Wiederholung {typ=karten}        kein Schritt: sammelt ```python karte```-Blöcke
 //
@@ -22,7 +24,7 @@ export const LESE_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'robot']
 export const NIVEAUS: readonly Niveau[] = ['einstieg', 'basis', 'sicher'];
 
 // start = Startcode für "basis" und Rückfall für die anderen Niveaus.
-// tipp, denkfehler und karte dürfen mehrfach vorkommen.
+// tipp, denkfehler, falsch und karte dürfen mehrfach vorkommen.
 const ROLLEN = [
   'code',
   'start',
@@ -34,10 +36,12 @@ const ROLLEN = [
   'hintergrund',
   'tipp',
   'denkfehler',
+  'falsch',
+  'merksatz',
   'karte',
 ] as const;
 type Rolle = (typeof ROLLEN)[number];
-type Einzelrolle = Exclude<Rolle, 'tipp' | 'denkfehler' | 'karte'>;
+type Einzelrolle = Exclude<Rolle, 'tipp' | 'denkfehler' | 'falsch' | 'karte'>;
 
 /** Typische falsche Vorhersage und die Erklärung dazu. */
 export interface Denkfehler {
@@ -46,7 +50,10 @@ export interface Denkfehler {
 }
 
 export interface Schritt {
+  /** Feste ID aus der Überschrift; der Fortschritt hängt daran. */
   slug: string;
+  /** Frühere IDs, deren Fortschritt übernommen wird. */
+  alt: string[];
   titel: string;
   typ: SchrittTyp;
   /** Nur für diese Niveaus sichtbar; undefined = für alle. */
@@ -61,6 +68,10 @@ export interface Schritt {
   hintergrund?: string;
   tipps: string[];
   denkfehler: Denkfehler[];
+  /** Typische falsche Lösungen: Die Prüfung muss sie ablehnen (prüft npm test). */
+  falsch: string[];
+  /** Kurzer Merksatz, erscheint nach dem PASS. */
+  merksatz?: string;
 }
 
 export interface Lektion {
@@ -71,6 +82,8 @@ export interface Lektion {
   blockTitel: string;
   nummer: number;
   dauerMin: number;
+  /** Inhaltsversion: Ändert sie sich, wird gespeicherter Code offener Schritte verworfen. */
+  version: number;
   fuehrtEin: string[];
   braucht: string[];
   ziele: string[];
@@ -158,7 +171,7 @@ function parseKopf(kopf: string, fehler: (m: string) => never) {
     attribute[schluessel] = wert;
   }
   for (const schluessel of Object.keys(attribute)) {
-    if (!['typ', 'niveau'].includes(schluessel)) fehler(`Unbekanntes Attribut "${schluessel}"`);
+    if (!['id', 'typ', 'niveau', 'alt'].includes(schluessel)) fehler(`Unbekanntes Attribut "${schluessel}"`);
   }
   return { titel, attribute };
 }
@@ -167,10 +180,10 @@ const ERLAUBT: Record<SchrittTyp | 'karten', readonly Rolle[]> = {
   info: ['hintergrund'],
   robot: ['hintergrund'],
   vorhersage: ['code', 'erklaerung', 'hintergrund', 'denkfehler'],
-  luecke: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp'],
-  bug: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp'],
-  aendern: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp'],
-  schreiben: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp'],
+  luecke: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'merksatz'],
+  bug: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'merksatz'],
+  aendern: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'merksatz'],
+  schreiben: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'merksatz'],
   karten: ['karte'],
 };
 
@@ -227,6 +240,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
 
     const rollen: Partial<Record<Einzelrolle, string>> = {};
     const tipps: string[] = [];
+    const falsch: string[] = [];
     const denkfehler: Denkfehler[] = [];
     const rest = zeilen
       .join('\n')
@@ -234,6 +248,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
         if (!(ROLLEN as readonly string[]).includes(rolle)) fehler(`${wo}: unbekannte Rolle "${rolle}"`);
         if (!ERLAUBT[typ].includes(rolle as Rolle)) fehler(`${wo}: Rolle "${rolle}" passt nicht zu typ=${typ}`);
         if (rolle === 'tipp') tipps.push(inhalt.trim());
+        else if (rolle === 'falsch') falsch.push(inhalt);
         else if (rolle === 'karte') karten.push(inhalt);
         else if (rolle === 'denkfehler') {
           const [antwort, ...erklaerung] = inhalt.split(/^---$/m);
@@ -261,12 +276,17 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       }
     }
 
-    const slug = slugify(titel);
-    if (!slug || slugs.has(slug)) fehler(`${wo}: Titel muss eindeutig sein`);
-    slugs.add(slug);
+    const slug = attribute.id ?? '';
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) fehler(`${wo}: braucht eine feste id=… (Kleinbuchstaben, Ziffern, Bindestriche)`);
+    const alt = attribute.alt ? attribute.alt.split(',') : [];
+    for (const id of [slug, ...alt]) {
+      if (slugs.has(id)) fehler(`${wo}: id "${id}" ist doppelt (auch alte IDs zählen)`);
+      slugs.add(id);
+    }
 
     schritte.push({
       slug,
+      alt,
       titel,
       typ,
       niveaus,
@@ -280,6 +300,8 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       hintergrund: rollen.hintergrund,
       tipps,
       denkfehler,
+      falsch,
+      merksatz: rollen.merksatz?.trim(),
     });
   });
 
@@ -296,6 +318,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     blockTitel: pflicht('block_titel', 'string') as string,
     nummer: pflicht('nummer', 'number') as number,
     dauerMin: pflicht('dauer_min', 'number') as number,
+    version: meta.version === undefined ? 1 : (pflicht('version', 'number') as number),
     fuehrtEin: liste('fuehrt_ein', true),
     braucht: liste('braucht', false),
     ziele: liste('ziele', true),

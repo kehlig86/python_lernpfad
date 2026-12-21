@@ -47,7 +47,7 @@ Einstieg ergänzt einzelne Werte in fertigem Code. Ab Basis wird selbst geschrie
 | Für wen | „Ich fange gerade an.“ | „Ich kenne die Grundbegriffe.“ | „Ich lese Python und will es anwenden.“ |
 | Erklärung | ausführlich, mit Aufwärm-Schritt | kurz | kompakt, „Warum“ aufgeklappt |
 | Vorhersagen | 2 | 1 | 0–1 |
-| Schreibaufgabe | 1, als Gerüst: einzelne Werte in `___` ergänzen | 1, selbst schreiben ohne Vorlage | 2: normal + Herausforderung mit Sonderfällen |
+| Schreibaufgabe | 1, Gerüst mit Lücken: einzelne Werte in `___` ergänzen | 1, Gerüst mit Kommentaren: ganze Zeilen selbst schreiben | 2, frei: normal + Herausforderung mit Sonderfällen |
 | Startcode | `start-einstieg`, sonst `start` | `start` | `start-sicher`, sonst `start` |
 | Tipps | sofort | nach 1 Fehlversuch | nach 2 Fehlversuchen |
 
@@ -76,6 +76,7 @@ block: 2
 block_titel: Datenstrukturen
 nummer: 3
 dauer_min: 30
+version: 2
 fuehrt_ein: [dict, get]
 braucht: [print, strings, variablen, listen, index, len]
 ziele:
@@ -83,11 +84,11 @@ ziele:
   - Mit .get() nachschlagen, ohne dass das Programm abstürzt
 ---
 
-## Zwei Listen, ein Problem {typ=info niveau=einstieg}
+## Zwei Listen, ein Problem {id=zwei-listen typ=info niveau=einstieg}
 
 Nur für Einstieg sichtbar.
 
-## Was gibt der Code aus? {typ=vorhersage}
+## Was gibt der Code aus? {id=len-vorhersagen typ=vorhersage}
 
 ```python code
 status = {"DEV": "gruen", "INT": "gelb"}
@@ -100,16 +101,23 @@ print(len(status))
 `len()` zählt die Paare, nicht die einzelnen Werte.
 ```
 
-## Selbst schreiben: Server-Steckbrief {typ=schreiben}
+## Server-Steckbrief {id=server-steckbrief typ=schreiben alt=selbst-schreiben-server-steckbrief}
 
 **Aufgabe:** …
 
 ```python start-einstieg
-# Ergänze die Werte
 server = {"name": ___, "port": ___}
+print(server[___])
 ```
 
 ```python start
+server = {
+    # Einträge name und port
+}
+# Port ausgeben
+```
+
+```python start-sicher
 # Dein Code
 ```
 
@@ -123,13 +131,23 @@ pruefe(server.get("port") == 8443, "Verständliche Meldung, was noch fehlt.")
 
 ```python loesung
 server = {"name": "INT", "port": 8443}
+print(server["port"])
 ```
 
-## Herausforderung: … {typ=schreiben niveau=sicher}
+```python falsch
+server = {"name": "INT", "port": "8443"}
+print(server["port"])
+```
+
+```markdown merksatz
+Text steht in Anführungszeichen, Zahlen nicht.
+```
+
+## Herausforderung: … {id=herausforderung typ=schreiben niveau=sicher}
 
 …
 
-## Wofür in Robot Framework? {typ=robot}
+## Wofür in Robot Framework? {id=robot typ=robot}
 
 ```robot
 &{SERVER}    name=INT    port=8443
@@ -155,9 +173,24 @@ Schritt-Typen in PRIMM-Reihenfolge (vorhersagen, ausführen, untersuchen, änder
 | `schreiben` | `start`, `check`, `loesung` | selbst schreiben |
 | `robot` | – | „Wofür in Robot Framework?“, immer der letzte Schritt |
 
-Optional bei Aufgaben: `start-einstieg`, `start-sicher`, beliebig viele `tipp`. Bei allen Typen außer `robot`: `hintergrund`. `denkfehler`: typische falsche Vorhersage, dann `---`, dann die Erklärung. Der Vergleich ignoriert Leerzeichen am Zeilenende und Anführungszeichen um ganze Zeilen.
+Pflicht bei Aufgaben außerdem: mindestens ein `falsch` (typische falsche Lösung, die die Prüfung ablehnen muss) und ein `merksatz` (erscheint nach dem PASS). Optional: `start-einstieg`, `start-sicher`, beliebig viele `tipp`. Bei allen Typen außer `robot`: `hintergrund`.
 
-Im `check`-Block verfügbar: alle Namen aus dem Code der Lernenden, `ausgabe` (stdout als String), `code` (Quelltext) und `pruefe(bedingung, meldung)`.
+Überschrift: `id=` ist Pflicht und ändert sich nie, der Fortschritt hängt daran. Muss eine ID doch wechseln, kommt die alte in `alt=`, ihr Fortschritt wird übernommen. Ändert sich der Inhalt einer Lektion so, dass gespeicherter Code nicht mehr passt, wird `version:` im Frontmatter erhöht: Gespeicherter Code offener Schritte wird dann verworfen, erledigte Schritte bleiben erledigt. `denkfehler`: typische falsche Vorhersage, dann `---`, dann die Erklärung. Der Vergleich ignoriert Leerzeichen am Zeilenende und Anführungszeichen um ganze Zeilen.
+
+Im `check`-Block verfügbar: alle Namen aus dem Code der Lernenden, `ausgabe` (stdout als String), `code` (Quelltext), `pruefe(bedingung, meldung)` und `nochmal(**variablen)`.
+
+`nochmal()` führt den Code der Lernenden erneut aus und ersetzt dabei Zuweisungen auf oberster Ebene durch andere Werte. Ergebnis: alle Variablen plus `ausgabe`. So prüft man das Verhalten, statt Code-Text zu durchsuchen:
+
+```python
+fall = nochmal(int_config={"timeout": 10})
+pruefe(fall.wirksam["timeout"] == 10, "Funktioniert dein Code auch mit anderen Daten?")
+```
+
+Regeln für Prüfungen:
+
+- Testdaten eindeutig wählen: Prüft man eine Ausgabe, darf kein anderer Wert im Code dieselbe Ausgabe erzeugen (nicht `INT` und `QA` beide `gelb`).
+- Verhalten prüfen (`ausgabe`, Variablen, `nochmal`), nicht Code-Text (`"30" in code`).
+- Typische Fehler als `falsch` hinterlegen; die Pipeline stellt sicher, dass die Prüfung sie ablehnt.
 
 Regeln für den Text:
 
@@ -165,13 +198,14 @@ Regeln für den Text:
 - höchstens 3 Sätze, dann Code
 - jedes Fachwort beim ersten Auftreten erklären
 - nur Konzepte aus früheren Lektionen benutzen (prüft `npm test`)
+- Einstieg-Lücken: mindestens eine Lücke pro Aufgabe verlangt Nachdenken (welcher Schlüssel?), nicht nur Abschreiben aus der Aufgabe
 
 ## Was `npm test` prüft
 
 - Lehrplan: jedes Konzept wird genau einmal eingeführt.
 - `braucht` enthält nur Konzepte aus früheren Lektionen.
 - Aller gezeigte Code (Beispiele, Startcode, Lösung, Karten) nutzt nur `braucht` + `fuehrt_ein`. Erkannt per AST: Schleifen, Funktionen, if, Dictionaries, f-Strings usw. Methoden nur grob.
-- Musterlösung besteht, jede Startcode-Variante besteht nicht.
+- Musterlösung besteht, jede Startcode-Variante und jede `falsch`-Lösung besteht nicht; jede Aufgabe hat einen Merksatz.
 - Vorhersage-Code und Karten laufen fehlerfrei, Denkfehler weichen von der echten Ausgabe ab.
 - Kursregeln:
   - 1 bis 3 Lernziele
@@ -179,6 +213,7 @@ Regeln für den Text:
   - mindestens eine Aufgabe `schreiben` auf jedem Niveau
   - Einstieg: `start-einstieg` einer Schreibaufgabe ist die Musterlösung mit Lücken `___`; jede Lücke ist ein einzelner Wert (eine Zeile, höchstens 40 Zeichen; Kommentarzeilen zählen nicht)
   - Basis und Sicher: kein `___` im Startcode von Schreibaufgaben
+  - das Gerüst nimmt ab: Codezeilen im Startcode Einstieg > Basis > Sicher
   - Sicher: mindestens zwei Schreibaufgaben
   - Lesen nimmt von Einstieg zu Sicher ab, Schreiben nimmt zu
   - mindestens 2 Wiederholungskarten

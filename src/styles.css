@@ -1253,6 +1253,30 @@ button.pfad-zeile:hover {
   color: #4b3a8c;
 }
 
+.merksatz {
+  margin: 0 16px 14px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--pass-chip);
+  border-radius: 0 6px 6px 0;
+  background: var(--werkbank-2);
+}
+
+.merksatz h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #7fd4a4;
+}
+
+.merksatz .prosa > :last-child {
+  margin-bottom: 0;
+}
+
+.merksatz code {
+  background: var(--werkbank);
+  color: var(--werkbank-text);
+}
+
 /* ---------- Meldungen ---------- */
 
 .toast {

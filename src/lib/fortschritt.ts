@@ -1,5 +1,5 @@
 // Fortschritt liegt nur im Browser (localStorage). Export/Import als JSON schützt vor gelöschten Browserdaten.
-import type { Niveau } from './lektion';
+import type { Lektion, Niveau } from './lektion';
 
 export interface SchrittStand {
   erledigt: boolean;
@@ -19,6 +19,8 @@ export interface LektionStand {
   schritte: Record<string, SchrittStand>;
   /** Niveau nur für diese Lektion; sonst gilt Einstufung bzw. das allgemeine Niveau. */
   niveau?: Niveau;
+  /** Inhaltsversion der Lektion, mit der dieser Stand entstand. */
+  version?: number;
   aktiv?: string;
   abgeschlossenAm?: string;
 }
@@ -33,7 +35,8 @@ export interface KartenStand {
 }
 
 export interface Fortschritt {
-  version: 1;
+  /** Formatversion des gespeicherten Fortschritts. */
+  version: 1 | 2;
   lektionen: Record<string, LektionStand>;
   /** Allgemeines Niveau, auf der Startseite gewählt. */
   niveau?: Niveau;
@@ -48,13 +51,13 @@ export interface Fortschritt {
 const SCHLUESSEL = 'python-lernpfad:fortschritt:v1';
 
 export function leererFortschritt(): Fortschritt {
-  return { version: 1, lektionen: {}, geaendertAm: new Date().toISOString() };
+  return { version: 2, lektionen: {}, geaendertAm: new Date().toISOString() };
 }
 
 function istFortschritt(wert: unknown): wert is Fortschritt {
   if (!wert || typeof wert !== 'object') return false;
   const f = wert as Partial<Fortschritt>;
-  return f.version === 1 && !!f.lektionen && typeof f.lektionen === 'object';
+  return (f.version === 1 || f.version === 2) && !!f.lektionen && typeof f.lektionen === 'object';
 }
 
 export function ladeFortschritt(): Fortschritt {
@@ -100,4 +103,34 @@ export function importiereFortschritt(text: string): Fortschritt {
   }
   if (!istFortschritt(wert)) throw new Error('Die Datei ist kein Export aus dem Python-Lernpfad.');
   return wert;
+}
+
+/**
+ * Bringt gespeicherten Fortschritt auf den Stand der aktuellen Lektionen:
+ * - Fortschritt unter alten Schritt-IDs (alt=…) wandert zur neuen ID.
+ * - Hat sich die Inhaltsversion einer Lektion geändert, wird gespeicherter Code offener Schritte
+ *   verworfen (er passt nicht mehr zur Aufgabe). Erledigte Schritte bleiben erledigt.
+ */
+export function migriere(fortschritt: Fortschritt, lektionen: Lektion[]): Fortschritt {
+  const lektionenNeu = { ...fortschritt.lektionen };
+  for (const lektion of lektionen) {
+    const alt = lektionenNeu[lektion.id];
+    if (!alt) continue;
+    const schritte = { ...alt.schritte };
+    let aktiv = alt.aktiv;
+    for (const schritt of lektion.schritte) {
+      for (const alteId of schritt.alt) {
+        if (schritte[alteId] && !schritte[schritt.slug]) schritte[schritt.slug] = schritte[alteId];
+        delete schritte[alteId];
+        if (aktiv === alteId) aktiv = schritt.slug;
+      }
+    }
+    if ((alt.version ?? 1) !== lektion.version) {
+      for (const [id, stand] of Object.entries(schritte)) {
+        if (!stand.erledigt && stand.code !== undefined) schritte[id] = { ...stand, code: undefined };
+      }
+    }
+    lektionenNeu[lektion.id] = { ...alt, schritte, aktiv, version: lektion.version };
+  }
+  return { ...fortschritt, version: 2, lektionen: lektionenNeu };
 }

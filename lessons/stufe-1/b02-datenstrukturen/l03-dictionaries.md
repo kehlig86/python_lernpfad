@@ -6,6 +6,7 @@ block: 2
 block_titel: Datenstrukturen
 nummer: 3
 dauer_min: 30
+version: 2
 fuehrt_ein: [dict, get]
 braucht: [print, strings, kommentare, variablen, zahlen, bool, methoden, f-strings, listen, index, len]
 ziele:
@@ -14,7 +15,7 @@ ziele:
   - Mit .get() nachschlagen, ohne dass das Programm abstürzt
 ---
 
-## Zwei Listen, ein Problem {typ=info niveau=einstieg}
+## Zwei Listen, ein Problem {id=zwei-listen-ein-problem typ=info niveau=einstieg}
 
 Aus der letzten Lektion kennst du Listen. Hier stehen Umgebungen und ihr Status in zwei Listen:
 
@@ -28,7 +29,7 @@ Um den Status von INT zu finden, musst du wissen: INT steht an Position 1. Kommt
 
 Ein **Dictionary** löst das. Es speichert Paare: Zu jedem Namen gehört direkt sein Wert.
 
-## Schlüssel und Wert {typ=info}
+## Schlüssel und Wert {id=schluessel-und-wert typ=info}
 
 Ein Dictionary steht in geschweiften Klammern `{ }`. Jeder Eintrag ist ein Paar aus **Schlüssel** und **Wert**, getrennt durch einen Doppelpunkt.
 
@@ -49,7 +50,7 @@ Python berechnet aus jedem Schlüssel eine Zahl, den **Hashwert**. Diese Zahl sa
 Darum dürfen sich Schlüssel nicht verändern: Strings und Zahlen gehen, Listen nicht. Jeder Schlüssel kommt nur einmal vor. Die Einträge bleiben in der Reihenfolge, in der du sie angelegt hast.
 ```
 
-## Was gibt der Code aus? {typ=vorhersage}
+## Was gibt der Code aus? {id=was-gibt-der-code-aus typ=vorhersage}
 
 Lies den Code. Tippe ein, was er ausgibt: eine Zeile pro `print()`, so wie es auf dem Bildschirm erscheint. Dann führst du ihn aus und vergleichst.
 
@@ -77,7 +78,7 @@ PROD
 `len()` zählt die **Einträge**, also die Paare. Hier sind es 3, nicht 6.
 ```
 
-## Ändern und ergänzen {typ=vorhersage niveau=einstieg}
+## Ändern und ergänzen {id=aendern-und-ergaenzen typ=vorhersage niveau=einstieg}
 
 Mit derselben Schreibweise änderst du einen Wert oder legst einen neuen Eintrag an. Was gibt dieser Code aus?
 
@@ -107,22 +108,22 @@ PROD gab es vorher nicht. `status["PROD"] = "gruen"` legt deshalb einen **neuen 
 `status["INT"] = "rot"` überschreibt den Wert, weil INT schon da ist. `status["PROD"] = "gruen"` legt einen neuen Eintrag an, weil PROD fehlt. Danach gibt es 3 Einträge.
 ```
 
-## Neue Umgebung QA {typ=aendern}
+## Neue Umgebung QA {id=neue-umgebung-qa typ=aendern}
 
 Der Code funktioniert schon.
 
-**Aufgabe:** Ergänze ihn. Lege QA mit dem Status `gelb` an und gib den Status von QA aus.
+**Aufgabe:** Ergänze ihn. Lege QA mit dem Status `wartung` an und gib den Status von QA aus.
 
 ```python start
-status = {"DEV": "gruen", "INT": "gelb", "PROD": "gruen"}
+status = {"DEV": "gruen", "INT": "gelb", "PROD": "rot"}
 print(status["PROD"])
 ```
 
 ```python start-einstieg
-status = {"DEV": "gruen", "INT": "gelb", "PROD": "gruen"}
+status = {"DEV": "gruen", "INT": "gelb", "PROD": "rot"}
 print(status["PROD"])
 
-# QA mit dem Status "gelb" anlegen und ausgeben:
+# Neuer Eintrag für QA, dann den Status von QA ausgeben:
 status["QA"] = ___
 print(status[___])
 ```
@@ -137,22 +138,40 @@ Zum Ausgeben brauchst du `print()` mit dem neuen Schlüssel: `print(status["QA"]
 
 ```python check
 pruefe("QA" in status, 'Es gibt noch keinen Eintrag QA. Einen neuen Eintrag legst du mit status["QA"] = ... an.')
-pruefe(status["QA"] == "gelb", f"QA hat den Status {status['QA']!r}, erwartet war 'gelb'.")
-pruefe("gelb" in ausgabe.splitlines(), "Gib den Status von QA mit print() aus.")
+pruefe(status["QA"] == "wartung", f"QA hat den Status {status['QA']!r}, erwartet war 'wartung'.")
+pruefe("wartung" in ausgabe.splitlines(), "Gib den Status von QA mit print() aus.")
 ```
 
 ```python loesung
-status = {"DEV": "gruen", "INT": "gelb", "PROD": "gruen"}
+status = {"DEV": "gruen", "INT": "gelb", "PROD": "rot"}
+print(status["PROD"])
+status["QA"] = "wartung"
+print(status["QA"])
+```
+
+```python falsch
+status = {"DEV": "gruen", "INT": "gelb", "PROD": "rot"}
+print(status["PROD"])
+status["QA"] = "wartung"
+print(status["INT"])
+```
+
+```python falsch
+status = {"DEV": "gruen", "INT": "gelb", "PROD": "rot"}
 print(status["PROD"])
 status["QA"] = "gelb"
 print(status["QA"])
 ```
 
-## Fehler finden: Schlüssel fehlt {typ=bug}
+```markdown merksatz
+Neuer Eintrag und geänderter Wert sehen gleich aus: `status["QA"] = "wartung"`. Gibt es den Schlüssel noch nicht, legt Python ihn an.
+```
+
+## Fehler finden: Schlüssel fehlt {id=fehler-finden-schluessel-fehlt typ=bug}
 
 Der Code stürzt ab.
 
-**Aufgabe:** Führe ihn aus und lies die Fehlermeldung. Repariere ihn dann: PROD soll mit dem Status `gruen` im Dictionary stehen und ausgegeben werden.
+**Aufgabe:** Führe ihn aus und lies die Fehlermeldung. Repariere ihn dann: PROD soll mit dem Status `rot` im Dictionary stehen und ausgegeben werden.
 
 So liest du die Fehlermeldung: Die **letzte Zeile** sagt, was passiert ist. `KeyError: 'PROD'` heißt: Den Schlüssel PROD gibt es im Dictionary nicht. Darüber steht die Zeile, in der es passiert ist.
 
@@ -166,20 +185,34 @@ PROD fehlt im Dictionary. Du kannst PROD direkt in die geschweiften Klammern sch
 ```
 
 ```text tipp
-In den Klammern sieht das so aus: `{"DEV": "gruen", "INT": "gelb", "PROD": "gruen"}`
+In den Klammern sieht das so aus: `{"DEV": "gruen", "INT": "gelb", "PROD": "rot"}`
 ```
 
 ```python check
-pruefe(status.get("PROD") == "gruen", "Im Dictionary fehlt noch PROD mit dem Status gruen.")
-pruefe("gruen" in ausgabe.splitlines(), "Gib den Status von PROD mit print() aus.")
+pruefe(status.get("PROD") == "rot", "Im Dictionary fehlt noch PROD mit dem Status rot.")
+pruefe("rot" in ausgabe.splitlines(), "Gib den Status von PROD mit print() aus.")
 ```
 
 ```python loesung
-status = {"DEV": "gruen", "INT": "gelb", "PROD": "gruen"}
+status = {"DEV": "gruen", "INT": "gelb", "PROD": "rot"}
 print(status["PROD"])
 ```
 
-## Sicher nachschlagen mit .get() {typ=luecke}
+```python falsch
+status = {"DEV": "gruen", "INT": "gelb", "PROD": "rot"}
+print(status["DEV"])
+```
+
+```python falsch
+status = {"DEV": "gruen", "INT": "gelb"}
+print(status.get("PROD", "rot"))
+```
+
+```markdown merksatz
+Fehlermeldungen liest du von unten: Die letzte Zeile sagt, **was** passiert ist, die Zeile darüber, **wo**. `KeyError` heißt: Diesen Schlüssel gibt es nicht.
+```
+
+## Sicher nachschlagen mit .get() {id=sicher-nachschlagen-mit-get typ=luecke}
 
 Manchmal weißt du nicht, ob ein Schlüssel da ist. Dann hilft `.get()`: Fehlt der Schlüssel, stürzt nichts ab. Du bekommst einen Ersatzwert.
 
@@ -209,8 +242,10 @@ Der Ersatzwert ist Text. Text steht in Anführungszeichen.
 ```
 
 ```python check
-pruefe(".get(" in code, "Nutze .get(), damit ein fehlender Schlüssel keinen Absturz auslöst.")
 pruefe("unbekannt" in ausgabe.splitlines(), "Für PROD soll unbekannt ausgegeben werden. Welcher Ersatzwert steht in .get()?")
+mit_prod = nochmal(status={"DEV": "gruen", "INT": "gelb", "PROD": "rot"})
+pruefe("rot" in mit_prod.ausgabe.splitlines(),
+       "Gibt es PROD doch, soll sein echter Status erscheinen. Schlag PROD mit .get() nach, statt unbekannt fest auszugeben.")
 ```
 
 ```python loesung
@@ -219,7 +254,23 @@ print(status.get("INT", "unbekannt"))
 print(status.get("PROD", "unbekannt"))
 ```
 
-## Server-Steckbrief {typ=schreiben}
+```python falsch
+status = {"DEV": "gruen", "INT": "gelb"}
+print(status.get("INT", "unbekannt"))
+print("unbekannt")
+```
+
+```python falsch
+status = {"DEV": "gruen", "INT": "gelb"}
+print(status.get("INT", "unbekannt"))
+print(status.get("PROD", "fehlt"))
+```
+
+```markdown merksatz
+`.get(schluessel, ersatz)` stürzt nie ab: Gibt es den Schlüssel, kommt sein Wert, sonst der Ersatzwert.
+```
+
+## Server-Steckbrief {id=server-steckbrief typ=schreiben alt=selbst-schreiben-server-steckbrief}
 
 **Aufgabe:** Lege ein Dictionary `server` mit drei Einträgen an:
 
@@ -232,21 +283,22 @@ print(status.get("PROD", "unbekannt"))
 Gib danach Name und Port im Format `INT:8443` aus.
 
 ```python start-einstieg
-# Ergänze die Werte: name ist "INT", port ist 8443, aktiv ist True
 server = {
     "name": ___,
     "port": ___,
     "aktiv": ___,
 }
 
-# Welcher Schlüssel fehlt für den Port?
+# Welcher Schlüssel liefert den Port?
 print(f"{server['name']}:{server[___]}")
 ```
 
 ```python start
-# 1. Dictionary server anlegen
+server = {
+    # drei Einträge: name, port, aktiv
+}
 
-# 2. Ausgabe im Format INT:8443
+# Ausgabe im Format INT:8443
 ```
 
 ```python start-sicher
@@ -284,7 +336,21 @@ server = {
 print(f"{server['name']}:{server['port']}")
 ```
 
-## Herausforderung: Konfiguration pro Umgebung {typ=schreiben niveau=sicher}
+```python falsch
+server = {"name": "INT", "port": "8443", "aktiv": True}
+print(f"{server['name']}:{server['port']}")
+```
+
+```python falsch
+server = {"name": "INT", "port": 8443, "aktiv": True}
+print(f"{server['name']}:{server['aktiv']}")
+```
+
+```markdown merksatz
+Text steht in Anführungszeichen, Zahlen und `True` nicht. Ein Dictionary darf Werte verschiedener Typen mischen.
+```
+
+## Herausforderung: Konfiguration pro Umgebung {id=herausforderung-konfiguration-pro-umgebung typ=schreiben niveau=sicher}
 
 In `standard` stehen die Grundeinstellungen. `int_config` überschreibt einige davon für die INT-Umgebung.
 
@@ -314,8 +380,12 @@ pruefe(standard == {"timeout": 30, "retries": 3, "log": "INFO"}, "standard soll 
 pruefe(isinstance(wirksam, dict), "wirksam soll ein Dictionary sein.")
 pruefe(wirksam.get("retries") == 0, "retries soll 0 sein: Der Wert aus int_config gilt, auch wenn er 0 ist.")
 pruefe(wirksam == {"timeout": 30, "retries": 0, "log": "DEBUG"}, f"wirksam ist {wirksam!r}. INT-Werte gelten, fehlende kommen aus standard.")
-pruefe(code.count("30") <= 1 and code.count("DEBUG") <= 1, "Schreib die Werte nicht ab. Hol sie mit [] oder .get() aus den Dictionaries.")
 pruefe("timeout=30 retries=0 log=DEBUG" in ausgabe.splitlines(), "Die Ausgabe soll genau so lauten: timeout=30 retries=0 log=DEBUG")
+fall = nochmal(standard={"timeout": 60, "retries": 5, "log": "WARN"}, int_config={"timeout": 10})
+pruefe(fall.wirksam == {"timeout": 10, "retries": 5, "log": "WARN"},
+       "Mit anderen Daten stimmt wirksam nicht. Funktioniert dein Code auch, wenn int_config andere Schlüssel enthält?")
+leer = nochmal(int_config={})
+pruefe(leer.wirksam == {"timeout": 30, "retries": 3, "log": "INFO"}, "Ist int_config leer, soll wirksam genau standard entsprechen.")
 ```
 
 ```python loesung
@@ -331,7 +401,37 @@ wirksam = {
 print(f"timeout={wirksam['timeout']} retries={wirksam['retries']} log={wirksam['log']}")
 ```
 
-## Wofür in Robot Framework? {typ=robot}
+```python falsch
+standard = {"timeout": 30, "retries": 3, "log": "INFO"}
+int_config = {"retries": 0, "log": "DEBUG"}
+wirksam = {"timeout": standard["timeout"], "retries": int_config["retries"], "log": int_config["log"]}
+print(f"timeout={wirksam['timeout']} retries={wirksam['retries']} log={wirksam['log']}")
+```
+
+```python falsch
+standard = {"timeout": 30, "retries": 3, "log": "INFO"}
+int_config = {"retries": 0, "log": "DEBUG"}
+wirksam = {
+    "timeout": int_config.get("timeout") or standard["timeout"],
+    "retries": int_config.get("retries") or standard["retries"],
+    "log": int_config.get("log") or standard["log"],
+}
+print(f"timeout={wirksam['timeout']} retries={wirksam['retries']} log={wirksam['log']}")
+```
+
+```python falsch
+standard = {"timeout": 30, "retries": 3, "log": "INFO"}
+int_config = {"retries": 0, "log": "DEBUG"}
+standard.update(int_config)
+wirksam = standard
+print(f"timeout={wirksam['timeout']} retries={wirksam['retries']} log={wirksam['log']}")
+```
+
+```markdown merksatz
+`.get(schluessel, standardwert)` ist das Werkzeug für Standardwerte mit Überschreibung, genau wie bei Konfiguration pro Umgebung.
+```
+
+## Wofür in Robot Framework? {id=wofuer-in-robot-framework typ=robot}
 
 In Robot Framework heißen Dictionaries **Dictionary-Variablen**. Sie beginnen mit `&` statt `$`. Auf einen Wert greifst du wie in Python mit eckigen Klammern zu.
 
