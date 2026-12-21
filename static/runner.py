@@ -1,0 +1,163 @@
+"""Führt Code von Lernenden aus und prüft ihn.
+
+Läuft im Browser (Pyodide im Web Worker) und in den Lektions-Tests
+(Vitest + Pyodide unter Node). Öffentliche API:
+
+    fuehre_aus(code, check=None) -> JSON-String
+
+Status-Werte: ok | fehler | luecke | bestanden | nicht_bestanden
+"""
+
+import json
+import linecache
+import traceback
+from contextlib import redirect_stderr, redirect_stdout
+
+DATEI_CODE = "<dein_code>"
+DATEI_CHECK = "<pruefung>"
+MAX_AUSGABE = 20_000
+LUECKE = "___"
+
+
+class PruefungFehlgeschlagen(Exception):
+    """Wird von pruefe() geworfen, wenn eine Bedingung nicht erfüllt ist."""
+
+
+def pruefe(bedingung, meldung="Das Ergebnis stimmt noch nicht."):
+    """Hilfsfunktion für Prüf-Code in Lektionen."""
+    if not bedingung:
+        raise PruefungFehlgeschlagen(meldung)
+
+
+class _Puffer:
+    """stdout-Ersatz mit Obergrenze, damit print() in Schleifen den Speicher nicht sprengt."""
+
+    def __init__(self):
+        self.teile = []
+        self.laenge = 0
+        self.abgeschnitten = False
+
+    def write(self, text):
+        rest = MAX_AUSGABE - self.laenge
+        if rest <= 0:
+            self.abgeschnitten = True
+            return len(text)
+        if len(text) > rest:
+            self.abgeschnitten = True
+        stueck = text[:rest]
+        self.teile.append(stueck)
+        self.laenge += len(stueck)
+        return len(text)
+
+    def flush(self):
+        pass
+
+    def wert(self):
+        text = "".join(self.teile)
+        if self.abgeschnitten:
+            text += f"\n… Ausgabe nach {MAX_AUSGABE} Zeichen abgeschnitten"
+        return text
+
+
+def _kein_input(*_args, **_kwargs):
+    raise RuntimeError("input() wird in der Lern-App nicht unterstützt. Nutze feste Werte im Code.")
+
+
+def _hinweis(exc):
+    """Kurzer deutscher Hinweis zur Ausnahme. Der echte Traceback wird zusätzlich angezeigt."""
+    if isinstance(exc, IndentationError):
+        return (f"Die Einrückung stimmt nicht (Zeile {exc.lineno}). "
+                "Python nutzt Einrückung statt Klammern: 4 Leerzeichen pro Ebene.")
+    if isinstance(exc, SyntaxError):
+        return f"Syntaxfehler in Zeile {exc.lineno}. Prüfe Klammern, Doppelpunkte und Anführungszeichen."
+    if isinstance(exc, NameError):
+        return f"`{exc.name}` ist nicht definiert. Tippfehler, oder wird der Name erst später angelegt?"
+    if isinstance(exc, KeyError):
+        schluessel = exc.args[0] if exc.args else "?"
+        return f"Den Schlüssel {schluessel!r} gibt es im Dictionary nicht."
+    if isinstance(exc, IndexError):
+        return "Der Index liegt außerhalb der Liste. Python zählt ab 0."
+    if isinstance(exc, ZeroDivisionError):
+        return "Division durch null."
+    if isinstance(exc, RecursionError):
+        return "Zu tiefe Rekursion: Eine Funktion ruft sich endlos selbst auf."
+    if isinstance(exc, TypeError):
+        return f"Typfehler: {exc}"
+    if isinstance(exc, AttributeError):
+        return f"Dieses Attribut oder diese Methode gibt es nicht: {exc}"
+    return f"{type(exc).__name__}: {exc}"
+
+
+def _traceback(exc):
+    """Traceback nur mit Zeilen aus dem Code der Lernenden (ohne Runner- und Prüf-Frames)."""
+    te = traceback.TracebackException.from_exception(exc)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == DATEI_CODE])
+    te.__cause__ = None
+    te.__context__ = None
+    return "".join(te.format()).rstrip()
+
+
+def _zeile(exc):
+    """Letzte Zeile im Code der Lernenden, an der die Ausnahme vorbeikam."""
+    if isinstance(exc, SyntaxError):
+        return exc.lineno if exc.filename == DATEI_CODE else None
+    zeile = None
+    tb = exc.__traceback__
+    while tb is not None:
+        if tb.tb_frame.f_code.co_filename == DATEI_CODE:
+            zeile = tb.tb_lineno
+        tb = tb.tb_next
+    return zeile
+
+
+def _ergebnis(status, ausgabe="", meldung="", tb="", zeile=None):
+    return json.dumps(
+        {"status": status, "ausgabe": ausgabe, "meldung": meldung, "traceback": tb, "zeile": zeile},
+        ensure_ascii=False,
+    )
+
+
+def fuehre_aus(code, check=None):
+    if LUECKE in code:
+        zeile = next(i for i, z in enumerate(code.splitlines(), 1) if LUECKE in z)
+        return _ergebnis("luecke", meldung=f"Ersetze zuerst die Lücke {LUECKE} in Zeile {zeile}.", zeile=zeile)
+
+    # Quelltext registrieren, damit der Traceback die Codezeilen anzeigen kann.
+    linecache.cache[DATEI_CODE] = (len(code), None, code.splitlines(True), DATEI_CODE)
+    try:
+        kompiliert = compile(code, DATEI_CODE, "exec")
+    except SyntaxError as exc:
+        return _ergebnis("fehler", meldung=_hinweis(exc), tb=_traceback(exc), zeile=_zeile(exc))
+
+    namensraum = {"__name__": "__main__", "input": _kein_input}
+    puffer = _Puffer()
+    try:
+        with redirect_stdout(puffer), redirect_stderr(puffer):
+            exec(kompiliert, namensraum)
+    except SystemExit:
+        pass
+    except Exception as exc:
+        return _ergebnis("fehler", puffer.wert(), _hinweis(exc), _traceback(exc), _zeile(exc))
+    ausgabe = puffer.wert()
+
+    if not check:
+        return _ergebnis("ok", ausgabe)
+
+    # Prüf-Code sieht alle Namen aus dem Code der Lernenden plus ausgabe, code und pruefe().
+    namensraum.update(ausgabe=ausgabe, code=code, pruefe=pruefe)
+    try:
+        with redirect_stdout(_Puffer()), redirect_stderr(_Puffer()):
+            exec(compile(check, DATEI_CHECK, "exec"), namensraum)
+    except (PruefungFehlgeschlagen, AssertionError) as exc:
+        return _ergebnis("nicht_bestanden", ausgabe, str(exc) or "Das Ergebnis stimmt noch nicht.")
+    except NameError as exc:
+        if _zeile(exc) is None:
+            return _ergebnis("nicht_bestanden", ausgabe, f"In deinem Code fehlt `{exc.name}`.")
+        return _ergebnis("nicht_bestanden", ausgabe,
+                         "Bei einem weiteren Testfall ist dein Code abgestürzt. " + _hinweis(exc),
+                         _traceback(exc), _zeile(exc))
+    except Exception as exc:
+        return _ergebnis("nicht_bestanden", ausgabe,
+                         "Bei einem weiteren Testfall ist dein Code abgestürzt. " + _hinweis(exc),
+                         _traceback(exc), _zeile(exc))
+    return _ergebnis("bestanden", ausgabe, "Alle Prüfungen bestanden.")

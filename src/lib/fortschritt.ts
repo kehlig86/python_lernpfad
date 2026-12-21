@@ -1,0 +1,89 @@
+// Fortschritt liegt nur im Browser (localStorage). Export/Import als JSON schützt vor gelöschten Browserdaten.
+import type { Niveau } from './lektion';
+
+export interface SchrittStand {
+  erledigt: boolean;
+  versuche: number;
+  code?: string;
+  vorhersage?: string;
+  vorhersageRichtig?: boolean;
+  /** Musterlösung wurde mindestens einmal geladen. */
+  loesungGeladen?: boolean;
+  /** Beim ersten PASS war die Musterlösung schon geladen. */
+  mitLoesung?: boolean;
+  /** Anzahl aufgedeckter Tipps. */
+  tippsGezeigt?: number;
+}
+
+export interface LektionStand {
+  schritte: Record<string, SchrittStand>;
+  /** Von Hand gewähltes Niveau; sonst gilt die Einstufung. */
+  niveau?: Niveau;
+  aktiv?: string;
+  abgeschlossenAm?: string;
+}
+
+export interface Fortschritt {
+  version: 1;
+  lektionen: Record<string, LektionStand>;
+  /** Niveau pro Konzept aus dem Einstufungstest (Stufe 0, folgt). */
+  einstufung?: Record<string, Niveau>;
+  geaendertAm: string;
+}
+
+const SCHLUESSEL = 'python-lernpfad:fortschritt:v1';
+
+export function leererFortschritt(): Fortschritt {
+  return { version: 1, lektionen: {}, geaendertAm: new Date().toISOString() };
+}
+
+function istFortschritt(wert: unknown): wert is Fortschritt {
+  if (!wert || typeof wert !== 'object') return false;
+  const f = wert as Partial<Fortschritt>;
+  return f.version === 1 && !!f.lektionen && typeof f.lektionen === 'object';
+}
+
+export function ladeFortschritt(): Fortschritt {
+  try {
+    const roh = localStorage.getItem(SCHLUESSEL);
+    if (!roh) return leererFortschritt();
+    const wert = JSON.parse(roh);
+    return istFortschritt(wert) ? wert : leererFortschritt();
+  } catch {
+    return leererFortschritt();
+  }
+}
+
+/** Liefert false, wenn der Browser-Speicher blockiert ist (z. B. strenge Datenschutz-Einstellungen). */
+export function speichereFortschritt(fortschritt: Fortschritt): boolean {
+  try {
+    localStorage.setItem(SCHLUESSEL, JSON.stringify(fortschritt));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function exportiereFortschritt(fortschritt: Fortschritt): void {
+  const datum = new Date().toISOString().slice(0, 10);
+  const blob = new Blob([JSON.stringify(fortschritt, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `python-lernpfad-fortschritt-${datum}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function importiereFortschritt(text: string): Fortschritt {
+  let wert: unknown;
+  try {
+    wert = JSON.parse(text);
+  } catch {
+    throw new Error('Die Datei ist kein gültiges JSON.');
+  }
+  if (!istFortschritt(wert)) throw new Error('Die Datei ist kein Export aus dem Python-Lernpfad.');
+  return wert;
+}

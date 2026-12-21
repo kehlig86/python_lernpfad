@@ -1,0 +1,109 @@
+import { useEffect, useRef } from 'react';
+import { monaco, SCHRIFT, THEMA } from '../lib/monaco';
+
+interface Props {
+  wert: string;
+  label: string;
+  nurLesen?: boolean;
+  fehlerZeile?: number | null;
+  fehlerText?: string;
+  onAenderung?: (wert: string) => void;
+  onAusfuehren?: (wert: string) => void;
+}
+
+const ZEILENHOEHE = 21;
+const POLSTER = 24;
+
+export function CodeEditor({ wert, label, nurLesen, fehlerZeile, fehlerText, onAenderung, onAusfuehren }: Props) {
+  const huelle = useRef<HTMLDivElement>(null);
+  const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
+  const rueckrufe = useRef({ onAenderung, onAusfuehren });
+  rueckrufe.current = { onAenderung, onAusfuehren };
+
+  useEffect(() => {
+    const element = huelle.current!;
+    const editor = monaco.editor.create(element, {
+      value: wert,
+      language: 'python',
+      theme: THEMA,
+      readOnly: nurLesen,
+      domReadOnly: nurLesen,
+      ariaLabel: label,
+      fontFamily: SCHRIFT,
+      fontSize: 14,
+      lineHeight: ZEILENHOEHE,
+      tabSize: 4,
+      insertSpaces: true,
+      detectIndentation: false,
+      minimap: { enabled: false },
+      scrollBeyondLastLine: false,
+      automaticLayout: true,
+      overviewRulerLanes: 0,
+      hideCursorInOverviewRuler: true,
+      renderLineHighlight: nurLesen ? 'none' : 'line',
+      padding: { top: 12, bottom: 12 },
+      scrollbar: { alwaysConsumeMouseWheel: false },
+      fixedOverflowWidgets: true,
+      // Lernende sollen selbst tippen: keine Wort-Vorschläge.
+      quickSuggestions: false,
+      suggestOnTriggerCharacters: false,
+      wordBasedSuggestions: 'off',
+      contextmenu: false,
+    });
+    editorRef.current = editor;
+
+    const passeHoeheAn = () => {
+      const zeilen = editor.getModel()?.getLineCount() ?? 1;
+      const sichtbar = Math.min(Math.max(zeilen, nurLesen ? 1 : 10), 26);
+      element.style.height = `${sichtbar * ZEILENHOEHE + POLSTER}px`;
+    };
+    passeHoeheAn();
+
+    const aenderung = editor.onDidChangeModelContent(() => {
+      passeHoeheAn();
+      rueckrufe.current.onAenderung?.(editor.getValue());
+    });
+    editor.addAction({
+      id: 'lernpfad.ausfuehren',
+      label: 'Code ausführen',
+      keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter],
+      run: () => rueckrufe.current.onAusfuehren?.(editor.getValue()),
+    });
+
+    return () => {
+      aenderung.dispose();
+      editor.dispose();
+      editorRef.current = null;
+    };
+    // Editor wird pro Schritt einmal erzeugt; Wertänderungen laufen über den Effekt unten.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (editor && editor.getValue() !== wert) editor.setValue(wert);
+  }, [wert]);
+
+  useEffect(() => {
+    const editor = editorRef.current;
+    const model = editor?.getModel();
+    if (!editor || !model) return;
+    if (fehlerZeile && fehlerZeile >= 1 && fehlerZeile <= model.getLineCount()) {
+      monaco.editor.setModelMarkers(model, 'lernpfad', [
+        {
+          severity: monaco.MarkerSeverity.Error,
+          message: fehlerText || 'Fehler in dieser Zeile',
+          startLineNumber: fehlerZeile,
+          endLineNumber: fehlerZeile,
+          startColumn: model.getLineFirstNonWhitespaceColumn(fehlerZeile) || 1,
+          endColumn: model.getLineMaxColumn(fehlerZeile),
+        },
+      ]);
+      editor.revealLineInCenterIfOutsideViewport(fehlerZeile);
+    } else {
+      monaco.editor.setModelMarkers(model, 'lernpfad', []);
+    }
+  }, [fehlerZeile, fehlerText]);
+
+  return <div ref={huelle} className="editor" />;
+}
