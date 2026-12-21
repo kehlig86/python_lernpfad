@@ -2,6 +2,19 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const SPEICHER = 'python-lernpfad:fortschritt:v1';
+
+// Jeder Test sammelt Verstöße gegen die Content Security Policy; es darf keinen geben.
+const cspVerstoesse = new WeakMap<Page, string[]>();
+test.beforeEach(({ page }) => {
+  const liste: string[] = [];
+  cspVerstoesse.set(page, liste);
+  page.on('console', (m) => {
+    if (m.type() === 'error' && /Content Security Policy/i.test(m.text())) liste.push(m.text());
+  });
+});
+test.afterEach(({ page }) => {
+  expect(cspVerstoesse.get(page), 'Verstöße gegen die Content Security Policy').toEqual([]);
+});
 const LEKTION = 's1-b02-l03';
 
 /** Fortschritt vorgeben, damit ein Test direkt bei einem Schritt starten kann. */
@@ -108,6 +121,13 @@ test('Einstieg: Lückenaufgabe, Merksatz und falsche Antwort', async ({ page }) 
   await expect(page.locator('.merksatz')).toContainText('Neuer Eintrag');
 });
 
+test('Content Security Policy ist gesetzt', async ({ page }) => {
+  await page.goto('/');
+  const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+  expect(csp).toContain("script-src 'self'");
+  expect(csp).toContain("object-src 'none'");
+});
+
 test('Einstufung: ohne Freischaltung nicht auf der Startseite', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Wie steigst du ein?' })).toBeVisible();
@@ -157,6 +177,7 @@ test('Einstufung (Vorschau): Ergebnis übernehmen, Bekanntes ist überspringbar'
   // Allgemeines Niveau ist Basis, die Einstufung legt Dictionaries auf Einstieg.
   await page.locator('button.pfad-zeile', { hasText: 'Dictionaries' }).click();
   await expect(page.getByLabel('Niveau dieser Lektion').locator('option:checked')).toHaveText('Laut Einstufung: Einstieg');
+  await expect(page.locator('.vorwissen')).toContainText('„Listen“');
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Zwei Listen, ein Problem');
 });
 
@@ -183,6 +204,7 @@ test('Lektion 1: Syntaxfehler reparieren, Debug-Zeile per Kommentar abschalten',
 
   await page.getByRole('button', { name: 'Weiter zu Schritt 6' }).click();
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Debug-Ausgabe abschalten');
+  await expect(page.locator('.schritt-kopf h1')).toBeFocused();
 
   // Typischer Fehler: # in die Anführungszeichen statt an den Zeilenanfang.
   await page.locator('.werkbank .monaco-editor').first().click();

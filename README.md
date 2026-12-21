@@ -29,10 +29,13 @@ Voraussetzung: Node.js 22. `npm run dev` und `npm run build` kopieren Pyodide au
 | Python-Worker | `static/py-worker.mjs` | lädt Pyodide im Web Worker |
 | Runner | `static/runner.py` | führt Code aus, wertet Prüfungen aus, kürzt Tracebacks |
 | Timeout | `src/lib/pyRunner.ts` | beendet den Worker nach 5 s und startet ihn neu |
-| Fortschritt | `src/lib/fortschritt.ts` | localStorage, Export/Import als JSON, Migration |
+| Fortschritt | `src/lib/fortschritt.ts` | localStorage, Export/Import als JSON, Bereinigung, Migration |
 | Änderungen | `src/lib/fortschrittReducer.ts` | alle Änderungen am Fortschritt als Aktionen, ohne Browser testbar |
 | Ablauf | `src/lib/ablauf.ts` | aktiver Schritt, Sperren, Abschluss |
 | Wiederholung | `src/lib/wiederholung.ts` | Leitner-Boxen, Fälligkeit |
+| Einstufung | `src/lib/einstufung.ts` | Aufgaben sammeln, auswerten, Freischaltung |
+| Vorhersage | `src/components/Vorhersage.tsx` | Ausgabe vorhersagen und vergleichen, gemeinsam für Lektion, Wiederholung, Einstufung |
+| Fehlerseite | `src/components/Fehlergrenze.tsx` | statt weißer Seite: Fortschritt exportieren, neu laden, zurücksetzen |
 | Konzept-Analyse | `tests/konzepte.py` | erkennt per AST, welche Konzepte Code benutzt |
 
 Entscheidungen:
@@ -42,6 +45,9 @@ Entscheidungen:
 - **Relative Pfade** (`base: './'`). Funktioniert unter jeder Pages-URL ohne Konfiguration.
 - **Gleicher Runner in Browser und CI.** Die Tests laden `static/runner.py` in Pyodide unter Node.
 - **Spätes Laden.** Startseite ohne Editor und ohne Python (Haupt-Bundle ca. 260 KB). Monaco und Pyodide laden erst mit der ersten Lektion.
+- **Content Security Policy** als Meta-Tag (nur im Build, `vite.config.ts`): nur eigene Skripte, keine fremden Server, keine Plugins. Pages können keine Header setzen. E2E-Tests schlagen bei jedem CSP-Verstoß fehl.
+- **Robuster Fortschritt.** Gespeicherter und importierter Fortschritt wird beim Laden bereinigt: unbekannte Niveaus, kaputte Schritte oder Karten fliegen raus, statt die App dauerhaft lahmzulegen. Speicherschlüssel `python-lernpfad:fortschritt:v1`: Das `v1` ist historisch und bleibt, sonst wäre gespeicherter Fortschritt weg. Die Formatversion steht im Feld `version` (aktuell 2).
+- **Barrierefreiheit.** Nach jedem Schrittwechsel steht der Fokus auf der Überschrift. Texte erfüllen WCAG AA (Kontrast mindestens 4,5:1, geprüft mit axe).
 - **DOMPurify** bereinigt das HTML aus Markdown. Monacos eigene, veraltete DOMPurify-Kopie wird per `overrides` in `package.json` auf dieselbe Version gehoben (`npm audit`: 0 Schwachstellen).
 - **Ein Grundtext, Hilfen pro Niveau.** Keine drei Textfassungen pro Lektion. Das Niveau steuert Zusatzschritte, Startcode, Tipps und den Hintergrund.
 
@@ -232,6 +238,8 @@ Regeln für den Text:
 - Aller gezeigte Code (Beispiele, Startcode, Lösung, Karten, Einstufungsaufgaben) nutzt nur `braucht` + `fuehrt_ein`. Erkannt per AST: Schleifen, Funktionen, if, Dictionaries, f-Strings usw. Methoden nur grob. Absichtlich kaputter Startcode (Syntaxfehler) wird übersprungen; die Musterlösung daneben wird geprüft.
 - Musterlösung besteht, jede Startcode-Variante und jede `falsch`-Lösung besteht nicht; jede Aufgabe hat einen Merksatz.
 - Vorhersage-Code und Karten laufen fehlerfrei, Denkfehler weichen von der echten Ausgabe ab.
+- Pipelines: GitHub Actions sind auf Commit-SHAs festgelegt; das Playwright-Image in `.gitlab-ci.yml` passt zur Playwright-Version im Lockfile.
+- Fortschritt: kaputte oder fremde Werte beim Import werden bereinigt, gültige bleiben unverändert.
 - Kursregeln:
   - 1 bis 3 Lernziele
   - genau ein `robot`-Schritt, als letzter Schritt, für alle Niveaus
@@ -246,7 +254,7 @@ Regeln für den Text:
 
 ## End-to-End-Tests
 
-`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser: Startseite ohne Python, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Einstufung (ohne Freischaltung unsichtbar; Vorschau bis zum übernommenen Ergebnis), Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
+`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser, in jedem Test ohne Verstoß gegen die Content Security Policy: Startseite ohne Python, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Einstufung (ohne Freischaltung unsichtbar; Vorschau bis zum übernommenen Ergebnis), Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
 
 ```bash
 npm run build
@@ -263,6 +271,7 @@ Beide Pipelines machen dasselbe: Lektionen prüfen, bauen, Default-Branch als st
 
 - Pull Requests: prüfen, bauen, End-to-End-Tests.
 - Push auf `main`: zusätzlich nach GitHub Pages deployen.
+- Actions auf Commit-SHAs festgelegt. Dependabot (`.github/dependabot.yml`) schlägt montags Updates für npm und Actions vor; kleine Updates gebündelt. Bei einem Playwright-Update das Image in `.gitlab-ci.yml` mitziehen (ein Test erinnert daran).
 - Einmalig: *Settings → Pages → Source: GitHub Actions*.
 - URL: https://kehlig86.github.io/python_lernpfad/
 
@@ -277,3 +286,4 @@ Beide Pipelines machen dasselbe: Lektionen prüfen, bauen, Default-Branch als st
 - Fortschritt gilt pro Browser. Wechsel des Rechners: exportieren und importieren.
 - Ab Stufe 2 (Robot Framework) braucht es lokales Python; Robot Framework läuft nicht im Browser.
 - Erstes Laden: ca. 13 MB Pyodide, danach aus dem Browser-Cache.
+- Solange Lektionen fehlen, zeigt eine Lektion an, welches Vorwissen aus noch nicht fertigen Lektionen sie voraussetzt (`fehlendesVorwissen` in `src/lib/lehrplan.ts`).

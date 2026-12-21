@@ -7,7 +7,7 @@
   --flaeche: #f8fafb;
   --tinte: #18212b;
   --tinte-2: #46525f;
-  --tinte-3: #6b7785;
+  --tinte-3: #5a6673;
   --linie: #d2d9e0;
   --blau: #2f5f8f;
   --blau-hell: #dde8f3;
@@ -1244,6 +1244,28 @@ button.pfad-zeile:hover {
   padding-left: 20px;
 }
 
+.vorwissen {
+  max-width: 68ch;
+  margin: -12px 0 24px;
+  padding: 10px 16px;
+  border-left: 3px solid var(--warn);
+  border-radius: 0 8px 8px 0;
+  background: var(--flaeche);
+}
+
+.vorwissen h2 {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.vorwissen p {
+  margin: 0;
+  color: var(--tinte-2);
+  font-size: 15px;
+}
+
 .lernziele-erreicht li::marker {
   content: '✓  ';
   color: var(--pass);
@@ -1286,6 +1308,37 @@ button.pfad-zeile:hover {
   font-size: 15px;
 }
 
+/* ---------- Fehlerseite ---------- */
+
+.fehlerseite {
+  padding: 48px 24px;
+}
+
+.fehlerseite .abschluss {
+  margin: 0 auto;
+}
+
+.fehlerseite-zuruecksetzen {
+  margin-top: 24px;
+}
+
+.knopf-gefahr {
+  background: var(--fail);
+  color: #fff;
+}
+
+.fehlerseite-details summary {
+  cursor: pointer;
+  color: var(--tinte-2);
+  font-size: 14px;
+}
+
+.fehlerseite-details pre {
+  white-space: pre-wrap;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
 /* ---------- Einstufung ---------- */
 
 .einstufung-box {
@@ -1321,9 +1374,8 @@ button.pfad-zeile:hover {
   margin-top: 6px;
 }
 
-.einstufung h1:focus,
-.einstufung-start h1:focus,
-.einstufung-ergebnis h1:focus {
+/* Überschriften bekommen nach einem Wechsel den Fokus (für Tastatur und Screenreader), ohne sichtbaren Rahmen. */
+h1[tabindex='-1']:focus {
   outline: none;
 }
 

@@ -1,0 +1,23 @@
+# Wöchentliche Updates für npm-Pakete und GitHub Actions. Kleine Updates kommen gebündelt in einem Pull Request,
+# die Pipeline prüft jeden davon wie jeden anderen Pull Request (Lektionen, Build, E2E).
+# Hinweis: Ein Update von @playwright/test braucht dasselbe Update im Image von .gitlab-ci.yml (Test prüft das).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      klein:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ['*']
