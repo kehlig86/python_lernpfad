@@ -14,8 +14,13 @@ export default defineConfig({
     chunkSizeWarningLimit: 4000,
     rollupOptions: {
       output: {
-        // Monaco als eigener, sprechend benannter Teil (wird erst mit der ersten Lektion geladen).
-        manualChunks: (id: string) => (id.includes('/node_modules/monaco-editor/') ? 'editor' : undefined),
+        // Nur der Dateiname: den Teil mit Monaco "editor" nennen. Die Aufteilung selbst bleibt automatisch.
+        // Nicht manualChunks verwenden: Rolldown zieht dann gemeinsame Helfer (Vite-Preload) in den
+        // Editor-Teil, und die Startseite lädt 2,8 MB Monaco mit.
+        chunkFileNames: (chunk) =>
+          chunk.moduleIds.some((id) => id.endsWith('/src/lib/monaco.ts'))
+            ? 'assets/editor-[hash].js'
+            : 'assets/[name]-[hash].js',
       },
     },
   },

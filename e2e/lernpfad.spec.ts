@@ -59,7 +59,7 @@ async function ersetzeCode(page: Page, code: string) {
   await page.keyboard.insertText(code);
 }
 
-test('Startseite zeigt Niveaus und Lernpfad und lädt noch kein Python', async ({ page }) => {
+test('Startseite zeigt Niveaus und Lernpfad und lädt weder Python noch Editor', async ({ page }) => {
   const anfragen: string[] = [];
   page.on('request', (r) => anfragen.push(r.url()));
   await page.goto('/');
@@ -68,6 +68,7 @@ test('Startseite zeigt Niveaus und Lernpfad und lädt noch kein Python', async (
   await expect(page.locator('button.pfad-zeile')).toHaveCount(1);
   await page.waitForTimeout(1500);
   expect(anfragen.filter((u) => u.includes('pyodide'))).toEqual([]);
+  expect(anfragen.filter((u) => /\/editor[-.]/.test(u))).toEqual([]);
 });
 
 test('Einstieg: Lückenaufgabe, Merksatz und falsche Antwort', async ({ page }) => {
