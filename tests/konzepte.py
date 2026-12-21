@@ -60,8 +60,13 @@ KNOTEN = {
 
 
 def konzepte(code):
+    try:
+        baum = ast.parse(code)
+    except SyntaxError:
+        # Absichtlich kaputter Startcode (Fehler-finden-Aufgaben). Die Musterlösung daneben wird geprüft.
+        return json.dumps([])
     gefunden = set()
-    for knoten in ast.walk(ast.parse(code)):
+    for knoten in ast.walk(baum):
         art = KNOTEN.get(type(knoten))
         if art:
             gefunden.add(art)

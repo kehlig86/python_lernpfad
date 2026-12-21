@@ -184,6 +184,12 @@ Pflicht bei Aufgaben außerdem: mindestens ein `falsch` (typische falsche Lösun
 
 Überschrift: `id=` ist Pflicht und ändert sich nie, der Fortschritt hängt daran. Muss eine ID doch wechseln, kommt die alte in `alt=`, ihr Fortschritt wird übernommen. Ändert sich der Inhalt einer Lektion so, dass gespeicherter Code nicht mehr passt, wird `version:` im Frontmatter erhöht: Gespeicherter Code offener Schritte wird dann verworfen, erledigte Schritte bleiben erledigt. `denkfehler`: typische falsche Vorhersage, dann `---`, dann die Erklärung. Der Vergleich ignoriert Leerzeichen am Zeilenende und Anführungszeichen um ganze Zeilen.
 
+Einstufungsaufgaben: Ein Abschnitt mit `zweck=einstufung` in der Überschrift erscheint nicht im Lektionsablauf. Er ist eine Aufgabe für den späteren Einstufungstest (Stufe 0) und prüft die neuen Konzepte der Lektion. Erlaubt sind `vorhersage`, `luecke`, `bug`, `aendern` und `schreiben`, nur mit `start` (keine Niveau-Varianten), ohne `niveau` und ohne Pflicht-`merksatz`. Die Abschnitte stehen am Ende der Datei:
+
+```markdown
+## Einstufung: Syntaxfehler reparieren {id=einstufung-syntaxfehler-reparieren typ=bug zweck=einstufung}
+```
+
 Im `check`-Block verfügbar: alle Namen aus dem Code der Lernenden, `ausgabe` (stdout als String), `code` (Quelltext), `pruefe(bedingung, meldung)` und `nochmal(**variablen)`.
 
 `nochmal()` führt den Code der Lernenden erneut aus und ersetzt dabei Zuweisungen auf oberster Ebene durch andere Werte. Ergebnis: alle Variablen plus `ausgabe`. So prüft man das Verhalten, statt Code-Text zu durchsuchen:
@@ -196,7 +202,7 @@ pruefe(fall.wirksam["timeout"] == 10, "Funktioniert dein Code auch mit anderen D
 Regeln für Prüfungen:
 
 - Testdaten eindeutig wählen: Prüft man eine Ausgabe, darf kein anderer Wert im Code dieselbe Ausgabe erzeugen (nicht `INT` und `QA` beide `gelb`).
-- Verhalten prüfen (`ausgabe`, Variablen, `nochmal`), nicht Code-Text (`"30" in code`).
+- Verhalten prüfen (`ausgabe`, Variablen, `nochmal`), nicht Code-Text (`"30" in code`). Ausnahme: Die Aufgabe dreht sich um den Code selbst, etwa „mach die Zeile zum Kommentar“ oder „mit einem einzigen `print()`“.
 - Typische Fehler als `falsch` hinterlegen; die Pipeline stellt sicher, dass die Prüfung sie ablehnt.
 
 Regeln für den Text:
@@ -211,7 +217,7 @@ Regeln für den Text:
 
 - Lehrplan: jedes Konzept wird genau einmal eingeführt.
 - `braucht` enthält nur Konzepte aus früheren Lektionen.
-- Aller gezeigte Code (Beispiele, Startcode, Lösung, Karten) nutzt nur `braucht` + `fuehrt_ein`. Erkannt per AST: Schleifen, Funktionen, if, Dictionaries, f-Strings usw. Methoden nur grob.
+- Aller gezeigte Code (Beispiele, Startcode, Lösung, Karten, Einstufungsaufgaben) nutzt nur `braucht` + `fuehrt_ein`. Erkannt per AST: Schleifen, Funktionen, if, Dictionaries, f-Strings usw. Methoden nur grob. Absichtlich kaputter Startcode (Syntaxfehler) wird übersprungen; die Musterlösung daneben wird geprüft.
 - Musterlösung besteht, jede Startcode-Variante und jede `falsch`-Lösung besteht nicht; jede Aufgabe hat einen Merksatz.
 - Vorhersage-Code und Karten laufen fehlerfrei, Denkfehler weichen von der echten Ausgabe ab.
 - Kursregeln:
@@ -224,10 +230,11 @@ Regeln für den Text:
   - Sicher: mindestens zwei Schreibaufgaben
   - Lesen nimmt von Einstieg zu Sicher ab, Schreiben nimmt zu
   - mindestens 2 Wiederholungskarten
+  - 1 bis 2 Einstufungsaufgaben, die mindestens ein neues Konzept der Lektion nutzen; sie werden geprüft wie Aufgaben (Lösung besteht, Startcode und `falsch` nicht)
 
 ## End-to-End-Tests
 
-`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser: Startseite ohne Python, Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
+`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser: Startseite ohne Python, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
 
 ```bash
 npm run build

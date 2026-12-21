@@ -10,6 +10,8 @@
 //                                       typ: info | vorhersage | luecke | bug | aendern | schreiben | robot
 //                                       niveau (optional): Schritt nur für diese Niveaus zeigen
 //                                       alt (optional): frühere IDs, Fortschritt wird übernommen
+//                                       zweck=einstufung (optional): Aufgabe für den Einstufungstest,
+//                                       erscheint nicht im Lektionsablauf
 //   ```python start                     Rollen-Blöcke, siehe ROLLEN
 //   ## Wiederholung {typ=karten}        kein Schritt: sammelt ```python karte```-Blöcke
 //
@@ -90,6 +92,8 @@ export interface Lektion {
   schritte: Schritt[];
   /** Wiederholungskarten: kurzer Code, Lernende sagen die Ausgabe voraus. */
   karten: string[];
+  /** Aufgaben für den Einstufungstest (Stufe 0): prüfen die Konzepte aus fuehrtEin. */
+  einstufung: Schritt[];
   quelle: string;
 }
 
@@ -160,7 +164,7 @@ function parseKopf(kopf: string, fehler: (m: string) => never) {
     attribute[schluessel] = wert;
   }
   for (const schluessel of Object.keys(attribute)) {
-    if (!['id', 'typ', 'niveau', 'alt'].includes(schluessel)) fehler(`Unbekanntes Attribut "${schluessel}"`);
+    if (!['id', 'typ', 'niveau', 'alt', 'zweck'].includes(schluessel)) fehler(`Unbekanntes Attribut "${schluessel}"`);
   }
   return { titel, attribute };
 }
@@ -214,12 +218,19 @@ export function parseLektion(roh: string, quelle: string): Lektion {
   const slugs = new Set<string>();
   const schritte: Schritt[] = [];
   const karten: string[] = [];
+  const einstufung: Schritt[] = [];
 
   abschnitte.forEach(({ kopf, zeilen }, index) => {
     const wo = `Abschnitt ${index + 1} "${kopf}"`;
     const { titel, attribute } = parseKopf(kopf, (m) => fehler(`${wo}: ${m}`));
     const typ = (attribute.typ ?? 'info') as SchrittTyp | 'karten';
     if (typ !== 'karten' && !SCHRITT_TYPEN.includes(typ)) fehler(`${wo}: unbekannter typ "${typ}"`);
+    const fuerEinstufung = attribute.zweck === 'einstufung';
+    if (attribute.zweck !== undefined && !fuerEinstufung) fehler(`${wo}: unbekannter zweck "${attribute.zweck}"`);
+    if (fuerEinstufung && !['vorhersage', ...AUFGABEN_TYPEN].includes(typ)) {
+      fehler(`${wo}: zweck=einstufung geht nur mit vorhersage, luecke, bug, aendern oder schreiben`);
+    }
+    if (fuerEinstufung && attribute.niveau) fehler(`${wo}: Einstufungsaufgaben haben kein niveau`);
 
     let niveaus: Niveau[] | undefined;
     if (attribute.niveau) {
@@ -236,6 +247,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       .replace(/^```[\w-]*[ \t]+([a-z-]+)[ \t]*\n([\s\S]*?)\n```[ \t]*$/gm, (_ganz, rolle: string, inhalt: string) => {
         if (!(ROLLEN as readonly string[]).includes(rolle)) fehler(`${wo}: unbekannte Rolle "${rolle}"`);
         if (!ERLAUBT[typ].includes(rolle as Rolle)) fehler(`${wo}: Rolle "${rolle}" passt nicht zu typ=${typ}`);
+        if (fuerEinstufung && rolle.startsWith('start-')) fehler(`${wo}: Einstufungsaufgaben haben nur einen "start"-Block`);
         if (rolle === 'tipp') tipps.push(inhalt.trim());
         else if (rolle === 'falsch') falsch.push(inhalt);
         else if (rolle === 'karte') karten.push(inhalt);
@@ -273,7 +285,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       slugs.add(id);
     }
 
-    schritte.push({
+    (fuerEinstufung ? einstufung : schritte).push({
       slug,
       alt,
       titel,
@@ -313,6 +325,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     ziele: liste('ziele', true),
     schritte,
     karten,
+    einstufung,
     quelle,
   };
 }
