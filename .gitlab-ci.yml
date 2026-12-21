@@ -1,0 +1,36 @@
+# Python-Lernpfad: Lektionen prüfen, bauen, über GitLab Pages ausliefern.
+# Annahme: Linux-Runner mit Docker-Executor. Braucht euer Runner Tags, hier unter default: ergänzen.
+
+default:
+  image: node:22-bookworm-slim
+  # tags: [docker]
+  cache:
+    key:
+      files: [package-lock.json]
+    paths: [.npm/]
+  before_script:
+    - npm ci --cache .npm --prefer-offline --no-audit --no-fund
+
+stages: [test, deploy]
+
+# Läuft auf jedem Branch und in Merge Requests:
+# Musterlösungen müssen bestehen, Startcode darf nicht bestehen, Build muss durchlaufen.
+lektionen-pruefen:
+  stage: test
+  script:
+    - npm test
+    - npm run build
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
+# Nur auf dem Default-Branch: statische Seite nach GitLab Pages.
+pages:
+  stage: deploy
+  script:
+    - npm run build
+  artifacts:
+    paths: [public]
+    expire_in: 30 days
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

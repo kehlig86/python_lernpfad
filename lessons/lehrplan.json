@@ -1,0 +1,138 @@
+{
+  "_hinweis": "Entwurf Stufe 1. Reihenfolge = Lernreihenfolge. fuehrt_ein: Konzepte, die diese Lektion neu einführt. Die Tests prüfen, dass jede Lektion nur Konzepte aus früheren Lektionen plus ihre eigenen nutzt.",
+  "konzepte": {
+    "print": "Ausgabe mit print()",
+    "strings": "Strings (Text)",
+    "kommentare": "Kommentare",
+    "variablen": "Variablen",
+    "zahlen": "Zahlen",
+    "rechnen": "Rechnen",
+    "bool": "True und False",
+    "type": "type()",
+    "typumwandlung": "Typumwandlung mit int(), str() …",
+    "objekte": "Alles ist ein Objekt",
+    "methoden": "Methoden aufrufen",
+    "f-strings": "f-Strings",
+    "listen": "Listen",
+    "index": "Zugriff mit [ ]",
+    "len": "len()",
+    "listen-aendern": "Listen ändern",
+    "slicing": "Ausschnitte [a:b]",
+    "dict": "Dictionaries",
+    "get": ".get()",
+    "tupel": "Tupel",
+    "sets": "Sets",
+    "verschachtelt": "Verschachtelte Strukturen",
+    "vergleiche": "Vergleiche",
+    "bool-logik": "and, or, not",
+    "if": "if, elif, else",
+    "einrueckung": "Einrückung",
+    "for": "for-Schleifen",
+    "range": "range()",
+    "while": "while-Schleifen",
+    "schleifen-steuerung": "break und continue",
+    "zaehlmuster": "Zählen und Sammeln",
+    "assert": "assert",
+    "comprehensions": "Comprehensions",
+    "funktionen": "Funktionen",
+    "return": "return",
+    "parameter": "Parameter",
+    "scope": "Gültigkeitsbereich",
+    "module": "Module importieren",
+    "eigene-module": "Eigene Module",
+    "exceptions": "Fehler abfangen",
+    "raise": "Fehler auslösen",
+    "dateien": "Dateien lesen",
+    "with": "with",
+    "dateien-schreiben": "Dateien schreiben",
+    "json": "JSON",
+    "klassen": "Klassen",
+    "self": "self und Methoden",
+    "zustand": "Objekte mit Zustand",
+    "klassen-design": "Wann eine Klasse?",
+    "debugging": "Debugging",
+    "venv": "Virtuelle Umgebungen",
+    "pip": "Pakete mit pip"
+  },
+  "bloecke": [
+    {
+      "stufe": 1,
+      "block": 1,
+      "titel": "Wie Python tickt",
+      "lektionen": [
+        { "id": "s1-b01-l01", "titel": "Ausgabe und Kommentare", "fuehrt_ein": ["print", "strings", "kommentare"] },
+        { "id": "s1-b01-l02", "titel": "Variablen und Zahlen", "fuehrt_ein": ["variablen", "zahlen", "rechnen"] },
+        { "id": "s1-b01-l03", "titel": "Datentypen: alles ist ein Objekt", "fuehrt_ein": ["bool", "type", "typumwandlung", "objekte"] },
+        { "id": "s1-b01-l04", "titel": "Strings bearbeiten", "fuehrt_ein": ["methoden", "f-strings"] }
+      ]
+    },
+    {
+      "stufe": 1,
+      "block": 2,
+      "titel": "Datenstrukturen",
+      "lektionen": [
+        { "id": "s1-b02-l01", "titel": "Listen", "fuehrt_ein": ["listen", "index", "len"] },
+        { "id": "s1-b02-l02", "titel": "Listen ändern und ausschneiden", "fuehrt_ein": ["listen-aendern", "slicing"] },
+        { "id": "s1-b02-l03", "titel": "Dictionaries", "fuehrt_ein": ["dict", "get"] },
+        { "id": "s1-b02-l04", "titel": "Tupel und Sets", "fuehrt_ein": ["tupel", "sets"] },
+        { "id": "s1-b02-l05", "titel": "Welche Struktur wann?", "fuehrt_ein": ["verschachtelt"] }
+      ]
+    },
+    {
+      "stufe": 1,
+      "block": 3,
+      "titel": "Ablaufsteuerung",
+      "lektionen": [
+        { "id": "s1-b03-l01", "titel": "Entscheidungen mit if", "fuehrt_ein": ["vergleiche", "bool-logik", "if", "einrueckung"] },
+        { "id": "s1-b03-l02", "titel": "for-Schleifen", "fuehrt_ein": ["for", "range"] },
+        { "id": "s1-b03-l03", "titel": "while und break", "fuehrt_ein": ["while", "schleifen-steuerung"] },
+        { "id": "s1-b03-l04", "titel": "Zählen und Sammeln: Logzeilen auswerten", "fuehrt_ein": ["zaehlmuster", "assert"] },
+        { "id": "s1-b03-l05", "titel": "Comprehensions", "fuehrt_ein": ["comprehensions"] }
+      ]
+    },
+    {
+      "stufe": 1,
+      "block": 4,
+      "titel": "Funktionen und Module",
+      "lektionen": [
+        { "id": "s1-b04-l01", "titel": "Funktionen definieren", "fuehrt_ein": ["funktionen", "return"] },
+        { "id": "s1-b04-l02", "titel": "Parameter und Standardwerte", "fuehrt_ein": ["parameter"] },
+        { "id": "s1-b04-l03", "titel": "Gültigkeitsbereich", "fuehrt_ein": ["scope"] },
+        { "id": "s1-b04-l04", "titel": "Module importieren", "fuehrt_ein": ["module"] },
+        { "id": "s1-b04-l05", "titel": "Eigene Module", "fuehrt_ein": ["eigene-module"] }
+      ]
+    },
+    {
+      "stufe": 1,
+      "block": 5,
+      "titel": "Fehler und Dateien",
+      "lektionen": [
+        { "id": "s1-b05-l01", "titel": "Fehler abfangen", "fuehrt_ein": ["exceptions"] },
+        { "id": "s1-b05-l02", "titel": "Fehler selbst auslösen", "fuehrt_ein": ["raise"] },
+        { "id": "s1-b05-l03", "titel": "Dateien lesen", "fuehrt_ein": ["dateien", "with"] },
+        { "id": "s1-b05-l04", "titel": "Dateien schreiben", "fuehrt_ein": ["dateien-schreiben"] },
+        { "id": "s1-b05-l05", "titel": "JSON verarbeiten", "fuehrt_ein": ["json"] }
+      ]
+    },
+    {
+      "stufe": 1,
+      "block": 6,
+      "titel": "Klassen",
+      "lektionen": [
+        { "id": "s1-b06-l01", "titel": "Klassen und Objekte", "fuehrt_ein": ["klassen"] },
+        { "id": "s1-b06-l02", "titel": "Methoden und Zustand", "fuehrt_ein": ["self", "zustand"] },
+        { "id": "s1-b06-l03", "titel": "Wann lohnt sich eine Klasse?", "fuehrt_ein": ["klassen-design"] }
+      ]
+    },
+    {
+      "stufe": 1,
+      "block": 7,
+      "titel": "Brücke zu Robot Framework",
+      "lektionen": [
+        { "id": "s1-b07-l01", "titel": "Debugging", "fuehrt_ein": ["debugging"] },
+        { "id": "s1-b07-l02", "titel": "Virtuelle Umgebungen", "fuehrt_ein": ["venv"] },
+        { "id": "s1-b07-l03", "titel": "Pakete mit pip", "fuehrt_ein": ["pip"] }
+      ]
+    }
+  ]
+}

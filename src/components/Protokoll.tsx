@@ -1,0 +1,81 @@
+import type { Ergebnis, Status } from '../lib/pyRunner';
+
+const CHIP: Record<Status, { text: string; art: string; titel: string }> = {
+  bestanden: { text: 'PASS', art: 'pass', titel: 'Bestanden' },
+  nicht_bestanden: { text: 'FAIL', art: 'fail', titel: 'Noch nicht bestanden' },
+  fehler: { text: 'FEHLER', art: 'fail', titel: 'Der Code ist abgestürzt' },
+  luecke: { text: 'LÜCKE', art: 'warn', titel: 'Lücke noch offen' },
+  timeout: { text: 'TIMEOUT', art: 'warn', titel: 'Abgebrochen' },
+  ok: { text: 'OK', art: 'neutral', titel: 'Ausgeführt' },
+};
+
+export function StatusChip({ status }: { status: Status }) {
+  const chip = CHIP[status];
+  return (
+    <span className={`chip chip-${chip.art}`} title={chip.titel}>
+      {chip.text}
+    </span>
+  );
+}
+
+interface Props {
+  ergebnis: Ergebnis | null;
+  laeuft: boolean;
+  bereitsBestanden: boolean;
+}
+
+export function Protokoll({ ergebnis, laeuft, bereitsBestanden }: Props) {
+  if (laeuft) {
+    return (
+      <section className="protokoll" aria-live="polite" aria-busy="true">
+        <div className="protokoll-leiste">
+          <span className="chip chip-neutral">LÄUFT</span>
+          <span>Code wird ausgeführt …</span>
+        </div>
+      </section>
+    );
+  }
+
+  if (!ergebnis) {
+    return (
+      <section className="protokoll" aria-live="polite">
+        <div className="protokoll-leiste">
+          {bereitsBestanden ? (
+            <>
+              <StatusChip status="bestanden" />
+              <span>Diese Aufgabe hast du schon bestanden.</span>
+            </>
+          ) : (
+            <span>
+              Noch nicht ausgeführt. <kbd>Strg</kbd> + <kbd>Enter</kbd> führt den Code aus.
+            </span>
+          )}
+        </div>
+      </section>
+    );
+  }
+
+  const art = CHIP[ergebnis.status].art;
+  return (
+    <section className="protokoll" aria-live="polite">
+      <div className="protokoll-leiste">
+        <StatusChip status={ergebnis.status} />
+        <span className="protokoll-titel">{CHIP[ergebnis.status].titel}</span>
+        <span className="protokoll-dauer">{ergebnis.dauerMs} ms</span>
+      </div>
+      {ergebnis.meldung && <p className={`protokoll-meldung meldung-${art}`}>{ergebnis.meldung}</p>}
+      {ergebnis.ausgabe && (
+        <div className="protokoll-block">
+          <h3>Ausgabe</h3>
+          <pre>{ergebnis.ausgabe}</pre>
+        </div>
+      )}
+      {ergebnis.traceback && (
+        <details className="protokoll-block traceback" open={ergebnis.status === 'fehler'}>
+          <summary>Traceback</summary>
+          <pre>{ergebnis.traceback}</pre>
+        </details>
+      )}
+    </section>
+  );
+}
