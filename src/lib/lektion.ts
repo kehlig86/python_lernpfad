@@ -18,8 +18,8 @@
 export type SchrittTyp = 'info' | 'vorhersage' | 'luecke' | 'bug' | 'aendern' | 'schreiben' | 'robot';
 export type Niveau = 'einstieg' | 'basis' | 'sicher';
 
-export const SCHRITT_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'luecke', 'bug', 'aendern', 'schreiben', 'robot'];
-export const AUFGABEN_TYPEN: readonly SchrittTyp[] = ['luecke', 'bug', 'aendern', 'schreiben'];
+const SCHRITT_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'luecke', 'bug', 'aendern', 'schreiben', 'robot'];
+const AUFGABEN_TYPEN: readonly SchrittTyp[] = ['luecke', 'bug', 'aendern', 'schreiben'];
 export const LESE_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'robot'];
 export const NIVEAUS: readonly Niveau[] = ['einstieg', 'basis', 'sicher'];
 
@@ -93,13 +93,13 @@ export interface Lektion {
   quelle: string;
 }
 
-export class LektionsFehler extends Error {}
+class LektionsFehler extends Error {}
 
 export function istAufgabe(typ: SchrittTyp): boolean {
   return AUFGABEN_TYPEN.includes(typ);
 }
 
-export function istSichtbar(schritt: Schritt, niveau: Niveau): boolean {
+function istSichtbar(schritt: Schritt, niveau: Niveau): boolean {
   return !schritt.niveaus || schritt.niveaus.includes(niveau);
 }
 
@@ -115,17 +115,6 @@ export function startFuer(schritt: Schritt, niveau: Niveau): string {
 /** Alle Startcode-Varianten eines Schritts (ohne Duplikate). */
 export function alleStarts(schritt: Schritt): string[] {
   return [...new Set(NIVEAUS.map((n) => startFuer(schritt, n)).filter(Boolean))];
-}
-
-export function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/ä/g, 'ae')
-    .replace(/ö/g, 'oe')
-    .replace(/ü/g, 'ue')
-    .replace(/ß/g, 'ss')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
 }
 
 type Wert = string | number | string[];

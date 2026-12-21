@@ -30,6 +30,9 @@ jobs:
       - name: Abhängigkeiten
         run: npm ci --no-audit --no-fund
 
+      - name: Ungenutzter Code
+        run: npm run lint:unused
+
       - name: Lehrplan und Lektionen prüfen
         run: npm test
 

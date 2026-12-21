@@ -15,7 +15,7 @@ export interface Ergebnis {
 
 export type RunnerZustand = 'aus' | 'laedt' | 'bereit' | 'fehler';
 
-export const TIMEOUT_MS = 5000;
+const TIMEOUT_MS = 5000;
 
 class PyRunner {
   private worker: Worker | null = null;

@@ -12,6 +12,12 @@ export default defineConfig({
     outDir: 'public',
     emptyOutDir: true,
     chunkSizeWarningLimit: 4000,
+    rollupOptions: {
+      output: {
+        // Monaco als eigener, sprechend benannter Teil (wird erst mit der ersten Lektion geladen).
+        manualChunks: (id: string) => (id.includes('/node_modules/monaco-editor/') ? 'editor' : undefined),
+      },
+    },
   },
   worker: { format: 'es' },
 });

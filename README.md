@@ -10,6 +10,7 @@ Stand: Durchstich mit einer Lektion (Stufe 1, Block 2, Lektion 3: Dictionaries) 
 npm ci
 npm run dev        # http://localhost:5173
 npm test           # Lehrplan, Lektionen und App-Logik prüfen (Vitest + Pyodide)
+npm run lint:unused  # ungenutzte Dateien, Exporte und Abhängigkeiten finden (knip)
 npm run build      # Ausgabe in public/
 npm run test:e2e   # Oberfläche im Browser testen (Playwright, nach dem Build)
 npm run preview    # gebaute Seite lokal ansehen

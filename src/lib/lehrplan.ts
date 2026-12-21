@@ -1,6 +1,6 @@
 import roh from '../../lessons/lehrplan.json';
 
-export interface PlanLektion {
+interface PlanLektion {
   id: string;
   titel: string;
   fuehrt_ein: string[];
