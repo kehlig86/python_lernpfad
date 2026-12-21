@@ -40,8 +40,10 @@ export interface Fortschritt {
   lektionen: Record<string, LektionStand>;
   /** Allgemeines Niveau, auf der Startseite gewählt. */
   niveau?: Niveau;
-  /** Niveau pro Konzept aus dem Einstufungstest (Stufe 0, folgt). */
+  /** Niveau pro Konzept aus dem Einstufungstest (Stufe 0). */
   einstufung?: Record<string, Niveau>;
+  /** Zeitpunkt der letzten übernommenen Einstufung. */
+  eingestuftAm?: string;
   karten?: Record<string, KartenStand>;
   /** Zuletzt geöffnete Lektion, für "Weiter, wo du warst". */
   zuletzt?: string;

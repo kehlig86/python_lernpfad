@@ -108,6 +108,58 @@ test('Einstieg: Lückenaufgabe, Merksatz und falsche Antwort', async ({ page }) 
   await expect(page.locator('.merksatz')).toContainText('Neuer Eintrag');
 });
 
+test('Einstufung: ohne Freischaltung nicht auf der Startseite', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Wie steigst du ein?' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Einstufung starten' })).toHaveCount(0);
+});
+
+test('Einstufung (Vorschau): Ergebnis übernehmen, Bekanntes ist überspringbar', async ({ page }) => {
+  await page.goto('/?vorschau=einstufung');
+  await page.getByText('Basis', { exact: true }).click();
+  await page.getByRole('button', { name: 'Einstufung starten' }).click();
+  await expect(page.getByRole('heading', { name: 'Einstufung: Was kannst du schon?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Einstufung starten' }).click();
+  await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
+
+  // 1: Vorhersage richtig
+  await expect(page.getByText('Aufgabe 1 von 4')).toBeVisible();
+  await page.getByLabel('Deine Vorhersage').fill('Schritt 1\nFertig');
+  await page.getByRole('button', { name: /^Prüfen/ }).click();
+  await expect(page.getByText('Vorhersage stimmt')).toBeVisible();
+  await page.getByRole('button', { name: 'Nächste Aufgabe' }).click();
+
+  // 2: Syntaxfehler reparieren, erster Versuch daneben, zweiter richtig
+  await expect(page.getByText('Aufgabe 2 von 4')).toBeVisible();
+  await expect(page.locator('.schritt-kopf h1')).toBeFocused();
+  await page.getByRole('button', { name: /^Prüfen/ }).click();
+  await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('FEHLER');
+  await expect(page.getByText('Noch 1 Versuch')).toBeVisible();
+  await ersetzeCode(page, 'print("Test startet")\nprint("Test fertig")');
+  await page.getByRole('button', { name: /^Prüfen/ }).click();
+  await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('PASS');
+  await page.getByRole('button', { name: 'Nächste Aufgabe' }).click();
+
+  // 3 und 4: Dictionaries unbekannt
+  await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
+  await expect(page.getByText('Aufgabe 4 von 4')).toBeVisible();
+  await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Dein Ergebnis' })).toBeVisible();
+  await expect(page.getByText('Empfohlener Start: Dictionaries')).toBeVisible();
+  await expect(page.locator('.einstufung-zeile', { hasText: 'Ausgabe und Kommentare' })).toContainText('Kannst du schon');
+  await expect(page.locator('.einstufung-zeile', { hasText: 'Dictionaries' })).toContainText('Neu für dich');
+  await page.getByRole('button', { name: 'Ergebnis übernehmen' }).click();
+
+  await expect(page.getByText('Einstufung übernommen.')).toBeVisible();
+  await expect(page.locator('button.pfad-zeile', { hasText: 'Ausgabe und Kommentare' })).toContainText('überspringbar');
+  await expect(page.getByRole('button', { name: 'Einstufung wiederholen' })).toBeVisible();
+  // Allgemeines Niveau ist Basis, die Einstufung legt Dictionaries auf Einstieg.
+  await page.locator('button.pfad-zeile', { hasText: 'Dictionaries' }).click();
+  await expect(page.getByLabel('Niveau dieser Lektion').locator('option:checked')).toHaveText('Laut Einstufung: Einstieg');
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Zwei Listen, ein Problem');
+});
+
 test('Lektion 1: Syntaxfehler reparieren, Debug-Zeile per Kommentar abschalten', async ({ page }) => {
   await mitFortschritt(page, {
     's1-b01-l01': {

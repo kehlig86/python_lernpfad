@@ -1,8 +1,21 @@
-// Unit-Tests für die App-Logik ohne Browser: Ablauf, Reducer, Wiederholung, Niveau.
+// Unit-Tests für die App-Logik ohne Browser: Ablauf, Reducer, Wiederholung, Niveau, Einstufung.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ABSCHLUSS, ablauf } from '../src/lib/ablauf';
+import {
+  abbruchAnbieten,
+  auswerten,
+  einstufungFreigeschaltet,
+  einstufungsAufgaben,
+  empfohlenerStart,
+  geschaetzteMinuten,
+  istUeberspringbar,
+  niveauAusAntworten,
+  type Antwort,
+} from '../src/lib/einstufung';
+import { lehrplan } from '../src/lib/lehrplan';
+import { lektionen as alleLektionen } from '../src/lib/lektionen';
 import { leererFortschritt, type Fortschritt, type LektionStand } from '../src/lib/fortschritt';
 import { fortschrittReducer } from '../src/lib/fortschrittReducer';
 import { parseLektion, sichtbareSchritte } from '../src/lib/lektion';
@@ -146,5 +159,88 @@ describe('Niveau', () => {
       },
     };
     expect(niveauVorschlag('basis', basis, stand)).toBe('einstieg');
+  });
+});
+
+describe('Einstufung', () => {
+  const l01 = alleLektionen.find((l) => l.id === 's1-b01-l01')!;
+  const dict = alleLektionen.find((l) => l.id === 's1-b02-l03')!;
+  const aufgaben = einstufungsAufgaben(alleLektionen);
+  const antworten = (werte: Antwort[]) => Object.fromEntries(aufgaben.map((a, i) => [a.schluessel, werte[i]]));
+
+  it('sammelt die Aufgaben aus den Lektionen von Block 1 und 2 in Lernreihenfolge', () => {
+    expect(aufgaben.length).toBeGreaterThanOrEqual(4);
+    expect(aufgaben[0].lektion.id).toBe('s1-b01-l01');
+    expect(new Set(aufgaben.map((a) => a.schluessel)).size).toBe(aufgaben.length);
+  });
+
+  it('ist erst freigeschaltet, wenn alle regulären Lektionen der Blöcke da sind; Mini-Projekte zählen nicht', () => {
+    expect(einstufungFreigeschaltet(lehrplan.bloecke, [l01, dict])).toBe(false);
+    const regulaer = lehrplan.bloecke
+      .filter((b) => b.stufe === 1 && [1, 2].includes(b.block))
+      .flatMap((b) => b.lektionen.filter((l) => l.fuehrt_ein.length).map((l) => ({ ...l01, id: l.id })));
+    expect(einstufungFreigeschaltet(lehrplan.bloecke, regulaer)).toBe(true);
+    expect(einstufungFreigeschaltet(lehrplan.bloecke, regulaer.slice(1))).toBe(false);
+    expect(einstufungFreigeschaltet(lehrplan.bloecke, regulaer, [9])).toBe(false);
+  });
+
+  it('bewertet pro Lektion: alles richtig (mind. 2) = sicher, mindestens die Hälfte = basis, sonst einstieg', () => {
+    expect(niveauAusAntworten(['richtig', 'richtig'])).toBe('sicher');
+    expect(niveauAusAntworten(['richtig', 'falsch'])).toBe('basis');
+    expect(niveauAusAntworten(['falsch', 'offen'])).toBe('einstieg');
+    // Eine einzelne Aufgabe reicht nicht zum Überspringen.
+    expect(niveauAusAntworten(['richtig'])).toBe('basis');
+    expect(niveauAusAntworten(['offen'])).toBe('einstieg');
+    expect(niveauAusAntworten([])).toBe('einstieg');
+  });
+
+  it('wertet aus, markiert Bekanntes als überspringbar und empfiehlt die erste offene Lektion', () => {
+    const werte = aufgaben.map((a): Antwort => (a.lektion.id === l01.id ? 'richtig' : 'offen'));
+    const e = auswerten(aufgaben, antworten(werte));
+    expect(e.lektionen.find((x) => x.lektion === l01)).toMatchObject({ niveau: 'sicher', richtig: 2, anzahl: 2 });
+    expect(e.konzepte).toMatchObject({ print: 'sicher', strings: 'sicher', kommentare: 'sicher' });
+    for (const k of dict.fuehrtEin) expect(e.konzepte[k]).toBe('einstieg');
+    expect(istUeberspringbar(l01, e.konzepte)).toBe(true);
+    expect(istUeberspringbar(dict, e.konzepte)).toBe(false);
+    expect(empfohlenerStart([l01, dict], e.konzepte)).toBe(dict);
+  });
+
+  it('zählt nicht bearbeitete Aufgaben als offen (Einstufung vorzeitig beendet)', () => {
+    const e = auswerten(aufgaben, { [aufgaben[0].schluessel]: 'richtig' });
+    expect(e.lektionen.find((x) => x.lektion === l01)).toMatchObject({ niveau: 'basis', richtig: 1, anzahl: 2 });
+    expect(e.lektionen.find((x) => x.lektion === dict)).toMatchObject({ niveau: 'einstieg', richtig: 0 });
+  });
+
+  it('übernimmt das Ergebnis: Niveau pro Lektion folgt der Einstufung, eigene Wahl pro Lektion bleibt vorrangig', () => {
+    let f = fortschrittReducer(leererFortschritt(), { typ: 'allgemeines-niveau', niveau: 'basis' });
+    f = fortschrittReducer(f, { typ: 'einstufung', konzepte: { print: 'sicher', strings: 'sicher', kommentare: 'sicher' } });
+    expect(f.eingestuftAm).toBeTruthy();
+    expect(lektionsNiveau(l01, f)).toBe('sicher');
+    expect(lektionsNiveau(dict, f)).toBe('basis');
+    f = fortschrittReducer(f, { typ: 'lektions-niveau', lektion: l01, niveau: 'einstieg' });
+    expect(lektionsNiveau(l01, f)).toBe('einstieg');
+    // Eine neue Einstufung überschreibt nur die getesteten Konzepte.
+    f = fortschrittReducer(f, { typ: 'einstufung', konzepte: { print: 'basis' } });
+    expect(f.einstufung).toMatchObject({ print: 'basis', strings: 'sicher' });
+  });
+
+  it('schätzt die Dauer nach Aufgabentyp: Vorhersage 1 Minute, Code 2,5 Minuten', () => {
+    const vorhersage = aufgaben.find((a) => a.schritt.typ === 'vorhersage')!;
+    const code = aufgaben.find((a) => a.schritt.typ !== 'vorhersage')!;
+    expect(geschaetzteMinuten([vorhersage, code])).toBe(5);
+    expect(geschaetzteMinuten([...Array(9).fill(vorhersage), ...Array(9).fill(code)])).toBe(30);
+  });
+
+  it('bietet nach drei Themen ohne Treffer an, aufzuhören, und nur an einem Themenwechsel', () => {
+    const themen = ['a', 'b', 'c', 'd'].map((id) => ({ ...l01, id }));
+    const test = themen.flatMap((lektion) =>
+      [0, 1].map((i) => ({ schluessel: `${lektion.id}#${i}`, lektion, schritt: aufgaben[i].schritt })),
+    );
+    const alle = (antwort: Antwort, bis: number) => Object.fromEntries(test.slice(0, bis).map((a) => [a.schluessel, antwort]));
+    expect(abbruchAnbieten(test, alle('offen', 6), 6)).toBe(true);
+    expect(abbruchAnbieten(test, alle('falsch', 4), 4)).toBe(false); // erst zwei Themen
+    expect(abbruchAnbieten(test, alle('offen', 5), 5)).toBe(false); // mitten im dritten Thema
+    expect(abbruchAnbieten(test, { ...alle('offen', 6), 'b#1': 'richtig' }, 6)).toBe(false);
+    expect(abbruchAnbieten(test, alle('offen', 8), 8)).toBe(false); // keine Aufgabe mehr
   });
 });

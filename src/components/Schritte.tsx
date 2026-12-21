@@ -31,7 +31,7 @@ function ladefehlerErgebnis(fehler: unknown): Ergebnis {
   };
 }
 
-function AusfuehrenKnopf({ pyZustand, laeuft, onClick, text = 'Ausführen', gesperrt = false }: {
+export function AusfuehrenKnopf({ pyZustand, laeuft, onClick, text = 'Ausführen', gesperrt = false }: {
   pyZustand: RunnerZustand;
   laeuft: boolean;
   onClick: () => void;

@@ -8,16 +8,21 @@ interface Props {
   ergebnis: Ergebnis | null;
   vorhersage: string;
   erklaerung?: string;
+  /** Einstufung: daneben liegende Vorhersage neutral als "notiert" zeigen. */
+  sanft?: boolean;
 }
 
 /** Ergebnis einer Vorhersage: PASS/FAIL, beide Ausgaben nebeneinander, Denkfehler und Erklärung. */
-export function VergleichAnzeige({ vergleich, ergebnis, vorhersage, erklaerung }: Props) {
+export function VergleichAnzeige({ vergleich, ergebnis, vorhersage, erklaerung, sanft = false }: Props) {
   if (!vergleich) return null;
+  const notiert = sanft && !vergleich.richtig;
   return (
     <section className="protokoll" aria-live="polite">
       <div className="protokoll-leiste">
-        <StatusChip status={vergleich.richtig ? 'bestanden' : 'nicht_bestanden'} />
-        <span className="protokoll-titel">{vergleich.richtig ? 'Vorhersage stimmt' : 'Vorhersage weicht ab'}</span>
+        {notiert ? <span className="chip chip-neutral">NOTIERT</span> : <StatusChip status={vergleich.richtig ? 'bestanden' : 'nicht_bestanden'} />}
+        <span className="protokoll-titel">
+          {vergleich.richtig ? 'Vorhersage stimmt' : notiert ? 'Nicht ganz. Das Thema kommt in der Lektion dran.' : 'Vorhersage weicht ab'}
+        </span>
       </div>
       {vergleich.hinweis && <p className="protokoll-meldung meldung-pass">{vergleich.hinweis}</p>}
       {ergebnis?.status === 'ok' && (

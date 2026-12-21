@@ -16,11 +16,13 @@ function titelFuer(ergebnis: Ergebnis): string {
   return CHIP[ergebnis.status].titel;
 }
 
-export function StatusChip({ status }: { status: Status }) {
+/** sanft (Einstufung): Fehlschläge neutral statt rot, "NOCH NICHT" statt "FAIL". */
+export function StatusChip({ status, sanft = false }: { status: Status; sanft?: boolean }) {
   const chip = CHIP[status];
+  const neutral = sanft && chip.art === 'fail';
   return (
-    <span className={`chip chip-${chip.art}`} title={chip.titel}>
-      {chip.text}
+    <span className={`chip chip-${neutral ? 'neutral' : chip.art}`} title={chip.titel}>
+      {neutral && status === 'nicht_bestanden' ? 'NOCH NICHT' : chip.text}
     </span>
   );
 }
@@ -29,6 +31,8 @@ interface Props {
   ergebnis: Ergebnis | null;
   laeuft: boolean;
   bereitsBestanden: boolean;
+  /** Einstufung: Fehlschläge neutral darstellen. */
+  sanft?: boolean;
   merksatz?: string;
 }
 
@@ -42,7 +46,7 @@ function Merksatz({ text }: { text?: string }) {
   );
 }
 
-export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz }: Props) {
+export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft = false }: Props) {
   if (laeuft) {
     return (
       <section className="protokoll" aria-live="polite" aria-busy="true">
@@ -78,7 +82,7 @@ export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz }: Prop
   return (
     <section className="protokoll" aria-live="polite">
       <div className="protokoll-leiste">
-        <StatusChip status={ergebnis.status} />
+        <StatusChip status={ergebnis.status} sanft={sanft} />
         <span className="protokoll-titel">{titelFuer(ergebnis)}</span>
         <span className="protokoll-dauer">{ergebnis.dauerMs} ms</span>
       </div>

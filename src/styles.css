@@ -1286,6 +1286,126 @@ button.pfad-zeile:hover {
   font-size: 15px;
 }
 
+/* ---------- Einstufung ---------- */
+
+.einstufung-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: 0 0 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--linie);
+  border-left: 3px solid var(--blau);
+  border-radius: 10px;
+  background: var(--flaeche);
+}
+
+.einstufung-box > div {
+  flex: 1 1 420px;
+}
+
+.einstufung-box h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.einstufung-box p {
+  margin: 0;
+  color: var(--tinte-2);
+}
+
+.einstufung-box .start-hinweis {
+  margin-top: 6px;
+}
+
+.einstufung h1:focus,
+.einstufung-start h1:focus,
+.einstufung-ergebnis h1:focus {
+  outline: none;
+}
+
+.einstufung-regeln {
+  margin: 0 0 16px;
+  padding-left: 1.1em;
+  line-height: 1.55;
+  color: var(--tinte-2);
+}
+
+.einstufung-regeln li + li {
+  margin-top: 4px;
+}
+
+.einstufung-fuss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 20px;
+}
+
+.knopf-text {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tinte-2);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.knopf-text:hover {
+  color: var(--tinte);
+}
+
+.knopf-text:focus-visible {
+  outline: 2px solid var(--blau);
+  outline-offset: 3px;
+}
+
+.einstufung-versuche {
+  color: var(--tinte-2);
+  font-size: 14px;
+}
+
+.einstufung-zeile {
+  cursor: default;
+}
+
+.einstufung-anzahl,
+.einstufung-niveau {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--tinte-2);
+}
+
+.einstufung-wert {
+  text-align: right;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.einstufung-sicher {
+  color: var(--pass);
+}
+
+.einstufung-basis {
+  color: var(--warn);
+}
+
+.einstufung-einstieg {
+  color: var(--tinte);
+}
+
+.pfad-ueberspringbar .pfad-status {
+  color: var(--pass);
+}
+
 .werkbank-schmal {
   position: static;
   max-width: 760px;
