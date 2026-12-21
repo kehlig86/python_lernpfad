@@ -2,7 +2,15 @@ import { lazy, Suspense, useEffect, useReducer, useState, useSyncExternalStore }
 import { Kopf } from './components/Kopf';
 import { Startseite } from './components/Startseite';
 import { einstufungFreigeschaltet, einstufungsAufgaben } from './lib/einstufung';
-import { importiereFortschritt, ladeFortschritt, leererFortschritt, migriere, speichereFortschritt } from './lib/fortschritt';
+import {
+  exportiereFortschritt,
+  importiereFortschritt,
+  ladeFortschritt,
+  leererFortschritt,
+  migriere,
+  sicherungFaellig,
+  speichereFortschritt,
+} from './lib/fortschritt';
 import { fortschrittReducer } from './lib/fortschrittReducer';
 import { lehrplan } from './lib/lehrplan';
 import { lektionen } from './lib/lektionen';
@@ -62,6 +70,14 @@ export function App() {
     }
   };
 
+  // Export merkt sich den Zeitpunkt: Danach schweigt die Erinnerung zum Sichern eine Woche lang.
+  const exportieren = () => {
+    const am = new Date().toISOString();
+    exportiereFortschritt({ ...fortschritt, gesichertAm: am });
+    dispatch({ typ: 'gesichert', am });
+    setHinweis({ text: 'Export gestartet. Die Datei landet meist im Ordner Downloads.', art: 'ok' });
+  };
+
   const zumStart = () => setAnsicht({ art: 'start' });
   const laden = <p className="laden">Wird geladen …</p>;
 
@@ -77,6 +93,8 @@ export function App() {
           dispatch={dispatch}
           onLernpfad={zumStart}
           onWiederholen={() => starteWiederholung(false)}
+          sicherungFaellig={sicherungFaellig(fortschritt)}
+          onExport={exportieren}
         />
       </Suspense>
     );
@@ -122,6 +140,7 @@ export function App() {
           onWiederholen={starteWiederholung}
           einstufung={einstufungSichtbar && einstufung.length > 0 ? einstufung : null}
           onEinstufung={() => setAnsicht({ art: 'einstufung' })}
+          onExport={exportieren}
           onZuruecksetzen={() => {
             dispatch({ typ: 'ersetzen', fortschritt: leererFortschritt() });
             setHinweis({ text: 'Fortschritt zurückgesetzt.', art: 'ok' });
@@ -134,12 +153,7 @@ export function App() {
 
   return (
     <div className="app">
-      <Kopf
-        fortschritt={fortschritt}
-        onStart={zumStart}
-        onImport={(datei) => void importieren(datei)}
-        onHinweis={(text) => setHinweis({ text, art: 'ok' })}
-      />
+      <Kopf onStart={zumStart} onImport={(datei) => void importieren(datei)} onExport={exportieren} />
       {!speicherOk && (
         <p className="banner banner-warn">
           Der Browser blockiert den lokalen Speicher. Dein Fortschritt geht beim Schließen verloren. Sichere ihn mit

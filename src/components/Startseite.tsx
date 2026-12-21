@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { exportiereFortschritt, type Fortschritt } from '../lib/fortschritt';
+import { sicherungFaellig, type Fortschritt } from '../lib/fortschritt';
 import { geschaetzteMinuten, istUeberspringbar, type EinstufungsAufgabe } from '../lib/einstufung';
 import { NIVEAUS, sichtbareSchritte, type Lektion, type Niveau } from '../lib/lektion';
 import { lehrplan } from '../lib/lehrplan';
@@ -16,18 +16,26 @@ interface Props {
   /** Aufgaben des Einstufungstests; null, solange er noch nicht freigeschaltet ist. */
   einstufung: EinstufungsAufgabe[] | null;
   onEinstufung: () => void;
+  onExport: () => void;
   onZuruecksetzen: () => void;
 }
 
 /** Fortschritt sichern oder komplett zurücksetzen. Löschen nur nach Rückfrage, mit Hinweis auf den Export. */
-function FortschrittVerwalten({ fortschritt, onZuruecksetzen }: { fortschritt: Fortschritt; onZuruecksetzen: () => void }) {
+function FortschrittVerwalten({ fortschritt, onZuruecksetzen, onExport }: { fortschritt: Fortschritt; onZuruecksetzen: () => void; onExport: () => void }) {
   const [bestaetigen, setBestaetigen] = useState(false);
+  const faellig = sicherungFaellig(fortschritt);
   return (
     <section className="start-abschnitt fortschritt-box" aria-labelledby="fortschritt-titel">
       <h2 id="fortschritt-titel">Dein Fortschritt</h2>
       <p>
         Er liegt nur in diesem Browser. Mit einem Export sicherst du ihn als Datei und kannst ihn auf einem anderen Gerät
         importieren.
+      </p>
+      <p className={faellig ? 'sicherung sicherung-faellig' : 'sicherung'}>
+        {fortschritt.gesichertAm
+          ? `Zuletzt gesichert am ${new Date(fortschritt.gesichertAm).toLocaleDateString('de-DE')}.${faellig ? ' Seitdem ist Neues dazugekommen.' : ''}`
+          : 'Noch nicht gesichert.'}
+        {faellig && ' Exportiere ihn, damit nichts verloren geht.'}
       </p>
       {bestaetigen ? (
         <div className="zuruecksetzen-frage" role="alertdialog" aria-labelledby="zuruecksetzen-titel" aria-describedby="zuruecksetzen-text">
@@ -37,7 +45,7 @@ function FortschrittVerwalten({ fortschritt, onZuruecksetzen }: { fortschritt: F
             nicht rückgängig machen. Willst du ihn später wiederhaben, exportiere ihn vorher.
           </p>
           <div className="abschluss-knoepfe">
-            <button type="button" className="knopf knopf-hell" onClick={() => exportiereFortschritt(fortschritt)}>
+            <button type="button" className="knopf knopf-hell" onClick={onExport}>
               Erst exportieren
             </button>
             <button
@@ -57,7 +65,7 @@ function FortschrittVerwalten({ fortschritt, onZuruecksetzen }: { fortschritt: F
         </div>
       ) : (
         <div className="abschluss-knoepfe">
-          <button type="button" className="knopf knopf-hell" onClick={() => exportiereFortschritt(fortschritt)}>
+          <button type="button" className={faellig ? 'knopf knopf-weiter' : 'knopf knopf-hell'} onClick={onExport}>
             Exportieren
           </button>
           <button type="button" className="knopf knopf-hell" onClick={() => setBestaetigen(true)}>
@@ -74,7 +82,7 @@ function datumText(tag: string): string {
   return new Date(j, m - 1, d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
-export function Startseite({ fortschritt, lektionen, onNiveau, onOeffne, onWiederholen, einstufung, onEinstufung, onZuruecksetzen }: Props) {
+export function Startseite({ fortschritt, lektionen, onNiveau, onOeffne, onWiederholen, einstufung, onEinstufung, onZuruecksetzen, onExport }: Props) {
   const niveau = fortschritt.niveau ?? 'einstieg';
   const zuletzt = lektionen.find((l) => l.id === fortschritt.zuletzt);
   const ersteOffene = lektionen.find((l) => !fortschritt.lektionen[l.id]?.abgeschlossenAm) ?? lektionen[0];
@@ -226,7 +234,7 @@ export function Startseite({ fortschritt, lektionen, onNiveau, onOeffne, onWiede
         </div>
       </section>
 
-      <FortschrittVerwalten fortschritt={fortschritt} onZuruecksetzen={onZuruecksetzen} />
+      <FortschrittVerwalten fortschritt={fortschritt} onZuruecksetzen={onZuruecksetzen} onExport={onExport} />
     </div>
   );
 }

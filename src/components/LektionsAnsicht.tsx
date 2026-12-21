@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ABSCHLUSS, ablauf, schrittStand } from '../lib/ablauf';
 import type { Fortschritt } from '../lib/fortschritt';
 import type { Aktion, StandAenderung } from '../lib/fortschrittReducer';
@@ -8,6 +8,7 @@ import { lektionen } from '../lib/lektionen';
 import { lektionsNiveau, NIVEAU_INFO, standardNiveau } from '../lib/niveau';
 import { pyRunner, type RunnerZustand } from '../lib/pyRunner';
 import { faelligeKarten } from '../lib/wiederholung';
+import { beobachteSchmal, istSchmal, merkeSeiteEingeklappt, seiteEingeklapptGemerkt } from '../lib/ansicht';
 import { Abschluss } from './Abschluss';
 import { AufgabeSchritt, InfoSchritt, VorhersageSchritt } from './Schritte';
 
@@ -55,6 +56,26 @@ function FehlendesVorwissen({ lektion }: { lektion: Lektion }) {
   );
 }
 
+/**
+ * Seitenleiste ein- und ausklappen. Breit: gemerkt über Lektionen hinweg, eingeklappt bleibt eine schmale Leiste
+ * mit den Schrittmarkern. Schmal (Handy): steht über der Aufgabe, startet eingeklappt, wird nicht gemerkt.
+ */
+function useSeitenleiste() {
+  const [eingeklappt, setEingeklappt] = useState(() => istSchmal() || seiteEingeklapptGemerkt());
+  // Wird es schmal (Tablet hochkant), steht die Aufgabe wieder oben; wird es breit, gilt die gemerkte Einstellung.
+  useEffect(() => beobachteSchmal((schmal) => setEingeklappt(schmal || seiteEingeklapptGemerkt())), []);
+  const umschalten = () =>
+    setEingeklappt((alt) => {
+      if (!istSchmal()) merkeSeiteEingeklappt(!alt);
+      return !alt;
+    });
+  // Auf dem Handy nach der Wahl eines Schritts wieder einklappen, damit die Aufgabe oben steht.
+  const nachSchrittwahl = () => {
+    if (istSchmal()) setEingeklappt(true);
+  };
+  return { eingeklappt, umschalten, nachSchrittwahl };
+}
+
 interface Props {
   lektion: Lektion;
   fortschritt: Fortschritt;
@@ -62,11 +83,14 @@ interface Props {
   dispatch: (aktion: Aktion) => void;
   onLernpfad: () => void;
   onWiederholen: () => void;
+  sicherungFaellig: boolean;
+  onExport: () => void;
 }
 
-export default function LektionsAnsicht({ lektion, fortschritt, pyZustand, dispatch, onLernpfad, onWiederholen }: Props) {
+export default function LektionsAnsicht({ lektion, fortschritt, pyZustand, dispatch, onLernpfad, onWiederholen, sicherungFaellig, onExport }: Props) {
   useEffect(() => pyRunner.vorbereiten(), []);
   const kopf = useRef<HTMLHeadingElement>(null);
+  const seite = useSeitenleiste();
 
   const stand = fortschritt.lektionen[lektion.id];
   const niveau = lektionsNiveau(lektion, fortschritt);
@@ -103,81 +127,105 @@ export default function LektionsAnsicht({ lektion, fortschritt, pyZustand, dispa
   };
 
   return (
-    <div className="rumpf">
-      <aside className="seite">
-        <button type="button" className="zurueck" onClick={onLernpfad}>
-          ‹ Lernpfad
-        </button>
-        <div className="lektion-karte">
-          <span className="lektion-ort">
-            Stufe {lektion.stufe}, Block {lektion.block}: {lektion.blockTitel}
-          </span>
-          <span className="lektion-titel">{lektion.titel}</span>
-          <span className="lektion-meta">ca. {lektion.dauerMin} Min</span>
+    <div className={seite.eingeklappt ? 'rumpf seite-zu' : 'rumpf'}>
+      <aside className="seite" aria-label="Lektion und Schritte">
+        <div className="seite-leiste">
+          <button type="button" className="zurueck" onClick={onLernpfad} aria-label="Zum Lernpfad" title="Zum Lernpfad">
+            <span aria-hidden="true">‹</span>
+            <span className="zurueck-text">Lernpfad</span>
+          </button>
+          <span className="seite-kurz">{lektion.titel}</span>
+          <button
+            type="button"
+            className="seite-schalter"
+            aria-expanded={!seite.eingeklappt}
+            aria-controls="seite-inhalt"
+            aria-label="Schritte und Niveau"
+            title={seite.eingeklappt ? 'Seitenleiste ausklappen' : 'Seitenleiste einklappen'}
+            onClick={seite.umschalten}
+          >
+            <span className="seite-schalter-text" aria-hidden="true">
+              Schritte
+            </span>
+            <span className="seite-schalter-pfeil" aria-hidden="true" />
+          </button>
         </div>
-
-        <label className="niveau-wahl">
-          <span>Niveau dieser Lektion</span>
-          <select
-            value={stand?.niveau ?? ''}
-            onChange={(e) => dispatch({ typ: 'lektions-niveau', lektion, niveau: (e.target.value || undefined) as Niveau | undefined })}
-          >
-            <option value="">
-              {standard.quelle === 'einstufung' ? 'Laut Einstufung' : 'Allgemein'}: {NIVEAU_INFO[standard.niveau].name}
-            </option>
-            {NIVEAUS.map((n) => (
-              <option key={n} value={n}>
-                {NIVEAU_INFO[n].name}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <ol className="schritt-liste" aria-label="Schritte dieser Lektion">
-          {schritte.map((s, i) => {
-            const st = schrittStand(stand, s.slug);
-            const zu = gesperrt(i);
-            const aktuell = !zeigeAbschluss && i === aktivIndex;
-            const markerArt = st.erledigt ? 'erledigt' : aktuell ? 'aktiv' : zu ? 'gesperrt' : 'offen';
-            return (
-              <li key={s.slug}>
-                <button
-                  type="button"
-                  className="schritt-knopf"
-                  aria-current={aktuell ? 'step' : undefined}
-                  disabled={zu}
-                  onClick={() => geheZu(i)}
-                >
-                  <span className={`marker marker-${markerArt}`} aria-hidden="true">
-                    {st.erledigt ? '✓' : i + 1}
-                  </span>
-                  <span className="schritt-text">
-                    <span className="schritt-titel">{s.titel}</span>
-                    <span className="schritt-typ">
-                      {typName(s, niveau)}
-                      {st.erledigt ? ', erledigt' : zu ? ', gesperrt' : s.niveaus ? ', Zusatzschritt' : ''}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-
-        <div className="fortschritt">
-          <div
-            className="balken"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={schritte.length}
-            aria-valuenow={erledigt}
-            aria-label="Fortschritt in dieser Lektion"
-          >
-            <span style={{ width: `${(erledigt / schritte.length) * 100}%` }} />
+        <div id="seite-inhalt" className="seite-inhalt">
+          <div className="lektion-karte">
+            <span className="lektion-ort">
+              Stufe {lektion.stufe}, Block {lektion.block}: {lektion.blockTitel}
+            </span>
+            <span className="lektion-titel">{lektion.titel}</span>
+            <span className="lektion-meta">ca. {lektion.dauerMin} Min</span>
           </div>
-          <p>
-            {erledigt} von {schritte.length} Schritten erledigt
-          </p>
+
+          <label className="niveau-wahl">
+            <span>Niveau dieser Lektion</span>
+            <select
+              value={stand?.niveau ?? ''}
+              onChange={(e) => dispatch({ typ: 'lektions-niveau', lektion, niveau: (e.target.value || undefined) as Niveau | undefined })}
+            >
+              <option value="">
+                {standard.quelle === 'einstufung' ? 'Laut Einstufung' : 'Allgemein'}: {NIVEAU_INFO[standard.niveau].name}
+              </option>
+              {NIVEAUS.map((n) => (
+                <option key={n} value={n}>
+                  {NIVEAU_INFO[n].name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <ol className="schritt-liste" aria-label="Schritte dieser Lektion">
+            {schritte.map((s, i) => {
+              const st = schrittStand(stand, s.slug);
+              const zu = gesperrt(i);
+              const aktuell = !zeigeAbschluss && i === aktivIndex;
+              const markerArt = st.erledigt ? 'erledigt' : aktuell ? 'aktiv' : zu ? 'gesperrt' : 'offen';
+              return (
+                <li key={s.slug}>
+                  <button
+                    type="button"
+                    className="schritt-knopf"
+                    aria-current={aktuell ? 'step' : undefined}
+                    disabled={zu}
+                    title={seite.eingeklappt ? `${i + 1}. ${s.titel}` : undefined}
+                    onClick={() => {
+                      geheZu(i);
+                      seite.nachSchrittwahl();
+                    }}
+                  >
+                    <span className={`marker marker-${markerArt}`} aria-hidden="true">
+                      {st.erledigt ? '✓' : i + 1}
+                    </span>
+                    <span className="schritt-text">
+                      <span className="schritt-titel">{s.titel}</span>
+                      <span className="schritt-typ">
+                        {typName(s, niveau)}
+                        {st.erledigt ? ', erledigt' : zu ? ', gesperrt' : s.niveaus ? ', Zusatzschritt' : ''}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+
+          <div className="fortschritt">
+            <div
+              className="balken"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={schritte.length}
+              aria-valuenow={erledigt}
+              aria-label="Fortschritt in dieser Lektion"
+            >
+              <span style={{ width: `${(erledigt / schritte.length) * 100}%` }} />
+            </div>
+            <p>
+              {erledigt} von {schritte.length} Schritten erledigt
+            </p>
+          </div>
         </div>
       </aside>
 
@@ -191,6 +239,8 @@ export default function LektionsAnsicht({ lektion, fortschritt, pyZustand, dispa
             onZuSchritt={geheZu}
             onNiveau={(n) => dispatch({ typ: 'allgemeines-niveau', niveau: n })}
             onLernpfad={onLernpfad}
+            sicherungFaellig={sicherungFaellig}
+            onExport={onExport}
           />
         ) : (
           <>

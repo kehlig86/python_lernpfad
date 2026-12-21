@@ -191,6 +191,45 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
       <section className="lesen">
         <Markdown text={schritt.text} />
         <Hintergrund text={schritt.hintergrund} niveau={niveau} />
+      </section>
+      {/* Tipps direkt unter dem Protokoll: Nach einem FAIL schaut man dorthin, nicht zurück zum Aufgabentext. */}
+      <div className="werkbank-spalte">
+        <section className="werkbank" aria-label="Werkbank">
+          <div className="werkbank-kopf">
+            <span className="datei">dein_code.py</span>
+            {code === schritt.loesung && <span className="werkbank-hinweis">Musterlösung geladen</span>}
+          </div>
+          <CodeEditor
+            wert={code}
+            label="Dein Python-Code"
+            fehlerZeile={markerAktiv ? ergebnis?.zeile : null}
+            fehlerText={ergebnis?.meldung}
+            onAenderung={(neu) => {
+              if (neu !== code) {
+                onStand({ code: neu });
+                setMarkerAktiv(false);
+              }
+            }}
+            onAusfuehren={(aktuell) => void ausfuehren(aktuell)}
+          />
+          <div className="werkbank-aktionen">
+            <AusfuehrenKnopf pyZustand={pyZustand} laeuft={laeuft} onClick={() => void ausfuehren()} />
+            <button type="button" className="knopf knopf-leise" onClick={() => setzeCode(start)} disabled={code === start}>
+              Code zurücksetzen
+            </button>
+            {loesungAnbieten && (
+              <button type="button" className="knopf knopf-leise" onClick={() => setzeCode(schritt.loesung!, { loesungGeladen: true })}>
+                Musterlösung laden
+              </button>
+            )}
+            {stand.erledigt && (
+              <button type="button" className="knopf knopf-weiter" onClick={onWeiter}>
+                {weiterText}
+              </button>
+            )}
+          </div>
+          <Protokoll ergebnis={ergebnis} laeuft={laeuft} bereitsBestanden={stand.erledigt} merksatz={schritt.merksatz} />
+        </section>
         {!stand.erledigt && (
           <TippLeiste
             tipps={schritt.tipps}
@@ -200,43 +239,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
             onZeigen={() => onStand((s) => ({ tippsGezeigt: (s.tippsGezeigt ?? 0) + 1 }))}
           />
         )}
-      </section>
-      <section className="werkbank" aria-label="Werkbank">
-        <div className="werkbank-kopf">
-          <span className="datei">dein_code.py</span>
-          {code === schritt.loesung && <span className="werkbank-hinweis">Musterlösung geladen</span>}
-        </div>
-        <CodeEditor
-          wert={code}
-          label="Dein Python-Code"
-          fehlerZeile={markerAktiv ? ergebnis?.zeile : null}
-          fehlerText={ergebnis?.meldung}
-          onAenderung={(neu) => {
-            if (neu !== code) {
-              onStand({ code: neu });
-              setMarkerAktiv(false);
-            }
-          }}
-          onAusfuehren={(aktuell) => void ausfuehren(aktuell)}
-        />
-        <div className="werkbank-aktionen">
-          <AusfuehrenKnopf pyZustand={pyZustand} laeuft={laeuft} onClick={() => void ausfuehren()} />
-          <button type="button" className="knopf knopf-leise" onClick={() => setzeCode(start)} disabled={code === start}>
-            Code zurücksetzen
-          </button>
-          {loesungAnbieten && (
-            <button type="button" className="knopf knopf-leise" onClick={() => setzeCode(schritt.loesung!, { loesungGeladen: true })}>
-              Musterlösung laden
-            </button>
-          )}
-          {stand.erledigt && (
-            <button type="button" className="knopf knopf-weiter" onClick={onWeiter}>
-              {weiterText}
-            </button>
-          )}
-        </div>
-        <Protokoll ergebnis={ergebnis} laeuft={laeuft} bereitsBestanden={stand.erledigt} merksatz={schritt.merksatz} />
-      </section>
+      </div>
     </div>
   );
 }

@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { importiereFortschritt, migriere, type Fortschritt } from '../src/lib/fortschritt';
+import { importiereFortschritt, migriere, sicherungFaellig, type Fortschritt } from '../src/lib/fortschritt';
+import { fortschrittReducer } from '../src/lib/fortschrittReducer';
 import { parseLektion } from '../src/lib/lektion';
 
 const lektion = parseLektion(
@@ -85,6 +86,7 @@ describe('Import bereinigt fremde oder kaputte Werte', () => {
       einstufung: { print: 'sicher' as const },
       eingestuftAm: '2026-12-01T00:00:00Z',
       zuletzt: 's1-b01-l01',
+      gesichertAm: '2026-11-30T08:00:00Z',
       lektionen: {
         's1-b01-l01': {
           version: 1,
@@ -96,5 +98,44 @@ describe('Import bereinigt fremde oder kaputte Werte', () => {
       karten: { 's1-b01-l01#0': { box: 2, faellig: '2026-12-24', richtig: 2, falsch: 1 } },
     };
     expect(importiereFortschritt(JSON.stringify(gueltig))).toEqual(gueltig);
+  });
+});
+
+describe('Erinnerung zum Sichern', () => {
+  const mit = (extra: Partial<Fortschritt>, erledigt = true): Fortschritt => ({
+    version: 2,
+    geaendertAm: '2026-12-10T12:00:00Z',
+    lektionen: { a: { schritte: { x: { erledigt, versuche: 1 } } } },
+    ...extra,
+  });
+  const jetzt = new Date('2026-12-10T12:00:00Z');
+
+  it('schweigt, solange noch nichts geschafft ist', () => {
+    expect(sicherungFaellig(mit({}, false), jetzt)).toBe(false);
+  });
+
+  it('erinnert, wenn Geschafftes in keinem Export steckt', () => {
+    expect(sicherungFaellig(mit({}), jetzt)).toBe(true);
+  });
+
+  it('schweigt eine Woche nach dem Export, danach nur bei Neuem', () => {
+    expect(sicherungFaellig(mit({ gesichertAm: '2026-12-05T12:00:00Z' }), jetzt)).toBe(false);
+    expect(sicherungFaellig(mit({ gesichertAm: '2026-12-03T12:00:00Z' }), jetzt)).toBe(true);
+    // Älter als eine Woche, aber seitdem nichts passiert.
+    expect(sicherungFaellig(mit({ gesichertAm: '2026-12-01T12:00:00Z', geaendertAm: '2026-12-01T11:00:00Z' }), jetzt)).toBe(false);
+  });
+
+  it('ein unlesbares Sicherungsdatum aus einer Datei wird verworfen, statt „Invalid Date“ anzuzeigen', () => {
+    const f = importiereFortschritt(JSON.stringify({ ...mit({}), gesichertAm: 'gestern' }));
+    expect(f.gesichertAm).toBeUndefined();
+    expect(sicherungFaellig(f, jetzt)).toBe(true);
+  });
+
+  it('ein Export setzt gesichertAm, ohne geaendertAm zu verschieben', () => {
+    const vorher = mit({});
+    const nachher = fortschrittReducer(vorher, { typ: 'gesichert', am: '2026-12-10T12:00:00Z' });
+    expect(nachher.gesichertAm).toBe('2026-12-10T12:00:00Z');
+    expect(nachher.geaendertAm).toBe(vorher.geaendertAm);
+    expect(sicherungFaellig(nachher, jetzt)).toBe(false);
   });
 });

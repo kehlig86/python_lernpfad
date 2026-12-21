@@ -29,7 +29,8 @@ Voraussetzung: Node.js 22. `npm run dev` und `npm run build` kopieren Pyodide au
 | Python-Worker | `static/py-worker.mjs` | lädt Pyodide im Web Worker |
 | Runner | `static/runner.py` | führt Code aus, wertet Prüfungen aus, kürzt Tracebacks |
 | Timeout | `src/lib/pyRunner.ts` | beendet den Worker nach 5 s und startet ihn neu |
-| Fortschritt | `src/lib/fortschritt.ts` | localStorage, Export/Import als JSON, Bereinigung, Migration |
+| Fortschritt | `src/lib/fortschritt.ts` | localStorage, Export/Import als JSON, Bereinigung, Migration, Erinnerung zum Sichern |
+| Ansicht | `src/lib/ansicht.ts` | Seitenleiste eingeklappt (breit gemerkt, getrennt vom Fortschritt; schmal immer eingeklappt) |
 | Änderungen | `src/lib/fortschrittReducer.ts` | alle Änderungen am Fortschritt als Aktionen, ohne Browser testbar |
 | Ablauf | `src/lib/ablauf.ts` | aktiver Schritt, Sperren, Abschluss |
 | Wiederholung | `src/lib/wiederholung.ts` | Leitner-Boxen, Fälligkeit |
@@ -259,7 +260,7 @@ Regeln für den Text:
 
 ## End-to-End-Tests
 
-`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser, in jedem Test ohne Verstoß gegen die Content Security Policy: Startseite ohne Python, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Fortschritt zurücksetzen (erst nach Rückfrage), Einstufung (ohne Freischaltung unsichtbar; Vorschau bis zum übernommenen Ergebnis; Abbruch-Angebot), Mini-Projekt (deutscher Typfehler-Hinweis, Reparatur an der Abbruchstelle wird abgelehnt, an der Ursache angenommen), Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
+`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser, in jedem Test ohne Verstoß gegen die Content Security Policy: Startseite ohne Python, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Fortschritt zurücksetzen (erst nach Rückfrage), Einstufung (ohne Freischaltung unsichtbar; Vorschau bis zum übernommenen Ergebnis; Abbruch-Angebot), Mini-Projekt (deutscher Typfehler-Hinweis, Reparatur an der Abbruchstelle wird abgelehnt, an der Ursache angenommen), Seitenleiste (einklappen, gemerkt nach dem Neuladen; Handy: Aufgabe oben, Schritte aufklappbar), Tipps unter der Werkbank, Erinnerung zum Sichern mit Export, Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
 
 ```bash
 npm run build
@@ -288,7 +289,7 @@ Beide Pipelines machen dasselbe: Lektionen prüfen, bauen, Default-Branch als st
 ## Grenzen
 
 - `input()` geht nicht; Aufgaben arbeiten mit festen Werten.
-- Fortschritt gilt pro Browser. Wechsel des Rechners: exportieren und importieren.
+- Fortschritt gilt pro Browser. Wechsel des Rechners: exportieren und importieren. Safari löscht Website-Daten nach sieben Tagen Nutzung ohne Besuch der Seite; deshalb erinnert der Abschluss einer Lektion ans Sichern, solange Geschafftes in keinem Export steckt (nach einem Export frühestens nach einer Woche wieder, und nur wenn Neues dazukam).
 - Zurücksetzen: Startseite ganz unten, „Dein Fortschritt“ → „Fortschritt zurücksetzen …“ (mit Rückfrage und Hinweis auf den Export). Löscht nur die Daten dieser App, nicht die anderer Seiten unter derselben Pages-Adresse.
 - Ab Stufe 2 (Robot Framework) braucht es lokales Python; Robot Framework läuft nicht im Browser.
 - Erstes Laden: ca. 13 MB Pyodide, danach aus dem Browser-Cache.
