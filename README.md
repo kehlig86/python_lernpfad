@@ -328,7 +328,7 @@ Beide Pipelines machen dasselbe: Lektionen prüfen, bauen, Default-Branch als st
 
 - Pull Requests: prüfen, bauen, End-to-End-Tests.
 - Push auf `main`: zusätzlich nach GitHub Pages deployen.
-- Actions auf Commit-SHAs festgelegt. Dependabot (`.github/dependabot.yml`) schlägt montags Updates für npm und Actions vor; kleine Updates gebündelt. Bei einem Playwright-Update das Image in `.gitlab-ci.yml` mitziehen (ein Test erinnert daran).
+- Actions auf Commit-SHAs festgelegt. Dependabot (`.github/dependabot.yml`) schlägt montags Updates für npm und Actions vor; kleine Updates gebündelt. Bei einem Playwright-Update das Image in beiden Workflows und in `.gitlab-ci.yml` mitziehen (ein Test erinnert daran).
 - Einmalig: *Settings → Pages → Source: GitHub Actions*.
 - URL: https://kehlig86.github.io/python_lernpfad/
 
@@ -341,13 +341,13 @@ Beide Pipelines machen dasselbe: Lektionen prüfen, bauen, Default-Branch als st
 
 | Wo | Limit | Normal |
 | --- | --- | --- |
-| GitHub `pruefen-und-bauen` | 25 Min, Browser-Installation 12, End-to-End 12 | etwa 3 Min |
+| GitHub `pruefen-und-bauen` | 25 Min, End-to-End 12 | etwa 3 Min |
 | GitHub `deploy` | 10 Min | unter 1 Min |
-| GitHub `live` | 30 Min, Browser-Installation 12, Live-Check 15 | etwa 3 Min |
+| GitHub `live` | 30 Min, Live-Check 15 | etwa 3 Min |
 | GitLab, alle Jobs | 20 Min (`pages` 15) | |
 | Playwright in Pipelines (`globalTimeout`) | 10 Min, live 14 | 1 bis 2 Min |
 
-Die Browser-Installation auf GitHub läuft über `scripts/playwright-browser.sh`: Ein Versuch bricht nach 5 Minuten ab, danach folgt ein zweiter. Hängt auch der, scheitert der Job nach etwa 11 Minuten statt nach 6 Stunden.
+Browser auf GitHub: Beide Jobs mit Browser-Tests laufen im Playwright-Image `mcr.microsoft.com/playwright:v<Version>-noble` (wie in GitLab). Chromium, WebKit und ihre Systempakete sind dort schon installiert; der Job holt nichts per `apt-get`. Anlass: Am 22.12. hing die Installation zweimal an einer langsamen Paketquelle, einmal über 20 Minuten. Bei einem Playwright-Update die Image-Version in beiden Workflows und in `.gitlab-ci.yml` mitziehen; ein Test erinnert daran.
 
 ## Grenzen
 
