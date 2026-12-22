@@ -7,13 +7,13 @@ import { bloeckeText, kursStand, type PlanBlock } from '../lib/lehrplan';
 import { sichtbareSchritte, type Lektion, type Niveau } from '../lib/lektion';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
 
-function status(l: Lektion, f: Fortschritt) {
+function status(l: Lektion, f: Fortschritt, alle: Lektion[]) {
   const stand = f.lektionen[l.id];
   const schritte = sichtbareSchritte(l, lektionsNiveau(l, f));
   const erledigt = schritte.filter((s) => stand?.schritte[s.slug]?.erledigt).length;
   if (stand?.abgeschlossenAm) return { text: 'abgeschlossen', art: 'fertig', anteil: 1 };
   if (erledigt) return { text: `${erledigt} von ${schritte.length} Schritten`, art: 'laeuft', anteil: erledigt / schritte.length };
-  if (istUeberspringbar(l, f.einstufung)) return { text: 'überspringbar', art: 'ueberspringbar', anteil: 0 };
+  if (istUeberspringbar(l, f.einstufung, alle)) return { text: 'überspringbar', art: 'ueberspringbar', anteil: 0 };
   return { text: `ca. ${l.dauerMin} Min`, art: 'offen', anteil: 0 };
 }
 
@@ -37,7 +37,7 @@ function Lektionsliste({ block, verfuegbar, fortschritt, onOeffne }: {
             </li>
           );
         }
-        const st = status(l, fortschritt);
+        const st = status(l, fortschritt, [...verfuegbar.values()]);
         return (
           <li key={plan.id}>
             <button type="button" className={`pfad-zeile pfad-${st.art}`} onClick={() => onOeffne(l.id)}>

@@ -92,14 +92,24 @@ export function allgemeinesNiveau(auswertung: Auswertung): Niveau {
   return NIVEAUS[anzahl.indexOf(Math.max(...anzahl))];
 }
 
-/** Überspringbar: Alle Konzepte der Lektion sitzen laut Einstufung. Wird nur angezeigt, nicht abgehakt. */
-export function istUeberspringbar(lektion: Lektion, einstufung: Fortschritt['einstufung']): boolean {
-  return lektion.fuehrtEin.length > 0 && lektion.fuehrtEin.every((k) => einstufung?.[k] === 'sicher');
+/**
+ * Überspringbar: Alle Konzepte der Lektion sitzen laut Einstufung. Ein Mini-Projekt führt nichts Neues ein; es ist
+ * überspringbar, wenn jede reguläre Lektion seines Blocks es ist. Wird nur angezeigt, nicht abgehakt.
+ */
+export function istUeberspringbar(lektion: Lektion, einstufung: Fortschritt['einstufung'], lektionen: Lektion[]): boolean {
+  if (!lektion.projekt) return lektion.fuehrtEin.length > 0 && lektion.fuehrtEin.every((k) => einstufung?.[k] === 'sicher');
+  const block = lektionen.filter((l) => !l.projekt && l.stufe === lektion.stufe && l.block === lektion.block);
+  return block.length > 0 && block.every((l) => istUeberspringbar(l, einstufung, lektionen));
 }
 
 /** Erste Lektion, die laut Einstufung nicht überspringbar ist. */
 export function empfohlenerStart(lektionen: Lektion[], einstufung: Fortschritt['einstufung']): Lektion | undefined {
-  return lektionen.find((l) => !istUeberspringbar(l, einstufung));
+  return lektionen.find((l) => !istUeberspringbar(l, einstufung, lektionen));
+}
+
+/** Überspringbare Mini-Projekte: Im Ergebnis als freiwillige Praxisprobe angeboten. */
+export function praxisproben(lektionen: Lektion[], einstufung: Fortschritt['einstufung']): Lektion[] {
+  return lektionen.filter((l) => l.projekt && istUeberspringbar(l, einstufung, lektionen));
 }
 
 /**

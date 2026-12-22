@@ -1,0 +1,140 @@
+// Auswertungsskript für den Pilot (scripts/auswertung.py), ausgeführt in Pyodide wie die Kursprüfungen.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { loadPyodide, type PyodideInterface } from 'pyodide';
+import { beforeAll, describe, expect, it } from 'vitest';
+
+const WURZEL = join(__dirname, '..');
+const lehrplan = JSON.parse(readFileSync(join(WURZEL, 'lessons/lehrplan.json'), 'utf8')) as {
+  bloecke: { block: number; lektionen: { fuehrt_ein: string[] }[] }[];
+};
+
+let py: PyodideInterface;
+
+beforeAll(async () => {
+  py = await loadPyodide();
+  py.FS.writeFile('/auswertung.py', readFileSync(join(WURZEL, 'scripts/auswertung.py'), 'utf8'));
+  py.FS.writeFile('/lehrplan.json', readFileSync(join(WURZEL, 'lessons/lehrplan.json'), 'utf8'));
+  py.runPython('import sys; sys.path.insert(0, "/")');
+});
+
+/** Exportdateien in einen Ordner legen und das Skript wie auf der Kommandozeile aufrufen. */
+function aufruf(dateien: Record<string, unknown>, ...optionen: string[]) {
+  py.runPython('import shutil, os; shutil.rmtree("/pilot", ignore_errors=True); os.mkdir("/pilot")');
+  for (const [name, inhalt] of Object.entries(dateien)) {
+    py.FS.writeFile(`/pilot/${name}`, typeof inhalt === 'string' ? inhalt : JSON.stringify(inhalt));
+  }
+  py.globals.set('optionen', py.toPy(['/pilot', '--lehrplan', '/lehrplan.json', ...optionen]));
+  const [code, aus, fehler] = py
+    .runPython(
+      `
+import io, contextlib, auswertung
+aus, fehler = io.StringIO(), io.StringIO()
+with contextlib.redirect_stdout(aus), contextlib.redirect_stderr(fehler):
+    code = auswertung.main(list(optionen))
+[code, aus.getvalue(), fehler.getvalue()]
+`,
+    )
+    .toJs() as [number, string, string];
+  return { code, aus, fehler };
+}
+
+const alleKonzepteBis2 = lehrplan.bloecke.filter((b) => b.block <= 2).flatMap((b) => b.lektionen.flatMap((l) => l.fuehrt_ein));
+const lauf = (aktivSek: number, ende: string, antworten: string[]) => ({
+  begonnenAm: '2027-01-11T09:00:00.000Z',
+  aktivSek,
+  ende,
+  aufgaben: Object.fromEntries(antworten.map((a, i) => [`s1-b01-l01#einstufung-${i}`, { antwort: a, sek: 60 }])),
+});
+
+const anna = {
+  version: 2,
+  startweg: 'einstufung',
+  niveau: 'sicher',
+  eingestuftAm: '2027-01-11T09:40:00.000Z',
+  einstufung: Object.fromEntries(alleKonzepteBis2.map((k) => [k, 'sicher'])),
+  einstufungsLaeufe: [lauf(1920, 'uebernommen', [...Array(16).fill('richtig'), 'falsch', 'offen'])],
+  lektionen: {
+    's1-b02-l06': {
+      schritte: {
+        'was-gibt-das-skript-aus': { erledigt: true, versuche: 1, aktivSek: 240 },
+        'fehler-finden-abbruch-login': { erledigt: true, versuche: 5, aktivSek: 900 },
+      },
+    },
+  },
+  protokoll: [
+    {
+      zeit: '2027-01-11T10:02:00.000Z',
+      art: 'fehlversuch',
+      lektion: 's1-b02-l06',
+      schritt: 'fehler-finden-abbruch-login',
+      status: 'nicht_bestanden',
+      meldung: 'Das Skript läuft, aber nutzbar ist weiter ein Set.\nmehr Text',
+      code: 'login = sorted(nutzbar)[0]',
+    },
+  ],
+  umgebung: { version: 'abc1234', browser: 'Firefox', fenster: '1440x900' },
+};
+
+const ben = {
+  version: 2,
+  startweg: 'lektion-1',
+  lektionen: {
+    's1-b01-l01': {
+      abgeschlossenAm: '2027-01-12T10:00:00.000Z',
+      schritte: {
+        a: { erledigt: true, versuche: 1, aktivSek: 1500 },
+        b: { erledigt: true, versuche: 2, aktivSek: 900, mitLoesung: true },
+      },
+    },
+  },
+  protokoll: [{ zeit: '2027-01-12T09:30:00.000Z', art: 'app', meldung: 'TypeError: x is undefined' }],
+  umgebung: { version: 'abc1234', browser: 'Safari', fenster: '390x844' },
+};
+
+describe('Auswertungsskript', () => {
+  it('fasst Startwege, Einstufung und Zeit pro Lektion gegen die Ziele des Plans zusammen', () => {
+    const { code, aus } = aufruf({ 'anna.json': anna, 'ben.json': ben });
+    expect(code).toBe(0);
+    expect(aus).toContain('# Pilot-Auswertung (2 Personen)');
+    expect(aus).toContain('- Startweg: Einstufung: 1, direkt mit Lektion 1: 1');
+    expect(aus).toContain('- Einstufung: Median 32 Min, längste 32 Min (Ziel um 30, bis 40 in Ordnung): im Rahmen');
+    expect(aus).toContain('| Ausgabe und Kommentare | 1 | 40 Min | 40 Min | 1 | zu lang |');
+    expect(aus).toContain('| Mini-Projekt: Testdaten pro Umgebung | 1 | 19 Min | 19 Min | 0 |  |');
+  });
+
+  it('listet Hänger, Fehlversuche und App-Fehler, gesamt und pro Person', () => {
+    const { aus } = aufruf({ 'anna.json': anna, 'ben.json': ben });
+    expect(aus).toContain('- Mini-Projekt: Testdaten pro Umgebung / `fehler-finden-abbruch-login`: 1 Person');
+    expect(aus).toContain('- Ausgabe und Kommentare / `a`: 1 Person');
+    expect(aus).toContain('- 1x Mini-Projekt: Testdaten pro Umgebung / `fehler-finden-abbruch-login`: Das Skript läuft, aber nutzbar ist weiter ein Set.');
+    expect(aus).toContain('- 1x TypeError: x is undefined');
+    expect(aus).toContain('`fehler-finden-abbruch-login`: 15 Min, 5 Versuche');
+    expect(aus).toContain('`b`: 15 Min, mit Musterlösung');
+    expect(aus).toContain('- Einstufung 1: übernommen, 32 Min, 18 Aufgaben (16 richtig, 1 falsch, 1 offen)');
+    // Code nur auf Wunsch
+    expect(aus).not.toContain('login = sorted(nutzbar)[0]');
+    expect(aufruf({ 'anna.json': anna }, '--code').aus).toContain('  login = sorted(nutzbar)[0]');
+  });
+
+  it('zeigt, was laut Einstufung überspringbar ist, Mini-Projekte inklusive', () => {
+    const { aus } = aufruf({ 'anna.json': anna });
+    const zeile = aus.split('\n').find((z) => z.startsWith('- Überspringbar laut Einstufung:'))!;
+    expect(zeile).toContain('Listen');
+    expect(zeile).toContain('Mini-Projekt: Konfig-Skript lesen und erweitern');
+    expect(zeile).toContain('Mini-Projekt: Testdaten pro Umgebung');
+    expect(zeile).not.toContain('if');
+  });
+
+  it('meldet eine zu lange Einstufung und überspringt unbrauchbare Dateien', () => {
+    const lang = { ...anna, einstufungsLaeufe: [lauf(600, 'abgebrochen', ['offen']), lauf(2700, 'uebernommen', ['richtig'])] };
+    const { code, aus, fehler } = aufruf({ 'lang.json': lang, 'kaputt.json': '{kein json', 'fremd.json': { hallo: 1 } });
+    expect(code).toBe(0);
+    expect(aus).toContain('Median 45 Min');
+    expect(aus).toContain(': zu lang');
+    expect(aus).toContain('- Einstufung über 40 Min: lang');
+    expect(fehler).toContain('Übersprungen: /pilot/kaputt.json');
+    expect(fehler).toContain('Übersprungen: /pilot/fremd.json (keine Exportdatei des Python-Lernpfads)');
+    expect(aufruf({ 'kaputt.json': '{' }).code).toBe(1);
+  });
+});

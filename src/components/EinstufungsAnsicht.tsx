@@ -6,6 +6,7 @@ import {
   allgemeinesNiveau,
   auswerten,
   empfohlenerStart,
+  praxisproben,
   geschaetzteMinuten,
   VERSUCHE_PRO_AUFGABE,
   type Antwort,
@@ -59,6 +60,11 @@ const ERGEBNIS_TEXT: Record<Niveau, string> = {
   basis: 'Teilweise bekannt',
   einstieg: 'Neu für dich',
 };
+
+/** ["A"] → "A", ["A", "B"] → "A und B", ["A", "B", "C"] → "A, B und C". */
+function aufzaehlung(teile: string[]): string {
+  return teile.length > 1 ? `${teile.slice(0, -1).join(', ')} und ${teile.at(-1)}` : teile[0];
+}
 
 export default function EinstufungsAnsicht(props: Props) {
   const { aufgaben, lektionen, pyZustand, allgemein, neu, nurNiveau, fokusNiveau, onUebernehmen, onAbbrechen, onLauf } = props;
@@ -248,6 +254,7 @@ export default function EinstufungsAnsicht(props: Props) {
   if (phase === 'ergebnis') {
     const auswertung = auswerten(aufgaben, antworten);
     const start = empfohlenerStart(lektionen, auswertung.konzepte);
+    const proben = praxisproben(lektionen, auswertung.konzepte);
     const vorschlag = allgemeinesNiveau(auswertung);
     const anders = vorschlag !== allgemein;
     const uebernehmen = (mitStart: boolean) => {
@@ -293,6 +300,14 @@ export default function EinstufungsAnsicht(props: Props) {
             </li>
           ))}
         </ul>
+        {proben.length > 0 && (
+          <p className="abschluss-hinweis einstufung-praxisprobe">
+            <strong>Praxisprobe:</strong> {proben.length === 1 ? 'Das Mini-Projekt' : 'Die Mini-Projekte'}{' '}
+            {aufzaehlung(proben.map((l) => `„${l.titel.replace(/^Mini-Projekt: /, '')}“`))} kannst du überspringen.{' '}
+            {proben.length === 1 ? 'Es ist' : 'Jedes ist'} ein fremdes Skript mit allem aus dem Block: gut, um freiwillig zu prüfen,
+            ob es auch im Zusammenhang sitzt.
+          </p>
+        )}
         <div className="einstufung-allgemein">
           {anders ? (
             <label className="einstufung-niveau-wahl">

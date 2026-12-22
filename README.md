@@ -2,7 +2,7 @@
 
 Web-App zum Lernen von Python mit dem Ziel Robot Framework. Python läuft per Pyodide (WebAssembly) direkt im Browser. Kein Backend, kein Login: Der Fortschritt bleibt im Browser des Lernenden.
 
-Stand: Stufe 1 mit Block 1 komplett (4 Lektionen und Mini-Projekt) und Block 2 bis auf das Mini-Projekt (Listen, Listen ändern und ausschneiden, Dictionaries, Tupel und Sets, Welche Struktur wann?), jeweils in drei Niveaus. Die Einstufung (Stufe 0) über Block 1 und 2 ist freigeschaltet: 18 Aufgaben, etwa 30 Minuten.
+Stand: Stufe 1 mit Block 1 (4 Lektionen und Mini-Projekt „Konfig-Skript“) und Block 2 (Listen, Listen ändern und ausschneiden, Dictionaries, Tupel und Sets, Welche Struktur wann?, Mini-Projekt „Testdaten pro Umgebung“), jeweils in drei Niveaus. Die Einstufung (Stufe 0) über Block 1 und 2 ist freigeschaltet: 18 Aufgaben, etwa 30 Minuten.
 
 ## Schnellstart
 
@@ -97,7 +97,7 @@ Der Einstufungstest setzt sich aus den Einstufungsaufgaben der Lektionen zusamme
 - Bewertung pro Lektion: alle Aufgaben richtig und mindestens zwei = Sicher (überspringbar), mindestens die Hälfte = Basis, sonst Einstieg. Das Ergebnis gilt für jedes Konzept, das die Lektion einführt (`fortschritt.einstufung`), und wird erst mit dem Übernehmen gespeichert: „Übernehmen und starten“ öffnet direkt den empfohlenen Start, „Nur übernehmen“ führt zum Lernpfad.
 - Allgemeines Niveau: Es gilt für alles, was die Einstufung nicht abdeckt (Mini-Projekte, spätere Blöcke). Das Ergebnis schlägt das häufigste Niveau der eingestuften Lektionen vor (bei Gleichstand das niedrigere); weicht es vom bisherigen ab, setzt ein vorausgewähltes Häkchen es mit.
 - Niveau einer Lektion: eigene Wahl pro Lektion > Einstufung > allgemeines Niveau > Einstieg.
-- Sitzen alle Konzepte einer Lektion, zeigt der Lernpfad sie als „überspringbar“. Abgehakt wird nichts.
+- Sitzen alle Konzepte einer Lektion, zeigt der Lernpfad sie als „überspringbar“. Ein Mini-Projekt ist überspringbar, wenn jede reguläre Lektion seines Blocks es ist; das Ergebnis bietet es dann als freiwillige Praxisprobe an. Abgehakt wird nichts.
 - Freischaltung: Die Einstufung erscheint auf der Startseite, sobald alle regulären Lektionen aus Block 1 und 2 vorhanden sind (Mini-Projekte zählen nicht). Vorher lässt sie sich über `?vorschau=einstufung` ausprobieren.
 
 ## Pilot-Auswertung: Zeit und Fehlerprotokoll
@@ -109,6 +109,17 @@ Für den Pilot sammelt die App Messwerte, nur im Browser. Verschickt wird nichts
 - **Fehlerprotokoll** (eigener Schlüssel `python-lernpfad:protokoll:v1`, höchstens 200 Einträge): Fehler der App (Fehlerseite, unbehandelte Fehler und Promises; Rauschen wie ResizeObserver gefiltert), Python-Ladefehler und jeder Fehlversuch vor dem ersten PASS mit Meldung und Code (gekürzt auf 2000 Zeichen). Gleiche Meldungen innerhalb von 10 Sekunden zählen einmal.
 - **Export**: Lernstand plus `protokoll` und `umgebung` (ausgelieferter Stand, Browser, Fenstergröße). Die Seite „Dein Fortschritt“ (Knopf oben rechts) sagt das neben „Exportieren“ und zeigt die letzten 20 Protokolleinträge.
 - **Import**: übernimmt nur den Lernstand; Protokoll und Umgebung bleiben auf dem Gerät, auf dem sie entstanden. „Fortschritt zurücksetzen“ leert auch das Protokoll.
+
+Auswertung der Exportdateien (nur Standardbibliothek, Python 3.10+, Ausgabe Markdown):
+
+```bash
+python3 scripts/auswertung.py pilot/ > bericht.md        # alle .json im Ordner, Dateiname = Name im Bericht
+python3 scripts/auswertung.py pilot/anna.json --code     # Fehlversuche mit Code
+```
+
+- **Gesamt**: Startwege, Dauer der Einstufung (Median, längste; Ziel um 30, bis 40 Minuten), aktive Zeit pro Lektion (Mittel, längste; Ziel im Mittel höchstens 30 Minuten), Schritte mit Hängern (ab 10 Minuten, ab 4 Versuchen oder mit Musterlösung), häufigste Fehlversuche, App-Fehler.
+- **Pro Person**: Startweg und Umgebung, jeder Einstufungs-Durchgang, was laut Einstufung überspringbar ist, Zeit pro Lektion, Hänger, jeder Fehlversuch mit Meldung (mit `--code` samt Code), App-Fehler.
+- Tests: `tests/auswertung.test.ts` führt das Skript in Pyodide aus.
 
 ## Lektion schreiben
 
@@ -283,7 +294,7 @@ Regeln für den Text:
 
 ## End-to-End-Tests
 
-`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser, in jedem Test ohne Verstoß gegen die Content Security Policy: Startseite beim ersten Besuch ohne Python und nach einer Pause mit „Weiter“, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Fortschritt zurücksetzen (Seite „Dein Fortschritt“, erst nach Rückfrage), Einstufung (Einstiegsseite mit Kasten für Einsteiger und gewähltem Startweg; Ablauf bis zum übernommenen Ergebnis mit Niveau-Vorschlag; Abbruch-Angebot mit „Übernehmen und starten“; Weiter-Knöpfe breit neben dem Text, schmal unter der Werkbank), Niveau selbst wählen und später ändern, Pilot (Fehlversuch im Fehlerprotokoll, Exportdatei mit Protokoll, Umgebung und aktiver Zeit), Listen (Vorhersage in anderer Listen-Schreibweise, deutscher Indexfehler), Welche Struktur wann? (deutscher Hinweis auf die falsche Ebene), Mini-Projekt (deutscher Typfehler-Hinweis, Reparatur an der Abbruchstelle wird abgelehnt, an der Ursache angenommen), Seitenleiste (einklappen, gemerkt nach dem Neuladen; Handy: Aufgabe oben, Schritte aufklappbar), Tipps unter der Werkbank, Erinnerung zum Sichern mit Export, Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
+`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser, in jedem Test ohne Verstoß gegen die Content Security Policy: Startseite beim ersten Besuch ohne Python und nach einer Pause mit „Weiter“, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Fortschritt zurücksetzen (Seite „Dein Fortschritt“, erst nach Rückfrage), Einstufung (Einstiegsseite mit Kasten für Einsteiger und gewähltem Startweg; Ablauf bis zum übernommenen Ergebnis mit Niveau-Vorschlag; Abbruch-Angebot mit „Übernehmen und starten“; Weiter-Knöpfe breit neben dem Text, schmal unter der Werkbank), Niveau selbst wählen und später ändern, Pilot (Fehlversuch im Fehlerprotokoll, Exportdatei mit Protokoll, Umgebung und aktiver Zeit), Listen (Vorhersage in anderer Listen-Schreibweise, deutscher Indexfehler), Welche Struktur wann? (deutscher Hinweis auf die falsche Ebene), Mini-Projekte Block 1 und 2 (deutscher Fehlerhinweis, Reparatur an der Abbruchstelle wird abgelehnt, an der Ursache angenommen), Seitenleiste (einklappen, gemerkt nach dem Neuladen; Handy: Aufgabe oben, Schritte aufklappbar), Tipps unter der Werkbank, Erinnerung zum Sichern mit Export, Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
 
 ```bash
 npm run build

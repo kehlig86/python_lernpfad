@@ -142,7 +142,7 @@ test('Startseite beim ersten Besuch: Ziel, zwei Wege, beide Stufen, ohne Python 
   // Niemand soll den Stand für den ganzen Kurs halten: Nur Block 1 und 2 sind als bereit markiert.
   await expect(page.locator('.weg-block-bereit')).toHaveCount(2);
   await page.getByText('Lektionen von Block 1 und 2 ansehen').click();
-  await expect(page.locator('button.pfad-zeile')).toHaveCount(10);
+  await expect(page.locator('button.pfad-zeile')).toHaveCount(11);
   // Für Neue keine Verwaltung, nur Laden von einem anderen Gerät.
   await expect(page.getByRole('button', { name: 'Dein Fortschritt' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Fortschritt laden' })).toBeVisible();
@@ -368,6 +368,38 @@ test('Mini-Projekt Block 1: Fehler im fremden Skript zurückverfolgen', { tag: [
   // Selbst repariert, auch wenn der Code nun wie die Musterlösung aussieht: kein Hinweis „Musterlösung geladen“.
   await expect(page.locator('.werkbank-hinweis')).toHaveCount(0);
   await expect(page.locator('.merksatz')).toContainText('Verfolge die Variable');
+});
+
+test('Mini-Projekt Block 2: Set ohne Index, an der Ursache reparieren', async ({ page }) => {
+  await mitFortschritt(page, {
+    's1-b02-l06': {
+      version: 1,
+      aktiv: 'fehler-finden-abbruch-login',
+      schritte: {
+        'fremdes-skript-uebernehmen': { erledigt: true, versuche: 1 },
+        'das-skript-lesen': { erledigt: true, versuche: 1 },
+        'was-gibt-das-skript-aus': { erledigt: true, versuche: 1, vorhersageRichtig: true },
+        'ebenen-verfolgen': { erledigt: true, versuche: 1, vorhersageRichtig: true },
+      },
+    },
+  });
+  await oeffneLektion(page, 'Mini-Projekt: Testdaten pro Umgebung');
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: Abbruch beim Login');
+  await expect(await ausfuehren(page)).toHaveText('FEHLER');
+  await expect(page.locator('.werkbank .protokoll')).toContainText('Ein Set hat keine Reihenfolge und darum keinen Index');
+
+  const start = startcode('stufe-1/b02-datenstrukturen/l06-mini-projekt-testdaten-pro-umgebung.md', 'fehler-finden-abbruch-login');
+  // Erst beim Login sortiert: läuft, aber nutzbar bleibt ein Set.
+  await ersetzeZeile(page, start, 'login = nutzbar[0]', 'login = sorted(nutzbar)[0]');
+  await ersetzeZeile(page, start, 'reserve = nutzbar[1:]', 'reserve = sorted(nutzbar)[1:]');
+  await expect(await ausfuehren(page)).toHaveText('FAIL');
+  await expect(page.locator('.werkbank .protokoll')).toContainText('Repariere die Stelle, an der nutzbar entsteht');
+
+  // Zurücksetzen statt den ganzen Code neu zu tippen: Monaco rückt getippte Zeilen in Klammern selbst ein.
+  await page.getByRole('button', { name: 'Code zurücksetzen' }).click();
+  await ersetzeZeile(page, start, 'nutzbar = set(alle) - gesperrt', 'nutzbar = sorted(set(alle) - gesperrt)');
+  await expect(await ausfuehren(page)).toHaveText('PASS');
+  await expect(page.locator('.merksatz')).toContainText('Zwei Sets ergeben wieder ein Set');
 });
 
 test('Lektion 1: Syntaxfehler reparieren, Debug-Zeile per Kommentar abschalten', async ({ page }) => {
