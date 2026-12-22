@@ -46,15 +46,6 @@ export function bloeckeText(nummern: number[]): string {
   return `Block ${nummern.length > 1 ? `${nummern.slice(0, -1).join(', ')} und ${nummern.at(-1)}` : nummern[0]}`;
 }
 
-export function kursStandText({ fertig, teilweise, offen }: KursStand): string {
-  const da = [
-    fertig.length ? `${bloeckeText(fertig)} ${fertig.length > 1 ? 'sind' : 'ist'} fertig` : '',
-    teilweise.length ? `${bloeckeText(teilweise)} in Teilen` : '',
-  ].filter(Boolean);
-  const folgt = offen.length ? `${bloeckeText(offen)} und Stufe 2 mit Robot Framework folgen.` : 'Stufe 2 mit Robot Framework folgt.';
-  return da.length ? `Stand: ${da.join(', ')}. ${folgt}` : `Stand: Der Kurs entsteht gerade. ${folgt}`;
-}
-
 /**
  * Geplante Lektionen, die Vorwissen für `lektion` einführen, aber noch nicht vorhanden sind.
  * Verschwindet von selbst, sobald diese Lektionen im Repo liegen.

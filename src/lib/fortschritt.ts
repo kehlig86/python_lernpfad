@@ -53,6 +53,10 @@ export interface EinstufungsLauf {
   ende: 'uebernommen' | 'verworfen' | 'abgebrochen';
 }
 
+/** Wie jemand eingestiegen ist: direkt mit Lektion 1, über die Einstufung oder mit selbst gewähltem Niveau. */
+export type Startweg = 'lektion-1' | 'einstufung' | 'niveau';
+const STARTWEGE: Startweg[] = ['lektion-1', 'einstufung', 'niveau'];
+
 export interface Fortschritt {
   /** Formatversion des gespeicherten Fortschritts. */
   version: 1 | 2;
@@ -65,6 +69,8 @@ export interface Fortschritt {
   eingestuftAm?: string;
   /** Die letzten Durchgänge der Einstufung, auch abgebrochene. */
   einstufungsLaeufe?: EinstufungsLauf[];
+  /** Der erste gewählte Einstieg, für die Pilot-Auswertung. */
+  startweg?: Startweg;
   karten?: Record<string, KartenStand>;
   /** Zuletzt geöffnete Lektion, für "Weiter, wo du warst". */
   zuletzt?: string;
@@ -169,6 +175,7 @@ function bereinige(f: Fortschritt): Fortschritt {
     ...(Object.keys(einstufung).length && { einstufung }),
     ...(alsText(f.eingestuftAm) && { eingestuftAm: alsText(f.eingestuftAm) }),
     ...(laeufe.length && { einstufungsLaeufe: laeufe }),
+    ...(STARTWEGE.includes(f.startweg as Startweg) && { startweg: f.startweg }),
     ...(Object.keys(karten).length && { karten }),
     ...(alsText(f.zuletzt) && { zuletzt: alsText(f.zuletzt) }),
     ...(alsDatum(f.gesichertAm) && { gesichertAm: alsDatum(f.gesichertAm) }),
@@ -251,6 +258,14 @@ export function exportiereFortschritt(fortschritt: Fortschritt): void {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Erster Besuch: noch keinen Weg gewählt, keine Lektion begonnen, nicht eingestuft.
+ * Dann zeigt die Startseite den Einstieg statt „Weiter“. Wer einmal gewählt hat, sieht „Wo fängst du an?“ nicht wieder.
+ */
+export function istNeu(f: Fortschritt): boolean {
+  return Object.keys(f.lektionen).length === 0 && !f.eingestuftAm && !f.startweg;
 }
 
 // Safari löscht Website-Daten nach sieben Tagen Nutzung ohne Besuch der Seite. Eine Woche ist deshalb die Grenze.

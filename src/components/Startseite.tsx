@@ -1,137 +1,27 @@
-import { useState } from 'react';
-import { sicherungFaellig, type Fortschritt } from '../lib/fortschritt';
+// Startseite in zwei Zuständen: Beim ersten Besuch geht es um eine Entscheidung (Wo fängst du an?) und den Weg,
+// danach um „Weiter, wo du warst“.
+import { ablauf } from '../lib/ablauf';
 import { geschaetzteMinuten, istUeberspringbar, type EinstufungsAufgabe } from '../lib/einstufung';
-import { NIVEAUS, sichtbareSchritte, type Lektion, type Niveau } from '../lib/lektion';
-import { kursStand, kursStandText, lehrplan } from '../lib/lehrplan';
+import { istNeu, sicherungFaellig, type Fortschritt } from '../lib/fortschritt';
+import { STUFE_1_BLOECKE, ZIELBILD } from '../lib/kurs';
+import { sichtbareSchritte, type Lektion } from '../lib/lektion';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
-import { ladeProtokoll, type ProtokollEintrag } from '../lib/protokoll';
 import { angelegteKarten, faelligeKarten } from '../lib/wiederholung';
-import { Einleitung } from './Einleitung';
+import { ImportKnopf } from './ImportKnopf';
+import { WegFortschritt, WegUeberblick } from './Weg';
 
 interface Props {
   fortschritt: Fortschritt;
   lektionen: Lektion[];
-  onNiveau: (niveau: Niveau) => void;
-  onOeffne: (id: string) => void;
-  onWiederholen: (alle: boolean) => void;
   /** Aufgaben des Einstufungstests; null, solange er noch nicht freigeschaltet ist. */
   einstufung: EinstufungsAufgabe[] | null;
+  onOeffne: (id: string) => void;
+  onLektion1: () => void;
   onEinstufung: () => void;
+  onNiveau: () => void;
+  onWiederholen: (alle: boolean) => void;
   onExport: () => void;
-  onZuruecksetzen: () => void;
-}
-
-const PROTOKOLL_ART: Record<ProtokollEintrag['art'], string> = {
-  app: 'Fehler der App',
-  'python-laden': 'Python nicht geladen',
-  fehlversuch: 'Fehlversuch',
-};
-
-/** Wo ein Eintrag entstand, mit Titeln statt IDs. */
-function ort(e: ProtokollEintrag, lektionen: Lektion[]): string {
-  if (!e.lektion) return '';
-  const lektion = lektionen.find((l) => l.id === e.lektion);
-  const titel = lektion?.titel ?? e.lektion;
-  if (e.einstufung) return ` in der Einstufung („${titel}“)`;
-  const schritt = lektion?.schritte.find((s) => s.slug === e.schritt)?.titel ?? e.schritt;
-  return ` in „${titel}“${schritt ? `, Schritt „${schritt}“` : ''}`;
-}
-
-/** Was im Fehlerprotokoll steht, offen einsehbar: Es geht mit jedem Export weiter. */
-function ProtokollEinblick({ eintraege, lektionen }: { eintraege: ProtokollEintrag[]; lektionen: Lektion[] }) {
-  return (
-    <details className="protokoll-einblick">
-      <summary>
-        Fehlerprotokoll ansehen ({eintraege.length} {eintraege.length === 1 ? 'Eintrag' : 'Einträge'})
-      </summary>
-      {eintraege.length === 0 ? (
-        <p>Noch leer.</p>
-      ) : (
-        <ol reversed>
-          {eintraege
-            .slice(-20)
-            .reverse()
-            .map((e) => (
-              <li key={`${e.zeit}-${e.art}-${e.schritt ?? ''}`}>
-                <span className="protokoll-zeit">{new Date(e.zeit).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}</span>{' '}
-                <strong>{PROTOKOLL_ART[e.art]}</strong>
-                {ort(e, lektionen)}: {e.meldung || e.status}
-              </li>
-            ))}
-        </ol>
-      )}
-      {eintraege.length > 20 && <p>Angezeigt werden die letzten 20.</p>}
-    </details>
-  );
-}
-
-/** Fortschritt sichern oder komplett zurücksetzen. Löschen nur nach Rückfrage, mit Hinweis auf den Export. */
-function FortschrittVerwalten({ fortschritt, lektionen, onZuruecksetzen, onExport }: {
-  fortschritt: Fortschritt;
-  lektionen: Lektion[];
-  onZuruecksetzen: () => void;
-  onExport: () => void;
-}) {
-  const [bestaetigen, setBestaetigen] = useState(false);
-  const faellig = sicherungFaellig(fortschritt);
-  const protokoll = ladeProtokoll();
-  return (
-    <section className="start-abschnitt fortschritt-box" aria-labelledby="fortschritt-titel">
-      <h2 id="fortschritt-titel">Dein Fortschritt</h2>
-      <p>
-        Er liegt nur in diesem Browser. Mit einem Export sicherst du ihn als Datei und kannst ihn auf einem anderen Gerät
-        importieren.
-      </p>
-      <p className={faellig ? 'sicherung sicherung-faellig' : 'sicherung'}>
-        {fortschritt.gesichertAm
-          ? `Zuletzt gesichert am ${new Date(fortschritt.gesichertAm).toLocaleDateString('de-DE')}.${faellig ? ' Seitdem ist Neues dazugekommen.' : ''}`
-          : 'Noch nicht gesichert.'}
-        {faellig && ' Exportiere ihn, damit nichts verloren geht.'}
-      </p>
-      <p className="start-hinweis">
-        Die Exportdatei enthält auch die Zeit pro Schritt, deinen Browser mit Fenstergröße und ein Fehlerprotokoll:
-        Fehlermeldungen und deinen Code bei Fehlversuchen. Das hilft, Probleme im Kurs zu finden. Verschickt wird nichts,
-        nur die Datei, die du selbst weitergibst.
-      </p>
-      <ProtokollEinblick eintraege={protokoll} lektionen={lektionen} />
-      {bestaetigen ? (
-        <div className="zuruecksetzen-frage" role="alertdialog" aria-labelledby="zuruecksetzen-titel" aria-describedby="zuruecksetzen-text">
-          <h3 id="zuruecksetzen-titel">Fortschritt wirklich zurücksetzen?</h3>
-          <p id="zuruecksetzen-text">
-            Gelöscht werden alle Lektionen, Wiederholungskarten, Niveaus, die Einstufung und das Fehlerprotokoll in diesem Browser. Das lässt sich
-            nicht rückgängig machen. Willst du ihn später wiederhaben, exportiere ihn vorher.
-          </p>
-          <div className="abschluss-knoepfe">
-            <button type="button" className="knopf knopf-hell" onClick={onExport}>
-              Erst exportieren
-            </button>
-            <button
-              type="button"
-              className="knopf knopf-gefahr"
-              onClick={() => {
-                setBestaetigen(false);
-                onZuruecksetzen();
-              }}
-            >
-              Ja, Fortschritt löschen
-            </button>
-            <button type="button" className="knopf-text" autoFocus onClick={() => setBestaetigen(false)}>
-              Abbrechen
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="abschluss-knoepfe">
-          <button type="button" className={faellig ? 'knopf knopf-weiter' : 'knopf knopf-hell'} onClick={onExport}>
-            Exportieren
-          </button>
-          <button type="button" className="knopf knopf-hell" onClick={() => setBestaetigen(true)}>
-            Fortschritt zurücksetzen …
-          </button>
-        </div>
-      )}
-    </section>
-  );
+  onImport: (datei: File) => void;
 }
 
 function datumText(tag: string): string {
@@ -139,160 +29,225 @@ function datumText(tag: string): string {
   return new Date(j, m - 1, d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
-export function Startseite({ fortschritt, lektionen, onNiveau, onOeffne, onWiederholen, einstufung, onEinstufung, onZuruecksetzen, onExport }: Props) {
-  const niveau = fortschritt.niveau ?? 'einstieg';
-  const zuletzt = lektionen.find((l) => l.id === fortschritt.zuletzt);
-  const ersteOffene = lektionen.find((l) => !fortschritt.lektionen[l.id]?.abgeschlossenAm) ?? lektionen[0];
-  const weiterMit = zuletzt && !fortschritt.lektionen[zuletzt.id]?.abgeschlossenAm ? zuletzt : ersteOffene;
-  const faellig = faelligeKarten(fortschritt, lektionen);
-  const angelegt = angelegteKarten(fortschritt, lektionen);
-  const verfuegbar = new Map(lektionen.map((l) => [l.id, l]));
+const Haken = () => (
+  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 12l5 5 9-10" />
+  </svg>
+);
 
-  const status = (l: Lektion) => {
-    const stand = fortschritt.lektionen[l.id];
-    const schritte = sichtbareSchritte(l, lektionsNiveau(l, fortschritt));
-    const erledigt = schritte.filter((s) => stand?.schritte[s.slug]?.erledigt).length;
-    if (stand?.abgeschlossenAm) return { text: 'abgeschlossen', art: 'fertig', anteil: 1 };
-    if (erledigt) return { text: `${erledigt} von ${schritte.length} Schritten`, art: 'laeuft', anteil: erledigt / schritte.length };
-    if (istUeberspringbar(l, fortschritt.einstufung)) return { text: 'überspringbar', art: 'ueberspringbar', anteil: 0 };
-    return { text: `ca. ${l.dauerMin} Min`, art: 'offen', anteil: 0 };
-  };
-
+function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onLektion1, onEinstufung, onImport }: Props) {
+  const erste = lektionen[0];
   return (
     <div className="start">
-      <section className="start-kopf">
-        <h1>Python als Grundlage für deine Robot-Tests</h1>
-        <p className="start-lead">
-          Hier lernst du in kleinen Schritten, eigene Tests zu schreiben: erst Python, dann Robot Framework. Python ist die
-          Sprache, die unter Robot Framework arbeitet. Wer sie ein bisschen versteht, versteht auch, was im Test passiert
-          und warum er rot wird. Vorkenntnisse brauchst du keine.
-        </p>
-        <p className="start-stand">{kursStandText(kursStand(lektionen))}</p>
-        {weiterMit && (
-          <button type="button" className="knopf knopf-weiter knopf-gross" onClick={() => onOeffne(weiterMit.id)}>
-            {fortschritt.lektionen[weiterMit.id] ? 'Weiter mit' : 'Starten mit'}: {weiterMit.titel}
-          </button>
-        )}
-        <Einleitung ersterBesuch={Object.keys(fortschritt.lektionen).length === 0} einstufungDa={!!einstufung} />
+      <section className="start-held">
+        <div className="start-held-text">
+          <h1>Von null zum eigenen Robot-Test</h1>
+          <p className="start-lead">
+            Ein geführter Lernweg in die Testautomatisierung. Erst lernst du Python, die Sprache hinter Robot Framework. Dann
+            schreibst du Robot-Tests selbst, bis zu deinem ersten echten Test für die Testsuite des Teams.
+          </p>
+          <ul className="start-fakten">
+            <li>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="4" width="18" height="13" rx="2" />
+                <path d="M8 21h8M12 17v4" />
+              </svg>
+              Im Browser, nichts zu installieren
+            </li>
+            <li>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              Kleine Lektionen, etwa 25 Minuten
+            </li>
+            <li>
+              <Haken />
+              Keine Vorkenntnisse nötig
+            </li>
+          </ul>
+        </div>
+        <figure className="zielbild">
+          <div className="zielbild-code">
+            <div className="zielbild-kopf">
+              <span>{ZIELBILD.datei}</span>
+              <span className="zielbild-pass">PASS</span>
+            </div>
+            <code>
+              <span className="zielbild-grau">*** Test Cases ***</span>
+              {'\n'}
+              <span className="zielbild-test">{ZIELBILD.test}</span>
+              {ZIELBILD.schritte.map(([schritt, wert]) => (
+                <span key={schritt}>
+                  {'\n    '}
+                  {schritt}
+                  {wert && (
+                    <>
+                      {'    '}
+                      <span className="zielbild-wert">{wert}</span>
+                    </>
+                  )}
+                </span>
+              ))}
+            </code>
+          </div>
+          <figcaption>Dein Ziel: Tests wie diesen selbst schreiben, verstehen und reparieren, auch wenn einer rot wird.</figcaption>
+        </figure>
       </section>
 
-      <section className="start-abschnitt" aria-labelledby="niveau-titel">
-        <h2 id="niveau-titel">Wie steigst du ein?</h2>
-        {einstufung ? (
-          <>
-            <div className="einstufung-box">
-              <div>
-                <h3>Einstufung: Was kannst du schon?</h3>
-                <p>
-                  {einstufung.length} kurze Aufgaben, etwa {geschaetzteMinuten(einstufung)} Minuten. Danach siehst du, welche
-                  Lektionen du überspringen kannst, und jede Lektion startet auf dem passenden Niveau.
-                </p>
-                {fortschritt.eingestuftAm && (
-                  <p className="start-hinweis">Zuletzt eingestuft am {new Date(fortschritt.eingestuftAm).toLocaleDateString('de-DE')}.</p>
-                )}
-              </div>
-              <button type="button" className="knopf knopf-hell" onClick={onEinstufung}>
-                {fortschritt.eingestuftAm ? 'Einstufung wiederholen' : 'Einstufung starten'}
-              </button>
-            </div>
-            <p className="start-hinweis">
-              Oder wähle selbst. Das gilt für alle Lektionen, die die Einstufung nicht festlegt. Pro Lektion kannst du es in der
-              Seitenleiste ändern.
+      <section className="start-abschnitt" aria-labelledby="wahl-titel">
+        <h2 id="wahl-titel">Wo fängst du an?</h2>
+        <div className="start-wahl">
+          <div className="wahl-karte wahl-karte-haupt">
+            <h3>Ich fange bei null an</h3>
+            <p>Du startest mit Lektion 1 auf dem Niveau Einstieg: ausführliche Erklärungen, Tipps sofort. Die meisten fangen hier an.</p>
+            <button type="button" className="knopf knopf-weiter knopf-gross" onClick={onLektion1}>
+              Mit Lektion 1 starten
+            </button>
+            <p className="wahl-fuss">
+              Lektion 1: {erste.titel}, etwa {erste.dauerMin} Minuten
             </p>
-          </>
-        ) : (
-          <p className="start-hinweis">
-            Gilt für alle Lektionen. Pro Lektion kannst du es in der Seitenleiste ändern. Später stellt der Einstufungstest
-            das automatisch ein.
-          </p>
-        )}
-        <div className="niveau-karten" role="radiogroup" aria-labelledby="niveau-titel">
-          {NIVEAUS.map((n) => {
-            const info = NIVEAU_INFO[n];
-            return (
-              <label key={n} className={n === niveau ? 'niveau-karte gewaehlt' : 'niveau-karte'}>
-                <input type="radio" name="niveau-allgemein" value={n} checked={n === niveau} onChange={() => onNiveau(n)} />
-                <span className="niveau-karte-name">{info.name}</span>
-                <span className="niveau-karte-fuer">„{info.fuerWen}“</span>
-                <span className="niveau-karte-text">{info.beschreibung}</span>
-                <ul>
-                  {info.merkmale.map((m) => (
-                    <li key={m}>{m}</li>
-                  ))}
-                </ul>
-              </label>
-            );
-          })}
+          </div>
+          <div className="wahl-karte">
+            <h3>Ich kenne schon etwas</h3>
+            {einstufung ? (
+              <p>Die Einstufung zeigt dir in etwa {geschaetzteMinuten(einstufung)} Minuten, was du überspringen kannst. Jede Lektion startet danach auf deinem Niveau.</p>
+            ) : (
+              <p>Wähle selbst, auf welchem Niveau du startest. Pro Lektion kannst du es jederzeit ändern.</p>
+            )}
+            <button type="button" className="knopf knopf-hell knopf-gross" onClick={onEinstufung}>
+              {einstufung ? 'Zur Einstufung' : 'Niveau wählen'}
+            </button>
+            {einstufung && <p className="wahl-fuss">{einstufung.length} kurze Aufgaben. „Weiß ich nicht“ ist eine gute Antwort.</p>}
+          </div>
         </div>
       </section>
 
-      <section className="start-abschnitt wiederholung-box" aria-labelledby="wdh-titel">
-        <h2 id="wdh-titel">Wiederholung</h2>
-        {angelegt.length === 0 ? (
-          <p>Nach jeder abgeschlossenen Lektion kommen kurze Wiederholungskarten dazu. Sie kommen in wachsenden Abständen wieder.</p>
-        ) : (
-          <div className="wiederholung-zeile">
-            <p>
-              {faellig.length
-                ? `${faellig.length} ${faellig.length === 1 ? 'Karte ist' : 'Karten sind'} fällig.`
-                : `Heute ist nichts fällig. Nächste Karte am ${datumText(angelegt[0].stand.faellig)}.`}
-            </p>
-            {faellig.length ? (
-              <button type="button" className="knopf knopf-weiter" onClick={() => onWiederholen(false)}>
-                Jetzt wiederholen
-              </button>
-            ) : (
-              <button type="button" className="knopf knopf-hell" onClick={() => onWiederholen(true)}>
-                Trotzdem üben ({angelegt.length})
-              </button>
+      <WegUeberblick
+        fortschritt={fortschritt}
+        lektionen={lektionen}
+        onOeffne={onOeffne}
+        einstufungMinuten={einstufung ? geschaetzteMinuten(einstufung) : null}
+      />
+
+      <p className="start-fuss">
+        Dein Fortschritt bleibt in diesem Browser.{' '}
+        <ImportKnopf className="knopf-link" onImport={onImport}>
+          Fortschritt von einem anderen Gerät laden
+        </ImportKnopf>
+      </p>
+    </div>
+  );
+}
+
+/** Die Lektion für „Weiter“: zuletzt geöffnet und offen, sonst die erste offene, die nicht überspringbar ist. */
+function naechsteLektion(f: Fortschritt, lektionen: Lektion[]): Lektion | undefined {
+  const offen = (l: Lektion) => !f.lektionen[l.id]?.abgeschlossenAm;
+  const zuletzt = lektionen.find((l) => l.id === f.zuletzt);
+  if (zuletzt && offen(zuletzt)) return zuletzt;
+  return lektionen.find((l) => offen(l) && !istUeberspringbar(l, f.einstufung)) ?? lektionen.find(offen);
+}
+
+function WeiterKarte({ fortschritt, lektionen, onOeffne }: Pick<Props, 'fortschritt' | 'lektionen' | 'onOeffne'>) {
+  const lektion = naechsteLektion(fortschritt, lektionen);
+  if (!lektion) {
+    return (
+      <div className="weiter-karte">
+        <p className="weiter-ort" id="weiter-titel">
+          Alles geschafft, was es bis jetzt gibt
+        </p>
+        <h1>Der nächste Block folgt bald</h1>
+        <p className="weiter-meta">Bis dahin hält die Wiederholung alles frisch.</p>
+      </div>
+    );
+  }
+  const stand = fortschritt.lektionen[lektion.id];
+  const niveau = lektionsNiveau(lektion, fortschritt);
+  const schritte = sichtbareSchritte(lektion, niveau);
+  const { aktivIndex, erledigt } = ablauf(schritte, stand);
+  const block = STUFE_1_BLOECKE.find((b) => b.block === lektion.block);
+  const nr = (block?.lektionen.findIndex((p) => p.id === lektion.id) ?? -1) + 1;
+  const begonnen = !!stand;
+  return (
+    <div className="weiter-karte">
+      <p className="weiter-ort" id="weiter-titel">
+        {begonnen ? 'Weiter, wo du warst' : 'Als Nächstes'}
+      </p>
+      <h1>{lektion.titel}</h1>
+      <p className="weiter-meta">
+        Block {lektion.block}, Lektion {nr}, Niveau {NIVEAU_INFO[niveau].name}.
+        {begonnen && ` Schritt ${aktivIndex + 1} von ${schritte.length}: ${schritte[aktivIndex].titel}`}
+      </p>
+      {begonnen && (
+        <div
+          className="balken weiter-balken"
+          role="progressbar"
+          aria-label="Fortschritt in dieser Lektion"
+          aria-valuemin={0}
+          aria-valuemax={schritte.length}
+          aria-valuenow={erledigt}
+        >
+          <span style={{ width: `${(erledigt / schritte.length) * 100}%` }} />
+        </div>
+      )}
+      <button type="button" className="knopf knopf-weiter knopf-gross" onClick={() => onOeffne(lektion.id)}>
+        {begonnen ? `Weiter mit Schritt ${aktivIndex + 1}` : 'Lektion starten'}
+      </button>
+    </div>
+  );
+}
+
+function StartZurueck(props: Props) {
+  const { fortschritt, lektionen, einstufung, onOeffne, onEinstufung, onNiveau, onWiederholen, onExport } = props;
+  const faellig = faelligeKarten(fortschritt, lektionen);
+  const angelegt = angelegteKarten(fortschritt, lektionen);
+  const sichern = sicherungFaellig(fortschritt);
+  return (
+    <div className="start">
+      <section className="start-weiter" aria-labelledby="weiter-titel">
+        <WeiterKarte fortschritt={fortschritt} lektionen={lektionen} onOeffne={onOeffne} />
+        {(angelegt.length > 0 || sichern) && (
+          <div className="weiter-seite">
+            {angelegt.length > 0 && (
+              <div className="wdh-karte">
+                <h2>Wiederholung</h2>
+                {faellig.length ? (
+                  <>
+                    <p>
+                      {faellig.length} {faellig.length === 1 ? 'Karte ist' : 'Karten sind'} fällig. Gut zum Aufwärmen.
+                    </p>
+                    <button type="button" className="knopf knopf-hell" onClick={() => onWiederholen(false)}>
+                      Jetzt wiederholen
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p>Heute ist nichts fällig. Nächste Karte am {datumText(angelegt[0].stand.faellig)}.</p>
+                    <button type="button" className="knopf knopf-hell" onClick={() => onWiederholen(true)}>
+                      Trotzdem üben ({angelegt.length})
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+            {sichern && (
+              <p className="sichern-hinweis">
+                {fortschritt.gesichertAm
+                  ? `Zuletzt gesichert am ${new Date(fortschritt.gesichertAm).toLocaleDateString('de-DE')}.`
+                  : 'Dein Fortschritt ist noch nicht gesichert.'}{' '}
+                <button type="button" className="knopf-link" onClick={onExport}>
+                  Jetzt sichern
+                </button>
+              </p>
             )}
           </div>
         )}
       </section>
-
-      <section className="start-abschnitt" aria-labelledby="pfad-titel">
-        <h2 id="pfad-titel">Lernpfad</h2>
-        {lehrplan.bloecke.map((block) => (
-          <div key={`${block.stufe}-${block.block}`} className="pfad-block">
-            <h3>
-              Stufe {block.stufe}, Block {block.block}: {block.titel}
-            </h3>
-            <ol className="pfad-liste">
-              {block.lektionen.map((plan, i) => {
-                const l = verfuegbar.get(plan.id);
-                if (!l) {
-                  return (
-                    <li key={plan.id} className="pfad-zeile geplant">
-                      <span className="pfad-nr">{i + 1}</span>
-                      <span className="pfad-titel">{plan.titel}</span>
-                      <span className="pfad-status">geplant</span>
-                    </li>
-                  );
-                }
-                const st = status(l);
-                return (
-                  <li key={plan.id}>
-                    <button type="button" className={`pfad-zeile pfad-${st.art}`} onClick={() => onOeffne(l.id)}>
-                      <span className="pfad-nr">{st.art === 'fertig' ? '✓' : i + 1}</span>
-                      <span className="pfad-titel">{l.titel}</span>
-                      <span className="pfad-status">{st.text}</span>
-                      <span className="pfad-balken" aria-hidden="true">
-                        <span style={{ width: `${st.anteil * 100}%` }} />
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        ))}
-        <div className="pfad-block">
-          <h3>Stufe 2: Robot Framework</h3>
-          <p className="start-hinweis">Folgt nach Stufe 1: Tests schreiben, Selektoren, Testdesign, eigene Python-Libraries.</p>
-        </div>
-      </section>
-
-      <FortschrittVerwalten fortschritt={fortschritt} lektionen={lektionen} onZuruecksetzen={onZuruecksetzen} onExport={onExport} />
+      <WegFortschritt fortschritt={fortschritt} lektionen={lektionen} onOeffne={onOeffne} onNiveau={onNiveau} onEinstufung={einstufung ? onEinstufung : null} />
     </div>
   );
+}
+
+export function Startseite(props: Props) {
+  return istNeu(props.fortschritt) ? <StartNeu {...props} /> : <StartZurueck {...props} />;
 }

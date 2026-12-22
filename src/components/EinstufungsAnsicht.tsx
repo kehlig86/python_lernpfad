@@ -13,6 +13,7 @@ import {
 } from '../lib/einstufung';
 import type { EinstufungsLauf } from '../lib/fortschritt';
 import type { Lektion, Niveau } from '../lib/lektion';
+import { NIVEAUS } from '../lib/lektion';
 import { NIVEAU_INFO } from '../lib/niveau';
 import { protokolliere } from '../lib/protokoll';
 import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
@@ -36,8 +37,17 @@ interface Props {
   aufgaben: EinstufungsAufgabe[];
   lektionen: Lektion[];
   pyZustand: RunnerZustand;
-  /** Bisheriges allgemeines Niveau, für den Vorschlag im Ergebnis. */
+  /** Bisheriges allgemeines Niveau, für den Vorschlag im Ergebnis und die Niveau-Wahl. */
   allgemein: Niveau;
+  /** Erster Besuch: Kasten für Einsteiger, Niveau-Wahl startet direkt Lektion 1. */
+  neu: boolean;
+  /** Keine Einstufung verfügbar: nur die Niveau-Wahl. */
+  nurNiveau: boolean;
+  /** Direkt zur Niveau-Wahl springen (Link „Ändern“ auf der Startseite). */
+  fokusNiveau: boolean;
+  onLektion1: () => void;
+  onNiveau: (niveau: Niveau) => void;
+  onTestStart: () => void;
   onUebernehmen: (uebernahme: Uebernahme) => void;
   onAbbrechen: () => void;
   /** Durchgang für die Pilot-Auswertung, bei jedem Ende nach dem Start der Aufgaben (auch beim Verlassen). */
@@ -50,13 +60,16 @@ const ERGEBNIS_TEXT: Record<Niveau, string> = {
   einstieg: 'Neu für dich',
 };
 
-export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, allgemein, onUebernehmen, onAbbrechen, onLauf }: Props) {
+export default function EinstufungsAnsicht(props: Props) {
+  const { aufgaben, lektionen, pyZustand, allgemein, neu, nurNiveau, fokusNiveau, onUebernehmen, onAbbrechen, onLauf } = props;
   const [phase, setPhase] = useState<'start' | 'test' | 'angebot' | 'ergebnis'>('start');
   const [angebotGezeigt, setAngebotGezeigt] = useState(false);
   const [index, setIndex] = useState(0);
   const [antworten, setAntworten] = useState<Record<string, Antwort>>({});
   const [niveauUebernehmen, setNiveauUebernehmen] = useState(true);
   const kopf = useRef<HTMLHeadingElement>(null);
+  const niveauKopf = useRef<HTMLHeadingElement>(null);
+  const [gewaehlt, setGewaehlt] = useState<Niveau>(allgemein);
   // Messwerte für die Auswertung: kein Zustand, sie ändern nichts an der Anzeige.
   const lauf = useRef<{ begonnenAm: string; sek: Record<string, number>; gemeldet: boolean } | null>(null);
   const antwortenRef = useRef(antworten);
@@ -66,7 +79,15 @@ export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, all
 
   useEffect(() => pyRunner.vorbereiten(), []);
   // Nach jedem Wechsel steht der Fokus auf der Überschrift: Tastatur und Screenreader starten oben.
-  useEffect(() => kopf.current?.focus(), [index, phase]);
+  // Kommt man über „Niveau ändern“, steht er auf der Niveau-Wahl.
+  useEffect(() => {
+    if (phase === 'start' && fokusNiveau && !nurNiveau) {
+      niveauKopf.current?.scrollIntoView({ block: 'start' });
+      niveauKopf.current?.focus({ preventScroll: true });
+    } else {
+      kopf.current?.focus();
+    }
+  }, [index, phase, fokusNiveau, nurNiveau]);
 
   // Aktive Zeit pro Aufgabe, nur während die Aufgaben laufen.
   useAktiveZeit(phase === 'test' ? aufgaben[index].schluessel : null, (schluessel, sek) => {
@@ -91,34 +112,111 @@ export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, all
 
   const starten = () => {
     lauf.current ??= { begonnenAm: new Date().toISOString(), sek: {}, gemeldet: false };
+    props.onTestStart();
     setPhase('test');
   };
 
   if (phase === 'start') {
-    return (
-      <div className="abschluss einstufung-start">
-        <h1 ref={kopf} tabIndex={-1}>
-          Einstufung: Was kannst du schon?
-        </h1>
-        <p className="abschluss-lead">
-          {aufgaben.length} kurze Aufgaben, etwa {geschaetzteMinuten(aufgaben)} Minuten. Danach siehst du, welche Lektionen du
-          überspringen kannst, und jede Lektion startet auf dem passenden Niveau.
+    const niveauWahl = (
+      <section className="niveau-abschnitt" aria-labelledby="niveau-titel">
+        {nurNiveau ? (
+          <h1 id="niveau-titel" ref={kopf} tabIndex={-1}>
+            Auf welchem Niveau startest du?
+          </h1>
+        ) : (
+          <h2 id="niveau-titel" ref={niveauKopf} tabIndex={-1}>
+            Die drei Niveaus
+          </h2>
+        )}
+        <p className="niveau-erklaerung">
+          Alle lernen dasselbe. Das Niveau ändert, wie viel erklärt wird und wie viel du selbst schreibst.
+          {nurNiveau ? ' Pro Lektion kannst du es jederzeit ändern.' : ' Die Einstufung legt es pro Lektion fest. Lieber selbst wählen? Dann such dir eins aus.'}
         </p>
-        <ul className="einstufung-regeln">
-          <li>Es gibt keine Tipps und keine Musterlösung. Das Ergebnis siehst nur du.</li>
-          <li>Pro Aufgabe hast du {VERSUCHE_PRO_AUFGABE} Versuche.</li>
-          <li>Weißt du etwas nicht, klick auf „Weiß ich nicht“. Das hilft genauso wie eine richtige Antwort.</li>
-          <li>Ist vieles noch neu für dich, bist du deutlich schneller fertig.</li>
-        </ul>
-        <p className="abschluss-hinweis">Neu bei Python? Dann brauchst du die Einstufung nicht. Starte einfach mit Lektion 1.</p>
+        <div className="niveau-karten" role="radiogroup" aria-labelledby="niveau-titel">
+          {NIVEAUS.map((n) => {
+            const info = NIVEAU_INFO[n];
+            return (
+              <label key={n} className={n === gewaehlt ? 'niveau-karte gewaehlt' : 'niveau-karte'}>
+                <input type="radio" name="niveau-wahl" value={n} checked={n === gewaehlt} onChange={() => setGewaehlt(n)} />
+                <span className="niveau-karte-name">{info.name}</span>
+                <span className="niveau-karte-fuer">„{info.fuerWen}“</span>
+                <ul>
+                  {info.merkmale.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+              </label>
+            );
+          })}
+        </div>
         <div className="abschluss-knoepfe">
-          <button type="button" className="knopf knopf-weiter" onClick={starten}>
-            Einstufung starten
-          </button>
-          <button type="button" className="knopf knopf-hell" onClick={onAbbrechen}>
-            Zurück zum Lernpfad
+          <button type="button" className={nurNiveau ? 'knopf knopf-weiter knopf-gross' : 'knopf knopf-hell'} onClick={() => props.onNiveau(gewaehlt)}>
+            {neu ? (nurNiveau ? 'Mit diesem Niveau starten' : 'Ohne Einstufung mit diesem Niveau starten') : 'Niveau übernehmen'}
           </button>
         </div>
+      </section>
+    );
+    return (
+      <div className="einstufung-einstieg">
+        <button type="button" className="knopf-link zurueck-link" onClick={onAbbrechen}>
+          ‹ Zur Startseite
+        </button>
+        {!nurNiveau && (
+          <section className="einstieg-oben">
+            <div className="einstieg-text">
+              <h1 ref={kopf} tabIndex={-1}>
+                Einstufung: Was kannst du schon?
+              </h1>
+              <p className="seite-lead">
+                {aufgaben.length} kurze Aufgaben, etwa {geschaetzteMinuten(aufgaben)} Minuten. Danach weißt du, welche Lektionen du
+                überspringen kannst, und jede Lektion startet auf deinem Niveau.
+              </p>
+              <ol className="einstieg-schritte">
+                <li>
+                  <span className="einstieg-nr" aria-hidden="true">1</span>
+                  <p>
+                    <strong>Aufgaben lösen.</strong> Ausgaben vorhersagen und kleine Code-Aufgaben, ohne Tipps, mit {VERSUCHE_PRO_AUFGABE}{' '}
+                    Versuchen.
+                  </p>
+                </li>
+                <li>
+                  <span className="einstieg-nr" aria-hidden="true">2</span>
+                  <p>
+                    <strong>Ergebnis ansehen.</strong> Pro Thema siehst du: neu für dich, teilweise bekannt oder kannst du schon.
+                  </p>
+                </li>
+                <li>
+                  <span className="einstieg-nr" aria-hidden="true">3</span>
+                  <p>
+                    <strong>Übernehmen und starten.</strong> Die App öffnet die passende Lektion auf deinem Niveau. Ändern kannst du
+                    alles jederzeit.
+                  </p>
+                </li>
+              </ol>
+              <div>
+                <button type="button" className="knopf knopf-weiter knopf-gross" onClick={starten}>
+                  Einstufung starten
+                </button>
+              </div>
+            </div>
+            {neu && (
+              <aside className="einsteiger-kasten" aria-labelledby="einsteiger-titel">
+                <h2 id="einsteiger-titel">Ganz neu bei Python?</h2>
+                <p>
+                  Dann musst du hier nichts beweisen. Klick bei allem, was du nicht kennst, auf „Weiß ich nicht“. Nach drei unbekannten
+                  Themen kannst du aufhören.
+                </p>
+                <p>Als Einsteiger zu starten ist kein Nachteil: Du lernst dasselbe, nur mit mehr Erklärung und früheren Tipps.</p>
+                <div>
+                  <button type="button" className="knopf knopf-hell" onClick={props.onLektion1}>
+                    Gleich mit Lektion 1 starten
+                  </button>
+                </div>
+              </aside>
+            )}
+          </section>
+        )}
+        {niveauWahl}
       </div>
     );
   }
@@ -134,6 +232,7 @@ export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, all
           Das ist völlig in Ordnung. Starte am besten mit Lektion 1, dort fängt alles ganz vorne an. Die übrigen {rest} Aufgaben
           kannst du dir sparen.
         </p>
+        <p className="abschluss-hinweis">Als Einsteiger zu starten ist kein Nachteil: Du lernst dasselbe, nur mit mehr Erklärung und früheren Tipps.</p>
         <div className="abschluss-knoepfe">
           <button type="button" className="knopf knopf-weiter" onClick={() => setPhase('ergebnis')}>
             Zum Ergebnis
@@ -159,11 +258,15 @@ export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, all
         ...(mitStart && start && { startId: start.id }),
       });
     };
+    const vorneAn = vorschlag === 'einstieg';
     return (
       <div className="abschluss einstufung-ergebnis">
         <h1 ref={kopf} tabIndex={-1}>
-          Dein Ergebnis
+          {vorneAn ? 'Du startest am Anfang, genau richtig' : 'Dein Ergebnis'}
         </h1>
+        {vorneAn && (
+          <p className="abschluss-lead">Einstieg heißt: ausführlichere Erklärungen und Tipps sofort. Du lernst dasselbe wie alle anderen.</p>
+        )}
         <p className="abschluss-lead">
           {start ? (
             <>
@@ -269,6 +372,9 @@ export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, all
         >
           Weiß ich nicht
         </button>
+      )}
+      {!beantwortet && index < 3 && (
+        <p className="einstufung-trost">Überspringen ist völlig in Ordnung. Je ehrlicher du antwortest, desto besser passt das Ergebnis.</p>
       )}
       <button type="button" className="knopf-text" onClick={() => setPhase('ergebnis')}>
         Einstufung beenden

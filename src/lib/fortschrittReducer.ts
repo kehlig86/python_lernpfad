@@ -1,6 +1,6 @@
 // Alle Änderungen am Fortschritt laufen über diesen Reducer: eine Stelle, testbar ohne Browser.
 import { ABSCHLUSS, istHolprig, LEERER_SCHRITT } from './ablauf';
-import { MAX_EINSTUFUNGS_LAEUFE, type EinstufungsLauf, type Fortschritt, type LektionStand, type SchrittStand } from './fortschritt';
+import { MAX_EINSTUFUNGS_LAEUFE, type EinstufungsLauf, type Fortschritt, type LektionStand, type SchrittStand, type Startweg } from './fortschritt';
 import { alleStarts, istAufgabe, type Lektion, type Niveau, type Schritt } from './lektion';
 import { kartenAnlegen, kartenBewerten } from './wiederholung';
 
@@ -20,6 +20,8 @@ export type Aktion =
   | { typ: 'einstufungs-lauf'; lauf: EinstufungsLauf }
   /** Aktive Zeit in einem Schritt, gesammelt gemeldet. */
   | { typ: 'zeit'; lektion: Lektion; slug: string; sekunden: number }
+  /** Gewählter Einstieg; nur der erste zählt. */
+  | { typ: 'startweg'; weg: Startweg }
   | { typ: 'gesichert'; am: string };
 
 function lektionStand(f: Fortschritt, lektion: Lektion): LektionStand {
@@ -31,7 +33,8 @@ function mitLektion(f: Fortschritt, lektion: Lektion, neu: LektionStand): Fortsc
 }
 
 /** Nur Messwerte für die Auswertung, kein Lernstand: ändern geaendertAm nicht (sonst mahnt die Sicherungs-Erinnerung grundlos). */
-function messen(f: Fortschritt, a: Extract<Aktion, { typ: 'zeit' | 'einstufungs-lauf' }>, jetzt = new Date()): Fortschritt {
+function messen(f: Fortschritt, a: Extract<Aktion, { typ: 'zeit' | 'einstufungs-lauf' | 'startweg' }>, jetzt = new Date()): Fortschritt {
+  if (a.typ === 'startweg') return f.startweg ? f : { ...f, startweg: a.weg };
   if (a.typ === 'einstufungs-lauf') return { ...f, einstufungsLaeufe: [...(f.einstufungsLaeufe ?? []), a.lauf].slice(-MAX_EINSTUFUNGS_LAEUFE) };
   const stand = lektionStand(f, a.lektion);
   const alt = stand.schritte[a.slug] ?? LEERER_SCHRITT;
@@ -43,7 +46,7 @@ function messen(f: Fortschritt, a: Extract<Aktion, { typ: 'zeit' | 'einstufungs-
   return mitLektion(f, a.lektion, { ...stand, schritte: { ...stand.schritte, [a.slug]: neu } });
 }
 
-function aendern(f: Fortschritt, a: Exclude<Aktion, { typ: 'ersetzen' | 'gesichert' | 'zeit' | 'einstufungs-lauf' }>): Fortschritt {
+function aendern(f: Fortschritt, a: Exclude<Aktion, { typ: 'ersetzen' | 'gesichert' | 'zeit' | 'einstufungs-lauf' | 'startweg' }>): Fortschritt {
   switch (a.typ) {
     case 'allgemeines-niveau':
       return { ...f, niveau: a.niveau };
@@ -105,6 +108,6 @@ export function fortschrittReducer(f: Fortschritt, a: Aktion): Fortschritt {
   if (a.typ === 'ersetzen') return a.fortschritt;
   // Ein Export ändert keinen Lernstand: geaendertAm bleibt, sonst wäre direkt danach wieder etwas „ungesichert“.
   if (a.typ === 'gesichert') return { ...f, gesichertAm: a.am };
-  if (a.typ === 'zeit' || a.typ === 'einstufungs-lauf') return messen(f, a);
+  if (a.typ === 'zeit' || a.typ === 'einstufungs-lauf' || a.typ === 'startweg') return messen(f, a);
   return { ...aendern(f, a), geaendertAm: new Date().toISOString() };
 }
