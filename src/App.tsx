@@ -1,10 +1,12 @@
 import { lazy, Suspense, useEffect, useReducer, useState, useSyncExternalStore } from 'react';
+import { FortschrittSeite } from './components/FortschrittSeite';
 import { Kopf } from './components/Kopf';
 import { Startseite } from './components/Startseite';
 import { einstufungFreigeschaltet, einstufungsAufgaben } from './lib/einstufung';
 import {
   exportiereFortschritt,
   importiereFortschritt,
+  istNeu,
   ladeFortschritt,
   leererFortschritt,
   migriere,
@@ -14,6 +16,8 @@ import {
 import { fortschrittReducer } from './lib/fortschrittReducer';
 import { lehrplan } from './lib/lehrplan';
 import { lektionen } from './lib/lektionen';
+import type { Niveau } from './lib/lektion';
+import { NIVEAU_INFO } from './lib/niveau';
 import { leereProtokoll } from './lib/protokoll';
 import { pyRunner } from './lib/pyRunner';
 import { angelegteKarten, faelligeKarten, type Karte } from './lib/wiederholung';
@@ -23,7 +27,12 @@ const LektionsAnsicht = lazy(() => import('./components/LektionsAnsicht'));
 const Wiederholung = lazy(() => import('./components/Wiederholung').then((m) => ({ default: m.Wiederholung })));
 const EinstufungsAnsicht = lazy(() => import('./components/EinstufungsAnsicht'));
 
-type Ansicht = { art: 'start' } | { art: 'lektion'; id: string } | { art: 'wiederholung'; karten: Karte[] } | { art: 'einstufung' };
+type Ansicht =
+  | { art: 'start' }
+  | { art: 'lektion'; id: string }
+  | { art: 'wiederholung'; karten: Karte[] }
+  | { art: 'einstufung'; fokusNiveau?: boolean }
+  | { art: 'fortschritt' };
 
 const einstufung = einstufungsAufgaben(lektionen);
 // Sichtbar, sobald Block 1 und 2 komplett sind. Vorher nur zum Ausprobieren über ?vorschau=einstufung.
@@ -55,6 +64,26 @@ export function App() {
   const oeffneLektion = (id: string) => {
     dispatch({ typ: 'zuletzt', lektion: id });
     setAnsicht({ art: 'lektion', id });
+  };
+
+  const neu = istNeu(fortschritt);
+
+  // Direkt mit Lektion 1 starten; der erste gewählte Einstieg wird für die Pilot-Auswertung gemerkt.
+  const starteLektion1 = () => {
+    dispatch({ typ: 'startweg', weg: 'lektion-1' });
+    oeffneLektion(lektionen[0].id);
+  };
+
+  // Niveau selbst wählen: Beim ersten Besuch geht es danach direkt los, sonst zurück zur Startseite.
+  const waehleNiveau = (niveau: Niveau) => {
+    dispatch({ typ: 'allgemeines-niveau', niveau });
+    if (neu) {
+      dispatch({ typ: 'startweg', weg: 'niveau' });
+      oeffneLektion(lektionen[0].id);
+    } else {
+      setHinweis({ text: `Allgemeines Niveau: ${NIVEAU_INFO[niveau].name}.`, art: 'ok' });
+      setAnsicht({ art: 'start' });
+    }
   };
 
   const starteWiederholung = (alle: boolean) => {
@@ -105,10 +134,17 @@ export function App() {
       <main className="haupt haupt-breit">
         <Suspense fallback={laden}>
           <EinstufungsAnsicht
+            key={ansicht.fokusNiveau ? 'niveau' : 'einstufung'}
             aufgaben={einstufung}
             lektionen={lektionen}
             pyZustand={pyZustand}
             allgemein={fortschritt.niveau ?? 'einstieg'}
+            neu={neu}
+            nurNiveau={!einstufungSichtbar || einstufung.length === 0}
+            fokusNiveau={!!ansicht.fokusNiveau}
+            onLektion1={starteLektion1}
+            onNiveau={waehleNiveau}
+            onTestStart={() => dispatch({ typ: 'startweg', weg: 'einstufung' })}
             onUebernehmen={({ konzepte, niveau, startId }) => {
               dispatch({ typ: 'einstufung', konzepte, niveau });
               setHinweis({ text: 'Einstufung übernommen.', art: 'ok' });
@@ -134,24 +170,38 @@ export function App() {
         </Suspense>
       </main>
     );
+  } else if (ansicht.art === 'fortschritt') {
+    inhalt = (
+      <main className="haupt haupt-breit">
+        <FortschrittSeite
+          fortschritt={fortschritt}
+          lektionen={lektionen}
+          onExport={exportieren}
+          onImport={(datei) => void importieren(datei)}
+          onZurueck={zumStart}
+          onZuruecksetzen={() => {
+            leereProtokoll();
+            dispatch({ typ: 'ersetzen', fortschritt: leererFortschritt() });
+            setHinweis({ text: 'Fortschritt zurückgesetzt.', art: 'ok' });
+            zumStart();
+          }}
+        />
+      </main>
+    );
   } else {
     inhalt = (
       <main className="haupt haupt-breit">
         <Startseite
           fortschritt={fortschritt}
           lektionen={lektionen}
-          onNiveau={(niveau) => dispatch({ typ: 'allgemeines-niveau', niveau })}
-          onOeffne={oeffneLektion}
-          onWiederholen={starteWiederholung}
           einstufung={einstufungSichtbar && einstufung.length > 0 ? einstufung : null}
+          onOeffne={oeffneLektion}
+          onLektion1={starteLektion1}
           onEinstufung={() => setAnsicht({ art: 'einstufung' })}
+          onNiveau={() => setAnsicht({ art: 'einstufung', fokusNiveau: true })}
+          onWiederholen={starteWiederholung}
           onExport={exportieren}
-          onZuruecksetzen={() => {
-            leereProtokoll();
-            dispatch({ typ: 'ersetzen', fortschritt: leererFortschritt() });
-            setHinweis({ text: 'Fortschritt zurückgesetzt.', art: 'ok' });
-            window.scrollTo({ top: 0 });
-          }}
+          onImport={(datei) => void importieren(datei)}
         />
       </main>
     );
@@ -159,7 +209,7 @@ export function App() {
 
   return (
     <div className="app">
-      <Kopf onStart={zumStart} onImport={(datei) => void importieren(datei)} onExport={exportieren} />
+      <Kopf neu={neu} onStart={zumStart} onImport={(datei) => void importieren(datei)} onFortschritt={() => setAnsicht({ art: 'fortschritt' })} />
       {!speicherOk && (
         <p className="banner banner-warn">
           Der Browser blockiert den lokalen Speicher. Dein Fortschritt geht beim Schließen verloren. Sichere ihn mit

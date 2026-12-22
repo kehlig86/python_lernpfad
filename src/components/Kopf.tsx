@@ -1,5 +1,6 @@
-import { useRef, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { pyRunner } from '../lib/pyRunner';
+import { ImportKnopf } from './ImportKnopf';
 
 function PythonStatus() {
   const zustand = useSyncExternalStore(pyRunner.abonnieren, () => pyRunner.aktuellerZustand);
@@ -14,16 +15,17 @@ function PythonStatus() {
 }
 
 interface Props {
+  /** Erster Besuch: statt „Dein Fortschritt“ nur Laden von einem anderen Gerät. */
+  neu: boolean;
   onStart: () => void;
   onImport: (datei: File) => void;
-  onExport: () => void;
+  onFortschritt: () => void;
 }
 
-export function Kopf({ onStart, onImport, onExport }: Props) {
-  const importFeld = useRef<HTMLInputElement>(null);
+export function Kopf({ neu, onStart, onImport, onFortschritt }: Props) {
   return (
     <header className="kopf">
-      <button type="button" className="marke" onClick={onStart} aria-label="Zum Lernpfad">
+      <button type="button" className="marke" onClick={onStart} title="Zur Startseite">
         <span className="marke-zeichen" aria-hidden="true">
           ›_
         </span>
@@ -31,23 +33,15 @@ export function Kopf({ onStart, onImport, onExport }: Props) {
       </button>
       <div className="kopf-rechts">
         <PythonStatus />
-        <button type="button" className="knopf knopf-hell" onClick={onExport}>
-          Fortschritt exportieren
-        </button>
-        <button type="button" className="knopf knopf-hell" onClick={() => importFeld.current?.click()}>
-          Importieren
-        </button>
-        <input
-          ref={importFeld}
-          type="file"
-          accept="application/json,.json"
-          hidden
-          onChange={(e) => {
-            const datei = e.target.files?.[0];
-            if (datei) onImport(datei);
-            e.target.value = '';
-          }}
-        />
+        {neu ? (
+          <ImportKnopf className="knopf-link kopf-link" onImport={onImport}>
+            Fortschritt laden
+          </ImportKnopf>
+        ) : (
+          <button type="button" className="knopf knopf-hell" onClick={onFortschritt}>
+            Dein Fortschritt
+          </button>
+        )}
       </div>
     </header>
   );

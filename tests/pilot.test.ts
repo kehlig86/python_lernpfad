@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { allgemeinesNiveau, auswerten, einstufungsAufgaben } from '../src/lib/einstufung';
-import { exportDaten, importiereFortschritt, leererFortschritt, MAX_EINSTUFUNGS_LAEUFE, type EinstufungsLauf, type Fortschritt } from '../src/lib/fortschritt';
+import { exportDaten, importiereFortschritt, istNeu, leererFortschritt, MAX_EINSTUFUNGS_LAEUFE, type EinstufungsLauf, type Fortschritt } from '../src/lib/fortschritt';
 import { fortschrittReducer } from '../src/lib/fortschrittReducer';
-import { bloeckeText, kursStand, kursStandText, lehrplan } from '../src/lib/lehrplan';
+import { bloeckeText, kursStand, lehrplan } from '../src/lib/lehrplan';
 import { parseLektion, type Lektion } from '../src/lib/lektion';
 import { istRauschen, ladeProtokoll, leereProtokoll, MAX_EINTRAEGE, protokolliere } from '../src/lib/protokoll';
 import { LEERLAUF_MS, TAKT_MS, Zeitmesser } from '../src/lib/zeit';
@@ -179,6 +179,32 @@ describe('Reducer: Messwerte', () => {
     const mit = fortschrittReducer({ ...basis, niveau: 'einstieg' }, { typ: 'einstufung', konzepte: { listen: 'sicher' }, niveau: 'basis' });
     expect(mit).toMatchObject({ niveau: 'basis', einstufung: { listen: 'sicher' } });
   });
+
+  it('merkt sich nur den ersten gewählten Startweg, ohne geaendertAm', () => {
+    let f = fortschrittReducer(basis, { typ: 'startweg', weg: 'niveau' });
+    f = fortschrittReducer(f, { typ: 'startweg', weg: 'einstufung' });
+    expect(f.startweg).toBe('niveau');
+    expect(f.geaendertAm).toBe(basis.geaendertAm);
+  });
+});
+
+describe('Startseite: erster Besuch oder zurück', () => {
+  it('ist neu ohne Weg, Lektion und Einstufung', () => {
+    expect(istNeu(leererFortschritt())).toBe(true);
+    expect(istNeu({ ...leererFortschritt(), niveau: 'basis' })).toBe(true);
+  });
+
+  it('ist nicht mehr neu, sobald ein Weg gewählt, eine Lektion begonnen oder eingestuft ist', () => {
+    expect(istNeu({ ...leererFortschritt(), startweg: 'lektion-1' })).toBe(false);
+    expect(istNeu({ ...leererFortschritt(), lektionen: { [listen.id]: { schritte: {}, version: 1 } } })).toBe(false);
+    expect(istNeu({ ...leererFortschritt(), eingestuftAm: '2026-12-22T10:00:00.000Z' })).toBe(false);
+  });
+
+  it('verwirft unbekannte Startwege beim Import', () => {
+    const laden = (startweg: string) => importiereFortschritt(JSON.stringify({ ...leererFortschritt(), startweg })).startweg;
+    expect(laden('irgendwas')).toBeUndefined();
+    expect(laden('einstufung')).toBe('einstufung');
+  });
 });
 
 describe('Export und Import', () => {
@@ -238,15 +264,6 @@ describe('Kursstand auf der Startseite', () => {
     expect(bloeckeText([1, 2])).toBe('Block 1 und 2');
     expect(bloeckeText([3, 4, 5, 6, 7])).toBe('Block 3 bis 7');
     expect(bloeckeText([1, 2, 4])).toBe('Block 1, 2 und 4');
-  });
-
-  it('sagt, was fertig ist, was in Teilen da ist und was folgt', () => {
-    expect(kursStandText({ fertig: [1], teilweise: [2], offen: [3, 4, 5, 6, 7] })).toBe(
-      'Stand: Block 1 ist fertig, Block 2 in Teilen. Block 3 bis 7 und Stufe 2 mit Robot Framework folgen.',
-    );
-    expect(kursStandText({ fertig: [1, 2, 3, 4, 5, 6, 7], teilweise: [], offen: [] })).toBe(
-      'Stand: Block 1 bis 7 sind fertig. Stufe 2 mit Robot Framework folgt.',
-    );
   });
 
   it('ordnet die Blöcke des Lehrplans nach vorhandenen Lektionen ein', () => {
