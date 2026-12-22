@@ -41,7 +41,9 @@ python3 scripts/auswertung.py pilot-daten/ > pilot-daten/bericht.md   # alle .js
 python3 scripts/auswertung.py pilot-daten/anna.json --code             # Fehlversuche mit Code
 ```
 
-- **Gesamt:** Startwege, Dauer der Einstufung (Median, längste; Ziel um 30, bis 40 Minuten), aktive Zeit pro Lektion (Mittel, längste; Ziel im Mittel höchstens 30 Minuten), Schritte mit Hängern (ab 10 Minuten, ab 4 Versuchen oder mit Musterlösung), häufigste Fehlversuche, App-Fehler.
-- **Pro Person:** Startweg und Umgebung, jeder Einstufungs-Durchgang, was laut Einstufung überspringbar ist, Zeit pro Lektion, Hänger, jeder Fehlversuch mit Meldung (mit `--code` samt Code), App-Fehler.
+- **Gesamt:** Startwege, Dauer der Einstufung (Median, längste; Ziel um 30, bis 40 Minuten), Dauer pro Lektion (aktive Zeit bis zum Abschluss, Mittel und längste; Ziel im Mittel höchstens 30 Minuten), wie viele eine Lektion nur angefangen haben, Schritte mit Hängern (ab 10 Minuten, ab 4 Versuchen oder mit Musterlösung), häufigste Fehlversuche nach Schritt mit ihren Meldungen, App-Fehler.
+- **Angefangen und nur angesehen:** Angefangen ist eine Lektion mit mindestens einem erledigten Schritt oder ab 1 Minute aktiver Zeit. Darunter gilt sie als nur angesehen; sie steht getrennt und zählt in keine Dauer.
+- **Pro Person:** Startweg und Umgebung (Browser kurz, z. B. „Chrome 150, macOS“), jeder Einstufungs-Durchgang, was laut Einstufung überspringbar ist, Zeit und Stand pro Lektion, Hänger, jeder Fehlversuch mit Meldung (mit `--code` samt Code), App-Fehler.
+- **Uhrzeiten** stehen in der Ortszeit des auswertenden Rechners bzw. Browsers; der Bericht nennt den Abstand zu UTC. Im Export stehen sie in UTC.
 - Unbrauchbare Dateien werden gemeldet und übersprungen.
 - Tests: `tests/werkzeuge/auswertung.test.ts` führt das Skript in Pyodide aus, auch den Einstieg der Seite (`auswertung_fuer_seite`); `tests/e2e/auswertung.spec.ts` prüft die Seite im Browser.

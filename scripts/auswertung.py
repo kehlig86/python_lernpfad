@@ -15,9 +15,11 @@ Dasselbe Skript läuft auf der Auswertungsseite (auswertung.html) in Pyodide: au
 """
 import argparse
 import json
+import re
 import statistics
 import sys
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 LEHRPLAN = Path(__file__).resolve().parent.parent / "lessons" / "lehrplan.json"
@@ -31,12 +33,56 @@ LEKTION_GRENZE_MIN = 30
 HAENGER_SEK = 10 * 60
 HAENGER_VERSUCHE = 4
 
+# Unter dieser aktiven Zeit und ohne erledigten Schritt gilt eine Lektion als nur angesehen
+ANGESEHEN_SEK = 60
+
 ENDE_TEXT = {"uebernommen": "übernommen", "verworfen": "verworfen", "abgebrochen": "abgebrochen"}
 STARTWEG_TEXT = {"lektion-1": "direkt mit Lektion 1", "einstufung": "Einstufung", "niveau": "Niveau selbst gewählt"}
 
 
 def minuten(sek):
     return round(sek / 60)
+
+
+def ortszeit(zeit):
+    """ISO-Zeitstempel aus dem Export (UTC) → „JJJJ-MM-TT HH:MM“ in der Ortszeit dieses Rechners bzw. Browsers."""
+    try:
+        return datetime.fromisoformat((zeit or "").replace("Z", "+00:00")).astimezone().strftime("%Y-%m-%d %H:%M")
+    except ValueError:
+        return (zeit or "")[:16].replace("T", " ")
+
+
+def zeitzone():
+    """Abstand der Ortszeit zu UTC, z. B. „UTC+01:00“."""
+    z = datetime.now().astimezone().strftime("%z")
+    return f"UTC{z[:3]}:{z[3:]}" if z else "UTC"
+
+
+def browser_kurz(ua):
+    """User-Agent → „Chrome 150, macOS“. Unbekanntes bleibt, wie es ist."""
+    ua = ua or ""
+    for name, muster in (
+        ("Edge", r"Edg(?:e|A|iOS)?/(\d+)"),
+        ("Firefox", r"(?:Firefox|FxiOS)/(\d+)"),
+        ("Chrome", r"(?:Chrome|CriOS)/(\d+)"),
+        ("Safari", r"Version/(\d+)[\d.]* (?:Mobile/\S+ )?Safari/"),
+    ):
+        treffer = re.search(muster, ua)
+        if treffer:
+            browser = f"{name} {treffer.group(1)}"
+            break
+    else:
+        return ua or "unbekannt"
+    for system, muster in (
+        ("iOS", r"iPhone|iPad"),
+        ("Android", r"Android"),
+        ("Windows", r"Windows"),
+        ("macOS", r"Mac OS X|Macintosh"),
+        ("Linux", r"Linux|X11"),
+    ):
+        if re.search(muster, ua):
+            return f"{browser}, {system}"
+    return browser
 
 
 def lade_lehrplan(pfad=LEHRPLAN):
@@ -111,13 +157,20 @@ def teilnehmer(name, daten, plan):
         stand = daten["lektionen"][lid]
         schritte = stand.get("schritte", {})
         sek = sum(s.get("aktivSek", 0) for s in schritte.values())
+        erledigt = sum(1 for s in schritte.values() if s.get("erledigt"))
+        if stand.get("abgeschlossenAm"):
+            status = "abgeschlossen"
+        elif erledigt or sek >= ANGESEHEN_SEK:
+            status = "angefangen"
+        else:
+            status = "angesehen"
         lektionen.append({
             "id": lid,
             "titel": titel(lid, plan),
             "minuten": minuten(sek),
             "sek": sek,
-            "erledigt": sum(1 for s in schritte.values() if s.get("erledigt")),
-            "abgeschlossen": bool(stand.get("abgeschlossenAm")),
+            "erledigt": erledigt,
+            "status": status,
             "niveau": stand.get("niveau"),
         })
         for slug, st in schritte.items():
@@ -132,7 +185,7 @@ def teilnehmer(name, daten, plan):
         "startweg": daten.get("startweg"),
         "niveau": daten.get("niveau"),
         "version": umgebung.get("version", "unbekannt"),
-        "browser": umgebung.get("browser", "unbekannt"),
+        "browser": browser_kurz(umgebung.get("browser")),
         "fenster": umgebung.get("fenster", "unbekannt"),
         "einstufung": laeufe,
         "eingestuft": bool(daten.get("eingestuftAm")),
@@ -156,37 +209,56 @@ def erste_zeile(text):
     return (text or "").strip().splitlines()[0] if (text or "").strip() else ""
 
 
+def ort(e, plan):
+    """Wo ein Fehlversuch passiert ist: Einstufung oder Titel der Lektion."""
+    if e.get("einstufung") or str(e.get("schritt", "")).startswith("einstufung-"):
+        return "Einstufung"
+    return titel(e.get("lektion", "?"), plan)
+
+
 def auswerten(dateien, plan):
     """dateien: Liste von (Name, Exportdaten). Ergebnis: pro Person und gesamt."""
     personen = [teilnehmer(name, daten, plan) for name, daten in dateien]
 
     dauer = [d for d in (einstufungs_minuten(t) for t in personen) if d is not None]
+    # Dauer einer Lektion = aktive Zeit bis zum Abschluss. Angefangene zählen getrennt, nur angesehene gar nicht.
     pro_lektion = {}
     for t in personen:
         for l in t["lektionen"]:
-            if l["sek"] > 0:
-                pro_lektion.setdefault(l["id"], []).append(l)
-    lektionen = []
+            pro_lektion.setdefault(l["id"], []).append(l)
+    lektionen, angesehen = [], []
     for lid in plan:
-        if lid not in pro_lektion:
-            continue
-        liste = pro_lektion[lid]
-        mittel = round(statistics.mean(l["sek"] for l in liste) / 60)
-        lektionen.append({
-            "id": lid,
-            "titel": titel(lid, plan),
-            "personen": len(liste),
-            "mittel": mittel,
-            "max": max(l["minuten"] for l in liste),
-            "abgeschlossen": sum(1 for l in liste if l["abgeschlossen"]),
-            "zu_lang": mittel > LEKTION_GRENZE_MIN,
-        })
+        liste = pro_lektion.get(lid, [])
+        fertig = [l for l in liste if l["status"] == "abgeschlossen"]
+        angefangen = [l for l in liste if l["status"] == "angefangen"]
+        nur_angesehen = [l for l in liste if l["status"] == "angesehen"]
+        if fertig or angefangen:
+            mittel = round(statistics.mean(l["sek"] for l in fertig) / 60) if fertig else None
+            lektionen.append({
+                "id": lid,
+                "titel": titel(lid, plan),
+                "abgeschlossen": len(fertig),
+                "mittel": mittel,
+                "max": max(l["minuten"] for l in fertig) if fertig else None,
+                "angefangen": len(angefangen),
+                "zu_lang": mittel is not None and mittel > LEKTION_GRENZE_MIN,
+            })
+        if nur_angesehen:
+            angesehen.append((lid, len(nur_angesehen)))
 
     haenger = Counter((h["lektion"], h["schritt"]) for t in personen for h in t["haenger"])
-    fehlversuche = Counter(
-        (e.get("lektion", "?"), e.get("schritt", "?"), erste_zeile(e.get("meldung")))
-        for t in personen for e in t["fehlversuche"]
-    )
+    # Fehlversuche nach Schritt: Anzahl, betroffene Personen, Meldungen darunter
+    fehlversuche = {}
+    for t in personen:
+        for e in t["fehlversuche"]:
+            eintrag = fehlversuche.setdefault(
+                (e.get("lektion", "?"), e.get("schritt", "?")),
+                {"ort": ort(e, plan), "anzahl": 0, "personen": set(), "meldungen": Counter()},
+            )
+            eintrag["anzahl"] += 1
+            eintrag["personen"].add(t["name"])
+            eintrag["meldungen"][erste_zeile(e.get("meldung"))] += 1
+    fehlversuche = sorted(fehlversuche.items(), key=lambda kv: (-kv[1]["anzahl"], -len(kv[1]["personen"])))
     appfehler = Counter(erste_zeile(e.get("meldung")) for t in personen for e in t["appfehler"])
     return {
         "personen": personen,
@@ -197,8 +269,9 @@ def auswerten(dateien, plan):
             "einstufung_max": max(dauer) if dauer else None,
             "einstufung_zu_lang": [t["name"] for t in personen if (einstufungs_minuten(t) or 0) > EINSTUFUNG_GRENZE_MIN],
             "lektionen": lektionen,
+            "angesehen": angesehen,
             "haenger": haenger.most_common(10),
-            "fehlversuche": fehlversuche.most_common(10),
+            "fehlversuche": fehlversuche[:10],
             "appfehler": appfehler.most_common(10),
         },
     }
@@ -211,6 +284,7 @@ def _zelle(text):
 def bericht(a, plan, mit_code=False):
     g = a["gesamt"]
     z = [f"# Pilot-Auswertung ({g['anzahl']} {'Person' if g['anzahl'] == 1 else 'Personen'})", ""]
+    z += [f"Uhrzeiten in Ortszeit ({zeitzone()}).", ""]
 
     z += ["## Gesamt", ""]
     wege = ", ".join(f"{STARTWEG_TEXT.get(w, w)}: {n}" for w, n in sorted(g["startwege"].items()))
@@ -227,15 +301,27 @@ def bericht(a, plan, mit_code=False):
             z.append(f"- Einstufung über {EINSTUFUNG_GRENZE_MIN} Min: {', '.join(g['einstufung_zu_lang'])}")
     z.append("")
 
-    if g["lektionen"]:
+    if g["lektionen"] or g["angesehen"]:
         z += [f"### Aktive Zeit pro Lektion (Ziel im Mittel höchstens {LEKTION_GRENZE_MIN} Min)", ""]
-        z += ["| Lektion | Personen | Mittel | Längste | Abgeschlossen | Ziel |", "| --- | --- | --- | --- | --- | --- |"]
+    if g["lektionen"]:
+        z += [
+            "Mittel und längste: aktive Zeit bis zum Abschluss. Angefangen: mindestens ein Schritt erledigt "
+            f"oder ab {ANGESEHEN_SEK // 60} Min aktiv, aber nicht abgeschlossen.",
+            "",
+            "| Lektion | Abgeschlossen | Mittel | Längste | Angefangen | Ziel |",
+            "| --- | --- | --- | --- | --- | --- |",
+        ]
         for l in g["lektionen"]:
+            mittel = f"{l['mittel']} Min" if l["mittel"] is not None else "–"
+            laengste = f"{l['max']} Min" if l["max"] is not None else "–"
             z.append(
-                f"| {_zelle(l['titel'])} | {l['personen']} | {l['mittel']} Min | {l['max']} Min | {l['abgeschlossen']} | "
+                f"| {_zelle(l['titel'])} | {l['abgeschlossen']} | {mittel} | {laengste} | {l['angefangen']} | "
                 f"{'zu lang' if l['zu_lang'] else ''} |"
             )
         z.append("")
+    if g["angesehen"]:
+        liste = ", ".join(f"{titel(lid, plan)} ({n})" for lid, n in g["angesehen"])
+        z += [f"Nur angesehen (kein Schritt erledigt, unter {ANGESEHEN_SEK // 60} Min), zählt nicht mit: {liste}", ""]
 
     if g["haenger"]:
         z += ["### Schritte mit Hängern", "", f"Hänger: ab {HAENGER_SEK // 60} Min, ab {HAENGER_VERSUCHE} Versuchen oder mit Musterlösung.", ""]
@@ -245,9 +331,13 @@ def bericht(a, plan, mit_code=False):
 
     if g["fehlversuche"]:
         z += ["### Häufigste Fehlversuche", ""]
-        for (lid, slug, meldung), n in g["fehlversuche"]:
-            wo = "Einstufung" if slug.startswith("einstufung-") else titel(lid, plan)
-            z.append(f"- {n}x {wo} / `{slug}`: {meldung}")
+        for (_, slug), f in g["fehlversuche"]:
+            n = len(f["personen"])
+            z.append(f"- {f['anzahl']}x {f['ort']} / `{slug}`, {n} {'Person' if n == 1 else 'Personen'}")
+            for meldung, m in f["meldungen"].most_common(5):
+                z.append(f"  - {m}x {meldung}")
+            if len(f["meldungen"]) > 5:
+                z.append(f"  - und {len(f['meldungen']) - 5} weitere Meldungen")
         z.append("")
 
     if g["appfehler"]:
@@ -269,10 +359,14 @@ def bericht(a, plan, mit_code=False):
         if t["eingestuft"]:
             namen = [titel(lid, plan) for lid in t["ueberspringbar"]]
             z.append(f"- Überspringbar laut Einstufung: {', '.join(namen) if namen else 'nichts'}")
-        if t["lektionen"]:
-            z += ["", "| Lektion | Aktive Zeit | Schritte erledigt | Abgeschlossen |", "| --- | --- | --- | --- |"]
-            for l in t["lektionen"]:
-                z.append(f"| {_zelle(l['titel'])} | {l['minuten']} Min | {l['erledigt']} | {'ja' if l['abgeschlossen'] else 'nein'} |")
+        bearbeitet = [l for l in t["lektionen"] if l["status"] != "angesehen"]
+        nur_angesehen = [l["titel"] for l in t["lektionen"] if l["status"] == "angesehen"]
+        if bearbeitet:
+            z += ["", "| Lektion | Aktive Zeit | Schritte erledigt | Stand |", "| --- | --- | --- | --- |"]
+            for l in bearbeitet:
+                z.append(f"| {_zelle(l['titel'])} | {l['minuten']} Min | {l['erledigt']} | {l['status']} |")
+        if nur_angesehen:
+            z += ["", f"Nur angesehen: {', '.join(nur_angesehen)}"]
         if t["haenger"]:
             z += ["", "Hänger:"]
             for h in t["haenger"]:
@@ -280,14 +374,13 @@ def bericht(a, plan, mit_code=False):
         if t["fehlversuche"]:
             z += ["", f"Fehlversuche ({len(t['fehlversuche'])}):"]
             for e in t["fehlversuche"]:
-                wo = "Einstufung" if e.get("einstufung") else titel(e.get("lektion", "?"), plan)
-                z.append(f"- {e.get('zeit', '')[:16].replace('T', ' ')} {wo} / `{e.get('schritt', '?')}` ({e.get('status', '?')}): {erste_zeile(e.get('meldung'))}")
+                z.append(f"- {ortszeit(e.get('zeit'))} {ort(e, plan)} / `{e.get('schritt', '?')}` ({e.get('status', '?')}): {erste_zeile(e.get('meldung'))}")
                 if mit_code and e.get("code"):
                     z += ["", "  ```python", *[f"  {c}" for c in e["code"].splitlines()], "  ```", ""]
         if t["appfehler"]:
             z += ["", "App-Fehler:"]
             for e in t["appfehler"]:
-                z.append(f"- {e.get('zeit', '')[:16].replace('T', ' ')} {e.get('art')}: {erste_zeile(e.get('meldung'))}")
+                z.append(f"- {ortszeit(e.get('zeit'))} {e.get('art')}: {erste_zeile(e.get('meldung'))}")
         z.append("")
     return "\n".join(z).rstrip() + "\n"
 
