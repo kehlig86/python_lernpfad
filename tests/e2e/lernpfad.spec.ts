@@ -3,21 +3,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { parseLektion } from '../../src/lib/lektion';
+import { aufErwartetenStandWarten, ERWARTETE_VERSION, ohneCspVerstoesse } from './hilfen';
 
 const SPEICHER = 'python-lernpfad:fortschritt:v1';
 
-// Jeder Test sammelt Verstöße gegen die Content Security Policy; es darf keinen geben.
-const cspVerstoesse = new WeakMap<Page, string[]>();
-test.beforeEach(({ page }) => {
-  const liste: string[] = [];
-  cspVerstoesse.set(page, liste);
-  page.on('console', (m) => {
-    if (m.type() === 'error' && /Content Security Policy/i.test(m.text())) liste.push(m.text());
-  });
-});
-test.afterEach(({ page }) => {
-  expect(cspVerstoesse.get(page), 'Verstöße gegen die Content Security Policy').toEqual([]);
-});
+ohneCspVerstoesse();
 const LEKTION = 's1-b02-l03';
 
 /** Fortschritt vorgeben, damit ein Test direkt bei einem Schritt starten kann. */
@@ -121,18 +111,8 @@ async function ersetzeCode(page: Page, code: string) {
 
 test('ausgeliefert ist der erwartete Stand', { tag: ['@live', '@iphone'] }, async ({ page }) => {
   test.setTimeout(240_000);
-  // Im Build steht der Commit als Meta-Tag. Lokal „lokal“, in Pipelines GITHUB_SHA bzw. CI_COMMIT_SHA.
-  const erwartet = process.env.ERWARTETE_VERSION ?? process.env.GITHUB_SHA ?? process.env.CI_COMMIT_SHA ?? 'lokal';
-  // Nach einem Deploy kann das Pages-CDN kurz noch den alten Stand liefern: neu laden, bis der neue da ist.
-  await expect
-    .poll(
-      async () => {
-        await page.goto(`./?v=${Date.now()}`);
-        return page.locator('meta[name="lernpfad-version"]').getAttribute('content');
-      },
-      { timeout: 180_000, intervals: [5_000, 10_000, 15_000] },
-    )
-    .toBe(erwartet);
+  // Im Build steht der Commit als Meta-Tag.
+  await aufErwartetenStandWarten(page, './');
 });
 
 test('Startseite beim ersten Besuch: Ziel, zwei Wege, beide Stufen, ohne Python und Editor', { tag: ['@live', '@iphone'] }, async ({ page }) => {
@@ -709,7 +689,7 @@ test('Pilot: Fehlversuch im Fehlerprotokoll, Export mit Protokoll und Zeit pro S
 
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('.fortschritt-box').getByRole('button', { name: 'Exportieren' }).click()]);
   const daten = JSON.parse(readFileSync((await download.path())!, 'utf8'));
-  expect(daten.umgebung.version).toBe(process.env.ERWARTETE_VERSION ?? process.env.GITHUB_SHA ?? process.env.CI_COMMIT_SHA ?? 'lokal');
+  expect(daten.umgebung.version).toBe(ERWARTETE_VERSION);
   expect(daten.protokoll).toHaveLength(1);
   expect(daten.protokoll[0]).toMatchObject({ art: 'fehlversuch', lektion: LEKTION, schritt: 'neue-umgebung-qa', status: 'nicht_bestanden' });
   expect(daten.protokoll[0].code).toContain('"INT"');

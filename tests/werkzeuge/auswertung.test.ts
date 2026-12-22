@@ -138,3 +138,42 @@ describe('Auswertungsskript', () => {
     expect(aufruf({ 'kaputt.json': '{' }).code).toBe(1);
   });
 });
+
+/** Wie die Auswertungsseite: JSON rein, JSON raus, ohne Dateien. */
+function seite(dateien: { name: string; text: string }[], code = false) {
+  py.globals.set('eingabe', JSON.stringify({ lehrplan, dateien, code }));
+  return JSON.parse(py.runPython('import auswertung; auswertung.auswertung_fuer_seite(eingabe)') as string) as {
+    bericht: string | null;
+    uebersprungen: { name: string; grund: string }[];
+  };
+}
+
+describe('Auswertungsskript auf der Auswertungsseite', () => {
+  it('liefert denselben Bericht wie auf der Kommandozeile, mit den Namen von der Seite', () => {
+    const { bericht, uebersprungen } = seite([
+      { name: 'anna', text: JSON.stringify(anna) },
+      { name: 'ben', text: JSON.stringify(ben) },
+    ]);
+    expect(uebersprungen).toEqual([]);
+    expect(bericht).toBe(aufruf({ 'anna.json': anna, 'ben.json': ben }).aus);
+    expect(seite([{ name: 'Anna M.', text: JSON.stringify(anna) }]).bericht).toContain('## Anna M.');
+  });
+
+  it('nennt unbrauchbare Dateien und liefert ohne brauchbare keinen Bericht', () => {
+    const { bericht, uebersprungen } = seite([
+      { name: 'kaputt', text: '{kein json' },
+      { name: 'fremd', text: '{"hallo": 1}' },
+    ]);
+    expect(bericht).toBeNull();
+    expect(uebersprungen).toEqual([
+      { name: 'kaputt', grund: 'kein gültiges JSON' },
+      { name: 'fremd', grund: 'keine Exportdatei des Python-Lernpfads' },
+    ]);
+  });
+
+  it('zeigt Code von Fehlversuchen nur auf Wunsch', () => {
+    const dateien = [{ name: 'anna', text: JSON.stringify(anna) }];
+    expect(seite(dateien).bericht).not.toContain('login = sorted(nutzbar)[0]');
+    expect(seite(dateien, true).bericht).toContain('login = sorted(nutzbar)[0]');
+  });
+});

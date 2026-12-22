@@ -44,6 +44,7 @@
   "knip": {
     "entry": [
       "src/main.tsx",
+      "src/auswertung/main.tsx",
       "scripts/*.mjs"
     ],
     "project": [

@@ -17,9 +17,24 @@ Für den Pilot sammelt die App Messwerte, nur im Browser. Verschickt wird nichts
 
 ## Auswertung
 
+Die Exportdateien enthalten Code und Browser-Angaben der Teilnehmenden. Sie gehören nie ins Repo, auch nicht der Bericht.
+
+### Im Browser
+
+**https://kehlig86.github.io/python_lernpfad/auswertung.html**, nicht aus der App verlinkt.
+
+1. Exportdateien auf die Seite ziehen oder „Dateien auswählen“.
+2. Pro Datei den Namen im Bericht eintragen. Dateien, die noch wie jeder Export heißen (`python-lernpfad-fortschritt-<datum>.json`), stehen als „Person 1“, „Person 2“ …; doppelte Namen markiert die Seite.
+3. Bei Bedarf „Fehlversuche mit Code zeigen“.
+4. „Bericht herunterladen“ speichert den Bericht als Markdown.
+
+Die Seite führt dasselbe `scripts/auswertung.py` in Pyodide aus (Worker `static/auswertung-worker.mjs`), der Bericht ist derselbe wie auf der Kommandozeile. Die Dateien werden nicht hochgeladen und nicht im Browser gespeichert; neu laden leert die Seite. Ein Browser-Test prüft beides.
+
+### Auf der Kommandozeile
+
 `scripts/auswertung.py` liest die Exportdateien und schreibt einen Bericht als Markdown. Nur Standardbibliothek, Python 3.10 oder neuer. Die Dateien vorher nach der Person benennen: Der Dateiname steht im Bericht als Name.
 
-Exportdateien in den Ordner `pilot-daten/` legen. Er steht in `.gitignore`: Die Dateien enthalten Code und Browser-Angaben der Teilnehmenden und gehören nie ins Repo, auch nicht der Bericht.
+Exportdateien in den Ordner `pilot-daten/` legen; er steht in `.gitignore`.
 
 ```bash
 python3 scripts/auswertung.py pilot-daten/ > pilot-daten/bericht.md   # alle .json im Ordner
@@ -29,4 +44,4 @@ python3 scripts/auswertung.py pilot-daten/anna.json --code             # Fehlver
 - **Gesamt:** Startwege, Dauer der Einstufung (Median, längste; Ziel um 30, bis 40 Minuten), aktive Zeit pro Lektion (Mittel, längste; Ziel im Mittel höchstens 30 Minuten), Schritte mit Hängern (ab 10 Minuten, ab 4 Versuchen oder mit Musterlösung), häufigste Fehlversuche, App-Fehler.
 - **Pro Person:** Startweg und Umgebung, jeder Einstufungs-Durchgang, was laut Einstufung überspringbar ist, Zeit pro Lektion, Hänger, jeder Fehlversuch mit Meldung (mit `--code` samt Code), App-Fehler.
 - Unbrauchbare Dateien werden gemeldet und übersprungen.
-- Tests: `tests/werkzeuge/auswertung.test.ts` führt das Skript in Pyodide aus.
+- Tests: `tests/werkzeuge/auswertung.test.ts` führt das Skript in Pyodide aus, auch den Einstieg der Seite (`auswertung_fuer_seite`); `tests/e2e/auswertung.spec.ts` prüft die Seite im Browser.

@@ -10,6 +10,8 @@ Aufruf:
 Der Dateiname (ohne .json) steht im Bericht als Name. Exportdateien vorher nach der Person benennen.
 pilot-daten/ steht in .gitignore: Exportdateien und Bericht gehören nie ins Repo.
 Nur Standardbibliothek, Python 3.10 oder neuer.
+
+Dasselbe Skript läuft auf der Auswertungsseite (auswertung.html) in Pyodide: auswertung_fuer_seite().
 """
 import argparse
 import json
@@ -38,8 +40,11 @@ def minuten(sek):
 
 
 def lade_lehrplan(pfad=LEHRPLAN):
+    return plan_aus(json.loads(Path(pfad).read_text(encoding="utf-8")))
+
+
+def plan_aus(roh):
     """Lektionen aus lehrplan.json: Titel, Block und neue Konzepte pro Lektions-ID, in Kursreihenfolge."""
-    roh = json.loads(Path(pfad).read_text(encoding="utf-8"))
     plan = {}
     for block in roh["bloecke"]:
         for lektion in block["lektionen"]:
@@ -224,7 +229,7 @@ def bericht(a, plan, mit_code=False):
 
     if g["lektionen"]:
         z += [f"### Aktive Zeit pro Lektion (Ziel im Mittel höchstens {LEKTION_GRENZE_MIN} Min)", ""]
-        z += ["| Lektion | Personen | Mittel | Längste | Abgeschlossen | |", "| --- | --- | --- | --- | --- | --- |"]
+        z += ["| Lektion | Personen | Mittel | Längste | Abgeschlossen | Ziel |", "| --- | --- | --- | --- | --- | --- |"]
         for l in g["lektionen"]:
             z.append(
                 f"| {_zelle(l['titel'])} | {l['personen']} | {l['mittel']} Min | {l['max']} Min | {l['abgeschlossen']} | "
@@ -287,21 +292,51 @@ def bericht(a, plan, mit_code=False):
     return "\n".join(z).rstrip() + "\n"
 
 
+def lies_export(text):
+    """Text einer Exportdatei → (Daten, None), oder (None, Grund), wenn es keine ist."""
+    try:
+        daten = json.loads(text)
+    except ValueError:
+        return None, "kein gültiges JSON"
+    if not isinstance(daten, dict) or not isinstance(daten.get("lektionen"), dict):
+        return None, "keine Exportdatei des Python-Lernpfads"
+    return daten, None
+
+
 def lade_dateien(pfade):
     """Exportdateien lesen; Ordner liefern alle .json darin. Unlesbares wird gemeldet und übersprungen."""
     dateien = []
     for pfad in map(Path, pfade):
         for datei in sorted(pfad.glob("*.json")) if pfad.is_dir() else [pfad]:
             try:
-                daten = json.loads(datei.read_text(encoding="utf-8"))
-            except (OSError, ValueError) as fehler:
-                print(f"Übersprungen: {datei} ({fehler})", file=sys.stderr)
-                continue
-            if not isinstance(daten, dict) or not isinstance(daten.get("lektionen"), dict):
-                print(f"Übersprungen: {datei} (keine Exportdatei des Python-Lernpfads)", file=sys.stderr)
+                daten, grund = lies_export(datei.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError) as fehler:
+                daten, grund = None, str(fehler)
+            if grund:
+                print(f"Übersprungen: {datei} ({grund})", file=sys.stderr)
                 continue
             dateien.append((datei.stem, daten))
     return dateien
+
+
+def auswertung_fuer_seite(eingabe):
+    """Für die Auswertungsseite im Browser: JSON rein, JSON raus, ohne Dateizugriff.
+
+    eingabe: {"lehrplan": Inhalt von lehrplan.json, "dateien": [{"name": Name im Bericht, "text": Dateiinhalt}],
+              "code": Fehlversuche mit Code}
+    Ergebnis: {"bericht": Markdown, oder None ohne brauchbare Datei, "uebersprungen": [{"name", "grund"}]}
+    """
+    e = json.loads(eingabe)
+    dateien, uebersprungen = [], []
+    for datei in e["dateien"]:
+        daten, grund = lies_export(datei["text"])
+        if grund:
+            uebersprungen.append({"name": datei["name"], "grund": grund})
+        else:
+            dateien.append((datei["name"], daten))
+    plan = plan_aus(e["lehrplan"])
+    text = bericht(auswerten(dateien, plan), plan, mit_code=bool(e.get("code"))) if dateien else None
+    return json.dumps({"bericht": text, "uebersprungen": uebersprungen}, ensure_ascii=False)
 
 
 def main(argv=None):

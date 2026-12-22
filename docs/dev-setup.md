@@ -8,7 +8,7 @@ Voraussetzung: Node.js 22 (steht als `engines` in `package.json`).
 
 ```bash
 npm ci
-npm run dev          # http://localhost:5173
+npm run dev          # http://localhost:5173, Auswertung unter /auswertung.html
 npm test             # Lehrplan, Lektionen und App-Logik prüfen (Vitest + Pyodide)
 npm run lint:unused  # ungenutzte Dateien, Exporte und Abhängigkeiten finden (knip)
 npm run build        # Ausgabe in dist/
@@ -32,14 +32,14 @@ npm run preview      # gebaute Seite lokal ansehen
 | --- | --- |
 | `tests/kurs/` | Lektionen und Kursregeln ([lektionen-schreiben.md](lektionen-schreiben.md#was-npm-test-an-lektionen-prüft)); `konzepte.py` erkennt per AST, welche Konzepte Code benutzt |
 | `tests/app/` | App-Logik, Fortschritt (kaputte oder fremde Werte beim Import werden bereinigt, gültige bleiben), Pilot-Werkzeuge |
-| `tests/werkzeuge/` | Pipelines, Links in der Doku, Auswertungsskript |
-| `tests/e2e/` | die gebaute Seite im Browser |
+| `tests/werkzeuge/` | Pipelines, Links in der Doku, Auswertungsskript und Namen auf der Auswertungsseite |
+| `tests/e2e/` | die gebaute App (`lernpfad.spec.ts`) und die Auswertungsseite (`auswertung.spec.ts`) im Browser; gemeinsame Helfer in `hilfen.ts` |
 
 Die Pipeline-Tests (`tests/werkzeuge/pipeline.test.ts`) prüfen: GitHub Actions sind auf Commit-SHAs festgelegt, jeder Job hat ein Zeitlimit, die Playwright-Images in beiden Workflows passen zur Playwright-Version im Lockfile, kein Workflow installiert Browser selbst, der Deploy lädt `dist/` hoch. Außerdem prüfen sie, dass jeder Link in README und `docs/` auf eine vorhandene Datei und Überschrift zeigt.
 
 ### End-to-End-Tests
 
-`tests/e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser, in jedem Test ohne Verstoß gegen die Content Security Policy. Abgedeckt sind die Startseite (erster Besuch, Rückkehr), Kopf und Navigation, Lektionen und ihre Aufgabentypen, Einstufung, Wiederholung, Fortschritt sichern, laden und zurücksetzen, die Pilot-Werkzeuge und das Handy-Layout. Die genaue Liste zeigt `npx playwright test --list`.
+`tests/e2e/lernpfad.spec.ts` testet die gebaute App im Browser, `tests/e2e/auswertung.spec.ts` die Auswertungsseite, in jedem Test ohne Verstoß gegen die Content Security Policy. Abgedeckt sind die Startseite (erster Besuch, Rückkehr), Kopf und Navigation, Lektionen und ihre Aufgabentypen, Einstufung, Wiederholung, Fortschritt sichern, laden und zurücksetzen, die Pilot-Werkzeuge und das Handy-Layout. Die genaue Liste zeigt `npx playwright test --list`.
 
 ```bash
 npm run build

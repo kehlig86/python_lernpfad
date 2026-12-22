@@ -29,7 +29,8 @@ Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in e
 | Vorhersage | `src/components/Vorhersage.tsx` | Ausgabe vorhersagen und vergleichen, gemeinsam für Lektion, Wiederholung, Einstufung |
 | Fehlerseite | `src/components/Fehlergrenze.tsx` | statt weißer Seite: Fortschritt exportieren, neu laden, zurücksetzen |
 | Konzept-Analyse | `tests/kurs/konzepte.py` | erkennt per AST, welche Konzepte Code benutzt |
-| Auswertung | `scripts/auswertung.py` | Exportdateien des Pilots als Markdown-Bericht |
+| Auswertung | `scripts/auswertung.py` | Exportdateien des Pilots als Markdown-Bericht, auf der Kommandozeile und auf der Auswertungsseite |
+| Auswertungsseite | `auswertung.html`, `src/auswertung/`, `static/auswertung-worker.mjs` | eigene Seite im selben Build: Dateien ablegen, Namen eintragen, Bericht ansehen und herunterladen; nichts verlässt den Browser |
 
 ## Entscheidungen
 

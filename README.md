@@ -25,7 +25,7 @@ Die App läuft komplett im Browser. Python kommt per Pyodide (WebAssembly) mit, 
 
 ## Pilot
 
-Für den Pilot misst die App aktive Zeit pro Schritt und protokolliert Fehlversuche, nur im Browser. Teilnehmende geben ihre Exportdatei selbst weiter; ausgewertet wird sie mit `scripts/auswertung.py`. Details: [docs/pilot.md](docs/pilot.md).
+Für den Pilot misst die App aktive Zeit pro Schritt und protokolliert Fehlversuche, nur im Browser. Teilnehmende geben ihre Exportdatei selbst weiter. Ausgewertet wird im Browser auf der Seite **Pilot auswerten** (https://kehlig86.github.io/python_lernpfad/auswertung.html), ohne Installation und ohne Upload. Details: [docs/pilot.md](docs/pilot.md).
 
 ## Mitarbeiten
 
@@ -44,13 +44,13 @@ Zum Lernen muss niemand etwas installieren. Lokal starten braucht man nur, um Le
 | Pfad | Inhalt |
 | --- | --- |
 | `lessons/` | die Lektionen als Markdown, eine Datei pro Lektion, nach Stufe und Block |
-| `src/` | die App (React, TypeScript): `components/` Oberfläche, `lib/` Logik ohne Oberfläche |
-| `static/` | wird unverändert ausgeliefert: Python-Runner, Worker, Pyodide (beim Bauen kopiert) |
+| `src/` | die App (React, TypeScript): `components/` Oberfläche, `lib/` Logik ohne Oberfläche, `auswertung/` die Seite „Pilot auswerten“ |
+| `static/` | wird unverändert ausgeliefert: Python-Runner, Worker der App und der Auswertung, Pyodide (beim Bauen kopiert) |
 | `tests/` | `kurs/` Lektionen und Kursregeln, `app/` App-Logik, `werkzeuge/` Pipelines, Doku und Auswertung, `e2e/` Browser-Tests |
 | `scripts/` | Pyodide kopieren, Pilot-Exporte auswerten |
 | `docs/` | die Dokumente aus der Tabelle oben |
 | `.github/` | Workflows (Prüfen und Deploy, Live-Check) und Dependabot |
-| `index.html`, `vite.config.ts` | Einstieg und Build; in `vite.config.ts` stehen auch die Vitest-Einstellungen |
+| `index.html`, `auswertung.html`, `vite.config.ts` | Einstieg der App und der Auswertung, Build; in `vite.config.ts` stehen auch die Vitest-Einstellungen |
 | `package.json` | Abhängigkeiten, Befehle, Node-Version, Einstellungen für knip |
 | `playwright.config.ts` | Browser-Tests, lokal und in den Pipelines |
 | `tsconfig.json` | TypeScript-Einstellungen |
