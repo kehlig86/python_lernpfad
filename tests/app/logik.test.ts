@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ABSCHLUSS, ablauf } from '../src/lib/ablauf';
+import { ABSCHLUSS, ablauf } from '../../src/lib/ablauf';
 import {
   abbruchAnbieten,
   auswerten,
@@ -14,17 +14,17 @@ import {
   niveauAusAntworten,
   praxisproben,
   type Antwort,
-} from '../src/lib/einstufung';
-import { fehlendesVorwissen, lehrplan } from '../src/lib/lehrplan';
-import { lektionen as alleLektionen } from '../src/lib/lektionen';
-import { leererFortschritt, type Fortschritt, type LektionStand } from '../src/lib/fortschritt';
-import { fortschrittReducer } from '../src/lib/fortschrittReducer';
-import { parseLektion, sichtbareSchritte } from '../src/lib/lektion';
-import { lektionsNiveau, niveauVorschlag } from '../src/lib/niveau';
-import { faelligeKarten, heute, kartenAnlegen, kartenBewerten, plusTage } from '../src/lib/wiederholung';
+} from '../../src/lib/einstufung';
+import { fehlendesVorwissen, lehrplan } from '../../src/lib/lehrplan';
+import { lektionen as alleLektionen } from '../../src/lib/lektionen';
+import { leererFortschritt, type Fortschritt, type LektionStand } from '../../src/lib/fortschritt';
+import { fortschrittReducer } from '../../src/lib/fortschrittReducer';
+import { parseLektion, sichtbareSchritte } from '../../src/lib/lektion';
+import { lektionsNiveau, niveauVorschlag } from '../../src/lib/niveau';
+import { faelligeKarten, heute, kartenAnlegen, kartenBewerten, plusTage } from '../../src/lib/wiederholung';
 
 const lektion = parseLektion(
-  readFileSync(join(__dirname, '../lessons/stufe-1/b02-datenstrukturen/l03-dictionaries.md'), 'utf8'),
+  readFileSync(join(__dirname, '../../lessons/stufe-1/b02-datenstrukturen/l03-dictionaries.md'), 'utf8'),
   'l03',
 );
 const einstieg = sichtbareSchritte(lektion, 'einstieg');

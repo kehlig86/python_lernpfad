@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "pyodide:copy": "node scripts/copy-pyodide.mjs",
     "dev": "npm run pyodide:copy && vite",
@@ -37,5 +40,16 @@
     "monaco-editor": {
       "dompurify": "$dompurify"
     }
+  },
+  "knip": {
+    "entry": [
+      "src/main.tsx",
+      "scripts/*.mjs"
+    ],
+    "project": [
+      "src/**/*.{ts,tsx}",
+      "tests/**/*.ts",
+      "scripts/*.mjs"
+    ]
   }
 }

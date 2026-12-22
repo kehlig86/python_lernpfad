@@ -1,7 +1,9 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
+import type { Plugin } from 'vite';
+// defineConfig aus vitest/config: dieselbe Vite-Konfiguration, dazu der Abschnitt test für Vitest.
+import { defineConfig } from 'vitest/config';
 
-// Content Security Policy als Meta-Tag: GitHub/GitLab Pages können keine Header setzen.
+// Content Security Policy als Meta-Tag: GitHub Pages kann keine Header setzen.
 // Zweite Absicherung neben DOMPurify: Nur eigene Skripte laufen, nichts wird von fremden Servern geladen.
 // Nur im Build, weil der Dev-Server Inline-Skripte für das Neuladen braucht.
 // Worker (Python, Monaco) bekommen ihre Policy nicht vom Meta-Tag, sondern aus ihren eigenen Antwort-Headern.
@@ -28,7 +30,7 @@ function contentSecurityPolicy(): Plugin {
 }
 
 // Ausgelieferte Version als Meta-Tag. Der Live-Check nach dem Deploy erkennt daran, ob er schon den neuen Stand prüft.
-const VERSION = process.env.GITHUB_SHA ?? process.env.CI_COMMIT_SHA ?? 'lokal';
+const VERSION = process.env.GITHUB_SHA ?? 'lokal';
 
 function versionKennung(): Plugin {
   return {
@@ -39,14 +41,14 @@ function versionKennung(): Plugin {
 }
 
 export default defineConfig({
-  // Relative Pfade: läuft unter jeder GitLab-Pages-URL (https://gruppe.gitlab.io/projekt/) ohne Anpassung.
+  // Relative Pfade: läuft unter jeder Pages-URL (https://name.github.io/projekt/) ohne Anpassung.
   base: './',
   // static/ wird 1:1 ausgeliefert (Pyodide, Worker, runner.py).
   publicDir: 'static',
   plugins: [react(), contentSecurityPolicy(), versionKennung()],
   build: {
-    // GitLab Pages erwartet das Artefakt im Ordner public/.
-    outDir: 'public',
+    // Vite-Standard; der Pages-Workflow lädt den Ordner hoch.
+    outDir: 'dist',
     emptyOutDir: true,
     chunkSizeWarningLimit: 4000,
     rollupOptions: {
@@ -62,4 +64,11 @@ export default defineConfig({
     },
   },
   worker: { format: 'es' },
+  // Unit- und Kurstests (Vitest). Die Browser-Tests unter tests/e2e/ heißen *.spec.ts und laufen mit Playwright.
+  test: {
+    include: ['tests/**/*.test.ts'],
+    environment: 'node',
+    testTimeout: 30_000,
+    hookTimeout: 120_000,
+  },
 });

@@ -2,15 +2,15 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { allgemeinesNiveau, auswerten, einstufungsAufgaben } from '../src/lib/einstufung';
-import { exportDaten, importiereFortschritt, istNeu, leererFortschritt, MAX_EINSTUFUNGS_LAEUFE, type EinstufungsLauf, type Fortschritt } from '../src/lib/fortschritt';
-import { fortschrittReducer } from '../src/lib/fortschrittReducer';
-import { bloeckeText, kursStand, lehrplan } from '../src/lib/lehrplan';
-import { parseLektion, type Lektion } from '../src/lib/lektion';
-import { istRauschen, ladeProtokoll, leereProtokoll, MAX_EINTRAEGE, protokolliere } from '../src/lib/protokoll';
-import { LEERLAUF_MS, TAKT_MS, Zeitmesser } from '../src/lib/zeit';
+import { allgemeinesNiveau, auswerten, einstufungsAufgaben } from '../../src/lib/einstufung';
+import { exportDaten, importiereFortschritt, istNeu, leererFortschritt, MAX_EINSTUFUNGS_LAEUFE, type EinstufungsLauf, type Fortschritt } from '../../src/lib/fortschritt';
+import { fortschrittReducer } from '../../src/lib/fortschrittReducer';
+import { bloeckeText, kursStand, lehrplan } from '../../src/lib/lehrplan';
+import { parseLektion, type Lektion } from '../../src/lib/lektion';
+import { istRauschen, ladeProtokoll, leereProtokoll, MAX_EINTRAEGE, protokolliere } from '../../src/lib/protokoll';
+import { LEERLAUF_MS, TAKT_MS, Zeitmesser } from '../../src/lib/zeit';
 
-const datei = (pfad: string) => parseLektion(readFileSync(join(__dirname, '../lessons', pfad), 'utf8'), pfad);
+const datei = (pfad: string) => parseLektion(readFileSync(join(__dirname, '../../lessons', pfad), 'utf8'), pfad);
 const listen = datei('stufe-1/b02-datenstrukturen/l01-listen.md');
 const ausgabe = datei('stufe-1/b01-wie-python-tickt/l01-ausgabe-und-kommentare.md');
 
@@ -81,7 +81,7 @@ describe('Fehlerprotokoll', () => {
     vi.stubGlobal('localStorage', speicher(20_000));
     for (let i = 0; i < 40; i++) protokolliere({ art: 'fehlversuch', meldung: `m${i}`, code: 'x'.repeat(300) }, new Date(Date.UTC(2026, 11, 22, 10, i)));
     expect(ladeProtokoll().length).toBeGreaterThan(20);
-    const { speichereFortschritt } = await import('../src/lib/fortschritt');
+    const { speichereFortschritt } = await import('../../src/lib/fortschritt');
     const gross = { ...leererFortschritt(), zuletzt: 'y'.repeat(6_000) };
     expect(speichereFortschritt(gross)).toBe(true);
     expect(ladeProtokoll()).toHaveLength(20);

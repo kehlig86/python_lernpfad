@@ -10,7 +10,7 @@ const LIVE = process.env.LIVE_URL ? process.env.LIVE_URL.replace(/\/?$/, '/') : 
 const MIT_IPHONE = !!(process.env.CI || process.env.PW_WEBKIT);
 
 export default defineConfig({
-  testDir: 'e2e',
+  testDir: 'tests/e2e',
   timeout: 120_000,
   // Obergrenze für den ganzen Lauf in Pipelines (normal 1 bis 2 Minuten; live mit Warten auf den neuen Stand länger).
   globalTimeout: process.env.CI ? (LIVE ? 14 : 10) * 60_000 : 0,

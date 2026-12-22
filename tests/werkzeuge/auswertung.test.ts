@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { loadPyodide, type PyodideInterface } from 'pyodide';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-const WURZEL = join(__dirname, '..');
+const WURZEL = join(__dirname, '../..');
 const lehrplan = JSON.parse(readFileSync(join(WURZEL, 'lessons/lehrplan.json'), 'utf8')) as {
   bloecke: { block: number; lektionen: { fuehrt_ein: string[] }[] }[];
 };

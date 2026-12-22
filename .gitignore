@@ -2,7 +2,7 @@
 node_modules/
 .npm/
 # Build-Ausgabe (entsteht in der Pipeline)
-public/
+dist/
 # wird von scripts/copy-pyodide.mjs aus node_modules befüllt
 static/pyodide/
 
@@ -20,3 +20,6 @@ venv/
 *.log
 playwright-report/
 test-results/
+
+# Exportdateien aus dem Pilot: Code und Browser-Daten der Teilnehmenden, nie ins Repo
+pilot-daten/

@@ -28,13 +28,13 @@ Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in e
 | Werkbank-Kopf | `src/components/WerkbankKopf.tsx` | Dateiname, Hinweis und Python-Status über dem Code |
 | Vorhersage | `src/components/Vorhersage.tsx` | Ausgabe vorhersagen und vergleichen, gemeinsam für Lektion, Wiederholung, Einstufung |
 | Fehlerseite | `src/components/Fehlergrenze.tsx` | statt weißer Seite: Fortschritt exportieren, neu laden, zurücksetzen |
-| Konzept-Analyse | `tests/konzepte.py` | erkennt per AST, welche Konzepte Code benutzt |
+| Konzept-Analyse | `tests/kurs/konzepte.py` | erkennt per AST, welche Konzepte Code benutzt |
 | Auswertung | `scripts/auswertung.py` | Exportdateien des Pilots als Markdown-Bericht |
 
 ## Entscheidungen
 
 - **Kein CDN.** Pyodide, Monaco und Schriften liegen im Build. Die App läuft hinter Netskope und Proxy, solange die eigene Pages-Domain erreichbar ist.
-- **Worker statt Haupt-Thread.** Eine Endlosschleife friert die Seite nicht ein. Abbruch per `worker.terminate()`, weil GitLab Pages keine COOP/COEP-Header für SharedArrayBuffer-Interrupts setzen kann. Neustart dauert etwa 2 s.
+- **Worker statt Haupt-Thread.** Eine Endlosschleife friert die Seite nicht ein. Abbruch per `worker.terminate()`, weil GitHub Pages keine COOP/COEP-Header für SharedArrayBuffer-Interrupts setzen kann. Neustart dauert etwa 2 s.
 - **Relative Pfade** (`base: './'`). Funktioniert unter jeder Pages-URL ohne Konfiguration.
 - **Gleicher Runner in Browser und CI.** Die Tests laden `static/runner.py` in Pyodide unter Node.
 - **Spätes Laden.** Die Startseite kommt ohne Editor und ohne Python aus (Haupt-Bundle etwa 260 KB). Monaco und Pyodide laden erst mit der ersten Lektion.

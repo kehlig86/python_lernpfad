@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { importiereFortschritt, migriere, sicherungFaellig, type Fortschritt } from '../src/lib/fortschritt';
-import { fortschrittReducer } from '../src/lib/fortschrittReducer';
-import { parseLektion } from '../src/lib/lektion';
+import { importiereFortschritt, migriere, sicherungFaellig, type Fortschritt } from '../../src/lib/fortschritt';
+import { fortschrittReducer } from '../../src/lib/fortschrittReducer';
+import { parseLektion } from '../../src/lib/lektion';
 
 const lektion = parseLektion(
-  readFileSync(join(__dirname, '../lessons/stufe-1/b02-datenstrukturen/l03-dictionaries.md'), 'utf8'),
+  readFileSync(join(__dirname, '../../lessons/stufe-1/b02-datenstrukturen/l03-dictionaries.md'), 'utf8'),
   'l03',
 );
 

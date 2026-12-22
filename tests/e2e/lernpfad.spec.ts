@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { parseLektion } from '../src/lib/lektion';
+import { parseLektion } from '../../src/lib/lektion';
 
 const SPEICHER = 'python-lernpfad:fortschritt:v1';
 
