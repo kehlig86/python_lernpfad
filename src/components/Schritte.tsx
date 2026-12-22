@@ -4,6 +4,7 @@ import type { StandAenderung } from '../lib/fortschrittReducer';
 import { startFuer, type Niveau, type Schritt, type Vergleich } from '../lib/lektion';
 import { NIVEAU_INFO } from '../lib/niveau';
 import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
+import { AUSFUEHREN_TASTE } from '../lib/tasten';
 import { CodeEditor } from './CodeEditor';
 import { Markdown } from './Markdown';
 import { Protokoll } from './Protokoll';
@@ -33,7 +34,7 @@ export function AusfuehrenKnopf({ pyZustand, laeuft, onClick, text = 'Ausführen
   return (
     <button type="button" className="knopf knopf-ausfuehren" onClick={onClick} disabled={!bereit || laeuft || gesperrt}>
       {pyZustand === 'laedt' || pyZustand === 'aus' ? 'Python lädt …' : laeuft ? 'Läuft …' : text}
-      {bereit && !laeuft && !gesperrt && <kbd className="kbd-dunkel">Strg+Enter</kbd>}
+      {bereit && !laeuft && !gesperrt && <kbd className="kbd-dunkel">{AUSFUEHREN_TASTE}+Enter</kbd>}
     </button>
   );
 }
@@ -197,7 +198,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
         <section className="werkbank" aria-label="Werkbank">
           <div className="werkbank-kopf">
             <span className="datei">dein_code.py</span>
-            {code === schritt.loesung && <span className="werkbank-hinweis">Musterlösung geladen</span>}
+            {stand.loesungGeladen && code === schritt.loesung && <span className="werkbank-hinweis">Musterlösung geladen</span>}
           </div>
           <CodeEditor
             wert={code}

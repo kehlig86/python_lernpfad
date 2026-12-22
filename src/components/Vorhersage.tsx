@@ -1,5 +1,5 @@
 // Ausgabe vorhersagen: gemeinsam für Lektion, Wiederholung und Einstufung.
-// Code ausführen, mit der Vorhersage vergleichen, Eingabefeld mit Strg+Enter.
+// Code ausführen, mit der Vorhersage vergleichen, Eingabefeld mit Strg+Enter (Mac: ⌘+Enter).
 import { useState } from 'react';
 import { vergleicheVorhersage, type Denkfehler, type Vergleich } from '../lib/lektion';
 import { pyRunner, type Ergebnis } from '../lib/pyRunner';

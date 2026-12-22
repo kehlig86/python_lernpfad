@@ -267,11 +267,28 @@ npm run build
 npx playwright install chromium     # einmalig
 npm run test:e2e
 # oder mit vorhandenem Chrome: PW_CHROMIUM_PATH=/usr/bin/google-chrome npm run test:e2e
+# zusätzlich als iPhone (WebKit): npx playwright install webkit, dann PW_WEBKIT=1 npm run test:e2e
 ```
+
+Tests mit `@iphone` laufen in Pipelines zusätzlich in WebKit (Safari-Unterbau) mit iPhone-13-Bildschirm. Das ersetzt kein echtes iPhone, fängt aber die meisten Safari-Probleme ab.
+
+### Live-Check
+
+Tests mit `@live` prüfen die ausgelieferte Seite, in Chrome und als iPhone. Der erste prüft, ob der erwartete Commit ausgeliefert ist: Der Build schreibt ihn als Meta-Tag `lernpfad-version` in die Seite (lokal `lokal`); der Test lädt bis zu 3 Minuten neu, bis das Pages-CDN den neuen Stand liefert.
+
+- GitHub: `.github/workflows/live-check.yml` läuft nach jedem erfolgreichen Deploy von `main`, montags früh und auf Knopfdruck (*Actions → Live-Check → Run workflow*).
+- GitLab: Job `live-pruefen` nach dem Deploy, nur mit der CI/CD-Variable `LIVE_PRUEFEN=ja`. Ist Pages auf Projektmitglieder beschränkt, kommt der Runner ohne Anmeldung nicht auf die Seite; dann die Variable weglassen.
+- Von Hand gegen eine beliebige Adresse:
+
+```bash
+LIVE_URL=https://kehlig86.github.io/python_lernpfad/ ERWARTETE_VERSION=<commit> npx playwright test
+```
+
+Der Live-Check ersetzt nicht den Blick von Hand: Tippen im Editor auf einem echten iPhone und das Firmennetz (Netskope) prüft nur ein Mensch.
 
 ## Deployment
 
-Beide Pipelines machen dasselbe: Lektionen prüfen, bauen, Default-Branch als statische Seite ausliefern.
+Beide Pipelines machen dasselbe: Lektionen prüfen, bauen, Default-Branch als statische Seite ausliefern, danach die ausgelieferte Seite prüfen (Live-Check, siehe oben).
 
 **GitHub** (`.github/workflows/pages.yml`)
 

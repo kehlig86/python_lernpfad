@@ -48,9 +48,10 @@ const bisQa = {
 
 /** Lektion über den Lernpfad öffnen (Standard: Dictionaries) und warten, bis Python bereit ist. */
 async function oeffneLektion(page: Page, titel = 'Dictionaries') {
-  await page.goto('/');
+  await page.goto('./');
   await page.locator('button.pfad-zeile', { hasText: titel }).click();
-  await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
+  // Schmal ist die Python-Anzeige im Kopf ausgeblendet, sie steht aber im DOM.
+  await expect(page.locator('.py-status.py-bereit')).toBeAttached({ timeout: 60_000 });
 }
 
 async function ausfuehren(page: Page) {
@@ -96,10 +97,26 @@ async function ersetzeCode(page: Page, code: string) {
   await page.keyboard.insertText(code);
 }
 
-test('Startseite zeigt Niveaus und Lernpfad und lädt weder Python noch Editor', async ({ page }) => {
+test('ausgeliefert ist der erwartete Stand', { tag: ['@live', '@iphone'] }, async ({ page }) => {
+  test.setTimeout(240_000);
+  // Im Build steht der Commit als Meta-Tag. Lokal „lokal“, in Pipelines GITHUB_SHA bzw. CI_COMMIT_SHA.
+  const erwartet = process.env.ERWARTETE_VERSION ?? process.env.GITHUB_SHA ?? process.env.CI_COMMIT_SHA ?? 'lokal';
+  // Nach einem Deploy kann das Pages-CDN kurz noch den alten Stand liefern: neu laden, bis der neue da ist.
+  await expect
+    .poll(
+      async () => {
+        await page.goto(`./?v=${Date.now()}`);
+        return page.locator('meta[name="lernpfad-version"]').getAttribute('content');
+      },
+      { timeout: 180_000, intervals: [5_000, 10_000, 15_000] },
+    )
+    .toBe(erwartet);
+});
+
+test('Startseite zeigt Niveaus und Lernpfad und lädt weder Python noch Editor', { tag: ['@live', '@iphone'] }, async ({ page }) => {
   const anfragen: string[] = [];
   page.on('request', (r) => anfragen.push(r.url()));
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Python als Grundlage für deine Robot-Tests' })).toBeVisible();
   await expect(page.locator('.niveau-karte')).toHaveCount(3);
   await expect(page.locator('button.pfad-zeile')).toHaveCount(6);
@@ -110,7 +127,7 @@ test('Startseite zeigt Niveaus und Lernpfad und lädt weder Python noch Editor',
 });
 
 test('Einleitung: beim ersten Besuch offen', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   const einleitung = page.locator('details.einleitung');
   await expect(einleitung).toHaveAttribute('open', '');
   await expect(page.getByRole('heading', { name: 'Warum erst Python?' })).toBeVisible();
@@ -120,7 +137,7 @@ test('Einleitung: beim ersten Besuch offen', async ({ page }) => {
 
 test('Einleitung: mit Fortschritt zugeklappt, Kurzform sichtbar', async ({ page }) => {
   await mitFortschritt(page, bisQa);
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.getByText('Vorkenntnisse brauchst du keine.')).toBeVisible();
   await expect(page.locator('details.einleitung')).not.toHaveAttribute('open', '');
   await expect(page.getByRole('heading', { name: 'Warum erst Python?' })).toBeHidden();
@@ -128,7 +145,7 @@ test('Einleitung: mit Fortschritt zugeklappt, Kurzform sichtbar', async ({ page 
   await expect(page.getByRole('heading', { name: 'Warum erst Python?' })).toBeVisible();
 });
 
-test('Einstieg: Lückenaufgabe, Merksatz und falsche Antwort', async ({ page }) => {
+test('Einstieg: Lückenaufgabe, Merksatz und falsche Antwort', { tag: ['@live', '@iphone'] }, async ({ page }) => {
   await mitFortschritt(page, bisQa);
   await oeffneLektion(page);
   await expect(page.locator('.schritt-kopf .typ-marke')).toHaveText('Lücken füllen');
@@ -149,7 +166,7 @@ test('Einstieg: Lückenaufgabe, Merksatz und falsche Antwort', async ({ page }) 
 
 test('Fortschritt zurücksetzen: erst nach Rückfrage, danach alles leer', async ({ page }) => {
   await mitFortschritt(page, bisQa, { niveau: 'basis', zuletzt: LEKTION, einstufung: { print: 'sicher' } });
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.getByRole('button', { name: 'Weiter mit: Dictionaries – nachschlagen statt zählen' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Fortschritt zurücksetzen …' }).click();
@@ -169,21 +186,21 @@ test('Fortschritt zurücksetzen: erst nach Rückfrage, danach alles leer', async
   expect(gespeichert.einstufung).toBeUndefined();
 });
 
-test('Content Security Policy ist gesetzt', async ({ page }) => {
-  await page.goto('/');
+test('Content Security Policy ist gesetzt', { tag: ['@live'] }, async ({ page }) => {
+  await page.goto('./');
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
   expect(csp).toContain("script-src 'self'");
   expect(csp).toContain("object-src 'none'");
 });
 
 test('Einstufung: ohne Freischaltung nicht auf der Startseite', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Wie steigst du ein?' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Einstufung starten' })).toHaveCount(0);
 });
 
 test('Einstufung (Vorschau): Ergebnis übernehmen, Bekanntes ist überspringbar', async ({ page }) => {
-  await page.goto('/?vorschau=einstufung');
+  await page.goto('./?vorschau=einstufung');
   await page.getByText('Basis', { exact: true }).click();
   await page.getByRole('button', { name: 'Einstufung starten' }).click();
   await expect(page.getByRole('heading', { name: 'Einstufung: Was kannst du schon?' })).toBeVisible();
@@ -231,7 +248,7 @@ test('Einstufung (Vorschau): Ergebnis übernehmen, Bekanntes ist überspringbar'
 });
 
 test('Einstufung (Vorschau): nach drei Themen ohne Treffer Angebot, mit Lektion 1 zu starten', async ({ page }) => {
-  await page.goto('/?vorschau=einstufung');
+  await page.goto('./?vorschau=einstufung');
   await page.getByRole('button', { name: 'Einstufung starten' }).click();
   await page.getByRole('button', { name: 'Einstufung starten' }).click();
   await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
@@ -246,7 +263,7 @@ test('Einstufung (Vorschau): nach drei Themen ohne Treffer Angebot, mit Lektion 
   await expect(page.locator('.einstufung-zeile', { hasText: 'Neu für dich' })).toHaveCount(5);
 });
 
-test('Mini-Projekt Block 1: Fehler im fremden Skript zurückverfolgen', async ({ page }) => {
+test('Mini-Projekt Block 1: Fehler im fremden Skript zurückverfolgen', { tag: ['@live'] }, async ({ page }) => {
   await mitFortschritt(page, {
     's1-b01-l05': {
       version: 1,
@@ -274,6 +291,8 @@ test('Mini-Projekt Block 1: Fehler im fremden Skript zurückverfolgen', async ({
   await ersetzeCode(page, start);
   await ersetzeZeile(page, start, 'versuche = versuche_text.strip()', 'versuche = int(versuche_text)');
   await expect(await ausfuehren(page)).toHaveText('PASS');
+  // Selbst repariert, auch wenn der Code nun wie die Musterlösung aussieht: kein Hinweis „Musterlösung geladen“.
+  await expect(page.locator('.werkbank-hinweis')).toHaveCount(0);
   await expect(page.locator('.merksatz')).toContainText('Verfolge die Variable');
 });
 
@@ -321,7 +340,7 @@ test('Lektion 1: Syntaxfehler reparieren, Debug-Zeile per Kommentar abschalten',
   await expect(page.locator('.merksatz')).toContainText('schaltet eine Zeile ab');
 });
 
-test('Vorhersage erkennt typischen Denkfehler und toleriert Anführungszeichen', async ({ page }) => {
+test('Vorhersage erkennt typischen Denkfehler und toleriert Anführungszeichen', { tag: ['@live', '@iphone'] }, async ({ page }) => {
   await oeffneLektion(page);
   await page.getByRole('button', { name: 'Weiter zu Schritt 2' }).click();
   await page.getByRole('button', { name: 'Weiter zu Schritt 3' }).click();
@@ -347,7 +366,7 @@ test('Endlosschleife wird abgebrochen, danach läuft Python wieder', async ({ pa
 });
 
 test('Startseite: Sicher gewählt zeigt die Herausforderung', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.locator('.niveau-karte', { hasText: 'Sicher' }).click();
   await page.getByRole('button', { name: /^Starten mit/ }).click();
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Text und Notizen');
@@ -473,13 +492,10 @@ test('Seitenleiste: einklappen lässt die Schrittmarker stehen und bleibt nach d
   await expect(page.getByRole('button', { name: 'Schritte und Niveau' })).toHaveAttribute('aria-expanded', 'true');
 });
 
-test('Handy: Aufgabe steht oben, Schritte klappen auf und nach der Wahl wieder zu', async ({ page }) => {
+test('Handy: Aufgabe steht oben, Schritte klappen auf und nach der Wahl wieder zu', { tag: ['@live', '@iphone'] }, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mitFortschritt(page, bisQa);
-  // Schmal ist die Python-Anzeige im Kopf ausgeblendet; bereit heißt hier: Ausführen ist bedienbar.
-  await page.goto('/');
-  await page.locator('button.pfad-zeile', { hasText: 'Dictionaries' }).click();
-  await expect(page.getByRole('button', { name: /^Ausführen/ })).toBeEnabled({ timeout: 60_000 });
+  await oeffneLektion(page);
   const schalter = page.getByRole('button', { name: 'Schritte und Niveau' });
   await expect(schalter).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('.schritt-kopf h1')).toBeInViewport();
