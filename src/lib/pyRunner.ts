@@ -1,6 +1,6 @@
 // Haupt-Thread-Seite der Python-Ausführung. Pyodide läuft im Worker (static/py-worker.mjs).
 // Timeout: Worker wird beendet und neu gestartet. SharedArrayBuffer-Interrupts bräuchten
-// COOP/COEP-Header, die GitLab Pages nicht setzen kann.
+// COOP/COEP-Header, die GitHub Pages nicht setzen kann.
 
 import { protokolliere } from './protokoll';
 

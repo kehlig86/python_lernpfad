@@ -1,5 +1,5 @@
 // Prüft Lehrplan und Lektionen gegen die echte Python-Runtime (Pyodide unter Node,
-// derselbe runner.py wie im Browser). Läuft in der GitLab-Pipeline vor dem Deploy.
+// derselbe runner.py wie im Browser). Läuft in der Pipeline vor dem Deploy.
 //
 //   Lehrplan:  jedes Konzept wird genau einmal eingeführt
 //   Lektion:   braucht nur Konzepte aus früheren Lektionen; der gezeigte Code nutzt
@@ -27,7 +27,7 @@ import {
   vergleicheVorhersage,
   type Lektion,
   type Niveau,
-} from '../src/lib/lektion';
+} from '../../src/lib/lektion';
 
 interface Ergebnis {
   status: string;
@@ -41,7 +41,7 @@ interface Lehrplan {
   bloecke: { stufe: number; block: number; titel: string; lektionen: { id: string; titel: string; art?: 'projekt'; fuehrt_ein: string[] }[] }[];
 }
 
-const WURZEL = join(__dirname, '..');
+const WURZEL = join(__dirname, '../..');
 const lehrplan: Lehrplan = JSON.parse(readFileSync(join(WURZEL, 'lessons/lehrplan.json'), 'utf8'));
 const planLektionen = lehrplan.bloecke.flatMap((b) => b.lektionen);
 
@@ -116,7 +116,7 @@ const lauf = (code: string, check?: string): Ergebnis => JSON.parse(fuehreAus(co
 beforeAll(async () => {
   const pyodide = await loadPyodide();
   pyodide.FS.writeFile('runner.py', readFileSync(join(WURZEL, 'static/runner.py'), 'utf8'));
-  pyodide.FS.writeFile('konzepte.py', readFileSync(join(WURZEL, 'tests/konzepte.py'), 'utf8'));
+  pyodide.FS.writeFile('konzepte.py', readFileSync(join(WURZEL, 'tests/kurs/konzepte.py'), 'utf8'));
   fuehreAus = pyodide.pyimport('runner').fuehre_aus;
   const k = pyodide.pyimport('konzepte');
   konzepteVon = (code) => JSON.parse(k.konzepte(code));
@@ -472,13 +472,13 @@ describe('runner.py', () => {
 
 describe('Vorhersage-Vergleich', () => {
   it('toleriert Anführungszeichen und Leerzeichen am Rand', async () => {
-    const { vergleicheVorhersage } = await import('../src/lib/lektion');
+    const { vergleicheVorhersage } = await import('../../src/lib/lektion');
     expect(vergleicheVorhersage("'gelb'\n3  ", 'gelb\n3\n')).toMatchObject({ richtig: true });
     expect(vergleicheVorhersage('gelb\n3', 'gelb\n3').hinweis).toBeUndefined();
   });
 
   it('toleriert bei Listen die Schreibweise der Anführungszeichen und Leerzeichen, nicht den Inhalt', async () => {
-    const { vergleicheVorhersage } = await import('../src/lib/lektion');
+    const { vergleicheVorhersage } = await import('../../src/lib/lektion');
     const ausgabe = "['b', 'c']\n3\n";
     for (const v of ['["b", "c"]\n3', '[b, c]\n3', "['b','c']\n3"]) {
       expect(vergleicheVorhersage(v, ausgabe), v).toMatchObject({ richtig: true, hinweis: expect.stringContaining("['b', 'c']") });
@@ -496,7 +496,7 @@ describe('Vorhersage-Vergleich', () => {
   });
 
   it('erkennt hinterlegte Denkfehler', async () => {
-    const { vergleicheVorhersage } = await import('../src/lib/lektion');
+    const { vergleicheVorhersage } = await import('../../src/lib/lektion');
     const v = vergleicheVorhersage('gruen\n6', 'gruen\n3', [{ antwort: 'gruen\n6', erklaerung: 'len zählt Paare' }]);
     expect(v).toMatchObject({ richtig: false, denkfehler: { erklaerung: 'len zählt Paare' } });
   });

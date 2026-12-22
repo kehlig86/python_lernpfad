@@ -3,11 +3,12 @@
 
 Aufruf:
   python3 scripts/auswertung.py anna.json ben.json      einzelne Dateien
-  python3 scripts/auswertung.py pilot/                  alle .json in einem Ordner
-  python3 scripts/auswertung.py pilot/ --code           Fehlversuche mit Code
-  python3 scripts/auswertung.py pilot/ > bericht.md     Bericht in eine Datei
+  python3 scripts/auswertung.py pilot-daten/                              alle .json in einem Ordner
+  python3 scripts/auswertung.py pilot-daten/ --code                       Fehlversuche mit Code
+  python3 scripts/auswertung.py pilot-daten/ > pilot-daten/bericht.md     Bericht in eine Datei
 
 Der Dateiname (ohne .json) steht im Bericht als Name. Exportdateien vorher nach der Person benennen.
+pilot-daten/ steht in .gitignore: Exportdateien und Bericht gehören nie ins Repo.
 Nur Standardbibliothek, Python 3.10 oder neuer.
 """
 import argparse

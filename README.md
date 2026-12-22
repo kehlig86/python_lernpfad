@@ -39,6 +39,24 @@ Für den Pilot misst die App aktive Zeit pro Schritt und protokolliert Fehlversu
 
 Zum Lernen muss niemand etwas installieren. Lokal starten braucht man nur, um Lektionen zu schreiben oder an der App zu arbeiten. Jede Änderung prüft die Pipeline, bevor sie live geht.
 
+## Aufbau des Repos
+
+| Pfad | Inhalt |
+| --- | --- |
+| `lessons/` | die Lektionen als Markdown, eine Datei pro Lektion, nach Stufe und Block |
+| `src/` | die App (React, TypeScript): `components/` Oberfläche, `lib/` Logik ohne Oberfläche |
+| `static/` | wird unverändert ausgeliefert: Python-Runner, Worker, Pyodide (beim Bauen kopiert) |
+| `tests/` | `kurs/` Lektionen und Kursregeln, `app/` App-Logik, `werkzeuge/` Pipelines, Doku und Auswertung, `e2e/` Browser-Tests |
+| `scripts/` | Pyodide kopieren, Pilot-Exporte auswerten |
+| `docs/` | die Dokumente aus der Tabelle oben |
+| `.github/` | Workflows (Prüfen und Deploy, Live-Check) und Dependabot |
+| `index.html`, `vite.config.ts` | Einstieg und Build; in `vite.config.ts` stehen auch die Vitest-Einstellungen |
+| `package.json` | Abhängigkeiten, Befehle, Node-Version, Einstellungen für knip |
+| `playwright.config.ts` | Browser-Tests, lokal und in den Pipelines |
+| `tsconfig.json` | TypeScript-Einstellungen |
+
+Entstehen lokal und stehen in `.gitignore`: `dist/` (Build), `node_modules/`, `test-results/`, `pilot-daten/` (Exportdateien aus dem Pilot).
+
 ## Grenzen
 
 - `input()` geht nicht; Aufgaben arbeiten mit festen Werten.
