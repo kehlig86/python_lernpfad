@@ -1,0 +1,65 @@
+# Architektur
+
+Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in einem Web Worker, der Editor ist Monaco. Lektionen sind Markdown-Dateien im Repo.
+
+## Module
+
+| Teil | Datei | Aufgabe |
+| --- | --- | --- |
+| Lehrplan | `lessons/lehrplan.json` | Reihenfolge aller Lektionen, welche Konzepte wo eingeführt werden |
+| Lektionen | `lessons/**/*.md` | Inhalt als Markdown, Prüf-Code inklusive |
+| Parser | `src/lib/lektion.ts` | Markdown → Schritte; von App und Tests genutzt |
+| Niveau | `src/lib/niveau.ts` | Einstieg / Basis / Sicher pro Lektion |
+| Python-Worker | `static/py-worker.mjs` | lädt Pyodide im Web Worker |
+| Runner | `static/runner.py` | führt Code aus, wertet Prüfungen aus, kürzt Tracebacks, deutsche Fehlerhinweise |
+| Timeout | `src/lib/pyRunner.ts` | beendet den Worker nach 5 s und startet ihn neu |
+| Fortschritt | `src/lib/fortschritt.ts` | localStorage, Export/Import als JSON, Bereinigung, Migration, Erinnerung zum Sichern |
+| Änderungen | `src/lib/fortschrittReducer.ts` | alle Änderungen am Fortschritt als Aktionen, ohne Browser testbar |
+| Fehlerprotokoll | `src/lib/protokoll.ts` | lokaler Ringpuffer für App-Fehler, Python-Ladefehler und Fehlversuche, geht mit dem Export weiter |
+| Aktive Zeit | `src/lib/zeit.ts` | Sekunden pro Schritt und Einstufungsaufgabe, nur sichtbar und ohne Leerlauf |
+| Ansicht | `src/lib/ansicht.ts` | Seitenleiste eingeklappt (breit gemerkt, getrennt vom Fortschritt; schmal immer eingeklappt) |
+| Ablauf | `src/lib/ablauf.ts` | aktiver Schritt, Sperren, Abschluss |
+| Wiederholung | `src/lib/wiederholung.ts` | Leitner-Boxen, Fälligkeit |
+| Einstufung | `src/lib/einstufung.ts` | Aufgaben sammeln, auswerten, Freischaltung, überspringbar |
+| Kursinhalt | `src/lib/kurs.ts` | Zielbild, Nutzen und Blöcke von Stufe 1 und 2 für die Startseite |
+| Startseite | `src/components/Startseite.tsx`, `Weg.tsx` | erster Besuch und Rückkehr, „Dein Weg“ |
+| Dein Fortschritt | `src/components/FortschrittSeite.tsx` | exportieren, importieren, Fehlerprotokoll, zurücksetzen |
+| Kopf | `src/components/Kopf.tsx` | Marke und Navigation (Lernpfad, Fortschritt) als Knopfgruppe |
+| Werkbank-Kopf | `src/components/WerkbankKopf.tsx` | Dateiname, Hinweis und Python-Status über dem Code |
+| Vorhersage | `src/components/Vorhersage.tsx` | Ausgabe vorhersagen und vergleichen, gemeinsam für Lektion, Wiederholung, Einstufung |
+| Fehlerseite | `src/components/Fehlergrenze.tsx` | statt weißer Seite: Fortschritt exportieren, neu laden, zurücksetzen |
+| Konzept-Analyse | `tests/konzepte.py` | erkennt per AST, welche Konzepte Code benutzt |
+| Auswertung | `scripts/auswertung.py` | Exportdateien des Pilots als Markdown-Bericht |
+
+## Entscheidungen
+
+- **Kein CDN.** Pyodide, Monaco und Schriften liegen im Build. Die App läuft hinter Netskope und Proxy, solange die eigene Pages-Domain erreichbar ist.
+- **Worker statt Haupt-Thread.** Eine Endlosschleife friert die Seite nicht ein. Abbruch per `worker.terminate()`, weil GitLab Pages keine COOP/COEP-Header für SharedArrayBuffer-Interrupts setzen kann. Neustart dauert etwa 2 s.
+- **Relative Pfade** (`base: './'`). Funktioniert unter jeder Pages-URL ohne Konfiguration.
+- **Gleicher Runner in Browser und CI.** Die Tests laden `static/runner.py` in Pyodide unter Node.
+- **Spätes Laden.** Die Startseite kommt ohne Editor und ohne Python aus (Haupt-Bundle etwa 260 KB). Monaco und Pyodide laden erst mit der ersten Lektion.
+- **Content Security Policy** als Meta-Tag (nur im Build, `vite.config.ts`): nur eigene Skripte, keine fremden Server, keine Plugins. Pages können keine Header setzen. Die E2E-Tests schlagen bei jedem CSP-Verstoß fehl.
+- **Robuster Fortschritt.** Gespeicherter und importierter Fortschritt wird beim Laden bereinigt: Unbekannte Niveaus, kaputte Schritte oder Karten fliegen raus, statt die App dauerhaft lahmzulegen. Speicherschlüssel `python-lernpfad:fortschritt:v1`: Das `v1` ist historisch und bleibt, sonst wäre gespeicherter Fortschritt weg. Die Formatversion steht im Feld `version` (aktuell 2).
+- **Barrierefreiheit.** Nach jedem Schrittwechsel steht der Fokus auf der Überschrift. Texte erfüllen WCAG AA (Kontrast mindestens 4,5:1), Ränder von Bedienelementen mindestens 3:1; geprüft mit axe.
+- **DOMPurify** bereinigt das HTML aus Markdown. Monacos eigene, veraltete DOMPurify-Kopie wird per `overrides` in `package.json` auf dieselbe Version gehoben (`npm audit`: 0 Schwachstellen).
+- **Fehlendes Vorwissen.** Solange Lektionen fehlen, zeigt eine Lektion an, welches Vorwissen aus noch nicht fertigen Lektionen sie voraussetzt (`fehlendesVorwissen` in `src/lib/lehrplan.ts`).
+
+## Oberfläche: Kopf und Knöpfe
+
+Entwurf: Design-Canvas „Python-Lernpfad“, Reihe „Kopfleiste A, ausgearbeitet“.
+
+- **Kopf:** links die Marke (zur Startseite), rechts die Navigation als Knopfgruppe „Lernpfad“ und „Fortschritt“. Der gewählte Teil ist dunkel mit gelbem Symbol (`aria-current="page"` auf der Seite selbst, `"true"` in Lektion, Einstufung und Wiederholung). Außerhalb der Lektion fluchtet der Kopf mit der Inhaltsspalte (`--spalte`), in der Lektion geht er über die volle Breite.
+- **Oranger Punkt** am Fortschritt, solange Geschafftes in keiner Sicherung steckt (`sicherungFaellig`); der Name lautet dann „Fortschritt, noch nicht gesichert“.
+- **Kein Zurück-Link** in Seitenleiste, Einstufung und „Dein Fortschritt“: Das übernimmt die Navigation.
+- **Python-Status** steht über dem Code (Werkbank), nicht im Kopf.
+- **Knöpfe** (`src/styles.css`, Abschnitt Knöpfe):
+
+| Art | Klasse | Aussehen |
+| --- | --- | --- |
+| Hauptaktion | `.knopf-weiter` | grün, höchstens eine pro Bereich: der nächste Lernschritt |
+| Nebenaktion | `.knopf-hell` | weiß, Rand `--knopf-rand` (3,4:1) |
+| Textlink | `.knopf-link` | blau unterstrichen, nur im Satz |
+| Navigation | `.hauptnav` | Knopfgruppe im Kopf |
+| Werkbank | `.knopf-ausfuehren`, `.knopf-leise` | gelb bzw. hell umrandet |
+
+Höhe 40 px, auf dem Handy 44 px, Ecken 8 px.
