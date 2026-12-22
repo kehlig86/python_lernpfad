@@ -2,7 +2,7 @@
 
 Web-App zum Lernen von Python mit dem Ziel Robot Framework. Python läuft per Pyodide (WebAssembly) direkt im Browser. Kein Backend, kein Login: Der Fortschritt bleibt im Browser des Lernenden.
 
-Stand: Stufe 1 mit Block 1 komplett (4 Lektionen und Mini-Projekt) und aus Block 2 Listen, Listen ändern und ausschneiden sowie Dictionaries, jeweils in drei Niveaus. Die Einstufung (Stufe 0) gibt es als Vorschau, freigeschaltet wird sie mit den letzten Lektionen aus Block 2.
+Stand: Stufe 1 mit Block 1 komplett (4 Lektionen und Mini-Projekt) und Block 2 bis auf das Mini-Projekt (Listen, Listen ändern und ausschneiden, Dictionaries, Tupel und Sets, Welche Struktur wann?), jeweils in drei Niveaus. Die Einstufung (Stufe 0) über Block 1 und 2 ist freigeschaltet: 18 Aufgaben, etwa 30 Minuten.
 
 ## Schnellstart
 
@@ -273,7 +273,7 @@ Regeln für den Text:
 
 ## End-to-End-Tests
 
-`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser, in jedem Test ohne Verstoß gegen die Content Security Policy: Startseite ohne Python, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Fortschritt zurücksetzen (erst nach Rückfrage), Einstufung (ohne Freischaltung unsichtbar; Vorschau bis zum übernommenen Ergebnis mit Niveau-Vorschlag; Abbruch-Angebot mit „Übernehmen und starten“; Weiter-Knöpfe breit neben dem Text, schmal unter der Werkbank), Pilot (Fehlversuch im Fehlerprotokoll, Exportdatei mit Protokoll, Umgebung und aktiver Zeit), Kursstand auf der Startseite, Listen (Vorhersage in anderer Listen-Schreibweise, deutscher Indexfehler), Mini-Projekt (deutscher Typfehler-Hinweis, Reparatur an der Abbruchstelle wird abgelehnt, an der Ursache angenommen), Seitenleiste (einklappen, gemerkt nach dem Neuladen; Handy: Aufgabe oben, Schritte aufklappbar), Tipps unter der Werkbank, Erinnerung zum Sichern mit Export, Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
+`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser, in jedem Test ohne Verstoß gegen die Content Security Policy: Startseite ohne Python, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Fortschritt zurücksetzen (erst nach Rückfrage), Einstufung (freigeschaltet auf der Startseite; Ablauf bis zum übernommenen Ergebnis mit Niveau-Vorschlag; Abbruch-Angebot mit „Übernehmen und starten“; Weiter-Knöpfe breit neben dem Text, schmal unter der Werkbank), Pilot (Fehlversuch im Fehlerprotokoll, Exportdatei mit Protokoll, Umgebung und aktiver Zeit), Kursstand auf der Startseite, Listen (Vorhersage in anderer Listen-Schreibweise, deutscher Indexfehler), Welche Struktur wann? (deutscher Hinweis auf die falsche Ebene), Mini-Projekt (deutscher Typfehler-Hinweis, Reparatur an der Abbruchstelle wird abgelehnt, an der Ursache angenommen), Seitenleiste (einklappen, gemerkt nach dem Neuladen; Handy: Aufgabe oben, Schritte aufklappbar), Tipps unter der Werkbank, Erinnerung zum Sichern mit Export, Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
 
 ```bash
 npm run build
