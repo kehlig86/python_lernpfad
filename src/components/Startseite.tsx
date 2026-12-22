@@ -145,7 +145,7 @@ function naechsteLektion(f: Fortschritt, lektionen: Lektion[]): Lektion | undefi
   const offen = (l: Lektion) => !f.lektionen[l.id]?.abgeschlossenAm;
   const zuletzt = lektionen.find((l) => l.id === f.zuletzt);
   if (zuletzt && offen(zuletzt)) return zuletzt;
-  return lektionen.find((l) => offen(l) && !istUeberspringbar(l, f.einstufung)) ?? lektionen.find(offen);
+  return lektionen.find((l) => offen(l) && !istUeberspringbar(l, f.einstufung, lektionen)) ?? lektionen.find(offen);
 }
 
 function WeiterKarte({ fortschritt, lektionen, onOeffne }: Pick<Props, 'fortschritt' | 'lektionen' | 'onOeffne'>) {

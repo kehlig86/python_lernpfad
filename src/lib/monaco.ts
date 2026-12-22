@@ -24,7 +24,7 @@ monaco.editor.defineTheme(THEMA, {
   colors: {
     'editor.background': '#18212B',
     'editor.foreground': '#E6EBF0',
-    'editorLineNumber.foreground': '#4F5D6C',
+    'editorLineNumber.foreground': '#7D8B99',
     'editorLineNumber.activeForeground': '#AEB8C2',
     'editor.lineHighlightBackground': '#1F2A36',
     'editor.selectionBackground': '#2F5F8F88',

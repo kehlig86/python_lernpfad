@@ -12,6 +12,7 @@ import {
   geschaetzteMinuten,
   istUeberspringbar,
   niveauAusAntworten,
+  praxisproben,
   type Antwort,
 } from '../src/lib/einstufung';
 import { fehlendesVorwissen, lehrplan } from '../src/lib/lehrplan';
@@ -200,9 +201,25 @@ describe('Einstufung', () => {
     expect(e.lektionen.find((x) => x.lektion === l01)).toMatchObject({ niveau: 'sicher', richtig: 2, anzahl: 2 });
     expect(e.konzepte).toMatchObject({ print: 'sicher', strings: 'sicher', kommentare: 'sicher' });
     for (const k of dict.fuehrtEin) expect(e.konzepte[k]).toBe('einstieg');
-    expect(istUeberspringbar(l01, e.konzepte)).toBe(true);
-    expect(istUeberspringbar(dict, e.konzepte)).toBe(false);
+    expect(istUeberspringbar(l01, e.konzepte, [l01, dict])).toBe(true);
+    expect(istUeberspringbar(dict, e.konzepte, [l01, dict])).toBe(false);
     expect(empfohlenerStart([l01, dict], e.konzepte)).toBe(dict);
+  });
+
+  it('Mini-Projekt: überspringbar, wenn der ganze Block es ist; dann Praxisprobe statt empfohlener Start', () => {
+    const projekt1 = alleLektionen.find((l) => l.id === 's1-b01-l05')!;
+    const projekt2 = alleLektionen.find((l) => l.id === 's1-b02-l06')!;
+    // Mittleres Profil: Block 1 sitzt, Block 2 nur teilweise.
+    const block1 = alleLektionen.filter((l) => l.block === 1 && !l.projekt);
+    const mittel = Object.fromEntries(block1.flatMap((l) => l.fuehrtEin.map((k) => [k, 'sicher' as const])));
+    expect(istUeberspringbar(projekt1, mittel, alleLektionen)).toBe(true);
+    expect(istUeberspringbar(projekt2, mittel, alleLektionen)).toBe(false);
+    expect(empfohlenerStart(alleLektionen, mittel)?.id).toBe('s1-b02-l01');
+    expect(praxisproben(alleLektionen, mittel)).toEqual([projekt1]);
+    // Eine Lektion des Blocks fehlt noch: Das Mini-Projekt bleibt Pflicht.
+    const ohneL01 = Object.fromEntries(Object.entries(mittel).filter(([k]) => !l01.fuehrtEin.includes(k)));
+    expect(istUeberspringbar(projekt1, ohneL01, alleLektionen)).toBe(false);
+    expect(praxisproben(alleLektionen, {})).toEqual([]);
   });
 
   it('zählt nicht bearbeitete Aufgaben als offen (Einstufung vorzeitig beendet)', () => {
