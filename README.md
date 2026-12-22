@@ -2,7 +2,7 @@
 
 Web-App zum Lernen von Python mit dem Ziel Robot Framework. Python läuft per Pyodide (WebAssembly) direkt im Browser. Kein Backend, kein Login: Der Fortschritt bleibt im Browser des Lernenden.
 
-Stand: Durchstich mit einer Lektion (Stufe 1, Block 2, Lektion 3: Dictionaries) in drei Niveaus.
+Stand: Stufe 1 mit Block 1 komplett (4 Lektionen und Mini-Projekt) und aus Block 2 Listen, Listen ändern und ausschneiden sowie Dictionaries, jeweils in drei Niveaus. Die Einstufung (Stufe 0) gibt es als Vorschau, freigeschaltet wird sie mit den letzten Lektionen aus Block 2.
 
 ## Schnellstart
 
@@ -67,7 +67,7 @@ Einstieg ergänzt einzelne Werte in fertigem Code. Ab Basis wird selbst geschrie
 
 Musterlösung: erst nach 2 Fehlversuchen und wenn alle Tipps aufgedeckt sind.
 
-Welches Niveau gilt: für diese Lektion gewählt (Seitenleiste) > Einstufungstest (Stufe 0, folgt) > allgemein gewählt (Startseite) > Einstieg. Nach jeder Lektion schlägt die App ein anderes Niveau vor, wenn alles glatt lief oder öfter die Musterlösung nötig war.
+Welches Niveau gilt: für diese Lektion gewählt (Seitenleiste) > Einstufungstest (Stufe 0) > allgemein gewählt (Startseite) > Einstieg. Nach jeder Lektion schlägt die App ein anderes Niveau vor, wenn alles glatt lief oder öfter die Musterlösung nötig war.
 
 Beim Wechsel des Niveaus folgt unveränderter Startcode dem neuen Niveau, eigener Code bleibt. Zusatzschritte (mit `niveau=…`) sperren nachfolgende Schritte nicht.
 
@@ -203,7 +203,7 @@ Pflicht bei Aufgaben außerdem: mindestens ein `falsch` (typische falsche Lösun
 
 Mini-Projekte am Blockende tragen `art: projekt` im Frontmatter (und im Lehrplan); der Titel beginnt mit „Mini-Projekt:“, entscheidend ist aber `art`.
 
-Überschrift: `id=` ist Pflicht und ändert sich nie, der Fortschritt hängt daran. Muss eine ID doch wechseln, kommt die alte in `alt=`, ihr Fortschritt wird übernommen. Ändert sich der Inhalt einer Lektion so, dass gespeicherter Code nicht mehr passt, wird `version:` im Frontmatter erhöht: Gespeicherter Code offener Schritte wird dann verworfen, erledigte Schritte bleiben erledigt. `denkfehler`: typische falsche Vorhersage, dann `---`, dann die Erklärung. Der Vergleich ignoriert Leerzeichen am Zeilenende und Anführungszeichen um ganze Zeilen.
+Überschrift: `id=` ist Pflicht und ändert sich nie, der Fortschritt hängt daran. Muss eine ID doch wechseln, kommt die alte in `alt=`, ihr Fortschritt wird übernommen. Ändert sich der Inhalt einer Lektion so, dass gespeicherter Code nicht mehr passt, wird `version:` im Frontmatter erhöht: Gespeicherter Code offener Schritte wird dann verworfen, erledigte Schritte bleiben erledigt. `denkfehler`: typische falsche Vorhersage, dann `---`, dann die Erklärung. Der Vergleich ignoriert Leerzeichen am Zeilenende und Anführungszeichen um ganze Zeilen. Innerhalb von `[ ]`, `( )` und `{ }` zählen Anführungszeichen und Leerzeichen nicht: `["b", "c"]` gilt wie `['b', 'c']`, die App zeigt dann die genaue Schreibweise. Ein Denkfehler muss sich auch in diesem lockeren Vergleich von der echten Ausgabe unterscheiden, das prüft `npm test`.
 
 Einstufungsaufgaben: Ein Abschnitt mit `zweck=einstufung` in der Überschrift erscheint nicht im Lektionsablauf. Er ist eine Aufgabe für den späteren Einstufungstest (Stufe 0) und prüft die neuen Konzepte der Lektion. Erlaubt sind `vorhersage`, `luecke`, `bug`, `aendern` und `schreiben`, nur mit `start` (keine Niveau-Varianten), ohne `niveau` und ohne Pflicht-`merksatz`. Die Abschnitte stehen am Ende der Datei:
 

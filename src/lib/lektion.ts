@@ -343,7 +343,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
 }
 
 /** Vergleich für Vorhersagen: Leerzeichen am Zeilenende und Leerzeilen am Rand zählen nicht. */
-export function normalisiereAusgabe(text: string): string {
+function normalisiereAusgabe(text: string): string {
   return text
     .replace(/\r\n/g, '\n')
     .split('\n')
@@ -357,6 +357,28 @@ function ohneAnfuehrungszeichen(text: string): string {
     .split('\n')
     .map((z) => z.trim().replace(/^(['"])(.*)\1$/, '$2'))
     .join('\n');
+}
+
+/**
+ * Innerhalb von Klammern ([ ], ( ), { }) zählen Anführungszeichen und Leerzeichen nicht:
+ * ["b", "c"] und [b,c] gelten wie ['b', 'c'], auch mitten in einer Zeile. Außerhalb bleibt alles genau.
+ */
+function listenLocker(text: string): string {
+  let tiefe = 0;
+  let ergebnis = '';
+  for (const zeichen of text) {
+    if (zeichen === '\n') {
+      tiefe = 0;
+    } else if ('[({'.includes(zeichen)) {
+      tiefe++;
+    } else if (')]}'.includes(zeichen) && tiefe > 0) {
+      tiefe--;
+    } else if (tiefe > 0 && /['"\s]/.test(zeichen)) {
+      continue;
+    }
+    ergebnis += zeichen;
+  }
+  return ergebnis;
 }
 
 export interface Vergleich {
@@ -374,6 +396,10 @@ export function vergleicheVorhersage(vorhersage: string, ausgabe: string, denkfe
   if (ohneAnfuehrungszeichen(v) === a) {
     return { richtig: true, hinweis: 'Stimmt. print() zeigt Text allerdings ohne Anführungszeichen.' };
   }
-  const treffer = denkfehler.find((d) => normalisiereAusgabe(d.antwort) === v || ohneAnfuehrungszeichen(normalisiereAusgabe(d.antwort)) === ohneAnfuehrungszeichen(v));
+  if (listenLocker(v) === listenLocker(a)) {
+    return { richtig: true, hinweis: "Stimmt. print() zeigt Listen so: Texte in einfachen Anführungszeichen, nach jedem Komma ein Leerzeichen, etwa ['b', 'c']." };
+  }
+  const locker = (t: string) => listenLocker(ohneAnfuehrungszeichen(normalisiereAusgabe(t)));
+  const treffer = denkfehler.find((d) => normalisiereAusgabe(d.antwort) === v || locker(d.antwort) === locker(v));
   return { richtig: false, denkfehler: treffer };
 }

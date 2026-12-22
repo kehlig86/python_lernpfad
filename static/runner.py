@@ -79,9 +79,19 @@ def _typ(name):
     return _TYPNAMEN.get(name, name)
 
 
+_NONE_HINWEIS = ("Der Wert ist None, also leer. Methoden wie .sort() oder .append() ändern die Liste selbst "
+                 "und liefern None zurück: Schreib sie in eine eigene Zeile und arbeite danach mit der Liste weiter.")
+
+
 def _typfehler(exc):
-    """Die häufigsten Typfehler aus Block 1 auf Deutsch; sonst die Originalmeldung."""
+    """Die häufigsten Typfehler aus Block 1 und 2 auf Deutsch; sonst die Originalmeldung."""
     text = str(exc)
+    if text.startswith("'NoneType' object is not subscriptable"):
+        return _NONE_HINWEIS
+    treffer = re.fullmatch(r"list indices must be integers or slices, not (\w+)", text)
+    if treffer:
+        return (f"Der Index einer Liste muss eine ganze Zahl sein, hier ist er vom Typ {treffer[1]}. "
+                "Kommt die Zahl als Text? Wandle sie mit int() um.")
     if re.fullmatch(r'can only concatenate str \(not "\w+"\) to str', text) or re.fullmatch(
         r"unsupported operand type\(s\) for \+: '(int|float)' and 'str'", text
     ):
@@ -108,6 +118,8 @@ def _wertfehler(exc):
     treffer = re.fullmatch(r"could not convert string to float: (.*)", text)
     if treffer:
         return f"float() kann {treffer[1]} nicht in eine Kommazahl umwandeln. Erlaubt sind Ziffern und ein Punkt."
+    if text == "list.remove(x): x not in list":
+        return ".remove() findet den Eintrag nicht in der Liste. Mit in prüfst du vorher, ob er drin ist."
     return text
 
 
@@ -124,7 +136,11 @@ def _hinweis(exc):
         schluessel = exc.args[0] if exc.args else "?"
         return f"Den Schlüssel {schluessel!r} gibt es im Dictionary nicht."
     if isinstance(exc, IndexError):
-        return "Der Index liegt außerhalb der Liste. Python zählt ab 0."
+        if str(exc).startswith("pop from empty list"):
+            return "Indexfehler: Die Liste ist leer, .pop() hat nichts zum Entfernen."
+        was = "im Text" if str(exc).startswith("string") else "in der Liste"
+        return (f"Indexfehler: Diesen Index gibt es {was} nicht. Python zählt ab 0: Bei 3 Einträgen gibt es "
+                "die Indizes 0 bis 2, von hinten -1 bis -3. len() zeigt, wie viele Einträge es gibt.")
     if isinstance(exc, ZeroDivisionError):
         return "Division durch null."
     if isinstance(exc, RecursionError):
@@ -134,6 +150,8 @@ def _hinweis(exc):
     if isinstance(exc, ValueError):
         return f"Wertfehler: {_wertfehler(exc)}"
     if isinstance(exc, AttributeError):
+        if "'NoneType' object" in str(exc):
+            return _NONE_HINWEIS
         return f"Dieses Attribut oder diese Methode gibt es nicht: {exc}"
     return f"{type(exc).__name__}: {exc}"
 

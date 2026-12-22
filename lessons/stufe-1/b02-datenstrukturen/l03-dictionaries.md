@@ -17,7 +17,7 @@ ziele:
 
 ## Zwei Listen, ein Problem {id=zwei-listen-ein-problem typ=info niveau=einstieg}
 
-Aus der letzten Lektion kennst du Listen. Hier stehen Umgebungen und ihr Status in zwei Listen:
+Aus den letzten beiden Lektionen kennst du Listen. Hier stehen Umgebungen und ihr Status in zwei Listen:
 
 ```python
 umgebungen = ["DEV", "INT", "PROD"]
@@ -25,7 +25,7 @@ status = ["gruen", "gelb", "gruen"]
 print(status[1])   # gelb, der Status von INT
 ```
 
-Um den Status von INT zu finden, musst du wissen: INT steht an Position 1. Kommt eine Umgebung dazu, musst du beide Listen gleich ändern. Vergisst du eine, passt nichts mehr zusammen.
+Um den Status von INT zu finden, musst du wissen: INT steht an Index 1. Kommt eine Umgebung dazu, musst du beide Listen gleich ändern. Vergisst du eine, passt nichts mehr zusammen.
 
 Ein **Dictionary** löst das. Es speichert Paare: Zu jedem Namen gehört direkt sein Wert.
 

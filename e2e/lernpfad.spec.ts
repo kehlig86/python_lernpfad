@@ -119,7 +119,7 @@ test('Startseite zeigt Niveaus und Lernpfad und lädt weder Python noch Editor',
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Python als Grundlage für deine Robot-Tests' })).toBeVisible();
   await expect(page.locator('.niveau-karte')).toHaveCount(3);
-  await expect(page.locator('button.pfad-zeile')).toHaveCount(6);
+  await expect(page.locator('button.pfad-zeile')).toHaveCount(8);
   await expect(page.getByRole('button', { name: 'Starten mit: Ausgabe und Kommentare' })).toBeVisible();
   await page.waitForTimeout(1500);
   expect(anfragen.filter((u) => u.includes('pyodide'))).toEqual([]);
@@ -208,14 +208,14 @@ test('Einstufung (Vorschau): Ergebnis übernehmen, Bekanntes ist überspringbar'
   await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
 
   // 1: Vorhersage richtig
-  await expect(page.getByText('Aufgabe 1 von 10')).toBeVisible();
+  await expect(page.getByText('Aufgabe 1 von 14')).toBeVisible();
   await page.getByLabel('Deine Vorhersage').fill('Schritt 1\nFertig');
   await page.getByRole('button', { name: /^Prüfen/ }).click();
   await expect(page.getByText('Vorhersage stimmt')).toBeVisible();
   await page.getByRole('button', { name: 'Nächste Aufgabe' }).click();
 
   // 2: Syntaxfehler reparieren, erster Versuch daneben, zweiter richtig
-  await expect(page.getByText('Aufgabe 2 von 10')).toBeVisible();
+  await expect(page.getByText('Aufgabe 2 von 14')).toBeVisible();
   await expect(page.locator('.schritt-kopf h1')).toBeFocused();
   await page.getByRole('button', { name: /^Prüfen/ }).click();
   await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('FEHLER');
@@ -225,9 +225,9 @@ test('Einstufung (Vorschau): Ergebnis übernehmen, Bekanntes ist überspringbar'
   await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('PASS');
   await page.getByRole('button', { name: 'Nächste Aufgabe' }).click();
 
-  // 3 bis 10: alles Weitere unbekannt (kein Abbruch-Angebot, denn Lektion 1 saß)
-  for (let nr = 3; nr <= 10; nr++) {
-    await expect(page.getByText(`Aufgabe ${nr} von 10`)).toBeVisible();
+  // 3 bis 14: alles Weitere unbekannt (kein Abbruch-Angebot, denn Lektion 1 saß)
+  for (let nr = 3; nr <= 14; nr++) {
+    await expect(page.getByText(`Aufgabe ${nr} von 14`)).toBeVisible();
     await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
   }
 
@@ -243,7 +243,8 @@ test('Einstufung (Vorschau): Ergebnis übernehmen, Bekanntes ist überspringbar'
   // Allgemeines Niveau ist Basis, die Einstufung legt Dictionaries auf Einstieg.
   await page.locator('button.pfad-zeile', { hasText: 'Dictionaries' }).click();
   await expect(page.getByLabel('Niveau dieser Lektion').locator('option:checked')).toHaveText('Laut Einstufung: Einstieg');
-  await expect(page.locator('.vorwissen')).toContainText('„Listen“');
+  // Listen gibt es jetzt als Lektion: kein Hinweis auf Vorwissen aus Lektionen in Arbeit mehr.
+  await expect(page.locator('.vorwissen')).toHaveCount(0);
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Zwei Listen, ein Problem');
 });
 
@@ -253,14 +254,14 @@ test('Einstufung (Vorschau): nach drei Themen ohne Treffer Angebot, mit Lektion 
   await page.getByRole('button', { name: 'Einstufung starten' }).click();
   await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
   for (let nr = 1; nr <= 6; nr++) {
-    await expect(page.getByText(`Aufgabe ${nr} von 10`)).toBeVisible();
+    await expect(page.getByText(`Aufgabe ${nr} von 14`)).toBeVisible();
     await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
   }
   await expect(page.getByRole('heading', { name: 'Bisher war alles neu für dich' })).toBeVisible();
-  await expect(page.getByText('Die übrigen 4 Aufgaben')).toBeVisible();
+  await expect(page.getByText('Die übrigen 8 Aufgaben')).toBeVisible();
   await page.getByRole('button', { name: 'Zum Ergebnis' }).click();
   await expect(page.getByText('Empfohlener Start: Ausgabe und Kommentare')).toBeVisible();
-  await expect(page.locator('.einstufung-zeile', { hasText: 'Neu für dich' })).toHaveCount(5);
+  await expect(page.locator('.einstufung-zeile', { hasText: 'Neu für dich' })).toHaveCount(7);
 });
 
 test('Mini-Projekt Block 1: Fehler im fremden Skript zurückverfolgen', { tag: ['@live'] }, async ({ page }) => {
@@ -507,4 +508,41 @@ test('Handy: Aufgabe steht oben, Schritte klappen auf und nach der Wahl wieder z
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Schlüssel und Wert');
   await expect(schalter).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('.schritt-kopf h1')).toBeInViewport();
+});
+
+test('Listen: Vorhersage in anderer Listen-Schreibweise zählt, Indexfehler auf Deutsch', async ({ page }) => {
+  await mitFortschritt(page, {
+    's1-b02-l01': {
+      version: 1,
+      aktiv: 'fehler-finden-index',
+      schritte: {
+        'index-und-in': { erledigt: true, versuche: 1 },
+        'was-gibt-der-code-aus': { erledigt: true, versuche: 1, vorhersageRichtig: true },
+      },
+    },
+    's1-b02-l02': {
+      version: 1,
+      niveau: 'einstieg',
+      aktiv: 'ausschnitte-lesen',
+      schritte: {
+        'listen-lassen-sich-aendern': { erledigt: true, versuche: 1 },
+        'methoden-und-ausschnitte': { erledigt: true, versuche: 1 },
+        'ein-name-zwei-listen': { erledigt: true, versuche: 1, vorhersageRichtig: true },
+      },
+    },
+  });
+  await oeffneLektion(page, 'Listen ändern und ausschneiden');
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Ausschnitte lesen');
+  // Doppelte Anführungszeichen statt der einfachen von print(): richtig, mit Hinweis auf die genaue Schreibweise.
+  await page.locator('.vorhersage textarea').fill('["suche", "kasse"]\n["login", "suche"]\n["kasse", "logout"]');
+  await page.getByRole('button', { name: /Ausführen und vergleichen/ }).click();
+  await expect(page.locator('.protokoll-titel')).toHaveText('Vorhersage stimmt');
+  await expect(page.locator('.werkbank .protokoll')).toContainText('print() zeigt Listen so');
+
+  await page.goto('./');
+  await page.locator('button.pfad-zeile').filter({ hasText: 'Listen' }).filter({ hasNotText: 'ändern' }).click();
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: Index daneben');
+  await expect(page.locator('.py-status.py-bereit')).toBeAttached({ timeout: 60_000 });
+  await expect(await ausfuehren(page)).toHaveText('FEHLER');
+  await expect(page.locator('.werkbank .protokoll')).toContainText('Python zählt ab 0');
 });
