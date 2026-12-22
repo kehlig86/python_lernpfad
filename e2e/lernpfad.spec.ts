@@ -186,8 +186,12 @@ test('Fortschritt zurücksetzen: erst nach Rückfrage, danach alles leer', async
   await mitFortschritt(page, bisQa, { niveau: 'basis', zuletzt: LEKTION, einstufung: { print: 'sicher' } });
   await page.goto('./');
   await expect(page.locator('.weiter-karte h1')).toHaveText('Dictionaries – nachschlagen statt zählen');
-  await page.getByRole('button', { name: 'Dein Fortschritt' }).click();
+  const knopf = page.getByRole('button', { name: 'Dein Fortschritt' });
+  await expect(knopf).not.toHaveAttribute('aria-current');
+  await knopf.click();
   await expect(page.getByRole('heading', { level: 1, name: 'Dein Fortschritt' })).toBeVisible();
+  // Der Knopf im Kopf zeigt, dass diese Seite offen ist.
+  await expect(knopf).toHaveAttribute('aria-current', 'page');
 
   await page.getByRole('button', { name: 'Fortschritt zurücksetzen …' }).click();
   await expect(page.getByRole('alertdialog')).toContainText('Fortschritt wirklich zurücksetzen?');

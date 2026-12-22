@@ -20,9 +20,11 @@ interface Props {
   onStart: () => void;
   onImport: (datei: File) => void;
   onFortschritt: () => void;
+  /** Die Seite „Dein Fortschritt“ ist offen: Der Knopf zeigt das an. */
+  aufFortschritt: boolean;
 }
 
-export function Kopf({ neu, onStart, onImport, onFortschritt }: Props) {
+export function Kopf({ neu, onStart, onImport, onFortschritt, aufFortschritt }: Props) {
   return (
     <header className="kopf">
       <button type="button" className="marke" onClick={onStart} title="Zur Startseite">
@@ -38,7 +40,15 @@ export function Kopf({ neu, onStart, onImport, onFortschritt }: Props) {
             Fortschritt laden
           </ImportKnopf>
         ) : (
-          <button type="button" className="knopf knopf-hell" onClick={onFortschritt}>
+          <button
+            type="button"
+            className="knopf kopf-knopf"
+            onClick={onFortschritt}
+            aria-current={aufFortschritt ? 'page' : undefined}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2 14.2h12M4.5 11.5V9M8 11.5V6M11.5 11.5V2.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
             Dein Fortschritt
           </button>
         )}

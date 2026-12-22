@@ -209,7 +209,7 @@ export function App() {
 
   return (
     <div className="app">
-      <Kopf neu={neu} onStart={zumStart} onImport={(datei) => void importieren(datei)} onFortschritt={() => setAnsicht({ art: 'fortschritt' })} />
+      <Kopf neu={neu} onStart={zumStart} onImport={(datei) => void importieren(datei)} onFortschritt={() => setAnsicht({ art: 'fortschritt' })} aufFortschritt={ansicht.art === 'fortschritt'} />
       {!speicherOk && (
         <p className="banner banner-warn">
           Der Browser blockiert den lokalen Speicher. Dein Fortschritt geht beim Schließen verloren. Sichere ihn mit

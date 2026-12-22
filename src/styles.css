@@ -1086,6 +1086,33 @@ kbd {
   color: #1f4468;
 }
 
+/* Rechts im Kopf: deutlich als Knopf erkennbar, auch auf der hellen Kopfleiste (Rand 3,4:1 statt 1,4:1). */
+.kopf-knopf {
+  gap: 8px;
+  padding: 7px 12px 7px 10px;
+  background: #fff;
+  border-color: #7d8a97;
+  color: var(--tinte);
+  font-weight: 600;
+  box-shadow: 0 1px 0 rgba(24, 33, 43, 0.08);
+}
+
+.kopf-knopf svg {
+  flex: none;
+  color: var(--pass);
+}
+
+.kopf-knopf:hover {
+  background: var(--papier);
+  border-color: var(--tinte-3);
+}
+
+.kopf-knopf[aria-current='page'] {
+  background: var(--blau-hell);
+  border-color: var(--blau);
+  box-shadow: none;
+}
+
 .kopf-link {
   font-size: 15px;
   text-decoration: none;
@@ -2647,8 +2674,8 @@ h1[tabindex='-1']:focus {
     padding: 0 16px;
   }
 
-  .kopf .knopf-hell {
-    padding: 6px 10px;
+  .kopf .kopf-knopf {
+    padding: 6px 10px 6px 8px;
     font-size: 13px;
   }
 
