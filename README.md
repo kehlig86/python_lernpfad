@@ -337,6 +337,18 @@ Beide Pipelines machen dasselbe: Lektionen prüfen, bauen, Default-Branch als st
 - Prüft auf jedem Branch (inkl. End-to-End-Tests im Playwright-Image) und deployt den Default-Branch nach GitLab Pages.
 - URL danach unter *Deploy → Pages*. Sichtbarkeit auf Projektmitglieder einschränken: *Settings → General → Visibility → Pages*.
 
+**Zeitlimits** (gegen hängende Jobs; ein Test in `tests/pipeline.test.ts` verlangt sie für jeden Job)
+
+| Wo | Limit | Normal |
+| --- | --- | --- |
+| GitHub `pruefen-und-bauen` | 25 Min, Browser-Installation 12, End-to-End 12 | etwa 3 Min |
+| GitHub `deploy` | 10 Min | unter 1 Min |
+| GitHub `live` | 30 Min, Browser-Installation 12, Live-Check 15 | etwa 3 Min |
+| GitLab, alle Jobs | 20 Min (`pages` 15) | |
+| Playwright in Pipelines (`globalTimeout`) | 10 Min, live 14 | 1 bis 2 Min |
+
+Die Browser-Installation auf GitHub läuft über `scripts/playwright-browser.sh`: Ein Versuch bricht nach 5 Minuten ab, danach folgt ein zweiter. Hängt auch der, scheitert der Job nach etwa 11 Minuten statt nach 6 Stunden.
+
 ## Grenzen
 
 - `input()` geht nicht; Aufgaben arbeiten mit festen Werten.
