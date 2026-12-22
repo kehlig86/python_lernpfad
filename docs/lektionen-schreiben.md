@@ -1,0 +1,192 @@
+# Lektionen schreiben
+
+Eine Lektion ist eine Markdown-Datei mit Frontmatter. Schritte sind Abschnitte, Code und Prüfungen stehen in Code-Blöcken mit Rollen. Wie die App Lernende damit führt, steht in [lernkonzept.md](lernkonzept.md); wie man lokal testet, in [dev-setup.md](dev-setup.md).
+
+## Ablauf
+
+1. Lektion in `lessons/lehrplan.json` eintragen (falls noch nicht da).
+2. Datei unter `lessons/stufe-<n>/<block>/` anlegen. Die App findet sie automatisch.
+3. `npm test` laufen lassen (lokal oder im Pull Request).
+
+## Beispiel
+
+````markdown
+---
+id: s1-b02-l03
+titel: Dictionaries – nachschlagen statt zählen
+stufe: 1
+block: 2
+block_titel: Datenstrukturen
+nummer: 3
+dauer_min: 30
+version: 2
+fuehrt_ein: [dict, get]
+braucht: [print, strings, variablen, listen, index, len]
+ziele:
+  - Werte in einem Dictionary über ihren Schlüssel nachschlagen
+  - Mit .get() nachschlagen, ohne dass das Programm abstürzt
+---
+
+## Zwei Listen, ein Problem {id=zwei-listen typ=info niveau=einstieg}
+
+Nur für Einstieg sichtbar.
+
+## Was gibt der Code aus? {id=len-vorhersagen typ=vorhersage}
+
+```python code
+status = {"DEV": "gruen", "INT": "gelb"}
+print(len(status))
+```
+
+```text denkfehler
+4
+---
+`len()` zählt die Paare, nicht die einzelnen Werte.
+```
+
+## Server-Steckbrief {id=server-steckbrief typ=schreiben alt=selbst-schreiben-server-steckbrief}
+
+**Aufgabe:** …
+
+```python start-einstieg
+server = {"name": ___, "port": ___}
+print(server[___])
+```
+
+```python start
+server = {
+    # Einträge name und port
+}
+# Port ausgeben
+```
+
+```python start-sicher
+# Dein Code
+```
+
+```text tipp
+Erster Tipp. Beliebig viele, sie werden der Reihe nach aufgedeckt.
+```
+
+```python check
+pruefe(server.get("port") == 8443, "Verständliche Meldung, was noch fehlt.")
+```
+
+```python loesung
+server = {"name": "INT", "port": 8443}
+print(server["port"])
+```
+
+```python falsch
+server = {"name": "INT", "port": "8443"}
+print(server["port"])
+```
+
+```markdown merksatz
+Text steht in Anführungszeichen, Zahlen nicht.
+```
+
+## Herausforderung: … {id=herausforderung typ=schreiben niveau=sicher}
+
+…
+
+## Wofür in Robot Framework? {id=robot typ=robot}
+
+```robot
+&{SERVER}    name=INT    port=8443
+```
+
+## Wiederholung {typ=karten}
+
+```python karte
+status = {"DEV": "gruen"}
+print(status.get("PROD", "fehlt"))
+```
+````
+
+## Schritt-Typen
+
+In PRIMM-Reihenfolge (vorhersagen, ausführen, untersuchen, ändern, selbst schreiben):
+
+| typ | Pflicht-Blöcke | Ablauf |
+| --- | --- | --- |
+| `info` | – | lesen, weiter |
+| `vorhersage` | `code` (optional `erklaerung`, `denkfehler`) | Ausgabe tippen, ausführen, vergleichen; die erste Vorhersage zählt |
+| `aendern` | `start`, `check`, `loesung` | funktionierenden Code an einer Stelle anpassen |
+| `luecke` | `start`, `check`, `loesung` | `___` ersetzen |
+| `bug` | `start`, `check`, `loesung` | Fehler finden und beheben |
+| `schreiben` | `start`, `check`, `loesung` | selbst schreiben |
+| `robot` | – | „Wofür in Robot Framework?“, immer der letzte Schritt |
+
+## Code-Blöcke
+
+Neben den Pflicht-Blöcken aus der Tabelle braucht jede Aufgabe mindestens ein `falsch` (typische falsche Lösung, die die Prüfung ablehnen muss) und ein `merksatz` (erscheint nach dem PASS). Schreibaufgaben brauchen zusätzlich mindestens ein `richtig`: eine andere richtige Lösung, so wie Lernende sie schreiben (neu zuweisen wie `name = name.upper()`, Zwischenvariable, andere Schreibweise). Die Prüfung muss sie annehmen; Lernende sehen sie nie. Optional: `start-einstieg`, `start-sicher`, beliebig viele `tipp`. Bei allen Typen außer `robot`: `hintergrund`.
+
+## Mini-Projekte
+
+Mini-Projekte am Blockende tragen `art: projekt` im Frontmatter (und im Lehrplan); der Titel beginnt mit „Mini-Projekt:“, entscheidend ist aber `art`.
+
+## IDs und Versionen
+
+Überschrift: `id=` ist Pflicht und ändert sich nie, der Fortschritt hängt daran. Muss eine ID doch wechseln, kommt die alte in `alt=`, ihr Fortschritt wird übernommen. Ändert sich der Inhalt einer Lektion so, dass gespeicherter Code nicht mehr passt, wird `version:` im Frontmatter erhöht: Gespeicherter Code offener Schritte wird dann verworfen, erledigte Schritte bleiben erledigt.
+
+## Vorhersagen und Denkfehler
+
+`denkfehler`: typische falsche Vorhersage, dann `---`, dann die Erklärung. Der Vergleich ignoriert Leerzeichen am Zeilenende und Anführungszeichen um ganze Zeilen. Innerhalb von `[ ]`, `( )` und `{ }` zählen Anführungszeichen und Leerzeichen nicht: `["b", "c"]` gilt wie `['b', 'c']`, die App zeigt dann die genaue Schreibweise. Ein Denkfehler muss sich auch in diesem lockeren Vergleich von der echten Ausgabe unterscheiden, das prüft `npm test`.
+
+## Einstufungsaufgaben
+
+Ein Abschnitt mit `zweck=einstufung` in der Überschrift erscheint nicht im Lektionsablauf. Er ist eine Aufgabe für den späteren Einstufungstest (Stufe 0) und prüft die neuen Konzepte der Lektion. Erlaubt sind `vorhersage`, `luecke`, `bug`, `aendern` und `schreiben`, nur mit `start` (keine Niveau-Varianten), ohne `niveau` und ohne Pflicht-`merksatz`. Die Abschnitte stehen am Ende der Datei:
+
+```markdown
+## Einstufung: Syntaxfehler reparieren {id=einstufung-syntaxfehler-reparieren typ=bug zweck=einstufung}
+```
+
+## Prüfungen
+
+Im `check`-Block verfügbar: alle Namen aus dem Code der Lernenden, `ausgabe` (stdout als String), `code` (Quelltext), `pruefe(bedingung, meldung)` und `nochmal(**variablen)`.
+
+`nochmal()` führt den Code der Lernenden erneut aus und ersetzt dabei die erste Zuweisung auf oberster Ebene an jeden genannten Namen durch den neuen Wert. Spätere Zuweisungen wie `name = name.upper()` bleiben und rechnen mit dem neuen Wert weiter. Ergebnis: alle Variablen plus `ausgabe`. So prüft man das Verhalten, statt Code-Text zu durchsuchen:
+
+```python
+fall = nochmal(int_config={"timeout": 10})
+pruefe(fall.wirksam["timeout"] == 10, "Funktioniert dein Code auch mit anderen Daten?")
+```
+
+Regeln für Prüfungen:
+
+- Testdaten eindeutig wählen: Prüft man eine Ausgabe, darf kein anderer Wert im Code dieselbe Ausgabe erzeugen (nicht `INT` und `QA` beide `gelb`).
+- Verhalten prüfen (`ausgabe`, Variablen, `nochmal`), nicht Code-Text (`"30" in code`). Ausnahme: Die Aufgabe dreht sich um den Code selbst, etwa „mach die Zeile zum Kommentar“ oder „mit einem einzigen `print()`“.
+- Typische Fehler als `falsch` hinterlegen; die Pipeline stellt sicher, dass die Prüfung sie ablehnt.
+- Andere richtige Lösungen als `richtig` hinterlegen; die Pipeline stellt sicher, dass die Prüfung sie annimmt. Prüfungen in beide Richtungen ausprobieren: Wird Falsches abgelehnt? Wird anders geschriebenes Richtiges angenommen?
+- In `nochmal()` alle Eingaben variieren, die das Ergebnis beeinflussen (nicht nur `bestanden`, auch `gesamt`). Sonst besteht eine Lösung mit fest eingetragener Zahl.
+
+## Regeln für den Text
+
+- ein neues Konzept pro Schritt
+- höchstens 3 Sätze, dann Code
+- jedes Fachwort beim ersten Auftreten erklären
+- nur Konzepte aus früheren Lektionen benutzen (prüft `npm test`)
+- Einstieg-Lücken: mindestens eine Lücke pro Aufgabe verlangt Nachdenken (welcher Schlüssel?), nicht nur Abschreiben aus der Aufgabe
+
+## Was `npm test` an Lektionen prüft
+
+Die Pipeline lässt eine Lektion nur durch, wenn all das stimmt:
+
+- Lehrplan: jedes Konzept wird genau einmal eingeführt; jeder Block endet mit einem Mini-Projekt (`art: projekt`, Titel „Mini-Projekt: …“, keine neuen Konzepte).
+- `braucht` enthält nur Konzepte aus früheren Lektionen.
+- Aller gezeigte Code (Beispiele, Startcode, Lösung, Karten, Einstufungsaufgaben) und jede `richtig`-Lösung nutzt nur `braucht` + `fuehrt_ein`. Erkannt per AST: Schleifen, Funktionen, if, Dictionaries, f-Strings usw. Methoden nur grob. Absichtlich kaputter Startcode (Syntaxfehler) wird übersprungen; die Musterlösung daneben wird geprüft.
+- Musterlösung und jede `richtig`-Lösung bestehen, jede Startcode-Variante und jede `falsch`-Lösung besteht nicht; jede Aufgabe hat einen Merksatz, jede Schreibaufgabe mindestens ein `richtig`.
+- Vorhersage-Code und Karten laufen fehlerfrei, Denkfehler weichen von der echten Ausgabe ab.
+- Kursregeln:
+  - 1 bis 3 Lernziele
+  - genau ein `robot`-Schritt, als letzter Schritt, für alle Niveaus
+  - mindestens eine Aufgabe `schreiben` auf jedem Niveau
+  - Einstieg: `start-einstieg` einer Schreibaufgabe ist die Musterlösung mit Lücken `___`; jede Lücke ist ein einzelner Wert (eine Zeile, höchstens 40 Zeichen; Kommentarzeilen zählen nicht)
+  - Basis und Sicher: kein `___` im Startcode von Schreibaufgaben
+  - das Gerüst nimmt ab: Codezeilen im Startcode Einstieg > Basis > Sicher
+  - Sicher: mindestens zwei Schreibaufgaben
+  - Lesen nimmt von Einstieg zu Sicher ab, Schreiben nimmt zu
+  - mindestens 2 Wiederholungskarten
+  - 1 bis 2 Einstufungsaufgaben, die mindestens ein neues Konzept der Lektion nutzen; sie werden geprüft wie Aufgaben (Lösung besteht, Startcode und `falsch` nicht)
+  - Mini-Projekt (`art: projekt`, letzte Lektion jedes Blocks): keine neuen Konzepte, keine Einstufungsaufgaben, mindestens ein gezeigtes Skript mit 20 oder mehr Codezeilen. Das Skript steht in vielen Blöcken; jede Zeile des Skripts aus der Vorhersage darf nur in höchstens einem Drittel der Kopien anders sein. So fällt auf, wenn eine Änderung nicht in alle Kopien übernommen wurde.

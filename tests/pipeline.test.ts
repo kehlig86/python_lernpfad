@@ -1,6 +1,6 @@
 // Pipeline-Konsistenz: Dinge, die sonst erst in einer anderen Pipeline auffallen.
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const datei = (pfad: string) => readFileSync(join(__dirname, '..', pfad), 'utf8');
@@ -54,3 +54,32 @@ describe('Pipelines', () => {
     expect(datei('.gitlab-ci.yml')).toMatch(/ERWARTETE_VERSION: \$CI_COMMIT_SHA/);
   });
 });
+
+describe('Dokumentation', () => {
+  const wurzel = join(__dirname, '..');
+  const dateien = ['README.md', ...readdirSync(join(wurzel, 'docs')).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`)];
+  // Wie GitHub Überschriften zu Ankern macht: klein, nur Buchstaben, Ziffern, Leerzeichen und Bindestriche, Leerzeichen zu -.
+  const anker = (text: string) => text.trim().toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s/g, '-');
+  const ankerVon = (pfad: string) =>
+    new Set(datei(pfad).replace(/^(`{3,})[\s\S]*?^\1/gm, '').match(/^#{1,6} .+$/gm)?.map((z) => anker(z.replace(/^#+ /, ''))) ?? []);
+
+  it('jeder relative Link zeigt auf eine vorhandene Datei und Überschrift', () => {
+    const kaputt: string[] = [];
+    for (const pfad of dateien) {
+      for (const [, ziel] of datei(pfad).matchAll(/\]\(([^)\s]+)\)/g)) {
+        if (/^[a-z]+:/.test(ziel)) continue;
+        const [teil, hash] = ziel.split('#');
+        const zielPfad = teil ? join(dirname(pfad), teil) : pfad;
+        if (!existsSync(join(wurzel, zielPfad))) kaputt.push(`${pfad}: ${ziel} (Datei fehlt)`);
+        else if (hash && !ankerVon(zielPfad).has(decodeURIComponent(hash))) kaputt.push(`${pfad}: ${ziel} (Überschrift fehlt)`);
+      }
+    }
+    expect(kaputt).toEqual([]);
+  });
+
+  it('die README verweist auf jedes Dokument in docs/', () => {
+    const readme = datei('README.md');
+    for (const pfad of dateien.filter((d) => d.startsWith('docs/'))) expect(readme, pfad).toContain(`](${pfad})`);
+  });
+});
+
