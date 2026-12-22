@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { sicherungFaellig, type Fortschritt } from '../lib/fortschritt';
 import { geschaetzteMinuten, istUeberspringbar, type EinstufungsAufgabe } from '../lib/einstufung';
 import { NIVEAUS, sichtbareSchritte, type Lektion, type Niveau } from '../lib/lektion';
-import { lehrplan } from '../lib/lehrplan';
+import { kursStand, kursStandText, lehrplan } from '../lib/lehrplan';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
+import { ladeProtokoll, type ProtokollEintrag } from '../lib/protokoll';
 import { angelegteKarten, faelligeKarten } from '../lib/wiederholung';
 import { Einleitung } from './Einleitung';
 
@@ -20,10 +21,60 @@ interface Props {
   onZuruecksetzen: () => void;
 }
 
+const PROTOKOLL_ART: Record<ProtokollEintrag['art'], string> = {
+  app: 'Fehler der App',
+  'python-laden': 'Python nicht geladen',
+  fehlversuch: 'Fehlversuch',
+};
+
+/** Wo ein Eintrag entstand, mit Titeln statt IDs. */
+function ort(e: ProtokollEintrag, lektionen: Lektion[]): string {
+  if (!e.lektion) return '';
+  const lektion = lektionen.find((l) => l.id === e.lektion);
+  const titel = lektion?.titel ?? e.lektion;
+  if (e.einstufung) return ` in der Einstufung („${titel}“)`;
+  const schritt = lektion?.schritte.find((s) => s.slug === e.schritt)?.titel ?? e.schritt;
+  return ` in „${titel}“${schritt ? `, Schritt „${schritt}“` : ''}`;
+}
+
+/** Was im Fehlerprotokoll steht, offen einsehbar: Es geht mit jedem Export weiter. */
+function ProtokollEinblick({ eintraege, lektionen }: { eintraege: ProtokollEintrag[]; lektionen: Lektion[] }) {
+  return (
+    <details className="protokoll-einblick">
+      <summary>
+        Fehlerprotokoll ansehen ({eintraege.length} {eintraege.length === 1 ? 'Eintrag' : 'Einträge'})
+      </summary>
+      {eintraege.length === 0 ? (
+        <p>Noch leer.</p>
+      ) : (
+        <ol reversed>
+          {eintraege
+            .slice(-20)
+            .reverse()
+            .map((e) => (
+              <li key={`${e.zeit}-${e.art}-${e.schritt ?? ''}`}>
+                <span className="protokoll-zeit">{new Date(e.zeit).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}</span>{' '}
+                <strong>{PROTOKOLL_ART[e.art]}</strong>
+                {ort(e, lektionen)}: {e.meldung || e.status}
+              </li>
+            ))}
+        </ol>
+      )}
+      {eintraege.length > 20 && <p>Angezeigt werden die letzten 20.</p>}
+    </details>
+  );
+}
+
 /** Fortschritt sichern oder komplett zurücksetzen. Löschen nur nach Rückfrage, mit Hinweis auf den Export. */
-function FortschrittVerwalten({ fortschritt, onZuruecksetzen, onExport }: { fortschritt: Fortschritt; onZuruecksetzen: () => void; onExport: () => void }) {
+function FortschrittVerwalten({ fortschritt, lektionen, onZuruecksetzen, onExport }: {
+  fortschritt: Fortschritt;
+  lektionen: Lektion[];
+  onZuruecksetzen: () => void;
+  onExport: () => void;
+}) {
   const [bestaetigen, setBestaetigen] = useState(false);
   const faellig = sicherungFaellig(fortschritt);
+  const protokoll = ladeProtokoll();
   return (
     <section className="start-abschnitt fortschritt-box" aria-labelledby="fortschritt-titel">
       <h2 id="fortschritt-titel">Dein Fortschritt</h2>
@@ -37,11 +88,17 @@ function FortschrittVerwalten({ fortschritt, onZuruecksetzen, onExport }: { fort
           : 'Noch nicht gesichert.'}
         {faellig && ' Exportiere ihn, damit nichts verloren geht.'}
       </p>
+      <p className="start-hinweis">
+        Die Exportdatei enthält auch die Zeit pro Schritt, deinen Browser mit Fenstergröße und ein Fehlerprotokoll:
+        Fehlermeldungen und deinen Code bei Fehlversuchen. Das hilft, Probleme im Kurs zu finden. Verschickt wird nichts,
+        nur die Datei, die du selbst weitergibst.
+      </p>
+      <ProtokollEinblick eintraege={protokoll} lektionen={lektionen} />
       {bestaetigen ? (
         <div className="zuruecksetzen-frage" role="alertdialog" aria-labelledby="zuruecksetzen-titel" aria-describedby="zuruecksetzen-text">
           <h3 id="zuruecksetzen-titel">Fortschritt wirklich zurücksetzen?</h3>
           <p id="zuruecksetzen-text">
-            Gelöscht werden alle Lektionen, Wiederholungskarten, Niveaus und die Einstufung in diesem Browser. Das lässt sich
+            Gelöscht werden alle Lektionen, Wiederholungskarten, Niveaus, die Einstufung und das Fehlerprotokoll in diesem Browser. Das lässt sich
             nicht rückgängig machen. Willst du ihn später wiederhaben, exportiere ihn vorher.
           </p>
           <div className="abschluss-knoepfe">
@@ -110,12 +167,13 @@ export function Startseite({ fortschritt, lektionen, onNiveau, onOeffne, onWiede
           Sprache, die unter Robot Framework arbeitet. Wer sie ein bisschen versteht, versteht auch, was im Test passiert
           und warum er rot wird. Vorkenntnisse brauchst du keine.
         </p>
+        <p className="start-stand">{kursStandText(kursStand(lektionen))}</p>
         {weiterMit && (
           <button type="button" className="knopf knopf-weiter knopf-gross" onClick={() => onOeffne(weiterMit.id)}>
             {fortschritt.lektionen[weiterMit.id] ? 'Weiter mit' : 'Starten mit'}: {weiterMit.titel}
           </button>
         )}
-        <Einleitung ersterBesuch={Object.keys(fortschritt.lektionen).length === 0} />
+        <Einleitung ersterBesuch={Object.keys(fortschritt.lektionen).length === 0} einstufungDa={!!einstufung} />
       </section>
 
       <section className="start-abschnitt" aria-labelledby="niveau-titel">
@@ -234,7 +292,7 @@ export function Startseite({ fortschritt, lektionen, onNiveau, onOeffne, onWiede
         </div>
       </section>
 
-      <FortschrittVerwalten fortschritt={fortschritt} onZuruecksetzen={onZuruecksetzen} onExport={onExport} />
+      <FortschrittVerwalten fortschritt={fortschritt} lektionen={lektionen} onZuruecksetzen={onZuruecksetzen} onExport={onExport} />
     </div>
   );
 }

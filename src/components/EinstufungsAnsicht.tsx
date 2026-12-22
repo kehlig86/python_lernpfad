@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   abbruchAnbieten,
+  allgemeinesNiveau,
   auswerten,
   empfohlenerStart,
   geschaetzteMinuten,
@@ -10,22 +11,37 @@ import {
   type Antwort,
   type EinstufungsAufgabe,
 } from '../lib/einstufung';
+import type { EinstufungsLauf } from '../lib/fortschritt';
 import type { Lektion, Niveau } from '../lib/lektion';
 import { NIVEAU_INFO } from '../lib/niveau';
+import { protokolliere } from '../lib/protokoll';
 import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
+import { useAktiveZeit } from '../lib/zeit';
 import { CodeEditor } from './CodeEditor';
 import { Markdown } from './Markdown';
 import { Protokoll } from './Protokoll';
-import { AusfuehrenKnopf } from './Schritte';
+import { AusfuehrenKnopf, FEHLVERSUCH } from './Schritte';
 import { VergleichAnzeige } from './VergleichAnzeige';
 import { ladefehlerErgebnis, useVorhersage, VorhersageEingabe } from './Vorhersage';
+
+interface Uebernahme {
+  konzepte: Record<string, Niveau>;
+  /** Neues allgemeines Niveau, wenn die Person den Vorschlag annimmt. */
+  niveau?: Niveau;
+  /** Direkt diese Lektion öffnen („Übernehmen und starten“). */
+  startId?: string;
+}
 
 interface Props {
   aufgaben: EinstufungsAufgabe[];
   lektionen: Lektion[];
   pyZustand: RunnerZustand;
-  onUebernehmen: (konzepte: Record<string, Niveau>) => void;
+  /** Bisheriges allgemeines Niveau, für den Vorschlag im Ergebnis. */
+  allgemein: Niveau;
+  onUebernehmen: (uebernahme: Uebernahme) => void;
   onAbbrechen: () => void;
+  /** Durchgang für die Pilot-Auswertung, bei jedem Ende nach dem Start der Aufgaben (auch beim Verlassen). */
+  onLauf: (lauf: EinstufungsLauf) => void;
 }
 
 const ERGEBNIS_TEXT: Record<Niveau, string> = {
@@ -34,16 +50,49 @@ const ERGEBNIS_TEXT: Record<Niveau, string> = {
   einstieg: 'Neu für dich',
 };
 
-export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, onUebernehmen, onAbbrechen }: Props) {
+export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, allgemein, onUebernehmen, onAbbrechen, onLauf }: Props) {
   const [phase, setPhase] = useState<'start' | 'test' | 'angebot' | 'ergebnis'>('start');
   const [angebotGezeigt, setAngebotGezeigt] = useState(false);
   const [index, setIndex] = useState(0);
   const [antworten, setAntworten] = useState<Record<string, Antwort>>({});
+  const [niveauUebernehmen, setNiveauUebernehmen] = useState(true);
   const kopf = useRef<HTMLHeadingElement>(null);
+  // Messwerte für die Auswertung: kein Zustand, sie ändern nichts an der Anzeige.
+  const lauf = useRef<{ begonnenAm: string; sek: Record<string, number>; gemeldet: boolean } | null>(null);
+  const antwortenRef = useRef(antworten);
+  antwortenRef.current = antworten;
+  const onLaufRef = useRef(onLauf);
+  onLaufRef.current = onLauf;
 
   useEffect(() => pyRunner.vorbereiten(), []);
   // Nach jedem Wechsel steht der Fokus auf der Überschrift: Tastatur und Screenreader starten oben.
   useEffect(() => kopf.current?.focus(), [index, phase]);
+
+  // Aktive Zeit pro Aufgabe, nur während die Aufgaben laufen.
+  useAktiveZeit(phase === 'test' ? aufgaben[index].schluessel : null, (schluessel, sek) => {
+    if (lauf.current) lauf.current.sek[schluessel] = (lauf.current.sek[schluessel] ?? 0) + sek;
+  });
+
+  const melden = (ende: EinstufungsLauf['ende']) => {
+    const l = lauf.current;
+    if (!l || l.gemeldet) return;
+    l.gemeldet = true;
+    const a = antwortenRef.current;
+    const bearbeitet = aufgaben.filter((x) => a[x.schluessel] !== undefined || l.sek[x.schluessel]);
+    onLaufRef.current({
+      begonnenAm: l.begonnenAm,
+      aktivSek: Object.values(l.sek).reduce((m, x) => m + x, 0),
+      aufgaben: Object.fromEntries(bearbeitet.map((x) => [x.schluessel, { antwort: a[x.schluessel] ?? 'offen', sek: l.sek[x.schluessel] ?? 0 }])),
+      ende,
+    });
+  };
+  // Verlassen ohne Übernehmen oder Verwerfen (Kopfzeile, Lernpfad): zählt als abgebrochen.
+  useEffect(() => () => melden('abgebrochen'), []);
+
+  const starten = () => {
+    lauf.current ??= { begonnenAm: new Date().toISOString(), sek: {}, gemeldet: false };
+    setPhase('test');
+  };
 
   if (phase === 'start') {
     return (
@@ -63,7 +112,7 @@ export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, onU
         </ul>
         <p className="abschluss-hinweis">Neu bei Python? Dann brauchst du die Einstufung nicht. Starte einfach mit Lektion 1.</p>
         <div className="abschluss-knoepfe">
-          <button type="button" className="knopf knopf-weiter" onClick={() => setPhase('test')}>
+          <button type="button" className="knopf knopf-weiter" onClick={starten}>
             Einstufung starten
           </button>
           <button type="button" className="knopf knopf-hell" onClick={onAbbrechen}>
@@ -100,6 +149,16 @@ export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, onU
   if (phase === 'ergebnis') {
     const auswertung = auswerten(aufgaben, antworten);
     const start = empfohlenerStart(lektionen, auswertung.konzepte);
+    const vorschlag = allgemeinesNiveau(auswertung);
+    const anders = vorschlag !== allgemein;
+    const uebernehmen = (mitStart: boolean) => {
+      melden('uebernommen');
+      onUebernehmen({
+        konzepte: auswertung.konzepte,
+        ...(anders && niveauUebernehmen && { niveau: vorschlag }),
+        ...(mitStart && start && { startId: start.id }),
+      });
+    };
     return (
       <div className="abschluss einstufung-ergebnis">
         <h1 ref={kopf} tabIndex={-1}>
@@ -131,15 +190,47 @@ export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, onU
             </li>
           ))}
         </ul>
-        <p className="abschluss-hinweis">
-          Für Lektionen, die die Einstufung noch nicht abdeckt, gilt weiter dein allgemeines Niveau. Pro Lektion kannst du das
-          Niveau jederzeit selbst ändern.
-        </p>
+        <div className="einstufung-allgemein">
+          {anders ? (
+            <label className="einstufung-niveau-wahl">
+              <input type="checkbox" checked={niveauUebernehmen} onChange={(e) => setNiveauUebernehmen(e.target.checked)} />
+              <span>
+                Allgemeines Niveau auf <strong>{NIVEAU_INFO[vorschlag].name}</strong> setzen, bisher {NIVEAU_INFO[allgemein].name}.
+              </span>
+            </label>
+          ) : (
+            <p className="einstufung-niveau-text">
+              Dein allgemeines Niveau <strong>{NIVEAU_INFO[allgemein].name}</strong> passt zu deinem Ergebnis.
+            </p>
+          )}
+          <p className="abschluss-hinweis">
+            Es gilt für Lektionen, die die Einstufung nicht abdeckt: Mini-Projekte und spätere Blöcke. Pro Lektion kannst du das
+            Niveau jederzeit selbst ändern.
+          </p>
+        </div>
         <div className="abschluss-knoepfe">
-          <button type="button" className="knopf knopf-weiter" onClick={() => onUebernehmen(auswertung.konzepte)}>
-            Ergebnis übernehmen
-          </button>
-          <button type="button" className="knopf knopf-hell" onClick={onAbbrechen}>
+          {start ? (
+            <>
+              <button type="button" className="knopf knopf-weiter" onClick={() => uebernehmen(true)}>
+                Übernehmen und starten
+              </button>
+              <button type="button" className="knopf knopf-hell" onClick={() => uebernehmen(false)}>
+                Nur übernehmen
+              </button>
+            </>
+          ) : (
+            <button type="button" className="knopf knopf-weiter" onClick={() => uebernehmen(false)}>
+              Ergebnis übernehmen
+            </button>
+          )}
+          <button
+            type="button"
+            className="knopf-text"
+            onClick={() => {
+              melden('verworfen');
+              onAbbrechen();
+            }}
+          >
             Verwerfen
           </button>
         </div>
@@ -160,7 +251,7 @@ export default function EinstufungsAnsicht({ aufgaben, lektionen, pyZustand, onU
   };
   const beantwortet = antworten[aufgabe.schluessel] !== undefined;
 
-  // Steht links unter dem Aufgabentext, damit "Weiß ich nicht" immer im Blick ist.
+  // Breit links unter dem Aufgabentext, damit "Weiß ich nicht" im Blick ist; schmal unter der Werkbank, wo nach dem Prüfen der Blick ist.
   const fuss = (
     <div className="einstufung-fuss">
       {beantwortet ? (
@@ -226,10 +317,9 @@ function VorhersageAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps
   };
 
   return (
-    <div className="aufgabe">
+    <div className="aufgabe aufgabe-mit-fuss">
       <section className="lesen">
         <Markdown text={schritt.text} />
-        {fuss}
       </section>
       <section className="werkbank" aria-label="Werkbank">
         <div className="werkbank-kopf">
@@ -245,6 +335,7 @@ function VorhersageAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps
         )}
         <VergleichAnzeige vergleich={vergleich} ergebnis={ergebnis} vorhersage={vorhersage} sanft />
       </section>
+      {fuss}
     </div>
   );
 }
@@ -265,6 +356,9 @@ function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
     try {
       const e = await pyRunner.ausfuehren(aktuell, schritt.check).catch(ladefehlerErgebnis);
       setErgebnis(e);
+      if (FEHLVERSUCH.includes(e.status)) {
+        protokolliere({ art: 'fehlversuch', einstufung: true, lektion: aufgabe.lektion.id, schritt: schritt.slug, status: e.status, meldung: e.meldung, code: aktuell });
+      }
       // Eine offene Lücke ist kein Versuch.
       if (e.status === 'luecke') return;
       const n = versuche + 1;
@@ -282,7 +376,7 @@ function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
   };
 
   return (
-    <div className="aufgabe">
+    <div className="aufgabe aufgabe-mit-fuss">
       <section className="lesen">
         <Markdown text={schritt.text} />
         {!fertig && (
@@ -293,7 +387,6 @@ function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
         {fertig === 'falsch' && (
           <p className="einstufung-versuche">Die Versuche sind aufgebraucht. Kein Problem: Das Thema kommt in der Lektion dran.</p>
         )}
-        {fuss}
       </section>
       <section className="werkbank" aria-label="Werkbank">
         <div className="werkbank-kopf">
@@ -315,6 +408,7 @@ function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
         )}
         <Protokoll ergebnis={ergebnis} laeuft={laeuft} bereitsBestanden={false} sanft />
       </section>
+      {fuss}
     </div>
   );
 }

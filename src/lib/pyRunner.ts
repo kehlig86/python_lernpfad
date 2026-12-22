@@ -2,6 +2,8 @@
 // Timeout: Worker wird beendet und neu gestartet. SharedArrayBuffer-Interrupts bräuchten
 // COOP/COEP-Header, die GitLab Pages nicht setzen kann.
 
+import { protokolliere } from './protokoll';
+
 export type Status = 'ok' | 'fehler' | 'luecke' | 'bestanden' | 'nicht_bestanden' | 'timeout';
 
 export interface Ergebnis {
@@ -61,6 +63,7 @@ class PyRunner {
           resolve();
         } else if (daten.typ === 'ladefehler') {
           this.ladefehler = daten.meldung;
+          protokolliere({ art: 'python-laden', meldung: daten.meldung });
           this.setzeZustand('fehler');
           reject(new Error(daten.meldung));
         } else if (daten.typ === 'ergebnis') {
@@ -72,6 +75,7 @@ class PyRunner {
       worker.onerror = (ereignis: ErrorEvent) => {
         ereignis.preventDefault();
         this.ladefehler = ereignis.message || 'Python-Worker konnte nicht gestartet werden.';
+        protokolliere({ art: 'python-laden', meldung: this.ladefehler });
         this.setzeZustand('fehler');
         reject(new Error(this.ladefehler));
       };

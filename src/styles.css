@@ -1479,6 +1479,40 @@ button.pfad-zeile:hover {
   font-weight: 500;
 }
 
+.protokoll-einblick {
+  max-width: 68ch;
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: var(--tinte-2);
+}
+
+.protokoll-einblick summary {
+  cursor: pointer;
+  color: var(--blau);
+}
+
+.protokoll-einblick ol {
+  margin: 10px 0 0;
+  padding-left: 1.4em;
+  line-height: 1.5;
+}
+
+.protokoll-einblick li + li {
+  margin-top: 4px;
+}
+
+.protokoll-zeit {
+  font-variant-numeric: tabular-nums;
+  color: var(--tinte-3);
+}
+
+.start-stand {
+  max-width: 62ch;
+  margin: -8px 0 20px;
+  font-size: 14px;
+  color: var(--tinte-3);
+}
+
 .sichern {
   max-width: 68ch;
   margin: 0 0 24px;
@@ -1583,7 +1617,63 @@ h1[tabindex='-1']:focus {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 18px;
-  margin-top: 20px;
+}
+
+/* Breit: Weiter-Knöpfe links unter dem Aufgabentext, die Werkbank rechts über beide Zeilen.
+   Schmal (siehe unten): in Quelltext-Reihenfolge, also unter der Werkbank, wo nach dem Prüfen der Blick ist. */
+.aufgabe-mit-fuss {
+  grid-template-rows: auto 1fr;
+  row-gap: 20px;
+}
+
+.aufgabe-mit-fuss > .lesen {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.aufgabe-mit-fuss > .werkbank {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.aufgabe-mit-fuss > .einstufung-fuss {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.einstufung-allgemein {
+  max-width: 68ch;
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  background: var(--flaeche);
+}
+
+.einstufung-allgemein .abschluss-hinweis {
+  margin: 6px 0 0;
+}
+
+.einstufung-niveau-wahl {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  color: var(--tinte);
+}
+
+.einstufung-niveau-text {
+  margin: 0;
+  color: var(--tinte);
+}
+
+.einstufung-niveau-wahl input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+  transform: translateY(3px);
+  accent-color: var(--blau);
 }
 
 .knopf-text {
@@ -1735,6 +1825,17 @@ h1[tabindex='-1']:focus {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
+
+  .aufgabe-mit-fuss {
+    grid-template-rows: none;
+  }
+
+  .aufgabe-mit-fuss > .lesen,
+  .aufgabe-mit-fuss > .werkbank,
+  .aufgabe-mit-fuss > .einstufung-fuss {
+    grid-column: 1;
+    grid-row: auto;
+  }
 }
 
 @media (max-width: 900px) {
@@ -1775,6 +1876,17 @@ h1[tabindex='-1']:focus {
   .aufgabe {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
+  }
+
+  .aufgabe-mit-fuss {
+    grid-template-rows: none;
+  }
+
+  .aufgabe-mit-fuss > .lesen,
+  .aufgabe-mit-fuss > .werkbank,
+  .aufgabe-mit-fuss > .einstufung-fuss {
+    grid-column: 1;
+    grid-row: auto;
   }
 
   .seite,

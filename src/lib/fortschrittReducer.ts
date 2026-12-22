@@ -1,6 +1,6 @@
 // Alle Änderungen am Fortschritt laufen über diesen Reducer: eine Stelle, testbar ohne Browser.
 import { ABSCHLUSS, istHolprig, LEERER_SCHRITT } from './ablauf';
-import type { Fortschritt, LektionStand, SchrittStand } from './fortschritt';
+import { MAX_EINSTUFUNGS_LAEUFE, type EinstufungsLauf, type Fortschritt, type LektionStand, type SchrittStand } from './fortschritt';
 import { alleStarts, istAufgabe, type Lektion, type Niveau, type Schritt } from './lektion';
 import { kartenAnlegen, kartenBewerten } from './wiederholung';
 
@@ -14,7 +14,12 @@ export type Aktion =
   | { typ: 'gehe-zu'; lektion: Lektion; schritte: Schritt[]; ziel: number | typeof ABSCHLUSS }
   | { typ: 'lektions-niveau'; lektion: Lektion; niveau: Niveau | undefined }
   | { typ: 'karte-bewertet'; schluessel: string; richtig: boolean }
-  | { typ: 'einstufung'; konzepte: Record<string, Niveau> }
+  /** Übernommene Einstufung; `niveau` setzt zusätzlich das allgemeine Niveau (für Lektionen ohne Einstufung). */
+  | { typ: 'einstufung'; konzepte: Record<string, Niveau>; niveau?: Niveau }
+  /** Einstufung verworfen oder abgebrochen: nur der Durchgang für die Auswertung. */
+  | { typ: 'einstufungs-lauf'; lauf: EinstufungsLauf }
+  /** Aktive Zeit in einem Schritt, gesammelt gemeldet. */
+  | { typ: 'zeit'; lektion: Lektion; slug: string; sekunden: number }
   | { typ: 'gesichert'; am: string };
 
 function lektionStand(f: Fortschritt, lektion: Lektion): LektionStand {
@@ -25,7 +30,20 @@ function mitLektion(f: Fortschritt, lektion: Lektion, neu: LektionStand): Fortsc
   return { ...f, lektionen: { ...f.lektionen, [lektion.id]: neu } };
 }
 
-function aendern(f: Fortschritt, a: Exclude<Aktion, { typ: 'ersetzen' | 'gesichert' }>): Fortschritt {
+/** Nur Messwerte für die Auswertung, kein Lernstand: ändern geaendertAm nicht (sonst mahnt die Sicherungs-Erinnerung grundlos). */
+function messen(f: Fortschritt, a: Extract<Aktion, { typ: 'zeit' | 'einstufungs-lauf' }>, jetzt = new Date()): Fortschritt {
+  if (a.typ === 'einstufungs-lauf') return { ...f, einstufungsLaeufe: [...(f.einstufungsLaeufe ?? []), a.lauf].slice(-MAX_EINSTUFUNGS_LAEUFE) };
+  const stand = lektionStand(f, a.lektion);
+  const alt = stand.schritte[a.slug] ?? LEERER_SCHRITT;
+  const neu: SchrittStand = {
+    ...alt,
+    aktivSek: (alt.aktivSek ?? 0) + a.sekunden,
+    begonnenAm: alt.begonnenAm ?? new Date(jetzt.getTime() - a.sekunden * 1000).toISOString(),
+  };
+  return mitLektion(f, a.lektion, { ...stand, schritte: { ...stand.schritte, [a.slug]: neu } });
+}
+
+function aendern(f: Fortschritt, a: Exclude<Aktion, { typ: 'ersetzen' | 'gesichert' | 'zeit' | 'einstufungs-lauf' }>): Fortschritt {
   switch (a.typ) {
     case 'allgemeines-niveau':
       return { ...f, niveau: a.niveau };
@@ -37,7 +55,9 @@ function aendern(f: Fortschritt, a: Exclude<Aktion, { typ: 'ersetzen' | 'gesiche
       const stand = lektionStand(f, a.lektion);
       const alt = stand.schritte[a.slug] ?? LEERER_SCHRITT;
       const patch = typeof a.aenderung === 'function' ? a.aenderung(alt) : a.aenderung;
-      return mitLektion(f, a.lektion, { ...stand, schritte: { ...stand.schritte, [a.slug]: { ...alt, ...patch } } });
+      const neu: SchrittStand = { ...alt, ...patch };
+      if (neu.erledigt && !alt.erledigt && !neu.erledigtAm) neu.erledigtAm = new Date().toISOString();
+      return mitLektion(f, a.lektion, { ...stand, schritte: { ...stand.schritte, [a.slug]: neu } });
     }
 
     case 'gehe-zu': {
@@ -67,7 +87,12 @@ function aendern(f: Fortschritt, a: Exclude<Aktion, { typ: 'ersetzen' | 'gesiche
 
     // Neue Einstufung überschreibt die getesteten Konzepte, andere bleiben. Pro Lektion gewählte Niveaus bleiben vorrangig.
     case 'einstufung':
-      return { ...f, einstufung: { ...f.einstufung, ...a.konzepte }, eingestuftAm: new Date().toISOString() };
+      return {
+        ...f,
+        einstufung: { ...f.einstufung, ...a.konzepte },
+        eingestuftAm: new Date().toISOString(),
+        ...(a.niveau && { niveau: a.niveau }),
+      };
 
     case 'karte-bewertet': {
       const alt = f.karten?.[a.schluessel];
@@ -80,5 +105,6 @@ export function fortschrittReducer(f: Fortschritt, a: Aktion): Fortschritt {
   if (a.typ === 'ersetzen') return a.fortschritt;
   // Ein Export ändert keinen Lernstand: geaendertAm bleibt, sonst wäre direkt danach wieder etwas „ungesichert“.
   if (a.typ === 'gesichert') return { ...f, gesichertAm: a.am };
+  if (a.typ === 'zeit' || a.typ === 'einstufungs-lauf') return messen(f, a);
   return { ...aendern(f, a), geaendertAm: new Date().toISOString() };
 }

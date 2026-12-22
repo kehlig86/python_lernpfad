@@ -14,6 +14,7 @@ import {
 import { fortschrittReducer } from './lib/fortschrittReducer';
 import { lehrplan } from './lib/lehrplan';
 import { lektionen } from './lib/lektionen';
+import { leereProtokoll } from './lib/protokoll';
 import { pyRunner } from './lib/pyRunner';
 import { angelegteKarten, faelligeKarten, type Karte } from './lib/wiederholung';
 
@@ -87,6 +88,7 @@ export function App() {
     inhalt = (
       <Suspense fallback={laden}>
         <LektionsAnsicht
+          key={lektion.id}
           lektion={lektion}
           fortschritt={fortschritt}
           pyZustand={pyZustand}
@@ -106,12 +108,15 @@ export function App() {
             aufgaben={einstufung}
             lektionen={lektionen}
             pyZustand={pyZustand}
-            onUebernehmen={(konzepte) => {
-              dispatch({ typ: 'einstufung', konzepte });
+            allgemein={fortschritt.niveau ?? 'einstieg'}
+            onUebernehmen={({ konzepte, niveau, startId }) => {
+              dispatch({ typ: 'einstufung', konzepte, niveau });
               setHinweis({ text: 'Einstufung übernommen.', art: 'ok' });
-              zumStart();
+              if (startId) oeffneLektion(startId);
+              else zumStart();
             }}
             onAbbrechen={zumStart}
+            onLauf={(lauf) => dispatch({ typ: 'einstufungs-lauf', lauf })}
           />
         </Suspense>
       </main>
@@ -142,6 +147,7 @@ export function App() {
           onEinstufung={() => setAnsicht({ art: 'einstufung' })}
           onExport={exportieren}
           onZuruecksetzen={() => {
+            leereProtokoll();
             dispatch({ typ: 'ersetzen', fortschritt: leererFortschritt() });
             setHinweis({ text: 'Fortschritt zurückgesetzt.', art: 'ok' });
             window.scrollTo({ top: 0 });

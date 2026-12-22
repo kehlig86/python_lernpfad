@@ -20,7 +20,12 @@ interface SchrittProps {
   weiterText: string;
   onStand: (aenderung: StandAenderung) => void;
   onWeiter: () => void;
+  /** Gescheiterter Versuch vor dem ersten PASS, fürs Fehlerprotokoll. */
+  onFehlversuch?: (ergebnis: Ergebnis, code: string) => void;
 }
+
+/** Status, die als gescheiterter Versuch ins Fehlerprotokoll gehen. Eine offene Lücke ist kein Versuch. */
+export const FEHLVERSUCH: Ergebnis['status'][] = ['fehler', 'nicht_bestanden', 'timeout'];
 
 
 export function AusfuehrenKnopf({ pyZustand, laeuft, onClick, text = 'Ausführen', gesperrt = false }: {
@@ -149,7 +154,7 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
   );
 }
 
-export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, onStand, onWeiter }: SchrittProps) {
+export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, onStand, onWeiter, onFehlversuch }: SchrittProps) {
   const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
   const [laeuft, setLaeuft] = useState(false);
   const [markerAktiv, setMarkerAktiv] = useState(false);
@@ -164,6 +169,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
       const e = await pyRunner.ausfuehren(aktuellerCode, schritt.check);
       setErgebnis(e);
       setMarkerAktiv(true);
+      if (!stand.erledigt && FEHLVERSUCH.includes(e.status)) onFehlversuch?.(e, aktuellerCode);
       // Versuche zählen nur bis zum ersten PASS; eine offene Lücke ist kein Versuch.
       onStand((s) => {
         if (s.erledigt || e.status === 'luecke') return {};

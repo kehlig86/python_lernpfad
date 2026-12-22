@@ -4,9 +4,11 @@
 interface Props {
   /** Beim ersten Besuch (noch kein Fortschritt) ist der Erklärteil aufgeklappt. */
   ersterBesuch: boolean;
+  /** Einstufungstest ist freigeschaltet. */
+  einstufungDa: boolean;
 }
 
-export function Einleitung({ ersterBesuch }: Props) {
+export function Einleitung({ ersterBesuch, einstufungDa }: Props) {
   return (
     <details className="einleitung" open={ersterBesuch}>
       <summary>Warum erst Python? Und wie lange?</summary>
@@ -55,8 +57,9 @@ export function Einleitung({ ersterBesuch }: Props) {
               Python dauert etwa 12 Wochen, Robot Framework danach etwa 6 bis 8 Wochen, dann auf deinem eigenen Rechner.
             </li>
             <li>
-              Was du schon kannst, überspringst du. Ein kurzer Einstufungstest kommt noch. Bis dahin wählst du unten
-              selbst, wie du einsteigst.
+              {einstufungDa
+                ? 'Was du schon kannst, überspringst du. Die Einstufung unten zeigt, wo du einsteigst.'
+                : 'Was du schon kannst, überspringst du. Ein kurzer Einstufungstest kommt noch. Bis dahin wählst du unten selbst, wie du einsteigst.'}
             </li>
           </ul>
         </section>

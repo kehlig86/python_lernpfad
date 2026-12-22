@@ -2,6 +2,7 @@
 // ohne dass der gespeicherte Fortschritt verloren geht.
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { exportiereFortschritt, ladeFortschritt, loescheFortschritt } from '../lib/fortschritt';
+import { protokolliere } from '../lib/protokoll';
 
 interface Zustand {
   fehler: Error | null;
@@ -17,6 +18,7 @@ export class Fehlergrenze extends Component<{ children: ReactNode }, Zustand> {
 
   componentDidCatch(fehler: Error, info: ErrorInfo) {
     console.error('Python-Lernpfad:', fehler, info.componentStack);
+    protokolliere({ art: 'app', meldung: `${fehler.name}: ${fehler.message}`, stapel: `${fehler.stack ?? ''}\n${info.componentStack ?? ''}`.trim() });
   }
 
   render() {
