@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 // defineConfig aus vitest/config: dieselbe Vite-Konfiguration, dazu der Abschnitt test für Vitest.
 import { defineConfig } from 'vitest/config';
@@ -43,7 +44,7 @@ function versionKennung(): Plugin {
 export default defineConfig({
   // Relative Pfade: läuft unter jeder Pages-URL (https://name.github.io/projekt/) ohne Anpassung.
   base: './',
-  // static/ wird 1:1 ausgeliefert (Pyodide, Worker, runner.py).
+  // static/ wird 1:1 ausgeliefert (Pyodide, Worker, runner.py, Auswertungs-Worker).
   publicDir: 'static',
   plugins: [react(), contentSecurityPolicy(), versionKennung()],
   build: {
@@ -52,6 +53,11 @@ export default defineConfig({
     emptyOutDir: true,
     chunkSizeWarningLimit: 4000,
     rollupOptions: {
+      // Zwei Seiten: die Lern-App und die Pilot-Auswertung (auswertung.html, nicht aus der App verlinkt).
+      input: {
+        app: fileURLToPath(new URL('index.html', import.meta.url)),
+        auswertung: fileURLToPath(new URL('auswertung.html', import.meta.url)),
+      },
       output: {
         // Nur der Dateiname: den Teil mit Monaco "editor" nennen. Die Aufteilung selbst bleibt automatisch.
         // Nicht manualChunks verwenden: Rolldown zieht dann gemeinsame Helfer (Vite-Preload) in den
