@@ -4,6 +4,9 @@ import { join } from 'node:path';
 import { loadPyodide, type PyodideInterface } from 'pyodide';
 import { beforeAll, describe, expect, it } from 'vitest';
 
+// Feste Zeitzone für die Uhrzeiten im Bericht; Pyodide rechnet wie der Browser in Ortszeit um.
+process.env.TZ = 'Europe/Berlin';
+
 const WURZEL = join(__dirname, '../..');
 const lehrplan = JSON.parse(readFileSync(join(WURZEL, 'lessons/lehrplan.json'), 'utf8')) as {
   bloecke: { block: number; lektionen: { fuehrt_ein: string[] }[] }[];
@@ -88,8 +91,23 @@ const ben = {
       },
     },
   },
-  protokoll: [{ zeit: '2027-01-12T09:30:00.000Z', art: 'app', meldung: 'TypeError: x is undefined' }],
-  umgebung: { version: 'abc1234', browser: 'Safari', fenster: '390x844' },
+  protokoll: [
+    { zeit: '2027-01-12T09:30:00.000Z', art: 'app', meldung: 'TypeError: x is undefined' },
+    {
+      zeit: '2027-01-12T09:40:00.000Z',
+      art: 'fehlversuch',
+      lektion: 's1-b02-l06',
+      schritt: 'fehler-finden-abbruch-login',
+      status: 'fehler',
+      meldung: 'Syntaxfehler in Zeile 3.',
+      code: 'login = sorted(nutzbar[0]',
+    },
+  ],
+  umgebung: {
+    version: 'abc1234',
+    browser: 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.1 Mobile/15E148 Safari/604.1',
+    fenster: '390x844',
+  },
 };
 
 describe('Auswertungsskript', () => {
@@ -99,15 +117,21 @@ describe('Auswertungsskript', () => {
     expect(aus).toContain('# Pilot-Auswertung (2 Personen)');
     expect(aus).toContain('- Startweg: Einstufung: 1, direkt mit Lektion 1: 1');
     expect(aus).toContain('- Einstufung: Median 32 Min, längste 32 Min (Ziel um 30, bis 40 in Ordnung): im Rahmen');
-    expect(aus).toContain('| Ausgabe und Kommentare | 1 | 40 Min | 40 Min | 1 | zu lang |');
-    expect(aus).toContain('| Mini-Projekt: Testdaten pro Umgebung | 1 | 19 Min | 19 Min | 0 |  |');
+    // Dauer nur aus abgeschlossenen Lektionen; das Mini-Projekt ist bei Anna nur angefangen.
+    expect(aus).toContain('| Ausgabe und Kommentare | 1 | 40 Min | 40 Min | 0 | zu lang |');
+    expect(aus).toContain('| Mini-Projekt: Testdaten pro Umgebung | 0 | – | – | 1 |  |');
   });
 
   it('listet Hänger, Fehlversuche und App-Fehler, gesamt und pro Person', () => {
     const { aus } = aufruf({ 'anna.json': anna, 'ben.json': ben });
     expect(aus).toContain('- Mini-Projekt: Testdaten pro Umgebung / `fehler-finden-abbruch-login`: 1 Person');
     expect(aus).toContain('- Ausgabe und Kommentare / `a`: 1 Person');
-    expect(aus).toContain('- 1x Mini-Projekt: Testdaten pro Umgebung / `fehler-finden-abbruch-login`: Das Skript läuft, aber nutzbar ist weiter ein Set.');
+    // Fehlversuche nach Schritt gezählt, Meldungen darunter
+    expect(aus).toContain(
+      '- 2x Mini-Projekt: Testdaten pro Umgebung / `fehler-finden-abbruch-login`, 2 Personen\n' +
+        '  - 1x Das Skript läuft, aber nutzbar ist weiter ein Set.\n' +
+        '  - 1x Syntaxfehler in Zeile 3.',
+    );
     expect(aus).toContain('- 1x TypeError: x is undefined');
     expect(aus).toContain('`fehler-finden-abbruch-login`: 15 Min, 5 Versuche');
     expect(aus).toContain('`b`: 15 Min, mit Musterlösung');
@@ -115,6 +139,35 @@ describe('Auswertungsskript', () => {
     // Code nur auf Wunsch
     expect(aus).not.toContain('login = sorted(nutzbar)[0]');
     expect(aufruf({ 'anna.json': anna }, '--code').aus).toContain('  login = sorted(nutzbar)[0]');
+  });
+
+  it('lässt nur angesehene Lektionen aus der Dauer heraus und nennt sie getrennt', () => {
+    const kurz = {
+      ...ben,
+      lektionen: {
+        ...ben.lektionen,
+        's1-b01-l02': { schritte: { a: { erledigt: false, versuche: 0, aktivSek: 20 } } },
+        's1-b01-l03': { schritte: { a: { erledigt: false, versuche: 3, aktivSek: 300 } } },
+      },
+    };
+    const { aus } = aufruf({ 'ben.json': kurz });
+    expect(aus).toContain('Nur angesehen (kein Schritt erledigt, unter 1 Min), zählt nicht mit: Variablen und Zahlen (1)');
+    expect(aus).not.toContain('| Variablen und Zahlen |');
+    // 5 Minuten an einem Schritt ohne Erfolg sind angefangen, nicht nur angesehen
+    expect(aus).toMatch(/\| [^|]+ \| 0 \| – \| – \| 1 \|  \|/);
+    expect(aus).toContain('| 5 Min | 0 | angefangen |');
+    expect(aus).toContain('Nur angesehen: Variablen und Zahlen');
+  });
+
+  it('zeigt Uhrzeiten in Ortszeit und den Browser kurz', () => {
+    const { aus } = aufruf({ 'anna.json': anna, 'ben.json': ben });
+    expect(aus).toMatch(/^# Pilot-Auswertung \(2 Personen\)\n\nUhrzeiten in Ortszeit \(UTC[+-]\d\d:\d\d\)\.\n/);
+    // 10:02 UTC = 11:02 in Berlin (Winterzeit)
+    expect(aus).toContain('- 2027-01-11 11:02 Mini-Projekt: Testdaten pro Umgebung / `fehler-finden-abbruch-login`');
+    expect(aus).toContain('- 2027-01-12 10:30 app: TypeError: x is undefined');
+    expect(aus).toContain('- Umgebung: Stand abc1234, Fenster 390x844, Safari 19, iOS');
+    // Unbekanntes bleibt, wie es ist
+    expect(aus).toContain('- Umgebung: Stand abc1234, Fenster 1440x900, Firefox');
   });
 
   it('zeigt, was laut Einstufung überspringbar ist, Mini-Projekte inklusive', () => {
