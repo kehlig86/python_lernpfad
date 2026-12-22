@@ -1,5 +1,6 @@
 # Python-Lernpfad: Lektionen prüfen, bauen, über GitLab Pages ausliefern.
 # Annahme: Linux-Runner mit Docker-Executor. Braucht euer Runner Tags, hier unter default: ergänzen.
+# Jeder Job hat ein Zeitlimit (timeout), damit ein Hänger nicht bis zum Projekt-Limit läuft.
 
 default:
   image: node:22-bookworm-slim
@@ -17,6 +18,7 @@ stages: [test, deploy, live]
 # Musterlösungen müssen bestehen, Startcode darf nicht bestehen, Build muss durchlaufen.
 lektionen-pruefen:
   stage: test
+  timeout: 20 minutes
   script:
     - npm run lint:unused
     - npm test
@@ -29,6 +31,7 @@ lektionen-pruefen:
 # Annahme: Der Runner darf mcr.microsoft.com erreichen (sonst Image in die eigene Registry spiegeln).
 e2e:
   stage: test
+  timeout: 20 minutes
   image: mcr.microsoft.com/playwright:v1.66.1-noble
   script:
     - npm run build
@@ -47,6 +50,7 @@ e2e:
 # Runner ohne Anmeldung nicht auf die Seite, und der Job würde immer scheitern.
 live-pruefen:
   stage: live
+  timeout: 20 minutes
   image: mcr.microsoft.com/playwright:v1.66.1-noble
   variables:
     LIVE_URL: $CI_PAGES_URL
@@ -63,6 +67,7 @@ live-pruefen:
 # Nur auf dem Default-Branch: statische Seite nach GitLab Pages.
 pages:
   stage: deploy
+  timeout: 15 minutes
   script:
     - npm run build
   artifacts:

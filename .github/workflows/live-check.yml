@@ -2,6 +2,7 @@
 # Läuft nach jedem erfolgreichen Deploy von main, jeden Montag früh (Browser-Updates, Störungen bei Pages)
 # und auf Knopfdruck. Prüft zuerst, ob wirklich der erwartete Commit ausgeliefert ist (Meta-Tag lernpfad-version).
 # Actions sind auf Commit-SHAs festgelegt (Kommentar = Version); Dependabot hält sie aktuell.
+# Zeitlimit für den Job (normal etwa 3 Minuten), damit ein Hänger nicht stundenlang läuft.
 name: Live-Check
 
 on:
@@ -25,6 +26,7 @@ jobs:
     # Nach Pages nur, wenn ein Push auf main erfolgreich deployt wurde (nicht für Pull Requests).
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       ERWARTETE_VERSION: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
@@ -43,10 +45,14 @@ jobs:
       - name: Adresse der Pages-Seite
         run: echo "LIVE_URL=https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_ENV"
 
+      # Höchstens 2 Versuche à 5 Minuten, siehe Skript.
       - name: Playwright-Browser installieren
-        run: npx playwright install --with-deps chromium webkit
+        timeout-minutes: 12
+        run: bash scripts/playwright-browser.sh
 
+      # Wartet bis zu 4 Minuten auf den neuen Stand, mit 2 Wiederholungen: bis 15 Minuten sind möglich.
       - name: Live-Check (Chrome, iPhone)
+        timeout-minutes: 15
         run: npx playwright test
 
       - name: Testbericht bei Fehlern

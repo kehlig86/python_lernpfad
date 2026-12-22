@@ -26,6 +26,27 @@ describe('Pipelines', () => {
     }
   });
 
+  it('jeder Job hat ein Zeitlimit, die Browser-Installation bricht ab und versucht es neu', () => {
+    for (const w of ['pages.yml', 'live-check.yml']) {
+      const text = datei(`.github/workflows/${w}`);
+      const jobs = text.slice(text.indexOf('\njobs:\n')).split(/\n(?=  [a-z][\w-]*:\n)/).slice(1);
+      expect(jobs.length, w).toBeGreaterThan(0);
+      for (const job of jobs) expect(job, `${w}: ${job.split('\n')[0]}`).toMatch(/^    timeout-minutes: \d+$/m);
+      expect(text, w).not.toMatch(/run: npx playwright install/);
+      expect(text, w).toMatch(/run: bash scripts\/playwright-browser\.sh/);
+    }
+    const skript = datei('scripts/playwright-browser.sh');
+    expect(skript).toMatch(/timeout --kill-after=\S+ "\$VERSUCH_ZEIT" npx playwright install/);
+    expect(skript).toMatch(/for versuch in 1 2/);
+
+    const gitlab = datei('.gitlab-ci.yml');
+    const gitlabJobs = [...gitlab.matchAll(/^([a-z][\w-]*):\n  stage: \w+\n(  timeout: .+)?/gm)];
+    expect(gitlabJobs.map((m) => m[1])).toEqual(['lektionen-pruefen', 'e2e', 'live-pruefen', 'pages']);
+    for (const m of gitlabJobs) expect(m[2], `.gitlab-ci.yml: ${m[1]}`).toMatch(/timeout: \d+ minutes/);
+
+    expect(datei('playwright.config.ts')).toMatch(/globalTimeout: process\.env\.CI/);
+  });
+
   it('der Live-Check folgt dem Pages-Workflow und prüft die erwartete Version', () => {
     const live = datei('.github/workflows/live-check.yml');
     expect(live).toMatch(/workflows: \[Pages\]/);

@@ -2,6 +2,7 @@
 # Pull Requests: nur prüfen und bauen. Push auf main: zusätzlich deployen.
 # Einmalig nötig: Settings → Pages → Source: "GitHub Actions".
 # Actions sind auf Commit-SHAs festgelegt (Kommentar = Version); Dependabot hält sie aktuell.
+# Jeder Job hat ein Zeitlimit (normal: Prüfen und Bauen etwa 3 Minuten), damit ein Hänger nicht stundenlang läuft.
 name: Pages
 
 on:
@@ -20,6 +21,7 @@ concurrency:
 jobs:
   pruefen-und-bauen:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -41,10 +43,13 @@ jobs:
         run: npm run build
 
       # WebKit = Safari-Unterbau: Tests mit @iphone laufen zusätzlich als iPhone.
+      # Höchstens 2 Versuche à 5 Minuten, siehe Skript.
       - name: Playwright-Browser installieren
-        run: npx playwright install --with-deps chromium webkit
+        timeout-minutes: 12
+        run: bash scripts/playwright-browser.sh
 
       - name: End-to-End-Tests (Chrome, iPhone)
+        timeout-minutes: 12
         run: npm run test:e2e
 
       - name: Testbericht bei Fehlern
@@ -65,6 +70,7 @@ jobs:
     needs: pruefen-und-bauen
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write

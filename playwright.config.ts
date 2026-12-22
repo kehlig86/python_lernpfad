@@ -12,6 +12,8 @@ const MIT_IPHONE = !!(process.env.CI || process.env.PW_WEBKIT);
 export default defineConfig({
   testDir: 'e2e',
   timeout: 120_000,
+  // Obergrenze für den ganzen Lauf in Pipelines (normal 1 bis 2 Minuten; live mit Warten auf den neuen Stand länger).
+  globalTimeout: process.env.CI ? (LIVE ? 14 : 10) * 60_000 : 0,
   expect: { timeout: 20_000 },
   retries: LIVE ? 2 : process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
