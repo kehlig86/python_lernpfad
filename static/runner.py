@@ -91,7 +91,26 @@ def _typfehler(exc):
     treffer = re.fullmatch(r"list indices must be integers or slices, not (\w+)", text)
     if treffer:
         return (f"Der Index einer Liste muss eine ganze Zahl sein, hier ist er vom Typ {treffer[1]}. "
-                "Kommt die Zahl als Text? Wandle sie mit int() um.")
+                'Ist es eine Liste von Dictionaries? Dann erst den Eintrag holen, etwa liste[0]["name"]. '
+                "Kommt eine Zahl als Text? Wandle sie mit int() um.")
+    if text == "'tuple' object does not support item assignment":
+        return ("Ein Tupel lässt sich nach dem Anlegen nicht ändern. Leg ein neues an, etwa aus Teilen des alten: "
+                "ziel = (ziel[0], 9443).")
+    if text == "'str' object does not support item assignment":
+        return "Ein Text lässt sich nicht stellenweise ändern. Bau einen neuen, etwa mit .replace() oder einem f-String."
+    if text == "'set' object is not subscriptable":
+        return ("Ein Set hat keine Reihenfolge und darum keinen Index. Prüfe mit in, ob etwas drin ist, "
+                "oder mach mit sorted() eine sortierte Liste daraus.")
+    # Python bis 3.12: "unhashable type: 'list'"; ab 3.13: "cannot use 'list' as a set element (unhashable type: 'list')".
+    treffer = re.fullmatch(
+        r"unhashable type: '(list|dict|set)'|cannot use '(list|dict|set)' as an? (?:set element|dict key|dictionary key) \(unhashable type: '\w+'\)",
+        text,
+    )
+    if treffer:
+        art = treffer[1] or treffer[2]
+        was, es = {"list": ("Eine Liste", "sie"), "dict": ("Ein Dictionary", "es"), "set": ("Ein Set", "es")}[art]
+        return (f"{was} kann weder Schlüssel eines Dictionarys noch Eintrag eines Sets sein, weil {es} sich ändern lässt. "
+                "Nimm ein Tupel.")
     if re.fullmatch(r'can only concatenate str \(not "\w+"\) to str', text) or re.fullmatch(
         r"unsupported operand type\(s\) for \+: '(int|float)' and 'str'", text
     ):
@@ -120,6 +139,15 @@ def _wertfehler(exc):
         return f"float() kann {treffer[1]} nicht in eine Kommazahl umwandeln. Erlaubt sind Ziffern und ein Punkt."
     if text == "list.remove(x): x not in list":
         return ".remove() findet den Eintrag nicht in der Liste. Mit in prüfst du vorher, ob er drin ist."
+    treffer = re.fullmatch(r"not enough values to unpack \(expected (\d+), got (\d+)\)", text)
+    if treffer:
+        werte = "1 Wert" if treffer[2] == "1" else f"{treffer[2]} Werte"
+        return (f"Beim Auspacken passen die Anzahlen nicht: links stehen {treffer[1]} Namen, rechts kommen nur {werte}. "
+                "Was liefert die rechte Seite wirklich? Gib sie einmal mit print() aus.")
+    treffer = re.fullmatch(r"too many values to unpack \(expected (\d+)(?:, got (\d+))?\)", text)
+    if treffer:
+        return (f"Beim Auspacken passen die Anzahlen nicht: links stehen {treffer[1]} Namen, rechts kommen mehr Werte. "
+                "Was liefert die rechte Seite wirklich? Gib sie einmal mit print() aus.")
     return text
 
 
@@ -134,7 +162,8 @@ def _hinweis(exc):
         return f"`{exc.name}` ist nicht definiert. Tippfehler, oder wird der Name erst später angelegt?"
     if isinstance(exc, KeyError):
         schluessel = exc.args[0] if exc.args else "?"
-        return f"Den Schlüssel {schluessel!r} gibt es im Dictionary nicht."
+        return (f"Den Schlüssel {schluessel!r} gibt es in diesem Dictionary nicht. "
+                "Tippfehler, andere Groß- und Kleinschreibung oder die falsche Ebene?")
     if isinstance(exc, IndexError):
         if str(exc).startswith("pop from empty list"):
             return "Indexfehler: Die Liste ist leer, .pop() hat nichts zum Entfernen."
@@ -152,6 +181,11 @@ def _hinweis(exc):
     if isinstance(exc, AttributeError):
         if "'NoneType' object" in str(exc):
             return _NONE_HINWEIS
+        if str(exc).startswith("'tuple' object has no attribute"):
+            return "Ein Tupel lässt sich nicht ändern, auch nicht mit Methoden wie .append(). Sollen sich die Werte ändern, nimm eine Liste."
+        if str(exc).startswith("'set' object has no attribute 'append'"):
+            return "Ein Set erweiterst du mit .add(), nicht mit .append()."
+
         return f"Dieses Attribut oder diese Methode gibt es nicht: {exc}"
     return f"{type(exc).__name__}: {exc}"
 

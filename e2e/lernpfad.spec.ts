@@ -125,7 +125,7 @@ test('Startseite zeigt Niveaus und Lernpfad und lädt weder Python noch Editor',
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Python als Grundlage für deine Robot-Tests' })).toBeVisible();
   await expect(page.locator('.niveau-karte')).toHaveCount(3);
-  await expect(page.locator('button.pfad-zeile')).toHaveCount(8);
+  await expect(page.locator('button.pfad-zeile')).toHaveCount(10);
   await expect(page.getByRole('button', { name: 'Starten mit: Ausgabe und Kommentare' })).toBeVisible();
   // Niemand soll den Stand für den ganzen Kurs halten.
   await expect(page.locator('.start-stand')).toHaveText(
@@ -203,10 +203,12 @@ test('Content Security Policy ist gesetzt', { tag: ['@live'] }, async ({ page })
   expect(csp).toContain("object-src 'none'");
 });
 
-test('Einstufung: ohne Freischaltung nicht auf der Startseite', async ({ page }) => {
+test('Einstufung: mit Block 1 und 2 freigeschaltet auf der Startseite', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Wie steigst du ein?' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Einstufung starten' })).toHaveCount(0);
+  await expect(page.locator('.einstufung-box')).toContainText('18 kurze Aufgaben, etwa 30 Minuten');
+  await page.getByRole('button', { name: 'Einstufung starten' }).click();
+  await expect(page.getByRole('heading', { name: 'Einstufung: Was kannst du schon?' })).toBeVisible();
 });
 
 test('Einstufung (Vorschau): Ergebnis übernehmen, Bekanntes ist überspringbar', async ({ page }) => {
@@ -218,14 +220,14 @@ test('Einstufung (Vorschau): Ergebnis übernehmen, Bekanntes ist überspringbar'
   await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
 
   // 1: Vorhersage richtig
-  await expect(page.getByText('Aufgabe 1 von 14')).toBeVisible();
+  await expect(page.getByText('Aufgabe 1 von 18')).toBeVisible();
   await page.getByLabel('Deine Vorhersage').fill('Schritt 1\nFertig');
   await page.getByRole('button', { name: /^Prüfen/ }).click();
   await expect(page.getByText('Vorhersage stimmt')).toBeVisible();
   await page.getByRole('button', { name: 'Nächste Aufgabe' }).click();
 
   // 2: Syntaxfehler reparieren, erster Versuch daneben, zweiter richtig
-  await expect(page.getByText('Aufgabe 2 von 14')).toBeVisible();
+  await expect(page.getByText('Aufgabe 2 von 18')).toBeVisible();
   await expect(page.locator('.schritt-kopf h1')).toBeFocused();
   await page.getByRole('button', { name: /^Prüfen/ }).click();
   await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('FEHLER');
@@ -235,9 +237,9 @@ test('Einstufung (Vorschau): Ergebnis übernehmen, Bekanntes ist überspringbar'
   await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('PASS');
   await page.getByRole('button', { name: 'Nächste Aufgabe' }).click();
 
-  // 3 bis 14: alles Weitere unbekannt (kein Abbruch-Angebot, denn Lektion 1 saß)
-  for (let nr = 3; nr <= 14; nr++) {
-    await expect(page.getByText(`Aufgabe ${nr} von 14`)).toBeVisible();
+  // 3 bis 18: alles Weitere unbekannt (kein Abbruch-Angebot, denn Lektion 1 saß)
+  for (let nr = 3; nr <= 18; nr++) {
+    await expect(page.getByText(`Aufgabe ${nr} von 18`)).toBeVisible();
     await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
   }
 
@@ -269,14 +271,14 @@ test('Einstufung (Vorschau): nach drei Themen ohne Treffer Angebot, mit Lektion 
   await page.getByRole('button', { name: 'Einstufung starten' }).click();
   await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
   for (let nr = 1; nr <= 6; nr++) {
-    await expect(page.getByText(`Aufgabe ${nr} von 14`)).toBeVisible();
+    await expect(page.getByText(`Aufgabe ${nr} von 18`)).toBeVisible();
     await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
   }
   await expect(page.getByRole('heading', { name: 'Bisher war alles neu für dich' })).toBeVisible();
-  await expect(page.getByText('Die übrigen 8 Aufgaben')).toBeVisible();
+  await expect(page.getByText('Die übrigen 12 Aufgaben')).toBeVisible();
   await page.getByRole('button', { name: 'Zum Ergebnis' }).click();
   await expect(page.getByText('Empfohlener Start: Ausgabe und Kommentare')).toBeVisible();
-  await expect(page.locator('.einstufung-zeile', { hasText: 'Neu für dich' })).toHaveCount(7);
+  await expect(page.locator('.einstufung-zeile', { hasText: 'Neu für dich' })).toHaveCount(9);
   await expect(page.locator('.einstufung-allgemein')).toContainText('Dein allgemeines Niveau Einstieg passt zu deinem Ergebnis.');
 
   // Übernehmen und starten: direkt in die empfohlene Lektion, auf dem Niveau der Einstufung.
@@ -624,4 +626,25 @@ test('Pilot: Fehlversuch im Fehlerprotokoll, Export mit Protokoll und Zeit pro S
   const schritt = daten.lektionen[LEKTION].schritte['neue-umgebung-qa'];
   expect(schritt.aktivSek).toBeGreaterThanOrEqual(2);
   expect(Date.parse(schritt.erledigtAm)).toBeGreaterThan(Date.parse(schritt.begonnenAm));
+});
+
+test('Welche Struktur wann?: falsche Ebene, deutscher Hinweis, dann PASS', async ({ page }) => {
+  await mitFortschritt(page, {
+    's1-b02-l05': {
+      version: 1,
+      aktiv: 'fehler-finden-falsche-ebene',
+      schritte: {
+        'welche-struktur-wann': { erledigt: true, versuche: 1 },
+        'was-gibt-der-code-aus': { erledigt: true, versuche: 1, vorhersageRichtig: true },
+      },
+    },
+  });
+  await oeffneLektion(page, 'Welche Struktur wann?');
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: falsche Ebene');
+  await expect(await ausfuehren(page)).toHaveText('FEHLER');
+  await expect(page.locator('.werkbank .protokoll')).toContainText('die falsche Ebene');
+  const start = startcode('stufe-1/b02-datenstrukturen/l05-welche-struktur-wann.md', 'fehler-finden-falsche-ebene');
+  await ersetzeZeile(page, start, 'print("INT-Port:", umgebungen["port"]["INT"])', 'print("INT-Port:", umgebungen["INT"]["port"])');
+  await expect(await ausfuehren(page)).toHaveText('PASS');
+  await expect(page.locator('.merksatz')).toContainText('von außen nach innen');
 });

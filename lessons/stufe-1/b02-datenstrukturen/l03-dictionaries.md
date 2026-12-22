@@ -8,7 +8,7 @@ nummer: 3
 dauer_min: 30
 version: 2
 fuehrt_ein: [dict, get]
-braucht: [print, strings, kommentare, variablen, zahlen, bool, methoden, f-strings, listen, index, len]
+braucht: [print, strings, kommentare, variablen, zahlen, bool, methoden, f-strings, listen, index, len, in]
 ziele:
   - Werte in einem Dictionary über ihren Schlüssel nachschlagen
   - Einträge ändern und neu anlegen
@@ -43,6 +43,13 @@ print(status["INT"])   # gelb
 - `status["INT"]` heißt: Gib mir den Wert zum Schlüssel INT.
 
 Du zählst keine Positionen mehr. Du fragst direkt nach dem Namen.
+
+Ob es einen Schlüssel gibt, prüfst du wie bei Listen mit `in`. Gesucht wird nur unter den Schlüsseln, nicht unter den Werten:
+
+```python
+print("INT" in status)    # True
+print("gelb" in status)   # False, gelb ist ein Wert, kein Schlüssel
+```
 
 ```markdown hintergrund
 Python berechnet aus jedem Schlüssel eine Zahl, den **Hashwert**. Diese Zahl sagt, wo der Wert im Speicher liegt. Deshalb ist der Zugriff gleich schnell, egal ob das Dictionary 3 oder 3 Millionen Einträge hat.
@@ -493,6 +500,11 @@ print(len(status))
 ```python karte
 status = {"DEV": "gruen"}
 print(status.get("PROD", "fehlt"))
+```
+
+```python karte
+status = {"DEV": "gruen"}
+print("DEV" in status, "gruen" in status)
 ```
 
 ## Einstufung: Dictionary lesen und ändern {id=einstufung-dictionary-lesen typ=vorhersage zweck=einstufung}

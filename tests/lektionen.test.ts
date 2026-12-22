@@ -442,6 +442,18 @@ describe('runner.py', () => {
     expect(lauf('x = [2, 1]\ny = x.sort()\ny.reverse()').meldung).toContain('liefern None zurück');
     expect(lauf('x = [2, 1]\ny = x.sort()\nprint(y[0])').meldung).toContain('liefern None zurück');
     expect(lauf('x = [2, 1]\nprint(x["0"])').meldung).toContain('muss eine ganze Zahl sein');
+  });
+
+  it('erklärt typische Fehler mit Tupeln, Sets und verschachtelten Daten auf Deutsch', () => {
+    expect(lauf('ziel = ("a", 1)\nziel[1] = 2').meldung).toContain('Ein Tupel lässt sich nach dem Anlegen nicht ändern');
+    expect(lauf('ziel = ("a", 1)\nziel.append(2)').meldung).toContain('Ein Tupel lässt sich nicht ändern');
+    expect(lauf('s = {1}\nprint(s[0])').meldung).toContain('Ein Set hat keine Reihenfolge');
+    expect(lauf('s = {1}\ns.append(2)').meldung).toContain('mit .add()');
+    expect(lauf('s = {[1]}').meldung).toContain('Eine Liste kann weder Schlüssel eines Dictionarys noch Eintrag eines Sets sein, weil sie');
+    expect(lauf('d = {"INT": {"port": 1}}\nprint(d["port"])').meldung).toContain('die falsche Ebene');
+    expect(lauf('l = [{"name": "a"}]\nprint(l["name"])').meldung).toContain('Liste von Dictionaries');
+    expect(lauf('a, b = "800".split("x")').meldung).toContain('links stehen 2 Namen, rechts kommen nur 1 Wert.');
+    expect(lauf('a, b = (1, 2, 3)').meldung).toContain('rechts kommen mehr Werte');
     expect(lauf('"a".gibtsnicht()').meldung).toContain('Dieses Attribut oder diese Methode gibt es nicht');
   });
 
@@ -491,6 +503,16 @@ describe('Vorhersage-Vergleich', () => {
 });
 
 describe('Konzept-Analyse', () => {
+  it('erkennt Tupel, Sets und Verschachtelung', () => {
+    expect(konzepteVon('s = set(["a", "a"])')).toContain('sets');
+    expect(konzepteVon('host, port = ("x", 1)')).toContain('tupel');
+    expect(konzepteVon('host, port = ("x", 1)')).not.toContain('verschachtelt');
+    expect(konzepteVon('d = {"INT": {"port": 1}}')).toContain('verschachtelt');
+    expect(konzepteVon('print(d["INT"]["port"])')).toContain('verschachtelt');
+    expect(konzepteVon('l = [(1, 2)]')).toContain('verschachtelt');
+    expect(konzepteVon('print(l[0], d["INT"])')).not.toContain('verschachtelt');
+  });
+
   it('trennt Mitgliedschaft (in, Block 2) von Vergleichen (Block 3)', () => {
     expect(konzepteVon('print("QA" in ["DEV"])')).toContain('in');
     expect(konzepteVon('print("QA" in ["DEV"])')).not.toContain('vergleiche');

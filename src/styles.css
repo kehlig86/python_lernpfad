@@ -576,6 +576,29 @@ kbd {
   color: inherit;
 }
 
+/* Tabellen im Lektionstext: schlicht, linksbündig, auf schmalen Bildschirmen seitlich scrollbar. */
+.prosa table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0 0 1.2em;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.prosa th,
+.prosa td {
+  padding: 7px 16px 7px 0;
+  border-bottom: 1px solid var(--linie);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prosa th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .prosa details {
   margin: 0 0 1em;
   padding: 10px 14px;
