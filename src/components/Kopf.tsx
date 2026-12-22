@@ -1,47 +1,60 @@
-import { useSyncExternalStore } from 'react';
-import { pyRunner } from '../lib/pyRunner';
-import { ImportKnopf } from './ImportKnopf';
-
-function PythonStatus() {
-  const zustand = useSyncExternalStore(pyRunner.abonnieren, () => pyRunner.aktuellerZustand);
-  if (zustand === 'aus') return null;
-  const text = { laedt: 'Python lädt …', bereit: 'Python bereit', fehler: 'Python nicht verfügbar' }[zustand];
-  return (
-    <span className={`py-status py-${zustand}`} role="status">
-      <span className="py-punkt" aria-hidden="true" />
-      {text}
-    </span>
-  );
-}
+// Kopf: Marke links, rechts die Navigation als Knopfgruppe (Lernpfad, Fortschritt).
+// Auf Seiten außerhalb der Lektion fluchtet er mit der Inhaltsspalte, in der Lektion geht er über die volle Breite.
 
 interface Props {
-  /** Erster Besuch: statt „Dein Fortschritt“ nur Laden von einem anderen Gerät. */
-  neu: boolean;
-  onStart: () => void;
-  onImport: (datei: File) => void;
+  /** Bereich, in dem man gerade ist: Lektion, Einstufung und Wiederholung gehören zum Lernpfad. */
+  bereich: 'lernpfad' | 'fortschritt';
+  /** Genau die Seite des Bereichs ist offen (Startseite bzw. „Dein Fortschritt“), nicht nur ein Teil davon. */
+  seiteOffen: boolean;
+  /** Lektion: volle Breite über Seitenleiste und Inhalt. */
+  breit: boolean;
+  /** Es gibt Geschafftes, das in keiner Sicherung steckt: oranger Punkt am Fortschritt. */
+  ungesichert: boolean;
+  onLernpfad: () => void;
   onFortschritt: () => void;
 }
 
-export function Kopf({ neu, onStart, onImport, onFortschritt }: Props) {
+function aktuell(gewaehlt: boolean, seiteOffen: boolean) {
+  if (!gewaehlt) return undefined;
+  return seiteOffen ? 'page' : 'true';
+}
+
+export function Kopf({ bereich, seiteOffen, breit, ungesichert, onLernpfad, onFortschritt }: Props) {
   return (
-    <header className="kopf">
-      <button type="button" className="marke" onClick={onStart} title="Zur Startseite">
-        <span className="marke-zeichen" aria-hidden="true">
-          ›_
-        </span>
-        <span className="marke-text">Python-Lernpfad</span>
-      </button>
-      <div className="kopf-rechts">
-        <PythonStatus />
-        {neu ? (
-          <ImportKnopf className="knopf-link kopf-link" onImport={onImport}>
-            Fortschritt laden
-          </ImportKnopf>
-        ) : (
-          <button type="button" className="knopf knopf-hell" onClick={onFortschritt}>
-            Dein Fortschritt
+    <header className={breit ? 'kopf kopf-breit' : 'kopf'}>
+      <div className="kopf-innen">
+        <button type="button" className="marke" onClick={onLernpfad} title="Zur Startseite">
+          <span className="marke-zeichen" aria-hidden="true">
+            ›_
+          </span>
+          <span className="marke-text">Python-Lernpfad</span>
+        </button>
+        <nav className="hauptnav" aria-label="Hauptnavigation">
+          <button type="button" className="hauptnav-knopf" aria-current={aktuell(bereich === 'lernpfad', seiteOffen)} onClick={onLernpfad}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="5" cy="5" r="2" stroke="currentColor" strokeWidth="2" />
+              <circle cx="19" cy="19" r="2" stroke="currentColor" strokeWidth="2" />
+              <path d="M7 5h7a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Lernpfad
           </button>
-        )}
+          <button
+            type="button"
+            className="hauptnav-knopf"
+            aria-current={aktuell(bereich === 'fortschritt', seiteOffen)}
+            title={ungesichert ? 'Noch nicht gesichert' : undefined}
+            aria-label={ungesichert ? 'Fortschritt, noch nicht gesichert' : undefined}
+            onClick={onFortschritt}
+          >
+            <span className="hauptnav-symbol">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 20h16M7 16v-4M12 16V8M17 16V5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              {ungesichert && <span className="ungesichert-punkt" aria-hidden="true" />}
+            </span>
+            Fortschritt
+          </button>
+        </nav>
       </div>
     </header>
   );

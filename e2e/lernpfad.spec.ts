@@ -56,8 +56,18 @@ async function oeffneLektion(page: Page, titel = 'Dictionaries') {
     for (const zu of await page.locator('details.lektionen-liste:not([open]) > summary').all()) await zu.click();
   }
   await zeile.click();
-  // Schmal ist die Python-Anzeige im Kopf ausgeblendet, sie steht aber im DOM.
-  await expect(page.locator('.py-status.py-bereit')).toBeAttached({ timeout: 60_000 });
+  await expect(page.locator('.schritt-kopf h1')).toBeVisible();
+  // Der Python-Status steht über dem Code; ein reiner Erklärschritt hat keinen.
+  if (await page.locator('.werkbank').count()) await pythonBereit(page);
+}
+
+async function pythonBereit(page: Page) {
+  await expect(page.locator('.werkbank .py-status.py-bereit')).toBeVisible({ timeout: 60_000 });
+}
+
+/** Knopf der Hauptnavigation im Kopf: „Lernpfad“ oder „Fortschritt“ (mit Punkt heißt er „Fortschritt, noch nicht gesichert“). */
+function nav(page: Page, ziel: 'Lernpfad' | 'Fortschritt') {
+  return page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: new RegExp(`^${ziel}`) });
 }
 
 async function ausfuehren(page: Page) {
@@ -143,9 +153,10 @@ test('Startseite beim ersten Besuch: Ziel, zwei Wege, beide Stufen, ohne Python 
   await expect(page.locator('.weg-block-bereit')).toHaveCount(2);
   await page.getByText('Lektionen von Block 1 und 2 ansehen').click();
   await expect(page.locator('button.pfad-zeile')).toHaveCount(11);
-  // Für Neue keine Verwaltung, nur Laden von einem anderen Gerät.
-  await expect(page.getByRole('button', { name: 'Dein Fortschritt' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Fortschritt laden' })).toBeVisible();
+  // Kopf: Navigation als Knopfgruppe, Startseite gewählt, nichts zu sichern, kein Python-Status.
+  await expect(nav(page, 'Lernpfad')).toHaveAttribute('aria-current', 'page');
+  await expect(nav(page, 'Fortschritt')).toHaveAccessibleName('Fortschritt');
+  await expect(page.locator('.kopf .py-status')).toHaveCount(0);
   await page.waitForTimeout(1500);
   expect(anfragen.filter((u) => u.includes('pyodide'))).toEqual([]);
   expect(anfragen.filter((u) => /\/editor[-.]/.test(u))).toEqual([]);
@@ -186,8 +197,13 @@ test('Fortschritt zurücksetzen: erst nach Rückfrage, danach alles leer', async
   await mitFortschritt(page, bisQa, { niveau: 'basis', zuletzt: LEKTION, einstufung: { print: 'sicher' } });
   await page.goto('./');
   await expect(page.locator('.weiter-karte h1')).toHaveText('Dictionaries – nachschlagen statt zählen');
-  await page.getByRole('button', { name: 'Dein Fortschritt' }).click();
+  // Geschafftes ohne Sicherung: Punkt am Fortschritt, für Screenreader ausgeschrieben.
+  await expect(nav(page, 'Fortschritt')).toHaveAccessibleName('Fortschritt, noch nicht gesichert');
+  await expect(nav(page, 'Fortschritt')).not.toHaveAttribute('aria-current');
+  await nav(page, 'Fortschritt').click();
   await expect(page.getByRole('heading', { level: 1, name: 'Dein Fortschritt' })).toBeVisible();
+  await expect(nav(page, 'Fortschritt')).toHaveAttribute('aria-current', 'page');
+  await expect(nav(page, 'Lernpfad')).not.toHaveAttribute('aria-current');
 
   await page.getByRole('button', { name: 'Fortschritt zurücksetzen …' }).click();
   await expect(page.getByRole('alertdialog')).toContainText('Fortschritt wirklich zurücksetzen?');
@@ -226,7 +242,7 @@ test('Einstufung: Einstieg mit Ablauf, Kasten für Einsteiger und den drei Nivea
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Von oben nach unten');
   expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).startweg, SPEICHER)).toBe('lektion-1');
   // Wer einmal gewählt hat, sieht die Wahl nicht wieder, sondern „Als Nächstes“.
-  await page.locator('.seite .zurueck').click();
+  await nav(page, 'Lernpfad').click();
   await expect(page.getByRole('heading', { name: 'Wo fängst du an?' })).toHaveCount(0);
   await expect(page.locator('.weiter-ort')).toHaveText('Als Nächstes');
   await expect(page.locator('.weiter-karte h1')).toHaveText('Ausgabe und Kommentare');
@@ -484,7 +500,7 @@ test('Niveau selbst wählen: Sicher zeigt die Herausforderung', async ({ page })
   expect(gespeichert).toMatchObject({ niveau: 'sicher', startweg: 'niveau' });
 
   // Später: „Ändern“ auf der Startseite springt zur Niveau-Wahl und führt danach zurück.
-  await page.locator('.seite .zurueck').click();
+  await nav(page, 'Lernpfad').click();
   await page.locator('.weg-niveau').getByRole('button', { name: 'Ändern' }).click();
   await expect(page.getByRole('heading', { name: 'Die drei Niveaus' })).toBeFocused();
   await page.locator('.niveau-karte', { hasText: 'Basis' }).click();
@@ -562,6 +578,9 @@ test('Lektion abschließen legt Wiederholungskarten an', async ({ page }) => {
   await page.getByRole('button', { name: 'Lektion abschließen' }).click();
   await expect(page.getByRole('heading', { name: 'Lektion abgeschlossen' })).toBeVisible();
   await expect(page.locator('.abschluss-hinweis')).toContainText('schon heute fällig');
+  // Auch in der Lektion sichtbar: Geschafftes steckt in keiner Sicherung.
+  await expect(nav(page, 'Fortschritt')).toHaveAccessibleName('Fortschritt, noch nicht gesichert');
+  await expect(nav(page, 'Lernpfad')).toHaveAttribute('aria-current', 'true');
 
   // Noch nie exportiert: Erinnerung zum Sichern; nach dem Export bleibt sie als Bestätigung stehen.
   const sichern = page.getByRole('region', { name: 'Fortschritt sichern' });
@@ -572,12 +591,13 @@ test('Lektion abschließen legt Wiederholungskarten an', async ({ page }) => {
   await expect(sichern.getByRole('status')).toContainText('Export gestartet. Schau kurz nach, ob die Datei angekommen ist');
 
   await page.locator('.abschluss').getByRole('button', { name: 'Zum Lernpfad' }).click();
-  // Gesichert: Die Startseite mahnt nicht, die Seite „Dein Fortschritt“ zeigt das Datum.
+  // Gesichert: Die Startseite mahnt nicht, der Punkt am Fortschritt ist weg, die Seite „Dein Fortschritt“ zeigt das Datum.
   await expect(page.locator('.sichern-hinweis')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Dein Fortschritt' }).click();
+  await expect(nav(page, 'Fortschritt')).toHaveAccessibleName('Fortschritt');
+  await nav(page, 'Fortschritt').click();
   await expect(page.locator('.sicherung')).toContainText('Zuletzt gesichert am');
   await expect(page.locator('.sicherung')).not.toContainText('Exportiere ihn');
-  await page.getByRole('button', { name: '‹ Zur Startseite' }).click();
+  await nav(page, 'Lernpfad').click();
   await page.getByRole('button', { name: 'Jetzt wiederholen' }).click();
   await page.locator('.vorhersage textarea').fill('gelb');
   await page.getByRole('button', { name: 'Vergleichen' }).click();
@@ -662,7 +682,7 @@ test('Listen: Vorhersage in anderer Listen-Schreibweise zählt, Indexfehler auf 
   await page.goto('./');
   await page.locator('button.pfad-zeile').filter({ hasText: 'Listen' }).filter({ hasNotText: 'ändern' }).click();
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: Index daneben');
-  await expect(page.locator('.py-status.py-bereit')).toBeAttached({ timeout: 60_000 });
+  await pythonBereit(page);
   await expect(await ausfuehren(page)).toHaveText('FEHLER');
   await expect(page.locator('.werkbank .protokoll')).toContainText('Python zählt ab 0');
 });
@@ -682,8 +702,7 @@ test('Pilot: Fehlversuch im Fehlerprotokoll, Export mit Protokoll und Zeit pro S
   await expect(await ausfuehren(page)).toHaveText('PASS');
   await page.getByRole('button', { name: /^Weiter zu Schritt/ }).click();
 
-  await page.locator('.seite .zurueck').click();
-  await page.getByRole('button', { name: 'Dein Fortschritt' }).click();
+  await nav(page, 'Fortschritt').click();
   await page.getByText(/^Fehlerprotokoll ansehen/).click();
   await expect(page.locator('.protokoll-einblick summary')).toHaveText('Fehlerprotokoll ansehen (1 Eintrag)');
   await expect(page.locator('.protokoll-einblick li')).toContainText('Fehlversuch in „Dictionaries – nachschlagen statt zählen“, Schritt „Neue Umgebung QA“');

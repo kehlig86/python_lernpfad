@@ -40,6 +40,8 @@ Voraussetzung: Node.js 22. `npm run dev` und `npm run build` kopieren Pyodide au
 | Kursinhalt | `src/lib/kurs.ts` | Zielbild, Nutzen und Blöcke von Stufe 1 und 2 für die Startseite |
 | Startseite | `src/components/Startseite.tsx`, `Weg.tsx` | erster Besuch: Ziel, zwei Wege, „Dein Weg“; danach: weiter, wo du warst, Lernpfad mit Fortschritt |
 | Dein Fortschritt | `src/components/FortschrittSeite.tsx` | eigene Seite: exportieren, importieren, Fehlerprotokoll, zurücksetzen |
+| Kopf | `src/components/Kopf.tsx` | Marke und Navigation (Lernpfad, Fortschritt) als Knopfgruppe |
+| Werkbank-Kopf | `src/components/WerkbankKopf.tsx` | Dateiname, Hinweis und Python-Status über dem Code |
 | Vorhersage | `src/components/Vorhersage.tsx` | Ausgabe vorhersagen und vergleichen, gemeinsam für Lektion, Wiederholung, Einstufung |
 | Fehlerseite | `src/components/Fehlergrenze.tsx` | statt weißer Seite: Fortschritt exportieren, neu laden, zurücksetzen |
 | Konzept-Analyse | `tests/konzepte.py` | erkennt per AST, welche Konzepte Code benutzt |
@@ -76,6 +78,16 @@ Welches Niveau gilt: für diese Lektion gewählt (Seitenleiste) > Einstufungstes
 
 Beim Wechsel des Niveaus folgt unveränderter Startcode dem neuen Niveau, eigener Code bleibt. Zusatzschritte (mit `niveau=…`) sperren nachfolgende Schritte nicht.
 
+## Kopf und Knöpfe
+
+Entwurf: Design-Canvas „Python-Lernpfad“, Reihe „Kopfleiste A, ausgearbeitet“.
+
+- **Kopf**: links die Marke (zur Startseite), rechts die Navigation als Knopfgruppe „Lernpfad“ und „Fortschritt“. Der gewählte Teil ist dunkel mit gelbem Symbol (`aria-current="page"` auf der Seite selbst, `"true"` in Lektion, Einstufung und Wiederholung). Außerhalb der Lektion fluchtet der Kopf mit der Inhaltsspalte (`--spalte`), in der Lektion geht er über die volle Breite.
+- **Oranger Punkt** am Fortschritt, solange Geschafftes in keiner Sicherung steckt (`sicherungFaellig`); der Name lautet dann „Fortschritt, noch nicht gesichert“.
+- **Kein Zurück-Link** in Seitenleiste, Einstufung und „Dein Fortschritt“: Das übernimmt die Navigation.
+- **Python-Status** steht über dem Code (Werkbank), nicht im Kopf.
+- **Knöpfe** (`src/styles.css`, Abschnitt Knöpfe): Hauptaktion grün (`.knopf-weiter`, höchstens eine pro Bereich), Nebenaktion weiß mit Rand `--knopf-rand` (3,4:1, `.knopf-hell`), Textlink blau unterstrichen nur im Satz (`.knopf-link`), Navigation (`.hauptnav`), auf der Werkbank gelb (`.knopf-ausfuehren`) und hell umrandet (`.knopf-leise`). Höhe 40 px, Handy 44, Ecken 8 px.
+
 ## Startseite
 
 - **Erster Besuch** (kein Startweg, keine Lektion, keine Einstufung): Ziel „Von null zum eigenen Robot-Test“ mit einem Beispieltest, dann „Wo fängst du an?“ mit zwei Wegen („Mit Lektion 1 starten“, „Zur Einstufung“), dann „Dein Weg“: Einstufung (freiwillig), Stufe 1 und Stufe 2 untereinander, jeweils mit Nutzen und Blöcken. Fertige Blöcke sind als bereit markiert; die Lektionen von Block 1 und 2 stehen in einer aufklappbaren Liste.
@@ -107,7 +119,7 @@ Für den Pilot sammelt die App Messwerte, nur im Browser. Verschickt wird nichts
 - **Aktive Zeit pro Schritt** (`aktivSek`, dazu `begonnenAm` und `erledigtAm` im Schrittstand): zählt nur, solange die Seite sichtbar ist und in den letzten zwei Minuten getippt, geklickt oder gescrollt wurde. Ein über Nacht offener Tab verfälscht nichts.
 - **Einstufungs-Durchgänge** (`einstufungsLaeufe`, die letzten zehn): Beginn, aktive Zeit gesamt, pro Aufgabe Antwort und Sekunden, Ende (übernommen, verworfen, abgebrochen).
 - **Fehlerprotokoll** (eigener Schlüssel `python-lernpfad:protokoll:v1`, höchstens 200 Einträge): Fehler der App (Fehlerseite, unbehandelte Fehler und Promises; Rauschen wie ResizeObserver gefiltert), Python-Ladefehler und jeder Fehlversuch vor dem ersten PASS mit Meldung und Code (gekürzt auf 2000 Zeichen). Gleiche Meldungen innerhalb von 10 Sekunden zählen einmal.
-- **Export**: Lernstand plus `protokoll` und `umgebung` (ausgelieferter Stand, Browser, Fenstergröße). Die Seite „Dein Fortschritt“ (Knopf oben rechts) sagt das neben „Exportieren“ und zeigt die letzten 20 Protokolleinträge.
+- **Export**: Lernstand plus `protokoll` und `umgebung` (ausgelieferter Stand, Browser, Fenstergröße). Die Seite „Dein Fortschritt“ (Navigation oben rechts: „Fortschritt“) sagt das neben „Exportieren“ und zeigt die letzten 20 Protokolleinträge.
 - **Import**: übernimmt nur den Lernstand; Protokoll und Umgebung bleiben auf dem Gerät, auf dem sie entstanden. „Fortschritt zurücksetzen“ leert auch das Protokoll.
 
 Auswertung der Exportdateien (nur Standardbibliothek, Python 3.10+, Ausgabe Markdown):
@@ -294,7 +306,7 @@ Regeln für den Text:
 
 ## End-to-End-Tests
 
-`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser, in jedem Test ohne Verstoß gegen die Content Security Policy: Startseite beim ersten Besuch ohne Python und nach einer Pause mit „Weiter“, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Fortschritt zurücksetzen (Seite „Dein Fortschritt“, erst nach Rückfrage), Einstufung (Einstiegsseite mit Kasten für Einsteiger und gewähltem Startweg; Ablauf bis zum übernommenen Ergebnis mit Niveau-Vorschlag; Abbruch-Angebot mit „Übernehmen und starten“; Weiter-Knöpfe breit neben dem Text, schmal unter der Werkbank), Niveau selbst wählen und später ändern, Pilot (Fehlversuch im Fehlerprotokoll, Exportdatei mit Protokoll, Umgebung und aktiver Zeit), Listen (Vorhersage in anderer Listen-Schreibweise, deutscher Indexfehler), Welche Struktur wann? (deutscher Hinweis auf die falsche Ebene), Mini-Projekte Block 1 und 2 (deutscher Fehlerhinweis, Reparatur an der Abbruchstelle wird abgelehnt, an der Ursache angenommen), Seitenleiste (einklappen, gemerkt nach dem Neuladen; Handy: Aufgabe oben, Schritte aufklappbar), Tipps unter der Werkbank, Erinnerung zum Sichern mit Export, Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
+`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser, in jedem Test ohne Verstoß gegen die Content Security Policy: Startseite beim ersten Besuch ohne Python und nach einer Pause mit „Weiter“, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Kopf (Navigation mit aktueller Seite, oranger Punkt bis zum Export, kein Python-Status im Kopf), Fortschritt zurücksetzen (Seite „Dein Fortschritt“, erst nach Rückfrage), Einstufung (Einstiegsseite mit Kasten für Einsteiger und gewähltem Startweg; Ablauf bis zum übernommenen Ergebnis mit Niveau-Vorschlag; Abbruch-Angebot mit „Übernehmen und starten“; Weiter-Knöpfe breit neben dem Text, schmal unter der Werkbank), Niveau selbst wählen und später ändern, Pilot (Fehlversuch im Fehlerprotokoll, Exportdatei mit Protokoll, Umgebung und aktiver Zeit), Listen (Vorhersage in anderer Listen-Schreibweise, deutscher Indexfehler), Welche Struktur wann? (deutscher Hinweis auf die falsche Ebene), Mini-Projekte Block 1 und 2 (deutscher Fehlerhinweis, Reparatur an der Abbruchstelle wird abgelehnt, an der Ursache angenommen), Seitenleiste (einklappen, gemerkt nach dem Neuladen; Handy: Aufgabe oben, Schritte aufklappbar), Tipps unter der Werkbank, Erinnerung zum Sichern mit Export, Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
 
 ```bash
 npm run build
@@ -353,7 +365,7 @@ Die Browser-Installation auf GitHub läuft über `scripts/playwright-browser.sh`
 
 - `input()` geht nicht; Aufgaben arbeiten mit festen Werten.
 - Fortschritt gilt pro Browser. Wechsel des Rechners: exportieren und importieren. Safari löscht Website-Daten nach sieben Tagen Nutzung ohne Besuch der Seite; deshalb erinnert der Abschluss einer Lektion ans Sichern, solange Geschafftes in keinem Export steckt (nach einem Export frühestens nach einer Woche wieder, und nur wenn Neues dazukam).
-- Zurücksetzen: oben rechts „Dein Fortschritt“ → „Fortschritt zurücksetzen …“ (mit Rückfrage und Hinweis auf den Export). Löscht nur die Daten dieser App, nicht die anderer Seiten unter derselben Pages-Adresse.
+- Zurücksetzen: oben rechts „Fortschritt“ → „Fortschritt zurücksetzen …“ (mit Rückfrage und Hinweis auf den Export). Löscht nur die Daten dieser App, nicht die anderer Seiten unter derselben Pages-Adresse.
 - Ab Stufe 2 (Robot Framework) braucht es lokales Python; Robot Framework läuft nicht im Browser.
 - Erstes Laden: ca. 13 MB Pyodide, danach aus dem Browser-Cache.
 - Solange Lektionen fehlen, zeigt eine Lektion an, welches Vorwissen aus noch nicht fertigen Lektionen sie voraussetzt (`fehlendesVorwissen` in `src/lib/lehrplan.ts`).

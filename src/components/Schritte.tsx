@@ -10,6 +10,7 @@ import { Markdown } from './Markdown';
 import { Protokoll } from './Protokoll';
 import { VergleichAnzeige } from './VergleichAnzeige';
 import { ladefehlerErgebnis, useVorhersage, VorhersageEingabe } from './Vorhersage';
+import { WerkbankKopf } from './WerkbankKopf';
 
 
 interface SchrittProps {
@@ -123,10 +124,7 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
         <Hintergrund text={schritt.hintergrund} niveau={niveau} />
       </section>
       <section className="werkbank" aria-label="Werkbank">
-        <div className="werkbank-kopf">
-          <span className="datei">beispiel.py</span>
-          <span className="werkbank-hinweis">nur lesen</span>
-        </div>
+        <WerkbankKopf datei="beispiel.py" hinweis="nur lesen" />
         <CodeEditor wert={schritt.code!} label="Beispielcode, nur lesen" nurLesen />
         <VorhersageEingabe
           wert={vorhersage}
@@ -202,10 +200,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
       {/* Tipps direkt unter dem Protokoll: Nach einem FAIL schaut man dorthin, nicht zurück zum Aufgabentext. */}
       <div className="werkbank-spalte">
         <section className="werkbank" aria-label="Werkbank">
-          <div className="werkbank-kopf">
-            <span className="datei">dein_code.py</span>
-            {stand.loesungGeladen && code === schritt.loesung && <span className="werkbank-hinweis">Musterlösung geladen</span>}
-          </div>
+          <WerkbankKopf datei="dein_code.py" hinweis={stand.loesungGeladen && code === schritt.loesung && 'Musterlösung geladen'} />
           <CodeEditor
             wert={code}
             label="Dein Python-Code"
