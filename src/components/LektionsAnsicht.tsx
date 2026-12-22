@@ -136,10 +136,6 @@ export default function LektionsAnsicht({ lektion, fortschritt, pyZustand, dispa
     <div className={seite.eingeklappt ? 'rumpf seite-zu' : 'rumpf'}>
       <aside className="seite" aria-label="Lektion und Schritte">
         <div className="seite-leiste">
-          <button type="button" className="zurueck" onClick={onLernpfad} aria-label="Zum Lernpfad" title="Zum Lernpfad">
-            <span aria-hidden="true">‹</span>
-            <span className="zurueck-text">Lernpfad</span>
-          </button>
           <span className="seite-kurz">{lektion.titel}</span>
           <button
             type="button"

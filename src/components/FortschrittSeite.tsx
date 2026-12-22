@@ -1,7 +1,7 @@
 // „Dein Fortschritt“: sichern, laden, Fehlerprotokoll einsehen, zurücksetzen. Eigene Seite statt Startseiten-Ende,
 // damit die Startseite sich ums Lernen kümmert.
 import { useState } from 'react';
-import { sicherungFaellig, type Fortschritt } from '../lib/fortschritt';
+import { istNeu, sicherungFaellig, type Fortschritt } from '../lib/fortschritt';
 import type { Lektion } from '../lib/lektion';
 import { ladeProtokoll, type ProtokollEintrag } from '../lib/protokoll';
 import { ImportKnopf } from './ImportKnopf';
@@ -56,33 +56,35 @@ interface Props {
   onExport: () => void;
   onImport: (datei: File) => void;
   onZuruecksetzen: () => void;
-  onZurueck: () => void;
 }
 
-export function FortschrittSeite({ fortschritt, lektionen, onExport, onImport, onZuruecksetzen, onZurueck }: Props) {
+export function FortschrittSeite({ fortschritt, lektionen, onExport, onImport, onZuruecksetzen }: Props) {
   const [bestaetigen, setBestaetigen] = useState(false);
   const faellig = sicherungFaellig(fortschritt);
+  // Erster Besuch: nichts zu sichern, aber vielleicht ein Stand von einem anderen Gerät.
+  const neu = istNeu(fortschritt);
   const protokoll = ladeProtokoll();
   return (
     <div className="fortschritt-seite">
-      <button type="button" className="knopf-link zurueck-link" onClick={onZurueck}>
-        ‹ Zur Startseite
-      </button>
       <h1>Dein Fortschritt</h1>
       <p className="seite-lead">Er liegt nur in diesem Browser. Mit einer Sicherung als Datei geht nichts verloren, und du kannst auf einem anderen Gerät weitermachen.</p>
 
       <section className="fortschritt-box" aria-labelledby="sichern-titel">
         <h2 id="sichern-titel">Sichern und laden</h2>
         <p className={faellig ? 'sicherung sicherung-faellig' : 'sicherung'}>
-          {fortschritt.gesichertAm
+          {neu
+            ? 'Noch nichts zu sichern. Hast du schon auf einem anderen Gerät gelernt? Dann lade die Datei mit „Importieren“.'
+            : fortschritt.gesichertAm
             ? `Zuletzt gesichert am ${new Date(fortschritt.gesichertAm).toLocaleDateString('de-DE')}.${faellig ? ' Seitdem ist Neues dazugekommen.' : ''}`
             : 'Noch nicht gesichert.'}
           {faellig && ' Exportiere ihn, damit nichts verloren geht.'}
         </p>
         <div className="abschluss-knoepfe">
-          <button type="button" className={faellig ? 'knopf knopf-weiter' : 'knopf knopf-hell'} onClick={onExport}>
-            Exportieren
-          </button>
+          {!neu && (
+            <button type="button" className={faellig ? 'knopf knopf-weiter' : 'knopf knopf-hell'} onClick={onExport}>
+              Exportieren
+            </button>
+          )}
           <ImportKnopf className="knopf knopf-hell" onImport={onImport}>
             Importieren
           </ImportKnopf>
@@ -95,45 +97,47 @@ export function FortschrittSeite({ fortschritt, lektionen, onExport, onImport, o
         <ProtokollEinblick eintraege={protokoll} lektionen={lektionen} />
       </section>
 
-      <section className="fortschritt-box" aria-labelledby="neu-titel">
-        <h2 id="neu-titel">Neu anfangen</h2>
-        {bestaetigen ? (
-          <div className="zuruecksetzen-frage" role="alertdialog" aria-labelledby="zuruecksetzen-titel" aria-describedby="zuruecksetzen-text">
-            <h3 id="zuruecksetzen-titel">Fortschritt wirklich zurücksetzen?</h3>
-            <p id="zuruecksetzen-text">
-              Gelöscht werden alle Lektionen, Wiederholungskarten, Niveaus, die Einstufung und das Fehlerprotokoll in diesem
-              Browser. Das lässt sich nicht rückgängig machen. Willst du ihn später wiederhaben, exportiere ihn vorher.
-            </p>
-            <div className="abschluss-knoepfe">
-              <button type="button" className="knopf knopf-hell" onClick={onExport}>
-                Erst exportieren
-              </button>
-              <button
-                type="button"
-                className="knopf knopf-gefahr"
-                onClick={() => {
-                  setBestaetigen(false);
-                  onZuruecksetzen();
-                }}
-              >
-                Ja, Fortschritt löschen
-              </button>
-              <button type="button" className="knopf-text" autoFocus onClick={() => setBestaetigen(false)}>
-                Abbrechen
-              </button>
+      {!neu && (
+        <section className="fortschritt-box" aria-labelledby="neu-titel">
+          <h2 id="neu-titel">Neu anfangen</h2>
+          {bestaetigen ? (
+            <div className="zuruecksetzen-frage" role="alertdialog" aria-labelledby="zuruecksetzen-titel" aria-describedby="zuruecksetzen-text">
+              <h3 id="zuruecksetzen-titel">Fortschritt wirklich zurücksetzen?</h3>
+              <p id="zuruecksetzen-text">
+                Gelöscht werden alle Lektionen, Wiederholungskarten, Niveaus, die Einstufung und das Fehlerprotokoll in diesem
+                Browser. Das lässt sich nicht rückgängig machen. Willst du ihn später wiederhaben, exportiere ihn vorher.
+              </p>
+              <div className="abschluss-knoepfe">
+                <button type="button" className="knopf knopf-hell" onClick={onExport}>
+                  Erst exportieren
+                </button>
+                <button
+                  type="button"
+                  className="knopf knopf-gefahr"
+                  onClick={() => {
+                    setBestaetigen(false);
+                    onZuruecksetzen();
+                  }}
+                >
+                  Ja, Fortschritt löschen
+                </button>
+                <button type="button" className="knopf knopf-hell" autoFocus onClick={() => setBestaetigen(false)}>
+                  Abbrechen
+                </button>
+              </div>
             </div>
-          </div>
-        ) : (
-          <>
-            <p>Löscht alles in diesem Browser und startet wieder beim ersten Besuch.</p>
-            <div className="abschluss-knoepfe">
-              <button type="button" className="knopf knopf-hell" onClick={() => setBestaetigen(true)}>
-                Fortschritt zurücksetzen …
-              </button>
-            </div>
-          </>
-        )}
-      </section>
+          ) : (
+            <>
+              <p>Löscht alles in diesem Browser und startet wieder beim ersten Besuch.</p>
+              <div className="abschluss-knoepfe">
+                <button type="button" className="knopf knopf-hell" onClick={() => setBestaetigen(true)}>
+                  Fortschritt zurücksetzen …
+                </button>
+              </div>
+            </>
+          )}
+        </section>
+      )}
     </div>
   );
 }

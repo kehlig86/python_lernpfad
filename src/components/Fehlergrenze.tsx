@@ -56,7 +56,7 @@ export class Fehlergrenze extends Component<{ children: ReactNode }, Zustand> {
                 Ja, Fortschritt löschen
               </button>
             ) : (
-              <button type="button" className="knopf-text" onClick={() => this.setState({ bestaetigen: true })}>
+              <button type="button" className="knopf knopf-hell" onClick={() => this.setState({ bestaetigen: true })}>
                 Fortschritt zurücksetzen
               </button>
             )}

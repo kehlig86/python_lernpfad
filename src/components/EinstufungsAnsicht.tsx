@@ -25,6 +25,7 @@ import { Protokoll } from './Protokoll';
 import { AusfuehrenKnopf, FEHLVERSUCH } from './Schritte';
 import { VergleichAnzeige } from './VergleichAnzeige';
 import { ladefehlerErgebnis, useVorhersage, VorhersageEingabe } from './Vorhersage';
+import { WerkbankKopf } from './WerkbankKopf';
 
 interface Uebernahme {
   konzepte: Record<string, Niveau>;
@@ -164,9 +165,6 @@ export default function EinstufungsAnsicht(props: Props) {
     );
     return (
       <div className="einstufung-einstieg">
-        <button type="button" className="knopf-link zurueck-link" onClick={onAbbrechen}>
-          ‹ Zur Startseite
-        </button>
         {!nurNiveau && (
           <section className="einstieg-oben">
             <div className="einstieg-text">
@@ -343,7 +341,7 @@ export default function EinstufungsAnsicht(props: Props) {
           )}
           <button
             type="button"
-            className="knopf-text"
+            className="knopf knopf-hell"
             onClick={() => {
               melden('verworfen');
               onAbbrechen();
@@ -391,7 +389,7 @@ export default function EinstufungsAnsicht(props: Props) {
       {!beantwortet && index < 3 && (
         <p className="einstufung-trost">Überspringen ist völlig in Ordnung. Je ehrlicher du antwortest, desto besser passt das Ergebnis.</p>
       )}
-      <button type="button" className="knopf-text" onClick={() => setPhase('ergebnis')}>
+      <button type="button" className="knopf knopf-hell" onClick={() => setPhase('ergebnis')}>
         Einstufung beenden
       </button>
     </div>
@@ -443,10 +441,7 @@ function VorhersageAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps
         <Markdown text={schritt.text} />
       </section>
       <section className="werkbank" aria-label="Werkbank">
-        <div className="werkbank-kopf">
-          <span className="datei">aufgabe.py</span>
-          <span className="werkbank-hinweis">nur lesen</span>
-        </div>
+        <WerkbankKopf datei="aufgabe.py" hinweis="nur lesen" />
         <CodeEditor wert={schritt.code!} label="Code der Aufgabe" nurLesen />
         <VorhersageEingabe wert={vorhersage} nurLesen={!!vergleich} onAenderung={setVorhersage} onAbschicken={() => void pruefen()} />
         {!vergleich && (
@@ -510,9 +505,7 @@ function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
         )}
       </section>
       <section className="werkbank" aria-label="Werkbank">
-        <div className="werkbank-kopf">
-          <span className="datei">dein_code.py</span>
-        </div>
+        <WerkbankKopf datei="dein_code.py" />
         <CodeEditor
           wert={code}
           label="Dein Python-Code"

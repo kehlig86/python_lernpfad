@@ -4,6 +4,7 @@ import type { Karte } from '../lib/wiederholung';
 import { CodeEditor } from './CodeEditor';
 import { VergleichAnzeige } from './VergleichAnzeige';
 import { useVorhersage, VorhersageEingabe } from './Vorhersage';
+import { WerkbankKopf } from './WerkbankKopf';
 
 interface Props {
   karten: Karte[];
@@ -63,10 +64,7 @@ export function Wiederholung({ karten, pyZustand, onBewertet, onFertig }: Props)
         <h1>Was gibt der Code aus?</h1>
       </div>
       <section className="werkbank werkbank-schmal" aria-label="Werkbank">
-        <div className="werkbank-kopf">
-          <span className="datei">karte.py</span>
-          <span className="werkbank-hinweis">nur lesen</span>
-        </div>
+        <WerkbankKopf datei="karte.py" hinweis="nur lesen" />
         <CodeEditor key={karte.schluessel} wert={karte.code} label="Code der Wiederholungskarte" nurLesen />
         <VorhersageEingabe
           wert={vorhersage}
