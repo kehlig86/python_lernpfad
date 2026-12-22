@@ -27,6 +27,10 @@ jobs:
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Browser und Systempakete aus dem Playwright-Image statt per apt-get (siehe pages.yml).
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --user 1001
     env:
       ERWARTETE_VERSION: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
@@ -44,11 +48,6 @@ jobs:
 
       - name: Adresse der Pages-Seite
         run: echo "LIVE_URL=https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_ENV"
-
-      # Höchstens 2 Versuche à 5 Minuten, siehe Skript.
-      - name: Playwright-Browser installieren
-        timeout-minutes: 12
-        run: bash scripts/playwright-browser.sh
 
       # Wartet bis zu 4 Minuten auf den neuen Stand, mit 2 Wiederholungen: bis 15 Minuten sind möglich.
       - name: Live-Check (Chrome, iPhone)

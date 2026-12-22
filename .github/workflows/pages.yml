@@ -22,6 +22,11 @@ jobs:
   pruefen-und-bauen:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # Im Playwright-Image sind Chromium, WebKit und ihre Systempakete schon drin. So holt der Job nichts per apt-get
+    # (am 22.12. hing das zweimal an einer langsamen Paketquelle). Version = @playwright/test im Lockfile, ein Test prüft das.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --user 1001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -43,11 +48,6 @@ jobs:
         run: npm run build
 
       # WebKit = Safari-Unterbau: Tests mit @iphone laufen zusätzlich als iPhone.
-      # Höchstens 2 Versuche à 5 Minuten, siehe Skript.
-      - name: Playwright-Browser installieren
-        timeout-minutes: 12
-        run: bash scripts/playwright-browser.sh
-
       - name: End-to-End-Tests (Chrome, iPhone)
         timeout-minutes: 12
         run: npm run test:e2e

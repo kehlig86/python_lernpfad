@@ -6,13 +6,15 @@ import { describe, expect, it } from 'vitest';
 const datei = (pfad: string) => readFileSync(join(__dirname, '..', pfad), 'utf8');
 
 describe('Pipelines', () => {
-  it('das Playwright-Image der GitLab-Pipeline passt zur Playwright-Version im Lockfile', () => {
+  it('die Playwright-Images beider Pipelines passen zur Playwright-Version im Lockfile', () => {
     const lock = JSON.parse(datei('package-lock.json')) as { packages: Record<string, { version: string }> };
     const version = lock.packages['node_modules/@playwright/test'].version;
-    const images = [...datei('.gitlab-ci.yml').matchAll(/mcr\.microsoft\.com\/playwright:v([\d.]+)-/g)].map((m) => m[1]);
-    expect(images.length, 'Playwright-Images in .gitlab-ci.yml').toBeGreaterThanOrEqual(2);
-    for (const image of images) {
-      expect(image, 'In .gitlab-ci.yml jedes Image mcr.microsoft.com/playwright:v<Version>-noble anpassen').toBe(version);
+    for (const [pfad, mindestens] of [['.gitlab-ci.yml', 2], ['.github/workflows/pages.yml', 1], ['.github/workflows/live-check.yml', 1]] as const) {
+      const images = [...datei(pfad).matchAll(/mcr\.microsoft\.com\/playwright:v([\d.]+)-/g)].map((m) => m[1]);
+      expect(images.length, `Playwright-Images in ${pfad}`).toBeGreaterThanOrEqual(mindestens);
+      for (const image of images) {
+        expect(image, `In ${pfad} jedes Image mcr.microsoft.com/playwright:v<Version>-noble anpassen`).toBe(version);
+      }
     }
   });
 
@@ -26,18 +28,15 @@ describe('Pipelines', () => {
     }
   });
 
-  it('jeder Job hat ein Zeitlimit, die Browser-Installation bricht ab und versucht es neu', () => {
+  it('jeder Job hat ein Zeitlimit, Browser kommen aus dem Playwright-Image statt per apt-get', () => {
     for (const w of ['pages.yml', 'live-check.yml']) {
       const text = datei(`.github/workflows/${w}`);
       const jobs = text.slice(text.indexOf('\njobs:\n')).split(/\n(?=  [a-z][\w-]*:\n)/).slice(1);
       expect(jobs.length, w).toBeGreaterThan(0);
       for (const job of jobs) expect(job, `${w}: ${job.split('\n')[0]}`).toMatch(/^    timeout-minutes: \d+$/m);
-      expect(text, w).not.toMatch(/run: npx playwright install/);
-      expect(text, w).toMatch(/run: bash scripts\/playwright-browser\.sh/);
+      expect(text, w).not.toMatch(/playwright install/);
+      expect(text, w).toMatch(/container:\n\s+image: mcr\.microsoft\.com\/playwright:/);
     }
-    const skript = datei('scripts/playwright-browser.sh');
-    expect(skript).toMatch(/timeout --kill-after=\S+ "\$VERSUCH_ZEIT" npx playwright install/);
-    expect(skript).toMatch(/for versuch in 1 2/);
 
     const gitlab = datei('.gitlab-ci.yml');
     const gitlabJobs = [...gitlab.matchAll(/^([a-z][\w-]*):\n  stage: \w+\n(  timeout: .+)?/gm)];
