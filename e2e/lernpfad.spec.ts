@@ -61,14 +61,20 @@ async function ausfuehren(page: Page) {
 }
 
 /** Zeile anspringen, die drei Zeichen ___ vor den letzten `rechts` Zeichen markieren und überschreiben. */
+/**
+ * Eine Lücke `___` füllen. Fokus abwarten und insertText statt type: Unter Last gingen sonst Tasten verloren
+ * oder die automatische Klammer-/Anführungszeichen-Ergänzung des Editors fügte Zeichen hinzu.
+ */
 async function fuelleLuecke(page: Page, zeile: number, rechts: number, text: string) {
-  await page.locator('.werkbank .monaco-editor').first().click();
+  const editor = page.locator('.werkbank .monaco-editor').first();
+  await editor.click();
+  await expect(editor).toHaveClass(/\bfocused\b/);
   await page.keyboard.press('Control+Home');
   for (let i = 1; i < zeile; i++) await page.keyboard.press('ArrowDown');
   await page.keyboard.press('End');
   for (let i = 0; i < rechts; i++) await page.keyboard.press('ArrowLeft');
   for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowLeft');
-  await page.keyboard.type(text);
+  await page.keyboard.insertText(text);
 }
 
 /** Startcode (Basis) eines Schritts, direkt aus der Lektionsdatei. */
@@ -121,6 +127,10 @@ test('Startseite zeigt Niveaus und Lernpfad und lädt weder Python noch Editor',
   await expect(page.locator('.niveau-karte')).toHaveCount(3);
   await expect(page.locator('button.pfad-zeile')).toHaveCount(8);
   await expect(page.getByRole('button', { name: 'Starten mit: Ausgabe und Kommentare' })).toBeVisible();
+  // Niemand soll den Stand für den ganzen Kurs halten.
+  await expect(page.locator('.start-stand')).toHaveText(
+    'Stand: Block 1 ist fertig, Block 2 in Teilen. Block 3 bis 7 und Stufe 2 mit Robot Framework folgen.',
+  );
   await page.waitForTimeout(1500);
   expect(anfragen.filter((u) => u.includes('pyodide'))).toEqual([]);
   expect(anfragen.filter((u) => /\/editor[-.]/.test(u))).toEqual([]);
@@ -235,9 +245,14 @@ test('Einstufung (Vorschau): Ergebnis übernehmen, Bekanntes ist überspringbar'
   await expect(page.getByText('Empfohlener Start: Variablen und Zahlen')).toBeVisible();
   await expect(page.locator('.einstufung-zeile', { hasText: 'Ausgabe und Kommentare' })).toContainText('Kannst du schon');
   await expect(page.locator('.einstufung-zeile', { hasText: 'Dictionaries' })).toContainText('Neu für dich');
-  await page.getByRole('button', { name: 'Ergebnis übernehmen' }).click();
+  // Vorschlag fürs allgemeine Niveau: meist neu -> Einstieg. Hier abgewählt, Basis bleibt.
+  const vorschlag = page.getByRole('checkbox', { name: 'Allgemeines Niveau auf Einstieg setzen, bisher Basis.' });
+  await expect(vorschlag).toBeChecked();
+  await vorschlag.uncheck();
+  await page.getByRole('button', { name: 'Nur übernehmen' }).click();
 
   await expect(page.getByText('Einstufung übernommen.')).toBeVisible();
+  await expect(page.getByRole('radio', { name: /^Basis/ })).toBeChecked();
   await expect(page.locator('button.pfad-zeile', { hasText: 'Ausgabe und Kommentare' })).toContainText('überspringbar');
   await expect(page.getByRole('button', { name: 'Einstufung wiederholen' })).toBeVisible();
   // Allgemeines Niveau ist Basis, die Einstufung legt Dictionaries auf Einstieg.
@@ -262,6 +277,39 @@ test('Einstufung (Vorschau): nach drei Themen ohne Treffer Angebot, mit Lektion 
   await page.getByRole('button', { name: 'Zum Ergebnis' }).click();
   await expect(page.getByText('Empfohlener Start: Ausgabe und Kommentare')).toBeVisible();
   await expect(page.locator('.einstufung-zeile', { hasText: 'Neu für dich' })).toHaveCount(7);
+  await expect(page.locator('.einstufung-allgemein')).toContainText('Dein allgemeines Niveau Einstieg passt zu deinem Ergebnis.');
+
+  // Übernehmen und starten: direkt in die empfohlene Lektion, auf dem Niveau der Einstufung.
+  await page.getByRole('button', { name: 'Übernehmen und starten' }).click();
+  await expect(page.locator('.lektion-titel')).toHaveText('Ausgabe und Kommentare');
+  await expect(page.getByLabel('Niveau dieser Lektion').locator('option:checked')).toHaveText('Laut Einstufung: Einstieg');
+
+  // Der Durchgang ist für die Pilot-Auswertung gespeichert: sechs bearbeitete Aufgaben, alle offen.
+  const laeufe = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).einstufungsLaeufe, SPEICHER);
+  expect(laeufe).toHaveLength(1);
+  expect(laeufe[0].ende).toBe('uebernommen');
+  expect(Object.values(laeufe[0].aufgaben)).toHaveLength(6);
+  expect(Object.values(laeufe[0].aufgaben).every((a) => (a as { antwort: string }).antwort === 'offen')).toBe(true);
+});
+
+test('Einstufung (Vorschau): Weiter-Knöpfe breit neben dem Text, schmal unter der Werkbank', async ({ page }) => {
+  await page.goto('./?vorschau=einstufung');
+  await page.getByRole('button', { name: 'Einstufung starten' }).click();
+  await page.getByRole('button', { name: 'Einstufung starten' }).click();
+  const fuss = page.locator('.einstufung-fuss');
+  const werkbank = page.locator('.einstufung .werkbank');
+  await expect(fuss).toBeVisible();
+  let f = (await fuss.boundingBox())!;
+  let w = (await werkbank.boundingBox())!;
+  expect(f.x + f.width).toBeLessThanOrEqual(w.x);
+  expect(f.y).toBeLessThan(w.y + w.height);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(async () => {
+    f = (await fuss.boundingBox())!;
+    w = (await werkbank.boundingBox())!;
+    expect(f.y).toBeGreaterThanOrEqual(w.y + w.height);
+  }).toPass();
 });
 
 test('Mini-Projekt Block 1: Fehler im fremden Skript zurückverfolgen', { tag: ['@live'] }, async ({ page }) => {
@@ -545,4 +593,35 @@ test('Listen: Vorhersage in anderer Listen-Schreibweise zählt, Indexfehler auf 
   await expect(page.locator('.py-status.py-bereit')).toBeAttached({ timeout: 60_000 });
   await expect(await ausfuehren(page)).toHaveText('FEHLER');
   await expect(page.locator('.werkbank .protokoll')).toContainText('Python zählt ab 0');
+});
+
+test('Pilot: Fehlversuch im Fehlerprotokoll, Export mit Protokoll und Zeit pro Schritt', async ({ page }) => {
+  await mitFortschritt(page, bisQa);
+  await oeffneLektion(page);
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Neue Umgebung QA');
+  await fuelleLuecke(page, 5, 0, '"wartung');
+  await fuelleLuecke(page, 6, 2, '"INT');
+  await expect(await ausfuehren(page)).toHaveText('FAIL');
+  // Aktive Zeit zählt ganze Sekunden: etwas verweilen, dann bestehen und weiter.
+  await page.waitForTimeout(2500);
+  await page.getByRole('button', { name: 'Code zurücksetzen' }).click();
+  await fuelleLuecke(page, 5, 0, '"wartung');
+  await fuelleLuecke(page, 6, 2, '"QA');
+  await expect(await ausfuehren(page)).toHaveText('PASS');
+  await page.getByRole('button', { name: /^Weiter zu Schritt/ }).click();
+
+  await page.locator('.seite .zurueck').click();
+  await page.getByText(/^Fehlerprotokoll ansehen/).click();
+  await expect(page.locator('.protokoll-einblick summary')).toHaveText('Fehlerprotokoll ansehen (1 Eintrag)');
+  await expect(page.locator('.protokoll-einblick li')).toContainText('Fehlversuch in „Dictionaries – nachschlagen statt zählen“, Schritt „Neue Umgebung QA“');
+
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('.fortschritt-box').getByRole('button', { name: 'Exportieren' }).click()]);
+  const daten = JSON.parse(readFileSync((await download.path())!, 'utf8'));
+  expect(daten.umgebung.version).toBe(process.env.ERWARTETE_VERSION ?? process.env.GITHUB_SHA ?? process.env.CI_COMMIT_SHA ?? 'lokal');
+  expect(daten.protokoll).toHaveLength(1);
+  expect(daten.protokoll[0]).toMatchObject({ art: 'fehlversuch', lektion: LEKTION, schritt: 'neue-umgebung-qa', status: 'nicht_bestanden' });
+  expect(daten.protokoll[0].code).toContain('"INT"');
+  const schritt = daten.lektionen[LEKTION].schritte['neue-umgebung-qa'];
+  expect(schritt.aktivSek).toBeGreaterThanOrEqual(2);
+  expect(Date.parse(schritt.erledigtAm)).toBeGreaterThan(Date.parse(schritt.begonnenAm));
 });

@@ -1,5 +1,6 @@
 // Fortschritt liegt nur im Browser (localStorage). Export/Import als JSON schützt vor gelöschten Browserdaten.
 import { NIVEAUS, type Lektion, type Niveau } from './lektion';
+import { ladeProtokoll, protokollKuerzen, type ProtokollEintrag } from './protokoll';
 
 export interface SchrittStand {
   erledigt: boolean;
@@ -13,6 +14,12 @@ export interface SchrittStand {
   mitLoesung?: boolean;
   /** Anzahl aufgedeckter Tipps. */
   tippsGezeigt?: number;
+  /** Aktive Zeit in diesem Schritt in Sekunden (Seite sichtbar, keine zwei Minuten Leerlauf). Für die Pilot-Auswertung. */
+  aktivSek?: number;
+  /** Erstmals aktive Zeit gemessen. */
+  begonnenAm?: string;
+  /** Erstmals erledigt. */
+  erledigtAm?: string;
 }
 
 export interface LektionStand {
@@ -34,6 +41,18 @@ export interface KartenStand {
   falsch: number;
 }
 
+export type EinstufungsAntwort = 'richtig' | 'falsch' | 'offen';
+
+/** Ein Durchgang der Einstufung, für die Pilot-Auswertung (Dauer, Hänger pro Aufgabe). */
+export interface EinstufungsLauf {
+  begonnenAm: string;
+  /** Aktive Zeit gesamt in Sekunden. */
+  aktivSek: number;
+  /** Pro bearbeiteter Aufgabe (Schlüssel "<lektions-id>#<schritt>"): Antwort und aktive Sekunden. */
+  aufgaben: Record<string, { antwort: EinstufungsAntwort; sek: number }>;
+  ende: 'uebernommen' | 'verworfen' | 'abgebrochen';
+}
+
 export interface Fortschritt {
   /** Formatversion des gespeicherten Fortschritts. */
   version: 1 | 2;
@@ -44,6 +63,8 @@ export interface Fortschritt {
   einstufung?: Record<string, Niveau>;
   /** Zeitpunkt der letzten übernommenen Einstufung. */
   eingestuftAm?: string;
+  /** Die letzten Durchgänge der Einstufung, auch abgebrochene. */
+  einstufungsLaeufe?: EinstufungsLauf[];
   karten?: Record<string, KartenStand>;
   /** Zuletzt geöffnete Lektion, für "Weiter, wo du warst". */
   zuletzt?: string;
@@ -83,7 +104,25 @@ function bereinigeSchritt(w: unknown): SchrittStand | undefined {
     ...(w.loesungGeladen === true && { loesungGeladen: true }),
     ...(w.mitLoesung === true && { mitLoesung: true }),
     ...(typeof w.tippsGezeigt === 'number' && { tippsGezeigt: alsZahl(w.tippsGezeigt, 0) }),
+    ...(typeof w.aktivSek === 'number' && { aktivSek: alsZahl(w.aktivSek, 0) }),
+    ...(alsDatum(w.begonnenAm) && { begonnenAm: alsDatum(w.begonnenAm) }),
+    ...(alsDatum(w.erledigtAm) && { erledigtAm: alsDatum(w.erledigtAm) }),
   };
+}
+
+export const MAX_EINSTUFUNGS_LAEUFE = 10;
+const ANTWORTEN: EinstufungsAntwort[] = ['richtig', 'falsch', 'offen'];
+const ENDEN: EinstufungsLauf['ende'][] = ['uebernommen', 'verworfen', 'abgebrochen'];
+
+function bereinigeLauf(w: unknown): EinstufungsLauf | undefined {
+  if (!istObjekt(w) || !alsDatum(w.begonnenAm) || !ENDEN.includes(w.ende as EinstufungsLauf['ende'])) return undefined;
+  const aufgaben: EinstufungsLauf['aufgaben'] = {};
+  for (const [k, a] of Object.entries(istObjekt(w.aufgaben) ? w.aufgaben : {})) {
+    if (istObjekt(a) && ANTWORTEN.includes(a.antwort as EinstufungsAntwort)) {
+      aufgaben[k] = { antwort: a.antwort as EinstufungsAntwort, sek: alsZahl(a.sek, 0) };
+    }
+  }
+  return { begonnenAm: w.begonnenAm as string, aktivSek: alsZahl(w.aktivSek, 0), aufgaben, ende: w.ende as EinstufungsLauf['ende'] };
 }
 
 function bereinigeLektion(w: unknown): LektionStand | undefined {
@@ -113,6 +152,10 @@ function bereinige(f: Fortschritt): Fortschritt {
     if (stand) lektionen[id] = stand;
   }
   const einstufung = Object.fromEntries(Object.entries(istObjekt(f.einstufung) ? f.einstufung : {}).filter(([, n]) => istNiveau(n)));
+  const laeufe = (Array.isArray(f.einstufungsLaeufe) ? f.einstufungsLaeufe : [])
+    .map(bereinigeLauf)
+    .filter((l): l is EinstufungsLauf => !!l)
+    .slice(-MAX_EINSTUFUNGS_LAEUFE);
   const karten: Record<string, KartenStand> = {};
   for (const [id, k] of Object.entries(istObjekt(f.karten) ? f.karten : {})) {
     if (istObjekt(k) && typeof k.faellig === 'string') {
@@ -125,6 +168,7 @@ function bereinige(f: Fortschritt): Fortschritt {
     ...(istNiveau(f.niveau) && { niveau: f.niveau }),
     ...(Object.keys(einstufung).length && { einstufung }),
     ...(alsText(f.eingestuftAm) && { eingestuftAm: alsText(f.eingestuftAm) }),
+    ...(laeufe.length && { einstufungsLaeufe: laeufe }),
     ...(Object.keys(karten).length && { karten }),
     ...(alsText(f.zuletzt) && { zuletzt: alsText(f.zuletzt) }),
     ...(alsDatum(f.gesichertAm) && { gesichertAm: alsDatum(f.gesichertAm) }),
@@ -152,19 +196,53 @@ export function loescheFortschritt(): void {
   }
 }
 
-/** Liefert false, wenn der Browser-Speicher blockiert ist (z. B. strenge Datenschutz-Einstellungen). */
+/**
+ * Liefert false, wenn der Browser-Speicher blockiert ist (z. B. strenge Datenschutz-Einstellungen).
+ * Ist er nur voll, macht das Fehlerprotokoll Platz: Der Lernstand geht vor.
+ */
 export function speichereFortschritt(fortschritt: Fortschritt): boolean {
+  const text = JSON.stringify(fortschritt);
   try {
-    localStorage.setItem(SCHLUESSEL, JSON.stringify(fortschritt));
+    localStorage.setItem(SCHLUESSEL, text);
     return true;
   } catch {
-    return false;
+    try {
+      protokollKuerzen();
+      localStorage.setItem(SCHLUESSEL, text);
+      return true;
+    } catch {
+      return false;
+    }
   }
+}
+
+export interface Umgebung {
+  /** Ausgelieferter Stand der App (Commit), aus dem meta-Tag lernpfad-version. */
+  version: string;
+  browser: string;
+  fenster: string;
+}
+
+/**
+ * Inhalt der Exportdatei: Lernstand plus Fehlerprotokoll und Umgebung für die Pilot-Auswertung.
+ * Beim Import zählt nur der Lernstand; Protokoll und Umgebung bleiben auf dem Gerät, auf dem sie entstanden.
+ */
+export function exportDaten(fortschritt: Fortschritt, protokoll: ProtokollEintrag[], umgebung: Umgebung) {
+  return { ...fortschritt, protokoll, umgebung };
+}
+
+function aktuelleUmgebung(): Umgebung {
+  return {
+    version: document.querySelector('meta[name="lernpfad-version"]')?.getAttribute('content') ?? 'unbekannt',
+    browser: navigator.userAgent,
+    fenster: `${window.innerWidth}x${window.innerHeight}`,
+  };
 }
 
 export function exportiereFortschritt(fortschritt: Fortschritt): void {
   const datum = new Date().toISOString().slice(0, 10);
-  const blob = new Blob([JSON.stringify(fortschritt, null, 2)], { type: 'application/json' });
+  const daten = exportDaten(fortschritt, ladeProtokoll(), aktuelleUmgebung());
+  const blob = new Blob([JSON.stringify(daten, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

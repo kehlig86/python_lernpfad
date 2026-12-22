@@ -30,6 +30,8 @@ Voraussetzung: Node.js 22. `npm run dev` und `npm run build` kopieren Pyodide au
 | Runner | `static/runner.py` | führt Code aus, wertet Prüfungen aus, kürzt Tracebacks |
 | Timeout | `src/lib/pyRunner.ts` | beendet den Worker nach 5 s und startet ihn neu |
 | Fortschritt | `src/lib/fortschritt.ts` | localStorage, Export/Import als JSON, Bereinigung, Migration, Erinnerung zum Sichern |
+| Fehlerprotokoll | `src/lib/protokoll.ts` | lokaler Ringpuffer für App-Fehler, Python-Ladefehler und Fehlversuche, geht mit dem Export weiter |
+| Aktive Zeit | `src/lib/zeit.ts` | Sekunden pro Schritt und Einstufungsaufgabe, nur sichtbar und ohne Leerlauf |
 | Ansicht | `src/lib/ansicht.ts` | Seitenleiste eingeklappt (breit gemerkt, getrennt vom Fortschritt; schmal immer eingeklappt) |
 | Änderungen | `src/lib/fortschrittReducer.ts` | alle Änderungen am Fortschritt als Aktionen, ohne Browser testbar |
 | Ablauf | `src/lib/ablauf.ts` | aktiver Schritt, Sperren, Abschluss |
@@ -82,10 +84,21 @@ Der Einstufungstest setzt sich aus den Einstufungsaufgaben der Lektionen zusamme
 - Ablauf: keine Tipps, keine Musterlösung. Bei Vorhersagen zählt die erste, Codeaufgaben haben 2 Versuche. „Weiß ich nicht“ und „Einstufung beenden“ gehen jederzeit. Fehlschläge erscheinen neutral („NOTIERT“, „NOCH NICHT“), nicht als rotes FAIL.
 - Abbruch-Angebot: Waren die ersten drei Themen ohne einen Treffer, bietet die Einstufung beim nächsten Themenwechsel an, aufzuhören und mit Lektion 1 zu starten.
 - Dauer-Schätzung: Vorhersage etwa 1 Minute, Codeaufgabe etwa 2,5 Minuten.
-- Bewertung pro Lektion: alle Aufgaben richtig und mindestens zwei = Sicher (überspringbar), mindestens die Hälfte = Basis, sonst Einstieg. Das Ergebnis gilt für jedes Konzept, das die Lektion einführt (`fortschritt.einstufung`), und wird erst mit „Ergebnis übernehmen“ gespeichert.
+- Bewertung pro Lektion: alle Aufgaben richtig und mindestens zwei = Sicher (überspringbar), mindestens die Hälfte = Basis, sonst Einstieg. Das Ergebnis gilt für jedes Konzept, das die Lektion einführt (`fortschritt.einstufung`), und wird erst mit dem Übernehmen gespeichert: „Übernehmen und starten“ öffnet direkt den empfohlenen Start, „Nur übernehmen“ führt zum Lernpfad.
+- Allgemeines Niveau: Es gilt für alles, was die Einstufung nicht abdeckt (Mini-Projekte, spätere Blöcke). Das Ergebnis schlägt das häufigste Niveau der eingestuften Lektionen vor (bei Gleichstand das niedrigere); weicht es vom bisherigen ab, setzt ein vorausgewähltes Häkchen es mit.
 - Niveau einer Lektion: eigene Wahl pro Lektion > Einstufung > allgemeines Niveau > Einstieg.
 - Sitzen alle Konzepte einer Lektion, zeigt der Lernpfad sie als „überspringbar“. Abgehakt wird nichts.
 - Freischaltung: Die Einstufung erscheint auf der Startseite, sobald alle regulären Lektionen aus Block 1 und 2 vorhanden sind (Mini-Projekte zählen nicht). Vorher lässt sie sich über `?vorschau=einstufung` ausprobieren.
+
+## Pilot-Auswertung: Zeit und Fehlerprotokoll
+
+Für den Pilot sammelt die App Messwerte, nur im Browser. Verschickt wird nichts; Teilnehmende geben ihre Exportdatei selbst weiter.
+
+- **Aktive Zeit pro Schritt** (`aktivSek`, dazu `begonnenAm` und `erledigtAm` im Schrittstand): zählt nur, solange die Seite sichtbar ist und in den letzten zwei Minuten getippt, geklickt oder gescrollt wurde. Ein über Nacht offener Tab verfälscht nichts.
+- **Einstufungs-Durchgänge** (`einstufungsLaeufe`, die letzten zehn): Beginn, aktive Zeit gesamt, pro Aufgabe Antwort und Sekunden, Ende (übernommen, verworfen, abgebrochen).
+- **Fehlerprotokoll** (eigener Schlüssel `python-lernpfad:protokoll:v1`, höchstens 200 Einträge): Fehler der App (Fehlerseite, unbehandelte Fehler und Promises; Rauschen wie ResizeObserver gefiltert), Python-Ladefehler und jeder Fehlversuch vor dem ersten PASS mit Meldung und Code (gekürzt auf 2000 Zeichen). Gleiche Meldungen innerhalb von 10 Sekunden zählen einmal.
+- **Export**: Lernstand plus `protokoll` und `umgebung` (ausgelieferter Stand, Browser, Fenstergröße). Die Startseite sagt das unter „Dein Fortschritt“ und zeigt die letzten 20 Protokolleinträge.
+- **Import**: übernimmt nur den Lernstand; Protokoll und Umgebung bleiben auf dem Gerät, auf dem sie entstanden. „Fortschritt zurücksetzen“ leert auch das Protokoll.
 
 ## Lektion schreiben
 
@@ -260,7 +273,7 @@ Regeln für den Text:
 
 ## End-to-End-Tests
 
-`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser, in jedem Test ohne Verstoß gegen die Content Security Policy: Startseite ohne Python, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Fortschritt zurücksetzen (erst nach Rückfrage), Einstufung (ohne Freischaltung unsichtbar; Vorschau bis zum übernommenen Ergebnis; Abbruch-Angebot), Mini-Projekt (deutscher Typfehler-Hinweis, Reparatur an der Abbruchstelle wird abgelehnt, an der Ursache angenommen), Seitenleiste (einklappen, gemerkt nach dem Neuladen; Handy: Aufgabe oben, Schritte aufklappbar), Tipps unter der Werkbank, Erinnerung zum Sichern mit Export, Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
+`e2e/lernpfad.spec.ts` testet die gebaute Seite im Browser, in jedem Test ohne Verstoß gegen die Content Security Policy: Startseite ohne Python, Lektion 1 (Syntaxfehler reparieren, Zeile per Kommentar abschalten), Fortschritt zurücksetzen (erst nach Rückfrage), Einstufung (ohne Freischaltung unsichtbar; Vorschau bis zum übernommenen Ergebnis mit Niveau-Vorschlag; Abbruch-Angebot mit „Übernehmen und starten“; Weiter-Knöpfe breit neben dem Text, schmal unter der Werkbank), Pilot (Fehlversuch im Fehlerprotokoll, Exportdatei mit Protokoll, Umgebung und aktiver Zeit), Kursstand auf der Startseite, Listen (Vorhersage in anderer Listen-Schreibweise, deutscher Indexfehler), Mini-Projekt (deutscher Typfehler-Hinweis, Reparatur an der Abbruchstelle wird abgelehnt, an der Ursache angenommen), Seitenleiste (einklappen, gemerkt nach dem Neuladen; Handy: Aufgabe oben, Schritte aufklappbar), Tipps unter der Werkbank, Erinnerung zum Sichern mit Export, Lückenaufgabe mit falscher und richtiger Antwort, Denkfehler, Abbruch einer Endlosschleife, Herausforderung mit versteckten Testfällen, Migration alter Fortschrittsdaten, Abschluss und Wiederholung.
 
 ```bash
 npm run build

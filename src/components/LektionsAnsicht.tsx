@@ -6,8 +6,10 @@ import { istAufgabe, NIVEAUS, sichtbareSchritte, startFuer, type Lektion, type N
 import { fehlendesVorwissen } from '../lib/lehrplan';
 import { lektionen } from '../lib/lektionen';
 import { lektionsNiveau, NIVEAU_INFO, standardNiveau } from '../lib/niveau';
-import { pyRunner, type RunnerZustand } from '../lib/pyRunner';
+import { protokolliere } from '../lib/protokoll';
+import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
 import { faelligeKarten } from '../lib/wiederholung';
+import { useAktiveZeit } from '../lib/zeit';
 import { beobachteSchmal, istSchmal, merkeSeiteEingeklappt, seiteEingeklapptGemerkt } from '../lib/ansicht';
 import { Abschluss } from './Abschluss';
 import { AufgabeSchritt, InfoSchritt, VorhersageSchritt } from './Schritte';
@@ -109,6 +111,8 @@ export default function LektionsAnsicht({ lektion, fortschritt, pyZustand, dispa
     window.scrollTo({ top: 0 });
   };
 
+  useAktiveZeit(zeigeAbschluss ? null : schritt.slug, (slug, sekunden) => dispatch({ typ: 'zeit', lektion, slug, sekunden }));
+
   const weiter = () => {
     if (schritt.typ === 'info' || schritt.typ === 'robot') {
       dispatch({ typ: 'schritt', lektion, slug: schritt.slug, aenderung: { erledigt: true, versuche: 1 } });
@@ -124,6 +128,8 @@ export default function LektionsAnsicht({ lektion, fortschritt, pyZustand, dispa
     weiterText: istLetzter ? 'Lektion abschließen' : `Weiter zu Schritt ${aktivIndex + 2}`,
     onStand: (aenderung: StandAenderung) => dispatch({ typ: 'schritt', lektion, slug: schritt.slug, aenderung }),
     onWeiter: weiter,
+    onFehlversuch: (e: Ergebnis, code: string) =>
+      protokolliere({ art: 'fehlversuch', lektion: lektion.id, schritt: schritt.slug, niveau, status: e.status, meldung: e.meldung, code }),
   };
 
   return (

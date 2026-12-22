@@ -1,8 +1,8 @@
 // Einstufungstest (Stufe 0): Aufgaben kommen aus den Lektionsdateien (Abschnitte mit zweck=einstufung).
 // Ergebnis pro Lektion -> Niveau für jedes Konzept, das die Lektion einführt. Gespeichert in fortschritt.einstufung.
-import type { Fortschritt } from './fortschritt';
+import type { EinstufungsAntwort, Fortschritt } from './fortschritt';
 import type { PlanBlock } from './lehrplan';
-import type { Lektion, Niveau, Schritt } from './lektion';
+import { NIVEAUS, type Lektion, type Niveau, type Schritt } from './lektion';
 
 /** Blöcke von Stufe 1, die die erste Version der Einstufung abdeckt. */
 const EINSTUFUNG_BLOECKE = [1, 2];
@@ -14,7 +14,7 @@ export interface EinstufungsAufgabe {
 }
 
 /** richtig/falsch nach Bearbeitung; offen = "Weiß ich nicht" oder nicht mehr bearbeitet. */
-export type Antwort = 'richtig' | 'falsch' | 'offen';
+export type Antwort = EinstufungsAntwort;
 
 /** Höchstens so viele Prüfungen pro Aufgabe, danach zählt sie als falsch. */
 export const VERSUCHE_PRO_AUFGABE = 2;
@@ -81,6 +81,15 @@ export function auswerten(aufgaben: EinstufungsAufgabe[], antworten: Record<stri
   const konzepte: Record<string, Niveau> = {};
   for (const e of lektionen) for (const k of e.lektion.fuehrtEin) konzepte[k] = e.niveau;
   return { lektionen, konzepte };
+}
+
+/**
+ * Vorschlag für das allgemeine Niveau, das für Lektionen ohne Einstufung gilt (Mini-Projekte, spätere Blöcke):
+ * das häufigste Ergebnis der eingestuften Lektionen, bei Gleichstand das niedrigere.
+ */
+export function allgemeinesNiveau(auswertung: Auswertung): Niveau {
+  const anzahl = NIVEAUS.map((n) => auswertung.lektionen.filter((e) => e.niveau === n).length);
+  return NIVEAUS[anzahl.indexOf(Math.max(...anzahl))];
 }
 
 /** Überspringbar: Alle Konzepte der Lektion sitzen laut Einstufung. Wird nur angezeigt, nicht abgehakt. */
