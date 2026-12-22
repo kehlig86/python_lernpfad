@@ -3,6 +3,7 @@
 Die Namen entsprechen den Konzepten in lessons/lehrplan.json. Damit prüfen die Tests,
 dass eine Lektion nur Konzepte zeigt, die vorher eingeführt wurden.
 Methoden werden nur grob erkannt (".get" -> get, ".append" -> listen-aendern, sonst methoden).
+`x in liste` und `x not in liste` zählen als "in" (Block 2), alle anderen Vergleiche als "vergleiche" (Block 3).
 """
 
 import ast
@@ -32,7 +33,6 @@ KNOTEN = {
     ast.Dict: "dict",
     ast.Set: "sets",
     ast.Tuple: "tupel",
-    ast.Compare: "vergleiche",
     ast.BoolOp: "bool-logik",
     ast.If: "if",
     ast.IfExp: "if",
@@ -70,7 +70,10 @@ def konzepte(code):
         art = KNOTEN.get(type(knoten))
         if art:
             gefunden.add(art)
-        if isinstance(knoten, ast.AugAssign):
+        if isinstance(knoten, ast.Compare):
+            for op in knoten.ops:
+                gefunden.add("in" if isinstance(op, (ast.In, ast.NotIn)) else "vergleiche")
+        elif isinstance(knoten, ast.AugAssign):
             gefunden.update({"variablen", "rechnen"})
         elif isinstance(knoten, ast.UnaryOp):
             gefunden.add("bool-logik" if isinstance(knoten.op, ast.Not) else "rechnen")
@@ -95,5 +98,5 @@ def konzepte(code):
 def alle_namen():
     """Alle Konzeptnamen, die konzepte() liefern kann (für den Abgleich mit dem Lehrplan)."""
     namen = set(KNOTEN.values()) | set(AUFRUFE.values())
-    namen |= {"rechnen", "bool-logik", "bool", "zahlen", "strings", "slicing", "index", "get", "listen-aendern", "methoden"}
+    namen |= {"rechnen", "bool-logik", "bool", "zahlen", "strings", "slicing", "index", "get", "listen-aendern", "methoden", "in", "vergleiche"}
     return json.dumps(sorted(namen))

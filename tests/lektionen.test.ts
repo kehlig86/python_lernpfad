@@ -21,10 +21,10 @@ import {
   type Schritt,
   LESE_TYPEN,
   NIVEAUS,
-  normalisiereAusgabe,
   parseLektion,
   sichtbareSchritte,
   startFuer,
+  vergleicheVorhersage,
   type Lektion,
   type Niveau,
 } from '../src/lib/lektion';
@@ -318,8 +318,9 @@ for (const lektion of lektionen) {
         });
         if (schritt.denkfehler.length) {
           it(`${titel}: Denkfehler weichen von der echten Ausgabe ab`, () => {
-            const echt = normalisiereAusgabe(lauf(schritt.code!).ausgabe);
-            for (const d of schritt.denkfehler) expect(normalisiereAusgabe(d.antwort)).not.toBe(echt);
+            const echt = lauf(schritt.code!).ausgabe;
+            // Auch der lockere Vergleich (Anführungszeichen, Listen-Schreibweise) darf einen Denkfehler nicht als richtig werten.
+            for (const d of schritt.denkfehler) expect(vergleicheVorhersage(d.antwort, echt).richtig, d.antwort).toBe(false);
           });
         }
       }
@@ -433,6 +434,17 @@ describe('runner.py', () => {
     expect(lauf('x = [] + 1').meldung).toBe('Typfehler: can only concatenate list (not "int") to list');
   });
 
+  it('erklärt typische Listenfehler auf Deutsch', () => {
+    expect(lauf('x = [1, 2, 3]\nprint(x[3])').meldung).toContain('Python zählt ab 0');
+    expect(lauf('x = "abc"\nprint(x[5])').meldung).toContain('im Text nicht');
+    expect(lauf('x = []\nx.pop()').meldung).toContain('Die Liste ist leer');
+    expect(lauf('x = ["a"]\nx.remove("b")').meldung).toContain('.remove() findet den Eintrag nicht');
+    expect(lauf('x = [2, 1]\ny = x.sort()\ny.reverse()').meldung).toContain('liefern None zurück');
+    expect(lauf('x = [2, 1]\ny = x.sort()\nprint(y[0])').meldung).toContain('liefern None zurück');
+    expect(lauf('x = [2, 1]\nprint(x["0"])').meldung).toContain('muss eine ganze Zahl sein');
+    expect(lauf('"a".gibtsnicht()').meldung).toContain('Dieses Attribut oder diese Methode gibt es nicht');
+  });
+
   it('nochmal() meldet, wenn die Datenzeile fehlt', () => {
     const e = lauf('print(1)', 'nochmal(preise={})');
     expect(e.status).toBe('nicht_bestanden');
@@ -453,6 +465,24 @@ describe('Vorhersage-Vergleich', () => {
     expect(vergleicheVorhersage('gelb\n3', 'gelb\n3').hinweis).toBeUndefined();
   });
 
+  it('toleriert bei Listen die Schreibweise der Anführungszeichen und Leerzeichen, nicht den Inhalt', async () => {
+    const { vergleicheVorhersage } = await import('../src/lib/lektion');
+    const ausgabe = "['b', 'c']\n3\n";
+    for (const v of ['["b", "c"]\n3', '[b, c]\n3', "['b','c']\n3"]) {
+      expect(vergleicheVorhersage(v, ausgabe), v).toMatchObject({ richtig: true, hinweis: expect.stringContaining("['b', 'c']") });
+    }
+    expect(vergleicheVorhersage('Letzte: ["b", "c"]', "Letzte: ['b', 'c']").richtig).toBe(true);
+    expect(vergleicheVorhersage("{'port': 8443}", "{'port': 8443}").richtig).toBe(true);
+    expect(vergleicheVorhersage('{port:8443}', "{'port': 8443}").richtig).toBe(true);
+    // Außerhalb der Klammern bleibt der Vergleich genau.
+    expect(vergleicheVorhersage('Letzte:[b, c]', "Letzte: ['b', 'c']").richtig).toBe(false);
+    expect(vergleicheVorhersage('[b, c, d]\n3', ausgabe).richtig).toBe(false);
+    expect(vergleicheVorhersage('[c, b]\n3', ausgabe).richtig).toBe(false);
+    // Denkfehler greifen auch, wenn die Liste anders geschrieben ist.
+    const df = vergleicheVorhersage('["b", "c", "d"]', "['b', 'c']", [{ antwort: "['b', 'c', 'd']", erklaerung: 'Ende gehört nicht dazu' }]);
+    expect(df).toMatchObject({ richtig: false, denkfehler: { erklaerung: 'Ende gehört nicht dazu' } });
+  });
+
   it('erkennt hinterlegte Denkfehler', async () => {
     const { vergleicheVorhersage } = await import('../src/lib/lektion');
     const v = vergleicheVorhersage('gruen\n6', 'gruen\n3', [{ antwort: 'gruen\n6', erklaerung: 'len zählt Paare' }]);
@@ -461,6 +491,14 @@ describe('Vorhersage-Vergleich', () => {
 });
 
 describe('Konzept-Analyse', () => {
+  it('trennt Mitgliedschaft (in, Block 2) von Vergleichen (Block 3)', () => {
+    expect(konzepteVon('print("QA" in ["DEV"])')).toContain('in');
+    expect(konzepteVon('print("QA" in ["DEV"])')).not.toContain('vergleiche');
+    expect(konzepteVon('print(3 not in [1])')).toContain('in');
+    expect(konzepteVon('print(1 < 2)')).toEqual(expect.arrayContaining(['vergleiche']));
+    expect(konzepteVon('print(1 < 2)')).not.toContain('in');
+  });
+
   it('erkennt Schleifen und Funktionen', () => {
     expect(konzepteVon('def f(x):\n    for i in x:\n        pass\n    return 1')).toEqual(
       expect.arrayContaining(['funktionen', 'for', 'return']),

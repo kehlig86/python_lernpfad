@@ -15,7 +15,7 @@
     "f-strings": "f-Strings",
     "listen": "Listen",
     "index": "Zugriff mit [ ]",
-    "len": "len()",
+    "len": "len()", "in": "Mitgliedschaft mit in",
     "listen-aendern": "Listen ändern",
     "slicing": "Ausschnitte [a:b]",
     "dict": "Dictionaries",
@@ -72,7 +72,7 @@
       "block": 2,
       "titel": "Datenstrukturen",
       "lektionen": [
-        { "id": "s1-b02-l01", "titel": "Listen", "fuehrt_ein": ["listen", "index", "len"] },
+        { "id": "s1-b02-l01", "titel": "Listen", "fuehrt_ein": ["listen", "index", "len", "in"] },
         { "id": "s1-b02-l02", "titel": "Listen ändern und ausschneiden", "fuehrt_ein": ["listen-aendern", "slicing"] },
         { "id": "s1-b02-l03", "titel": "Dictionaries", "fuehrt_ein": ["dict", "get"] },
         { "id": "s1-b02-l04", "titel": "Tupel und Sets", "fuehrt_ein": ["tupel", "sets"] },
