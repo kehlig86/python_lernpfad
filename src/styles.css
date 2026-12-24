@@ -2998,3 +2998,42 @@ h1[tabindex='-1']:focus {
 .lokal-hilfe .tipp {
   margin-top: 8px;
 }
+
+/* Blockweise Einstufung: Angebot im Lernpfad und nach einem Abschnitt. */
+.block-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid #ecd9a6;
+  border-radius: 8px;
+  background: #fdf6e3;
+  color: #4a3600;
+  font-size: 15px;
+}
+
+.block-check span {
+  flex: 1 1 280px;
+}
+
+.einstufung-weiter {
+  max-width: 68ch;
+  margin: 0 0 20px;
+  padding: 16px 18px;
+  border: 1px solid #ecd9a6;
+  border-radius: 8px;
+  background: #fdf6e3;
+  color: #4a3600;
+}
+
+.einstufung-weiter h2 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.einstufung-weiter p {
+  margin: 0 0 12px;
+}

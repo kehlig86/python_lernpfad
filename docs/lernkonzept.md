@@ -26,10 +26,15 @@ Einstieg ergänzt einzelne Werte in fertigem Code. Ab Basis wird selbst geschrie
 
 ## Einstufung (Stufe 0)
 
-Der Test setzt sich aus den Einstufungsaufgaben der Lektionen zusammen (Abschnitte mit `zweck=einstufung`), in der ersten Version über Block 1 und 2 in Lernreihenfolge.
+Der Test setzt sich aus den Einstufungsaufgaben der Lektionen zusammen (Abschnitte mit `zweck=einstufung`), in Lernreihenfolge. Er deckt ganz Stufe 1 ab, aber nicht am Stück: Die Blöcke bauen aufeinander auf, der erste Block, der nicht sitzt, ist der Start, und alles danach ist für diese Person erst einmal egal.
+
+- **Teil 1:** Block 1 und 2 am Stück, etwa 30 Minuten. Das ist die Einstufung, die die Startseite anbietet.
+- **Block-Checks:** Jeder weitere Block von Stufe 1 ist ein eigener Abschnitt (6 bis 10 Aufgaben, 10 bis 20 Minuten). Angeboten wird er an zwei Stellen: im Ergebnis eines Abschnitts, wenn dessen letzter Block sitzt („Übernehmen und Block 3 prüfen“, ohne Startseite direkt in die erste Aufgabe), und im Lernpfad am Block, der an der Reihe ist, solange er weder geprüft noch angefangen ist („Kennst du das schon?“).
+- **Sitzt:** Ein Block sitzt, wenn mindestens die Hälfte seiner regulären Lektionen teilweise bekannt oder sicher ist. Ob ein Block geprüft ist, steht im gespeicherten Ergebnis pro Konzept; ein eigenes Feld gibt es nicht. Ergebnisse bleiben pro Abschnitt gespeichert, Unterbrechen kostet höchstens den laufenden Block.
+- **Ergebnis eines Block-Checks:** was der Block spart („3 Lektionen überspringbar, etwa 1 Stunde 20 Minuten gespart“), der empfohlene Start aus allen bisherigen Ergebnissen, die Lektionen des Blocks. Das allgemeine Niveau ändert ein Block-Check nicht.
 
 - **Ablauf:** keine Tipps, keine Musterlösung. Bei Vorhersagen zählt die erste, Codeaufgaben haben 2 Versuche. „Weiß ich nicht“ und „Einstufung beenden“ gehen jederzeit. Fehlschläge erscheinen neutral („NOTIERT“, „NOCH NICHT“), nicht als rotes FAIL. In den ersten drei Aufgaben steht, dass Überspringen in Ordnung ist.
-- **Abbruch-Angebot:** Waren die ersten drei Themen ohne einen Treffer, bietet die Einstufung beim nächsten Themenwechsel an, aufzuhören und mit Lektion 1 zu starten.
+- **Abbruch-Angebot:** Waren die ersten drei Themen ohne einen Treffer, bietet die Einstufung beim nächsten Themenwechsel an, aufzuhören und mit Lektion 1 zu starten. In einem Block-Check kommt das Angebot schon nach zwei Themen: Dann ist dieser Block der Start.
 - **Dauer-Schätzung:** Vorhersage etwa 1 Minute, Codeaufgabe etwa 2,5 Minuten.
 - **Bewertung pro Lektion:** alle Aufgaben richtig und mindestens zwei = Sicher (überspringbar), mindestens die Hälfte = Basis, sonst Einstieg. Das Ergebnis gilt für jedes Konzept, das die Lektion einführt (`fortschritt.einstufung`), und wird erst mit dem Übernehmen gespeichert. „Übernehmen und starten“ öffnet den empfohlenen Start, „Nur übernehmen“ führt zum Lernpfad.
 - **Allgemeines Niveau:** gilt für alles, was die Einstufung nicht abdeckt (Mini-Projekte, spätere Blöcke). Das Ergebnis schlägt das häufigste Niveau der eingestuften Lektionen vor (bei Gleichstand das niedrigere); weicht es vom bisherigen ab, setzt ein vorausgewähltes Häkchen es mit.

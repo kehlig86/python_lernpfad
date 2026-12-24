@@ -10,7 +10,7 @@ Die App läuft komplett im Browser. Python kommt per Pyodide (WebAssembly) mit, 
 
 | Stufe | Inhalt | Stand |
 | --- | --- | --- |
-| 0 | Einstufung: 18 Aufgaben, etwa 30 Minuten, freiwillig | über Block 1 und 2 |
+| 0 | Einstufung: Teil 1 mit 18 Aufgaben, etwa 30 Minuten, danach freiwillige Block-Checks | über ganz Stufe 1, ab Block 3 blockweise |
 | 1 | Python lesen und schreiben, 7 Blöcke, 37 Lektionen | alle 7 Blöcke fertig, je mit Mini-Projekt; im Pilot getestet werden Block 1 und 2 |
 | 2 | Robot-Tests selbst schreiben, auf dem eigenen Rechner: 6 Blöcke, 27 Lektionen bis zum Abschlussprojekt mit Pipeline | alle 6 Blöcke fertig; Fragen und Python-Aufgaben in der App, Übungen auf dem eigenen Rechner mit Selbstcheck |
 

@@ -20,6 +20,8 @@ interface Props {
   onEinfuehrung: () => void;
   onLektion1: () => void;
   onEinstufung: () => void;
+  /** Block-Check für einen Block ab 3 starten; null, solange die Einstufung nicht freigeschaltet ist. */
+  onBlockCheck: ((block: number) => void) | null;
   onNiveau: () => void;
   onWiederholen: (alle: boolean) => void;
   onExport: () => void;
@@ -232,7 +234,7 @@ function WeiterKarte({ fortschritt, lektionen, onOeffne }: Pick<Props, 'fortschr
 }
 
 function StartZurueck(props: Props) {
-  const { fortschritt, lektionen, einstufung, onOeffne, onEinstufung, onNiveau, onWiederholen, onExport } = props;
+  const { fortschritt, lektionen, einstufung, onOeffne, onEinstufung, onBlockCheck, onNiveau, onWiederholen, onExport } = props;
   const faellig = faelligeKarten(fortschritt, lektionen);
   const angelegt = angelegteKarten(fortschritt, lektionen);
   const sichern = sicherungFaellig(fortschritt);
@@ -277,7 +279,14 @@ function StartZurueck(props: Props) {
           </div>
         )}
       </section>
-      <WegFortschritt fortschritt={fortschritt} lektionen={lektionen} onOeffne={onOeffne} onNiveau={onNiveau} onEinstufung={einstufung ? onEinstufung : null} />
+      <WegFortschritt
+        fortschritt={fortschritt}
+        lektionen={lektionen}
+        onOeffne={onOeffne}
+        onNiveau={onNiveau}
+        onEinstufung={einstufung ? onEinstufung : null}
+        onBlockCheck={onBlockCheck}
+      />
     </div>
   );
 }
