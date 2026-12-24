@@ -625,13 +625,15 @@ Eine Änderung an einer Stelle im Modul wirkt in jedem Skript, das es importiert
 
 Für Tickets will das Team wissen, wann der erste und der letzte Fehler auftrat.
 
-**Aufgabe:** Ergänze vor dem Startteil die Funktion `zeitraum(eintraege)`. Sie gibt ein Tupel aus erster und letzter Zeit zurück, bei einer leeren Liste `None`. Im Startteil kommt als letzte Zeile dazu:
+**Aufgabe:** Ergänze vor dem Startteil die Funktion `zeitraum(eintraege)`. Sie gibt ein Tupel aus erster und letzter Zeit zurück, bei einer leeren Liste `None`. Im Startteil kommt als letzte Zeile der Zeitraum der Fehler aus `fehler` dazu. Die ganze Ausgabe sieht dann so aus:
 
 ```text
+Einträge: 4 Fehler: 3
+login: 2
+suche: 1
+WARN: 1
 Zeitraum: 08:00:04 bis 08:00:19
 ```
-
-für die Fehler aus `fehler`. Die übrige Ausgabe bleibt gleich.
 
 ```python start-einstieg
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
@@ -772,7 +774,19 @@ def pro_dienst(eintraege):
     return Counter(e["dienst"] for e in eintraege)
 
 
-# Ergänze: zeitraum(eintraege) und den Startteil mit allen Zeilen, siehe Aufgabe
+# Ergänze: zeitraum(eintraege)
+
+
+if __name__ == "__main__":
+    beispiel = lade([
+        "08:00:04 ERROR login Timeout nach 30 s",
+        "08:00:09 WARN suche langsam",
+        "",
+        "08:00:12 ERROR suche HTTP 500",
+        "08:00:19 ERROR login Timeout nach 30 s",
+    ])
+    fehler = filtere(beispiel)
+    # Ergänze: alle Ausgaben, siehe Aufgabe
 ```
 
 ```text tipp

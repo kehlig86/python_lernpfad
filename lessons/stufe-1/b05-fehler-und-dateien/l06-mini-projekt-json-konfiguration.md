@@ -732,13 +732,15 @@ Eine neue Regel ist eine neue Bedingung in `probleme`. Sie muss auch mit unvolls
 
 Die Pipeline soll das Ergebnis der Prüfung als Datei aufbewahren, damit man es auch später noch nachlesen kann.
 
-**Aufgabe:** Ergänze vor dem Startteil `bericht(pfade, ziel)`. Sie prüft jede Datei aus `pfade` und schreibt ein Dictionary von Pfad auf Problemliste als JSON nach `ziel`, mit `indent=2` und `ensure_ascii=False`, bei jedem Aufruf frisch. Sie gibt zurück, wie viele Dateien Probleme haben. Im Startteil kommt am Ende dazu:
+**Aufgabe:** Ergänze vor dem Startteil `bericht(pfade, ziel)`. Sie prüft jede Datei aus `pfade` und schreibt ein Dictionary von Pfad auf Problemliste als JSON nach `ziel`, mit `indent=2` und `ensure_ascii=False`, bei jedem Aufruf frisch. Sie gibt zurück, wie viele Dateien Probleme haben. Im Startteil kommt am Ende die Zahl für dieselben vier Pfade und die Zieldatei `pruefbericht.json` dazu. Die ganze Ausgabe sieht dann so aus:
 
 ```text
+test.json: OK
+stage.json: url fehlt; umgebung unbekannt: stage; timeout ist keine ganze Zahl
+kaputt.json: kein gültiges JSON
+fehlt.json: Datei fehlt
 Mit Problemen: 3
 ```
-
-für dieselben vier Pfade und die Zieldatei `pruefbericht.json`. Die übrige Ausgabe bleibt gleich.
 
 ```python start-einstieg
 """konfigpruefer: prüft Testkonfigurationen im JSON-Format."""
