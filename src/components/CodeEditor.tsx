@@ -4,6 +4,8 @@ import { monaco, SCHRIFT, THEMA } from '../lib/monaco';
 interface Props {
   wert: string;
   label: string;
+  /** Hervorhebung: Python (Standard) oder Robot Framework (.robot). */
+  sprache?: 'python' | 'robotframework';
   nurLesen?: boolean;
   fehlerZeile?: number | null;
   fehlerText?: string;
@@ -14,7 +16,7 @@ interface Props {
 const ZEILENHOEHE = 21;
 const POLSTER = 24;
 
-export function CodeEditor({ wert, label, nurLesen, fehlerZeile, fehlerText, onAenderung, onAusfuehren }: Props) {
+export function CodeEditor({ wert, label, sprache = 'python', nurLesen, fehlerZeile, fehlerText, onAenderung, onAusfuehren }: Props) {
   const huelle = useRef<HTMLDivElement>(null);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const rueckrufe = useRef({ onAenderung, onAusfuehren });
@@ -28,7 +30,7 @@ export function CodeEditor({ wert, label, nurLesen, fehlerZeile, fehlerText, onA
     const element = huelle.current!;
     const editor = monaco.editor.create(element, {
       value: wert,
-      language: 'python',
+      language: sprache,
       theme: THEMA,
       readOnly: nurLesen,
       domReadOnly: nurLesen,

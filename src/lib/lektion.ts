@@ -22,6 +22,9 @@
 
 export type SchrittTyp = 'info' | 'vorhersage' | 'luecke' | 'bug' | 'aendern' | 'schreiben' | 'robot' | 'frage' | 'lokal';
 export type Niveau = 'einstieg' | 'basis' | 'sicher';
+/** Sprache des Codes einer Aufgabe: Python (Standard) oder der Inhalt einer .robot-Datei, ausgeführt im Browser. */
+export type Sprache = 'python' | 'robot';
+const SPRACHEN: readonly Sprache[] = ['python', 'robot'];
 
 const SCHRITT_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'luecke', 'bug', 'aendern', 'schreiben', 'robot', 'frage', 'lokal'];
 const AUFGABEN_TYPEN: readonly SchrittTyp[] = ['luecke', 'bug', 'aendern', 'schreiben'];
@@ -76,6 +79,8 @@ export interface Schritt {
   alt: string[];
   titel: string;
   typ: SchrittTyp;
+  /** Sprache von Startcode, Lösung und Varianten (Attribut sprache=…); die Prüfung ist immer Python. */
+  sprache: Sprache;
   /** Nur für diese Niveaus sichtbar; undefined = für alle. */
   niveaus?: Niveau[];
   text: string;
@@ -197,7 +202,7 @@ function parseKopf(kopf: string, fehler: (m: string) => never) {
     attribute[schluessel] = wert;
   }
   for (const schluessel of Object.keys(attribute)) {
-    if (!['id', 'typ', 'niveau', 'alt', 'zweck'].includes(schluessel)) fehler(`Unbekanntes Attribut "${schluessel}"`);
+    if (!['id', 'typ', 'niveau', 'alt', 'zweck', 'sprache'].includes(schluessel)) fehler(`Unbekanntes Attribut "${schluessel}"`);
   }
   return { titel, attribute };
 }
@@ -266,6 +271,10 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       fehler(`${wo}: zweck=einstufung geht nur mit vorhersage, luecke, bug, aendern oder schreiben`);
     }
     if (fuerEinstufung && attribute.niveau) fehler(`${wo}: Einstufungsaufgaben haben kein niveau`);
+    const sprache = (attribute.sprache ?? 'python') as Sprache;
+    if (!SPRACHEN.includes(sprache)) fehler(`${wo}: unbekannte sprache "${sprache}" (python oder robot)`);
+    if (sprache === 'robot' && !AUFGABEN_TYPEN.includes(typ as SchrittTyp)) fehler(`${wo}: sprache=robot geht nur mit luecke, bug, aendern oder schreiben`);
+    if (sprache === 'robot' && fuerEinstufung) fehler(`${wo}: Einstufungsaufgaben sind noch Python`);
 
     let niveaus: Niveau[] | undefined;
     if (attribute.niveau) {
@@ -344,6 +353,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       alt,
       titel,
       typ,
+      sprache,
       niveaus,
       text: rest,
       code: rollen.code,

@@ -2,6 +2,8 @@
 // Endlosschleifen blockieren die Seite nicht, der Haupt-Thread beendet den Worker per Timeout.
 // Alle Dateien kommen vom selben Server (kein CDN).
 const basis = new URL('./', import.meta.url).href;
+// Robot Framework (Stufe 2) liegt als Wheel neben der App und wird erst beim ersten Robot-Schritt geladen.
+const ROBOT_WHEEL = 'robotframework-7.5.1-py3-none-any.whl';
 
 const bereit = (async () => {
   // Dynamischer Import statt statischem: Fehlt die Datei oder blockt ein Proxy sie,
@@ -21,8 +23,22 @@ const bereit = (async () => {
   const antwort = await fetch(`${basis}runner.py`);
   if (!antwort.ok) throw new Error(`runner.py nicht ladbar (HTTP ${antwort.status})`);
   pyodide.FS.writeFile('runner.py', await antwort.text());
-  return pyodide.pyimport('runner').fuehre_aus;
+  return { pyodide, runner: pyodide.pyimport('runner') };
 })();
+
+let robotBereit = null;
+const robotLaden = ({ pyodide, runner }) =>
+  (robotBereit ??= (async () => {
+    const antwort = await fetch(`${basis}robot/${ROBOT_WHEEL}`);
+    if (!antwort.ok) throw new Error(`Robot Framework nicht ladbar (HTTP ${antwort.status})`);
+    pyodide.FS.writeFile('/tmp/robotframework.whl', new Uint8Array(await antwort.arrayBuffer()));
+    runner.installiere_robot('/tmp/robotframework.whl');
+    postMessage({ typ: 'robot-bereit' });
+  })().catch((fehler) => {
+    robotBereit = null;
+    postMessage({ typ: 'robot-fehler', meldung: `Robot Framework: ${fehler?.message ?? fehler}` });
+    throw fehler;
+  }));
 
 bereit.then(
   () => postMessage({ typ: 'bereit' }),
@@ -30,10 +46,18 @@ bereit.then(
 );
 
 onmessage = async (ereignis) => {
-  const { id, code, check } = ereignis.data;
+  const { id, code, check, sprache } = ereignis.data;
   try {
-    const fuehreAus = await bereit;
-    const json = fuehreAus(code, check ?? null);
+    const py = await bereit;
+    // Vorladen, solange Lernende noch lesen: keine Antwort nötig.
+    if (sprache === 'robot-laden') return void (await robotLaden(py).catch(() => {}));
+    let json;
+    if (sprache === 'robot') {
+      await robotLaden(py);
+      json = py.runner.fuehre_robot_aus(code, check ?? null);
+    } else {
+      json = py.runner.fuehre_aus(code, check ?? null);
+    }
     postMessage({ typ: 'ergebnis', id, ergebnis: JSON.parse(json) });
   } catch (fehler) {
     postMessage({

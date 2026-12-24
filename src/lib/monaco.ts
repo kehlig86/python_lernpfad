@@ -20,6 +20,9 @@ monaco.editor.defineTheme(THEMA, {
     { token: 'number', foreground: 'F2A97A' },
     { token: 'identifier', foreground: 'E6EBF0' },
     { token: 'delimiter', foreground: 'AEB8C2' },
+    // Robot Framework: Variablen hellblau, Namen von Tests und Keywords fett.
+    { token: 'variable.robotframework', foreground: '8FC8F0' },
+    { token: 'type.robotframework', foreground: 'E6EBF0', fontStyle: 'bold' },
   ],
   colors: {
     'editor.background': '#18212B',
@@ -34,6 +37,40 @@ monaco.editor.defineTheme(THEMA, {
   },
 });
 monaco.editor.setTheme(THEMA);
+
+// Robot Framework (.robot): Monaco bringt keine Hervorhebung mit. Diese kennt die Abschnitte, Einstellungen,
+// Variablen, Steuerwörter und Kommentare. In Test Cases, Tasks und Keywords sind Zeilen ohne Einrückung Namen.
+monaco.languages.register({ id: 'robotframework', extensions: ['.robot', '.resource'] });
+monaco.languages.setLanguageConfiguration('robotframework', { comments: { lineComment: '#' } });
+monaco.languages.setMonarchTokensProvider('robotframework', {
+  tokenizer: {
+    root: [{ include: '@abschnitt' }, { include: '@zeile' }],
+    abschnitt: [
+      // Abschnitte und Einstellungen schreibt Robot in beliebiger Schreibweise, Steuerwörter wie FOR nur groß.
+      [/^\*\*\*\s*(?:[Tt]est [Cc]ases?|[Tt]asks?|[Kk]eywords?)\s*\*\*\*.*$/, { token: 'keyword', switchTo: '@namen' }],
+      [/^\*\*\*\s*[Cc]omments?\s*\*\*\*.*$/, { token: 'keyword', switchTo: '@kommentare' }],
+      [/^\*\*\*.*$/, { token: 'keyword', switchTo: '@root' }],
+    ],
+    namen: [{ include: '@abschnitt' }, [/^[^\s#](?:\S| (?! ))*/, 'type'], { include: '@zeile' }],
+    kommentare: [{ include: '@abschnitt' }, [/.+$/, 'comment']],
+    zeile: [
+      [/^#.*$/, 'comment'],
+      [/(?: {2,}|\t)#.*$/, 'comment'],
+      [/[$@&%]\{/, { token: 'variable', next: '@variable' }],
+      [/\[[A-Za-z ]+\]/, 'keyword'],
+      [/^(?:Library|Resource|Variables|Documentation|Metadata|(?:Suite|Test|Task) (?:Setup|Teardown)|Test Template|Test Timeout|(?:Test|Task|Keyword|Default|Force) Tags)\b/, 'keyword'],
+      [/\b(?:FOR|END|IF|ELSE IF|ELSE|WHILE|TRY|EXCEPT|FINALLY|BREAK|CONTINUE|RETURN|VAR|IN RANGE|IN ENUMERATE|IN ZIP|IN)\b(?= {2,}|\t|$)/, 'keyword'],
+      [/\b\d+(?:\.\d+)?\b/, 'number'],
+      [/./, 'identifier'],
+    ],
+    variable: [
+      [/[$@&%]\{/, { token: 'variable', next: '@push' }],
+      [/\}/, { token: 'variable', next: '@pop' }],
+      [/[^}$@&%]+/, 'variable'],
+      [/./, 'variable'],
+    ],
+  },
+});
 
 // Schrift erst nach dem Laden vermessen, sonst stimmt die Cursor-Position nicht.
 void document.fonts?.ready.then(() => monaco.editor.remeasureFonts());

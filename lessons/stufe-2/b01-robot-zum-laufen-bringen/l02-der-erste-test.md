@@ -214,6 +214,74 @@ for zeile in ZEILEN:
 Robot Framework trennt bei zwei oder mehr Leerzeichen. Ein einzelnes Leerzeichen gehört zum Namen oder zum Argument.
 ```
 
+## Dein erster Test im Browser {id=erster-test-im-browser typ=schreiben sprache=robot}
+
+Hier läuft echtes Robot Framework, direkt im Browser. Installieren musst du dafür nichts.
+
+**Aufgabe:** Ergänze den Test `Umgebung stimmt`. Speichere mit `Set Variable` den Text `INT` in `${umgebung}` und prüfe mit `Should Be Equal`, dass `${umgebung}` den Wert `INT` hat. Führe ihn aus und lies die Konsole.
+
+```robot start
+*** Test Cases ***
+Umgebung stimmt
+    # Erst Set Variable, dann Should Be Equal
+```
+
+```text tipp
+Die erste Zeile speichert: `${umgebung}=    Set Variable    INT`. Zwischen den Teilen stehen vier Leerzeichen.
+```
+
+```text tipp
+Die zweite Zeile prüft: `Should Be Equal    ${umgebung}    INT`. Beide Zeilen sind eingerückt, sonst hält Robot sie für neue Tests.
+```
+
+```python check
+pruefe(test("Umgebung stimmt") is not None, "Der Test soll weiter „Umgebung stimmt“ heißen und ganz links stehen.")
+t = test("Umgebung stimmt")
+pruefe(benutzt(t, "Set Variable"), "Speichere den Text mit Set Variable in ${umgebung}.")
+pruefe(benutzt(t, "Should Be Equal"), "Prüfe den Wert mit Should Be Equal. Stehen zwischen Keyword und Argumenten mindestens zwei Leerzeichen?")
+pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
+```
+
+```robot loesung
+*** Test Cases ***
+Umgebung stimmt
+    ${umgebung}=    Set Variable    INT
+    Should Be Equal    ${umgebung}    INT
+```
+
+```robot richtig
+*** Test Cases ***
+Umgebung stimmt
+    ${umgebung}    Set Variable    INT
+    Should Be Equal    ${umgebung}    INT
+    Log    Umgebung ist ${umgebung}
+```
+
+```robot falsch
+*** Test Cases ***
+Umgebung stimmt
+    ${umgebung}=    Set Variable    INT
+    Should Be Equal ${umgebung} INT
+```
+
+```robot falsch
+*** Test Cases ***
+Umgebung stimmt
+    ${umgebung}=    Set Variable    INT
+    Log    ${umgebung}
+```
+
+```robot falsch
+*** Test Cases ***
+Umgebung stimmt
+    ${umgebung}=    Set Variable    INT
+    Should Be Equal    ${umgebung}    QA
+```
+
+```markdown merksatz
+Zwischen Keyword und Argumenten stehen mindestens zwei Leerzeichen. Grün ist ein Test, wenn jeder Schritt durchgelaufen ist.
+```
+
 ## Dein erster Test auf deinem Rechner {id=erster-test-auf-deinem-rechner typ=lokal}
 
 Leg im Ordner `robot-lernen` die Datei `erster_test.robot` an, mit zwei Tests. Der zweite scheitert absichtlich:

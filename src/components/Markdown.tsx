@@ -14,11 +14,14 @@ export function Markdown({ text, className = '' }: { text: string; className?: s
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const bloecke = ref.current?.querySelectorAll<HTMLElement>('pre > code.language-python:not([data-gefaerbt])');
+    const bloecke = ref.current?.querySelectorAll<HTMLElement>(
+      'pre > code.language-python:not([data-gefaerbt]), pre > code.language-robot:not([data-gefaerbt])',
+    );
     bloecke?.forEach((element) => {
       element.dataset.gefaerbt = 'ja';
       const quelltext = (element.textContent ?? '').replace(/\n+$/, '');
-      void monaco.editor.colorize(quelltext, 'python', { tabSize: 4 }).then((gefaerbt) => {
+      const sprache = element.classList.contains('language-robot') ? 'robotframework' : 'python';
+      void monaco.editor.colorize(quelltext, sprache, { tabSize: 4 }).then((gefaerbt) => {
         element.innerHTML = gefaerbt.replace(/(<br\s*\/?>\s*)+$/, '');
       });
     });

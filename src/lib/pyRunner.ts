@@ -3,6 +3,7 @@
 // COOP/COEP-Header, die GitHub Pages nicht setzen kann.
 
 import { protokolliere } from './protokoll';
+import type { Sprache } from './lektion';
 
 export type Status = 'ok' | 'fehler' | 'luecke' | 'bestanden' | 'nicht_bestanden' | 'timeout';
 
@@ -18,11 +19,15 @@ export interface Ergebnis {
 export type RunnerZustand = 'aus' | 'laedt' | 'bereit' | 'fehler';
 
 const TIMEOUT_MS = 5000;
+// Der erste Robot-Lauf lädt und entpackt Robot Framework (etwa 0,8 MB) und braucht deshalb länger.
+const TIMEOUT_ROBOT_MS = 20_000;
+
 
 class PyRunner {
   private worker: Worker | null = null;
   private bereit: Promise<void> = Promise.resolve();
   private zustand: RunnerZustand = 'aus';
+  private robotZustand: RunnerZustand = 'aus';
   private ladefehler = '';
   private hoerer = new Set<() => void>();
   private offen = new Map<number, (e: Omit<Ergebnis, 'dauerMs'>) => void>();
@@ -37,6 +42,11 @@ class PyRunner {
     return this.zustand;
   }
 
+  /** Robot Framework lädt erst mit dem ersten Robot-Schritt, im selben Worker wie Python. */
+  get aktuellerRobotZustand(): RunnerZustand {
+    return this.robotZustand;
+  }
+
   get fehlermeldung(): string {
     return this.ladefehler;
   }
@@ -48,6 +58,11 @@ class PyRunner {
 
   private setzeZustand(zustand: RunnerZustand) {
     this.zustand = zustand;
+    this.hoerer.forEach((h) => h());
+  }
+
+  private setzeRobotZustand(zustand: RunnerZustand) {
+    this.robotZustand = zustand;
     this.hoerer.forEach((h) => h());
   }
 
@@ -66,6 +81,11 @@ class PyRunner {
           protokolliere({ art: 'python-laden', meldung: daten.meldung });
           this.setzeZustand('fehler');
           reject(new Error(daten.meldung));
+        } else if (daten.typ === 'robot-bereit') {
+          this.setzeRobotZustand('bereit');
+        } else if (daten.typ === 'robot-fehler') {
+          protokolliere({ art: 'python-laden', meldung: daten.meldung });
+          this.setzeRobotZustand('fehler');
         } else if (daten.typ === 'ergebnis') {
           const fertig = this.offen.get(daten.id);
           this.offen.delete(daten.id);
@@ -84,20 +104,35 @@ class PyRunner {
   }
 
   private neustarten() {
+    // Ein neuer Worker hat kein Robot Framework mehr; wurde es schon gebraucht, gleich wieder laden.
+    const robotWieder = this.robotZustand !== 'aus';
+    this.robotZustand = 'aus';
     this.worker?.terminate();
     for (const fertig of this.offen.values()) {
       fertig({ status: 'timeout', ausgabe: '', meldung: 'Ausführung abgebrochen.', traceback: '', zeile: null });
     }
     this.offen.clear();
     this.starten();
+    if (robotWieder) this.robotVorbereiten();
   }
 
-  async ausfuehren(code: string, check?: string): Promise<Ergebnis> {
+  /** Robot Framework im Hintergrund laden, solange Lernende den Schritt noch lesen. */
+  robotVorbereiten = (): void => {
+    if (this.robotZustand === 'laedt' || this.robotZustand === 'bereit') return;
+    this.setzeRobotZustand('laedt');
+    this.vorbereiten();
+    void this.bereit.then(() => this.worker?.postMessage({ id: 0, sprache: 'robot-laden' })).catch(() => {});
+  };
+
+  async ausfuehren(code: string, check?: string, sprache: Sprache = 'python'): Promise<Ergebnis> {
     this.vorbereiten();
     await this.bereit;
     const worker = this.worker!;
     const id = this.naechsteId++;
     const start = performance.now();
+    const grenze = sprache === 'robot' ? TIMEOUT_ROBOT_MS : TIMEOUT_MS;
+    // Der Worker lädt Robot Framework vor dem Lauf nach, wenn es noch fehlt.
+    if (sprache === 'robot' && (this.robotZustand === 'aus' || this.robotZustand === 'fehler')) this.setzeRobotZustand('laedt');
     return new Promise<Ergebnis>((resolve) => {
       const timer = setTimeout(() => {
         this.offen.delete(id);
@@ -105,17 +140,17 @@ class PyRunner {
         resolve({
           status: 'timeout',
           ausgabe: '',
-          meldung: `Abgebrochen nach ${TIMEOUT_MS / 1000} Sekunden. Läuft eine Schleife endlos?`,
+          meldung: `Abgebrochen nach ${grenze / 1000} Sekunden. Läuft eine Schleife endlos?`,
           traceback: '',
           zeile: null,
-          dauerMs: TIMEOUT_MS,
+          dauerMs: grenze,
         });
-      }, TIMEOUT_MS);
+      }, grenze);
       this.offen.set(id, (ergebnis) => {
         clearTimeout(timer);
         resolve({ ...ergebnis, dauerMs: Math.round(performance.now() - start) });
       });
-      worker.postMessage({ id, code, check: check ?? null });
+      worker.postMessage({ id, code, check: check ?? null, sprache });
     });
   }
 }

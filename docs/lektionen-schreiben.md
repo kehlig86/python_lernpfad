@@ -130,7 +130,33 @@ Mini-Projekte am Blockende tragen `art: projekt` im Frontmatter (und im Lehrplan
 
 ## Stufe 2
 
-Stufe 2 lehrt Robot Framework. Robot Framework läuft nicht im Browser, darum teilt sich eine Lektion auf: Robot-Code lesen und vorhersagen mit `frage`, die nötige Python-Logik in der Werkbank mit `schreiben`, den Rest auf dem eigenen Rechner mit `lokal`. Die Lektionen liegen unter `lessons/stufe-2/`.
+Stufe 2 lehrt Robot Framework. Die Lektionen liegen unter `lessons/stufe-2/`. Robot-Code lesen und vorhersagen geht mit `frage`, Robot-Code schreiben in der Werkbank mit `sprache=robot` (siehe unten), die nötige Python-Logik mit `schreiben`, was nur auf dem eigenen Rechner geht mit `lokal`. Nach der Neuausrichtung (Plan-Dokument, 24.12.2026) wandert `lokal` nach Stufe 3.
+
+`sprache=robot` in der Überschrift einer Aufgabe (`luecke`, `bug`, `aendern`, `schreiben`, nicht in Einstufungsaufgaben): Startcode, Lösung, `falsch` und `richtig` sind dann der Inhalt einer `.robot`-Datei und laufen mit echtem Robot Framework im Browser. Die Prüfung bleibt Python und sieht:
+
+| Name | Inhalt |
+| --- | --- |
+| `tests` | Liste aller Tests, je ein Dictionary mit `name`, `status` (`PASS`, `FAIL`, `SKIP`), `message`, `tags`, `keywords` (aufgerufene Keywords in Reihenfolge, auch in FOR, IF, TRY) |
+| `test(name)` | den Test mit diesem Namen oder `None`; Groß- und Kleinschreibung, Leerzeichen und Unterstriche zählen nicht |
+| `benutzt(t, keyword)` | ob Test `t` das Keyword aufruft, verglichen wie in Robot Framework |
+| `ausgabe` | Konsolenausgabe von `robot` |
+| `fehler` | Meldungen beim Einlesen der Datei (etwa ein unbekannter Abschnitt) |
+| `rc` | Rückgabewert von `robot`: Zahl der roten Tests |
+| `ergebnis` | das `robot.api.ExecutionResult` für alles Weitere |
+| `code`, `pruefe` | wie bei Python-Aufgaben |
+
+````markdown
+## Dein erster Test im Browser {id=erster-test-im-browser typ=schreiben sprache=robot}
+
+```python check
+t = test("Umgebung stimmt")
+pruefe(t is not None, "Es gibt keinen Test mit dem Namen Umgebung stimmt.")
+pruefe(benutzt(t, "Should Be Equal"), "Prüfe den Wert mit Should Be Equal.")
+pruefe(t["status"] == "PASS", "Der Test ist noch rot.")
+```
+````
+
+Ohne Lauf im Browser geht nicht: `[Timeout]`, die Bibliotheken `Process`, `Telnet`, `Dialogs`, `Screenshot` sowie Browser Library und SeleniumLibrary. Was geht und was nicht, steht in `docs/architektur.md` unter „Robot Framework im Browser“.
 
 `frage`: je eine Antwort pro Block. Falsche Antworten (`wahl`) bekommen nach `---` die Erklärung, warum sie nicht stimmen; genau eine ist `wahl-richtig`, deren Erklärung steht in `erklaerung`.
 
@@ -165,7 +191,7 @@ Regeln für Stufe 2 (prüft `npm test`):
 - Python-Aufgaben werden geprüft wie in Stufe 1, Karten sind freiwillig
 - das Abschlussprojekt ist der letzte Block, alle seine Lektionen tragen `art: projekt` und beginnen mit „Abschlussprojekt:“
 
-Jede Aussage über Robot Framework wird vor dem Schreiben mit einem echten Lauf geprüft: Fehlermeldungen, Exit-Codes, Reihenfolgen. Robot-Code in `frage`- und `info`-Schritten muss sich parsen lassen; Beispiele mit dem Browser lassen sich lokal gegen eine `file://`-Seite ausführen. Die Python-Lösungen nutzen nur, was Stufe 1 lehrt, also zum Beispiel keine bedingten Ausdrücke `a if b else c` und kein `any()`/`all()` ohne Erklärung.
+Jede Aussage über Robot Framework wird vor dem Schreiben mit einem echten Lauf geprüft: Fehlermeldungen, Exit-Codes, Reihenfolgen. Aufgaben mit `sprache=robot` prüft `npm test` selbst mit echtem Robot Framework: Musterlösung und `richtig` müssen bestehen, `falsch` muss scheitern. Robot-Code in `frage`- und `info`-Schritten muss sich parsen lassen; Beispiele mit dem Browser lassen sich lokal gegen eine `file://`-Seite ausführen. Die Python-Lösungen nutzen nur, was Stufe 1 lehrt, also zum Beispiel keine bedingten Ausdrücke `a if b else c` und kein `any()`/`all()` ohne Erklärung.
 
 ## Einführung
 
