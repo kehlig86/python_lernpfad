@@ -1,14 +1,14 @@
 ---
-id: s2-b05-l04
+id: s3-b01-l03
 titel: Libraries mit pytest testen
-stufe: 2
-block: 5
-block_titel: Eigene Python-Libraries
-nummer: 4
+stufe: 3
+block: 1
+block_titel: Auf dem eigenen Rechner
+nummer: 3
 dauer_min: 30
 version: 1
 fuehrt_ein: [rf-pytest]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-installation, rf-testfall, rf-ausfuehren, rf-projekt, rf-log, rf-libraries, rf-variablen, rf-keywords, rf-resources, rf-kontrollfluss, rf-browser, rf-devtools, rf-selektoren, rf-warten, rf-setup, rf-tags, rf-daten, rf-umgebungen, rf-python-library, rf-library-meldungen, rf-library-klasse]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-umgebungen, rf-keywords, rf-resources, rf-projekt, rf-kontrollfluss, rf-setup, rf-tags, rf-daten, rf-python-library, rf-library-meldungen, rf-library-klasse, rf-devtools, rf-selektoren, rf-warten, rf-installation, rf-browser-einrichten]
 ziele:
   - Für eine eigene Library Tests mit pytest schreiben und starten
   - Tests so wählen, dass sie typische Fehler der Library wirklich finden

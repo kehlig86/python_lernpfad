@@ -3,12 +3,12 @@ id: s2-b01-l03
 titel: Tests starten
 stufe: 2
 block: 1
-block_titel: Robot zum Laufen bringen
+block_titel: Erste Tests
 nummer: 3
 dauer_min: 25
 version: 1
 fuehrt_ein: [rf-ausfuehren]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-installation, rf-testfall]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries]
 ziele:
   - Einen ganzen Ordner, eine Datei oder einzelne Tests starten
   - Die wichtigsten Optionen von robot nutzen, etwa für den Ergebnisordner

@@ -64,7 +64,7 @@
     "rf-keywords": "Eigene Keywords",
     "rf-resources": "Resource-Dateien",
     "rf-kontrollfluss": "IF, FOR und TRY in Robot",
-    "rf-browser": "Browser Library",
+    "rf-browser": "Tests mit der Browser Library lesen",
     "rf-devtools": "Elemente untersuchen",
     "rf-selektoren": "Stabile Selektoren",
     "rf-warten": "Warten statt schlafen",
@@ -75,15 +75,25 @@
     "rf-python-library": "Eigene Library in Python",
     "rf-library-meldungen": "Meldungen aus Libraries",
     "rf-library-klasse": "Library als Klasse",
-    "rf-pytest": "Libraries mit pytest testen"
+    "rf-pytest": "Libraries mit pytest testen",
+    "rf-browser-einrichten": "Browser Library einrichten"
   },
   "einfuehrung": {
     "_hinweis": "Freiwillig vor Stufe 1, für alle, die noch nie programmiert haben. Führt keine Konzepte ein: Sie erklärt Grundbegriffe, die Werkbank und Fehlermeldungen und nutzt dafür nur, was Lektion 1 einführt.",
     "titel": "Einführung",
     "lektionen": [
-      { "id": "e-l01", "titel": "Was ist ein Programm?" },
-      { "id": "e-l02", "titel": "Die Werkbank" },
-      { "id": "e-l03", "titel": "Fehler sind normal" }
+      {
+        "id": "e-l01",
+        "titel": "Was ist ein Programm?"
+      },
+      {
+        "id": "e-l02",
+        "titel": "Die Werkbank"
+      },
+      {
+        "id": "e-l03",
+        "titel": "Fehler sind normal"
+      }
     ]
   },
   "bloecke": [
@@ -92,11 +102,48 @@
       "block": 1,
       "titel": "Wie Python tickt",
       "lektionen": [
-        { "id": "s1-b01-l01", "titel": "Ausgabe und Kommentare", "fuehrt_ein": ["print", "strings", "kommentare"] },
-        { "id": "s1-b01-l02", "titel": "Variablen und Zahlen", "fuehrt_ein": ["variablen", "zahlen", "rechnen"] },
-        { "id": "s1-b01-l03", "titel": "Datentypen: alles ist ein Objekt", "fuehrt_ein": ["bool", "type", "typumwandlung", "objekte"] },
-        { "id": "s1-b01-l04", "titel": "Strings bearbeiten", "fuehrt_ein": ["methoden", "f-strings"] },
-        { "id": "s1-b01-l05", "titel": "Mini-Projekt: Konfig-Skript lesen und erweitern", "art": "projekt", "fuehrt_ein": [] }
+        {
+          "id": "s1-b01-l01",
+          "titel": "Ausgabe und Kommentare",
+          "fuehrt_ein": [
+            "print",
+            "strings",
+            "kommentare"
+          ]
+        },
+        {
+          "id": "s1-b01-l02",
+          "titel": "Variablen und Zahlen",
+          "fuehrt_ein": [
+            "variablen",
+            "zahlen",
+            "rechnen"
+          ]
+        },
+        {
+          "id": "s1-b01-l03",
+          "titel": "Datentypen: alles ist ein Objekt",
+          "fuehrt_ein": [
+            "bool",
+            "type",
+            "typumwandlung",
+            "objekte"
+          ]
+        },
+        {
+          "id": "s1-b01-l04",
+          "titel": "Strings bearbeiten",
+          "fuehrt_ein": [
+            "methoden",
+            "f-strings"
+          ]
+        },
+        {
+          "id": "s1-b01-l05",
+          "titel": "Mini-Projekt: Konfig-Skript lesen und erweitern",
+          "art": "projekt",
+          "fuehrt_ein": []
+        }
       ]
     },
     {
@@ -104,12 +151,53 @@
       "block": 2,
       "titel": "Datenstrukturen",
       "lektionen": [
-        { "id": "s1-b02-l01", "titel": "Listen", "fuehrt_ein": ["listen", "index", "len", "in"] },
-        { "id": "s1-b02-l02", "titel": "Listen ändern und ausschneiden", "fuehrt_ein": ["listen-aendern", "slicing"] },
-        { "id": "s1-b02-l03", "titel": "Dictionaries", "fuehrt_ein": ["dict", "get"] },
-        { "id": "s1-b02-l04", "titel": "Tupel und Sets", "fuehrt_ein": ["tupel", "sets"] },
-        { "id": "s1-b02-l05", "titel": "Welche Struktur wann?", "fuehrt_ein": ["verschachtelt"] },
-        { "id": "s1-b02-l06", "titel": "Mini-Projekt: Testdaten pro Umgebung", "art": "projekt", "fuehrt_ein": [] }
+        {
+          "id": "s1-b02-l01",
+          "titel": "Listen",
+          "fuehrt_ein": [
+            "listen",
+            "index",
+            "len",
+            "in"
+          ]
+        },
+        {
+          "id": "s1-b02-l02",
+          "titel": "Listen ändern und ausschneiden",
+          "fuehrt_ein": [
+            "listen-aendern",
+            "slicing"
+          ]
+        },
+        {
+          "id": "s1-b02-l03",
+          "titel": "Dictionaries",
+          "fuehrt_ein": [
+            "dict",
+            "get"
+          ]
+        },
+        {
+          "id": "s1-b02-l04",
+          "titel": "Tupel und Sets",
+          "fuehrt_ein": [
+            "tupel",
+            "sets"
+          ]
+        },
+        {
+          "id": "s1-b02-l05",
+          "titel": "Welche Struktur wann?",
+          "fuehrt_ein": [
+            "verschachtelt"
+          ]
+        },
+        {
+          "id": "s1-b02-l06",
+          "titel": "Mini-Projekt: Testdaten pro Umgebung",
+          "art": "projekt",
+          "fuehrt_ein": []
+        }
       ]
     },
     {
@@ -117,12 +205,53 @@
       "block": 3,
       "titel": "Ablaufsteuerung",
       "lektionen": [
-        { "id": "s1-b03-l01", "titel": "Entscheidungen mit if", "fuehrt_ein": ["vergleiche", "bool-logik", "if", "einrueckung"] },
-        { "id": "s1-b03-l02", "titel": "for-Schleifen", "fuehrt_ein": ["for", "range"] },
-        { "id": "s1-b03-l03", "titel": "while und break", "fuehrt_ein": ["while", "schleifen-steuerung"] },
-        { "id": "s1-b03-l04", "titel": "Zählen und Sammeln: Logzeilen auswerten", "fuehrt_ein": ["zaehlmuster", "assert"] },
-        { "id": "s1-b03-l05", "titel": "Comprehensions", "fuehrt_ein": ["comprehensions"] },
-        { "id": "s1-b03-l06", "titel": "Mini-Projekt: Log-Einträge nach Level filtern", "art": "projekt", "fuehrt_ein": [] }
+        {
+          "id": "s1-b03-l01",
+          "titel": "Entscheidungen mit if",
+          "fuehrt_ein": [
+            "vergleiche",
+            "bool-logik",
+            "if",
+            "einrueckung"
+          ]
+        },
+        {
+          "id": "s1-b03-l02",
+          "titel": "for-Schleifen",
+          "fuehrt_ein": [
+            "for",
+            "range"
+          ]
+        },
+        {
+          "id": "s1-b03-l03",
+          "titel": "while und break",
+          "fuehrt_ein": [
+            "while",
+            "schleifen-steuerung"
+          ]
+        },
+        {
+          "id": "s1-b03-l04",
+          "titel": "Zählen und Sammeln: Logzeilen auswerten",
+          "fuehrt_ein": [
+            "zaehlmuster",
+            "assert"
+          ]
+        },
+        {
+          "id": "s1-b03-l05",
+          "titel": "Comprehensions",
+          "fuehrt_ein": [
+            "comprehensions"
+          ]
+        },
+        {
+          "id": "s1-b03-l06",
+          "titel": "Mini-Projekt: Log-Einträge nach Level filtern",
+          "art": "projekt",
+          "fuehrt_ein": []
+        }
       ]
     },
     {
@@ -130,12 +259,48 @@
       "block": 4,
       "titel": "Funktionen und Module",
       "lektionen": [
-        { "id": "s1-b04-l01", "titel": "Funktionen definieren", "fuehrt_ein": ["funktionen", "return"] },
-        { "id": "s1-b04-l02", "titel": "Parameter und Standardwerte", "fuehrt_ein": ["parameter"] },
-        { "id": "s1-b04-l03", "titel": "Gültigkeitsbereich", "fuehrt_ein": ["scope"] },
-        { "id": "s1-b04-l04", "titel": "Module importieren", "fuehrt_ein": ["module"] },
-        { "id": "s1-b04-l05", "titel": "Eigene Module", "fuehrt_ein": ["eigene-module"] },
-        { "id": "s1-b04-l06", "titel": "Mini-Projekt: Eigenes Modul logtools.py", "art": "projekt", "fuehrt_ein": [] }
+        {
+          "id": "s1-b04-l01",
+          "titel": "Funktionen definieren",
+          "fuehrt_ein": [
+            "funktionen",
+            "return"
+          ]
+        },
+        {
+          "id": "s1-b04-l02",
+          "titel": "Parameter und Standardwerte",
+          "fuehrt_ein": [
+            "parameter"
+          ]
+        },
+        {
+          "id": "s1-b04-l03",
+          "titel": "Gültigkeitsbereich",
+          "fuehrt_ein": [
+            "scope"
+          ]
+        },
+        {
+          "id": "s1-b04-l04",
+          "titel": "Module importieren",
+          "fuehrt_ein": [
+            "module"
+          ]
+        },
+        {
+          "id": "s1-b04-l05",
+          "titel": "Eigene Module",
+          "fuehrt_ein": [
+            "eigene-module"
+          ]
+        },
+        {
+          "id": "s1-b04-l06",
+          "titel": "Mini-Projekt: Eigenes Modul logtools.py",
+          "art": "projekt",
+          "fuehrt_ein": []
+        }
       ]
     },
     {
@@ -143,12 +308,48 @@
       "block": 5,
       "titel": "Fehler und Dateien",
       "lektionen": [
-        { "id": "s1-b05-l01", "titel": "Fehler abfangen", "fuehrt_ein": ["exceptions"] },
-        { "id": "s1-b05-l02", "titel": "Fehler selbst auslösen", "fuehrt_ein": ["raise"] },
-        { "id": "s1-b05-l03", "titel": "Dateien lesen", "fuehrt_ein": ["dateien", "with"] },
-        { "id": "s1-b05-l04", "titel": "Dateien schreiben", "fuehrt_ein": ["dateien-schreiben"] },
-        { "id": "s1-b05-l05", "titel": "JSON verarbeiten", "fuehrt_ein": ["json"] },
-        { "id": "s1-b05-l06", "titel": "Mini-Projekt: JSON-Konfiguration prüfen", "art": "projekt", "fuehrt_ein": [] }
+        {
+          "id": "s1-b05-l01",
+          "titel": "Fehler abfangen",
+          "fuehrt_ein": [
+            "exceptions"
+          ]
+        },
+        {
+          "id": "s1-b05-l02",
+          "titel": "Fehler selbst auslösen",
+          "fuehrt_ein": [
+            "raise"
+          ]
+        },
+        {
+          "id": "s1-b05-l03",
+          "titel": "Dateien lesen",
+          "fuehrt_ein": [
+            "dateien",
+            "with"
+          ]
+        },
+        {
+          "id": "s1-b05-l04",
+          "titel": "Dateien schreiben",
+          "fuehrt_ein": [
+            "dateien-schreiben"
+          ]
+        },
+        {
+          "id": "s1-b05-l05",
+          "titel": "JSON verarbeiten",
+          "fuehrt_ein": [
+            "json"
+          ]
+        },
+        {
+          "id": "s1-b05-l06",
+          "titel": "Mini-Projekt: JSON-Konfiguration prüfen",
+          "art": "projekt",
+          "fuehrt_ein": []
+        }
       ]
     },
     {
@@ -156,10 +357,34 @@
       "block": 6,
       "titel": "Klassen",
       "lektionen": [
-        { "id": "s1-b06-l01", "titel": "Klassen und Objekte", "fuehrt_ein": ["klassen"] },
-        { "id": "s1-b06-l02", "titel": "Methoden und Zustand", "fuehrt_ein": ["self", "zustand"] },
-        { "id": "s1-b06-l03", "titel": "Wann lohnt sich eine Klasse?", "fuehrt_ein": ["klassen-design"] },
-        { "id": "s1-b06-l04", "titel": "Mini-Projekt: Klasse für Testumgebungen", "art": "projekt", "fuehrt_ein": [] }
+        {
+          "id": "s1-b06-l01",
+          "titel": "Klassen und Objekte",
+          "fuehrt_ein": [
+            "klassen"
+          ]
+        },
+        {
+          "id": "s1-b06-l02",
+          "titel": "Methoden und Zustand",
+          "fuehrt_ein": [
+            "self",
+            "zustand"
+          ]
+        },
+        {
+          "id": "s1-b06-l03",
+          "titel": "Wann lohnt sich eine Klasse?",
+          "fuehrt_ein": [
+            "klassen-design"
+          ]
+        },
+        {
+          "id": "s1-b06-l04",
+          "titel": "Mini-Projekt: Klasse für Testumgebungen",
+          "art": "projekt",
+          "fuehrt_ein": []
+        }
       ]
     },
     {
@@ -167,56 +392,152 @@
       "block": 7,
       "titel": "Brücke zu Robot Framework",
       "lektionen": [
-        { "id": "s1-b07-l01", "titel": "Debugging", "fuehrt_ein": ["debugging"] },
-        { "id": "s1-b07-l02", "titel": "Virtuelle Umgebungen", "fuehrt_ein": ["venv"] },
-        { "id": "s1-b07-l03", "titel": "Pakete mit pip", "fuehrt_ein": ["pip"] },
-        { "id": "s1-b07-l04", "titel": "Mini-Projekt: Fremdes Skript debuggen und einrichten", "art": "projekt", "fuehrt_ein": [] }
+        {
+          "id": "s1-b07-l01",
+          "titel": "Debugging",
+          "fuehrt_ein": [
+            "debugging"
+          ]
+        },
+        {
+          "id": "s1-b07-l02",
+          "titel": "Virtuelle Umgebungen",
+          "fuehrt_ein": [
+            "venv"
+          ]
+        },
+        {
+          "id": "s1-b07-l03",
+          "titel": "Pakete mit pip",
+          "fuehrt_ein": [
+            "pip"
+          ]
+        },
+        {
+          "id": "s1-b07-l04",
+          "titel": "Mini-Projekt: Fremdes Skript debuggen und einrichten",
+          "art": "projekt",
+          "fuehrt_ein": []
+        }
       ]
     },
     {
       "stufe": 2,
       "block": 1,
-      "titel": "Robot zum Laufen bringen",
+      "titel": "Erste Tests",
       "lektionen": [
-        { "id": "s2-b01-l01", "titel": "Robot Framework installieren", "fuehrt_ein": ["rf-installation"] },
-        { "id": "s2-b01-l02", "titel": "Der erste Test", "fuehrt_ein": ["rf-testfall"] },
-        { "id": "s2-b01-l03", "titel": "Tests starten", "fuehrt_ein": ["rf-ausfuehren"] },
-        { "id": "s2-b01-l04", "titel": "Aufbau eines Testprojekts", "fuehrt_ein": ["rf-projekt"] },
-        { "id": "s2-b01-l05", "titel": "Log und Report lesen", "fuehrt_ein": ["rf-log"] }
+        {
+          "id": "s2-b01-l01",
+          "titel": "Der erste Test",
+          "fuehrt_ein": [
+            "rf-testfall"
+          ]
+        },
+        {
+          "id": "s2-b01-l02",
+          "titel": "Keywords aus Libraries",
+          "fuehrt_ein": [
+            "rf-libraries"
+          ]
+        },
+        {
+          "id": "s2-b01-l03",
+          "titel": "Tests starten",
+          "fuehrt_ein": [
+            "rf-ausfuehren"
+          ]
+        },
+        {
+          "id": "s2-b01-l04",
+          "titel": "Log und Report lesen",
+          "fuehrt_ein": [
+            "rf-log"
+          ]
+        }
       ]
     },
     {
       "stufe": 2,
       "block": 2,
-      "titel": "Grundlagen und Struktur",
+      "titel": "Variablen und Daten",
       "lektionen": [
-        { "id": "s2-b02-l01", "titel": "Keywords aus Libraries", "fuehrt_ein": ["rf-libraries"] },
-        { "id": "s2-b02-l02", "titel": "Variablen", "fuehrt_ein": ["rf-variablen"] },
-        { "id": "s2-b02-l03", "titel": "Eigene Keywords", "fuehrt_ein": ["rf-keywords"] },
-        { "id": "s2-b02-l04", "titel": "Resource-Dateien", "fuehrt_ein": ["rf-resources"] },
-        { "id": "s2-b02-l05", "titel": "IF, FOR und TRY in Robot", "fuehrt_ein": ["rf-kontrollfluss"] }
+        {
+          "id": "s2-b02-l01",
+          "titel": "Variablen",
+          "fuehrt_ein": [
+            "rf-variablen"
+          ]
+        },
+        {
+          "id": "s2-b02-l02",
+          "titel": "Mehrere Umgebungen",
+          "fuehrt_ein": [
+            "rf-umgebungen"
+          ]
+        }
       ]
     },
     {
       "stufe": 2,
       "block": 3,
-      "titel": "Selektoren",
+      "titel": "Eigene Keywords und Struktur",
       "lektionen": [
-        { "id": "s2-b03-l01", "titel": "Browser Library einrichten", "fuehrt_ein": ["rf-browser"] },
-        { "id": "s2-b03-l02", "titel": "Elemente untersuchen mit den DevTools", "fuehrt_ein": ["rf-devtools"] },
-        { "id": "s2-b03-l03", "titel": "Stabile Selektoren", "fuehrt_ein": ["rf-selektoren"] },
-        { "id": "s2-b03-l04", "titel": "Warten statt schlafen", "fuehrt_ein": ["rf-warten"] }
+        {
+          "id": "s2-b03-l01",
+          "titel": "Eigene Keywords",
+          "fuehrt_ein": [
+            "rf-keywords"
+          ]
+        },
+        {
+          "id": "s2-b03-l02",
+          "titel": "Resource-Dateien",
+          "fuehrt_ein": [
+            "rf-resources"
+          ]
+        },
+        {
+          "id": "s2-b03-l03",
+          "titel": "Aufbau eines Testprojekts",
+          "fuehrt_ein": [
+            "rf-projekt"
+          ]
+        }
       ]
     },
     {
       "stufe": 2,
       "block": 4,
-      "titel": "Testdesign",
+      "titel": "Ablauf und Organisation",
       "lektionen": [
-        { "id": "s2-b04-l01", "titel": "Setup und Teardown", "fuehrt_ein": ["rf-setup"] },
-        { "id": "s2-b04-l02", "titel": "Tags", "fuehrt_ein": ["rf-tags"] },
-        { "id": "s2-b04-l03", "titel": "Datengetriebene Tests", "fuehrt_ein": ["rf-daten"] },
-        { "id": "s2-b04-l04", "titel": "Mehrere Umgebungen", "fuehrt_ein": ["rf-umgebungen"] }
+        {
+          "id": "s2-b04-l01",
+          "titel": "IF, FOR und TRY in Robot",
+          "fuehrt_ein": [
+            "rf-kontrollfluss"
+          ]
+        },
+        {
+          "id": "s2-b04-l02",
+          "titel": "Setup und Teardown",
+          "fuehrt_ein": [
+            "rf-setup"
+          ]
+        },
+        {
+          "id": "s2-b04-l03",
+          "titel": "Tags",
+          "fuehrt_ein": [
+            "rf-tags"
+          ]
+        },
+        {
+          "id": "s2-b04-l04",
+          "titel": "Datengetriebene Tests",
+          "fuehrt_ein": [
+            "rf-daten"
+          ]
+        }
       ]
     },
     {
@@ -224,22 +545,120 @@
       "block": 5,
       "titel": "Eigene Python-Libraries",
       "lektionen": [
-        { "id": "s2-b05-l01", "titel": "Die erste eigene Library", "fuehrt_ein": ["rf-python-library"] },
-        { "id": "s2-b05-l02", "titel": "Meldungen und Fehler aus Libraries", "fuehrt_ein": ["rf-library-meldungen"] },
-        { "id": "s2-b05-l03", "titel": "Library als Klasse", "fuehrt_ein": ["rf-library-klasse"] },
-        { "id": "s2-b05-l04", "titel": "Libraries mit pytest testen", "fuehrt_ein": ["rf-pytest"] }
+        {
+          "id": "s2-b05-l01",
+          "titel": "Die erste eigene Library",
+          "fuehrt_ein": [
+            "rf-python-library"
+          ]
+        },
+        {
+          "id": "s2-b05-l02",
+          "titel": "Meldungen und Fehler aus Libraries",
+          "fuehrt_ein": [
+            "rf-library-meldungen"
+          ]
+        },
+        {
+          "id": "s2-b05-l03",
+          "titel": "Library als Klasse",
+          "fuehrt_ein": [
+            "rf-library-klasse"
+          ]
+        }
       ]
     },
     {
       "stufe": 2,
       "block": 6,
+      "titel": "Web-Tests verstehen",
+      "lektionen": [
+        {
+          "id": "s2-b06-l01",
+          "titel": "Elemente untersuchen mit den DevTools",
+          "fuehrt_ein": [
+            "rf-devtools"
+          ]
+        },
+        {
+          "id": "s2-b06-l02",
+          "titel": "Stabile Selektoren",
+          "fuehrt_ein": [
+            "rf-selektoren"
+          ]
+        },
+        {
+          "id": "s2-b06-l03",
+          "titel": "Warten statt schlafen",
+          "fuehrt_ein": [
+            "rf-warten"
+          ]
+        }
+      ]
+    },
+    {
+      "stufe": 3,
+      "block": 1,
+      "titel": "Auf dem eigenen Rechner",
+      "lektionen": [
+        {
+          "id": "s3-b01-l01",
+          "titel": "Robot Framework installieren",
+          "fuehrt_ein": [
+            "rf-installation"
+          ]
+        },
+        {
+          "id": "s3-b01-l02",
+          "titel": "Browser Library einrichten",
+          "fuehrt_ein": [
+            "rf-browser-einrichten"
+          ]
+        },
+        {
+          "id": "s3-b01-l03",
+          "titel": "Libraries mit pytest testen",
+          "fuehrt_ein": [
+            "rf-pytest"
+          ]
+        }
+      ]
+    },
+    {
+      "stufe": 3,
+      "block": 2,
       "titel": "Abschlussprojekt",
       "lektionen": [
-        { "id": "s2-b06-l01", "titel": "Abschlussprojekt: Testfall planen", "art": "projekt", "fuehrt_ein": [] },
-        { "id": "s2-b06-l02", "titel": "Abschlussprojekt: Test schreiben", "art": "projekt", "fuehrt_ein": [] },
-        { "id": "s2-b06-l03", "titel": "Abschlussprojekt: Stabil machen", "art": "projekt", "fuehrt_ein": [] },
-        { "id": "s2-b06-l04", "titel": "Abschlussprojekt: In die Pipeline", "art": "projekt", "fuehrt_ein": [] },
-        { "id": "s2-b06-l05", "titel": "Abschlussprojekt: Review und Übergabe", "art": "projekt", "fuehrt_ein": [] }
+        {
+          "id": "s3-b02-l01",
+          "titel": "Abschlussprojekt: Testfall planen",
+          "art": "projekt",
+          "fuehrt_ein": []
+        },
+        {
+          "id": "s3-b02-l02",
+          "titel": "Abschlussprojekt: Test schreiben",
+          "art": "projekt",
+          "fuehrt_ein": []
+        },
+        {
+          "id": "s3-b02-l03",
+          "titel": "Abschlussprojekt: Stabil machen",
+          "art": "projekt",
+          "fuehrt_ein": []
+        },
+        {
+          "id": "s3-b02-l04",
+          "titel": "Abschlussprojekt: In die Pipeline",
+          "art": "projekt",
+          "fuehrt_ein": []
+        },
+        {
+          "id": "s3-b02-l05",
+          "titel": "Abschlussprojekt: Review und Übergabe",
+          "art": "projekt",
+          "fuehrt_ein": []
+        }
       ]
     }
   ]

@@ -1,14 +1,14 @@
 ---
-id: s2-b02-l01
+id: s2-b01-l02
 titel: Keywords aus Libraries
 stufe: 2
-block: 2
-block_titel: Grundlagen und Struktur
-nummer: 1
+block: 1
+block_titel: Erste Tests
+nummer: 2
 dauer_min: 30
 version: 1
 fuehrt_ein: [rf-libraries]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-installation, rf-testfall, rf-ausfuehren, rf-projekt, rf-log]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall]
 ziele:
   - Libraries einbinden und ihre Keywords in der Dokumentation nachschlagen
   - Argumente mit Position und mit Namen übergeben und Rückgabewerte speichern

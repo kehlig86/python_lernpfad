@@ -1,15 +1,15 @@
 ---
-id: s2-b06-l02
+id: s3-b02-l02
 titel: Abschlussprojekt: Test schreiben
-stufe: 2
-block: 6
+stufe: 3
+block: 2
 block_titel: Abschlussprojekt
 nummer: 2
 dauer_min: 40
 version: 1
 art: projekt
 fuehrt_ein: []
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-installation, rf-testfall, rf-ausfuehren, rf-projekt, rf-log, rf-libraries, rf-variablen, rf-keywords, rf-resources, rf-kontrollfluss, rf-browser, rf-devtools, rf-selektoren, rf-warten, rf-setup, rf-tags, rf-daten, rf-umgebungen, rf-python-library, rf-library-meldungen, rf-library-klasse, rf-pytest]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-umgebungen, rf-keywords, rf-resources, rf-projekt, rf-kontrollfluss, rf-setup, rf-tags, rf-daten, rf-python-library, rf-library-meldungen, rf-library-klasse, rf-devtools, rf-selektoren, rf-warten, rf-installation, rf-browser-einrichten, rf-pytest]
 ziele:
   - Die Keywords des Gerüsts eins nach dem anderen umsetzen, bis der Test grün ist
   - Test, Resource-Datei, Variablen und Selektoren sauber trennen

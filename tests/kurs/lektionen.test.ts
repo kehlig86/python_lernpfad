@@ -125,6 +125,8 @@ const laufRobot = (code: string, check?: string): Ergebnis => JSON.parse(fuehreR
 /** Robot-Aufgaben laufen mit echtem Robot Framework, wie im Browser. */
 const laufFuer = (schritt: Schritt) => (schritt.sprache === 'robot' ? laufRobot : lauf);
 const ROBOT_WHEEL = 'robotframework-7.5.1-py3-none-any.whl';
+/** Blöcke von Stufe 2, die schon im Browser-Format sind. Wächst mit jedem Umbau-Schritt; sind alle sechs umgebaut, entfällt die Liste. */
+const UMGEBAUT = new Set<number>([]);
 
 beforeAll(async () => {
   const pyodide = await loadPyodide();
@@ -163,14 +165,26 @@ describe('Lehrplan', () => {
     }
   });
 
-  it('Stufe 2: Abschlussprojekt nur im letzten Block und dort durchgehend, alle anderen Lektionen führen Neues ein', () => {
-    const bloecke = lehrplan.bloecke.filter((b) => b.stufe === 2);
+  it('Stufe 3: Abschlussprojekt nur im letzten Block und dort durchgehend, alle anderen Lektionen führen Neues ein', () => {
+    const bloecke = lehrplan.bloecke.filter((b) => b.stufe === 3);
     const letzter = bloecke.at(-1)!;
     for (const block of bloecke) {
       for (const l of block.lektionen) {
         const projekt = block === letzter;
         expect([l.id, l.art === 'projekt', l.titel.startsWith('Abschlussprojekt:')]).toEqual([l.id, projekt, projekt]);
         expect(l.fuehrt_ein.length > 0, `${l.id}: neue Konzepte nur außerhalb des Abschlussprojekts`).toBe(!projekt);
+      }
+    }
+  });
+
+  it('Stufe 2: umgebaute Blöcke enden mit genau einem Mini-Projekt, alle anderen Lektionen führen Neues ein', () => {
+    for (const block of lehrplan.bloecke.filter((b) => b.stufe === 2)) {
+      const projekte = block.lektionen.filter((l) => l.art === 'projekt');
+      const erwartet = UMGEBAUT.has(block.block) ? [block.lektionen.at(-1)!.id] : [];
+      expect(projekte.map((l) => l.id), `Stufe 2, Block ${block.block}`).toEqual(erwartet);
+      for (const l of block.lektionen) {
+        expect(l.titel.startsWith('Mini-Projekt:') || l.titel.startsWith('Abschluss:'), l.id).toBe(l.art === 'projekt');
+        expect(l.fuehrt_ein.length > 0, `${l.id}: neue Konzepte nur außerhalb des Mini-Projekts`).toBe(l.art !== 'projekt');
       }
     }
   });
@@ -258,7 +272,8 @@ for (const lektion of lektionen) {
   describe(`${lektion.id} (${lektion.quelle})`, () => {
     if (lektion.einfuehrung) einfuehrungsRegeln(lektion);
     else if (lektion.stufe === 1) stufenRegeln(lektion);
-    else stufe2Regeln(lektion);
+    else if (lektion.stufe === 2 && UMGEBAUT.has(lektion.block)) browserRegeln(lektion);
+    else lokaleRegeln(lektion);
     aufgabenPruefen(lektion);
   });
 }
@@ -289,11 +304,14 @@ function planRegeln(lektion: Lektion) {
   });
 }
 
-/** Stufe 2: ohne Niveaus und Einstufung. Robot-Code lesen (frage), Python im Browser, Übungen auf dem eigenen Rechner. */
-function stufe2Regeln(lektion: Lektion) {
+/**
+ * Stufe 3 und noch nicht umgebaute Blöcke von Stufe 2: ohne Niveaus und Einstufung. Robot-Code lesen (frage),
+ * Python im Browser, Übungen auf dem eigenen Rechner.
+ */
+function lokaleRegeln(lektion: Lektion) {
   planRegeln(lektion);
 
-  describe('Kursregeln Stufe 2', () => {
+  describe(`Kursregeln Stufe ${lektion.stufe} (eigener Rechner)`, () => {
     it('hat 1 bis 3 Lernziele und dauert 15 bis 40 Minuten', () => {
       expect(lektion.ziele.length).toBeGreaterThanOrEqual(1);
       expect(lektion.ziele.length).toBeLessThanOrEqual(3);
@@ -326,12 +344,17 @@ function stufe2Regeln(lektion: Lektion) {
       }
     });
 
-    it('nutzt keinen Robot-Schritt „Wofür in Robot Framework?“: Stufe 2 ist Robot Framework', () => {
+    it('nutzt keinen Robot-Schritt „Wofür in Robot Framework?“: ab Stufe 2 geht es um Robot Framework', () => {
       expect(lektion.schritte.filter((s) => s.typ === 'robot').map((s) => s.titel)).toEqual([]);
     });
 
     if (lektion.karten.length) kartenLaufen(lektion, 1);
   });
+}
+
+/** Stufe 2 im Browser: Format wie Stufe 1, mit Robot-Code. */
+function browserRegeln(lektion: Lektion) {
+  planRegeln(lektion);
 }
 
 function stufenRegeln(lektion: Lektion) {

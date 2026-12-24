@@ -1,14 +1,14 @@
 ---
-id: s2-b02-l04
+id: s2-b03-l02
 titel: Resource-Dateien
 stufe: 2
-block: 2
-block_titel: Grundlagen und Struktur
-nummer: 4
+block: 3
+block_titel: Eigene Keywords und Struktur
+nummer: 2
 dauer_min: 25
 version: 1
 fuehrt_ein: [rf-resources]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-installation, rf-testfall, rf-ausfuehren, rf-projekt, rf-log, rf-libraries, rf-variablen, rf-keywords]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-umgebungen, rf-keywords]
 ziele:
   - Keywords und Variablen in Resource-Dateien auslagern und in mehreren Tests nutzen
   - Pfade zu Resource-Dateien so angeben, dass sie überall funktionieren

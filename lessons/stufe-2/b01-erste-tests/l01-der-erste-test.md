@@ -1,14 +1,14 @@
 ---
-id: s2-b01-l02
+id: s2-b01-l01
 titel: Der erste Test
 stufe: 2
 block: 1
-block_titel: Robot zum Laufen bringen
-nummer: 2
+block_titel: Erste Tests
+nummer: 1
 dauer_min: 30
 version: 1
 fuehrt_ein: [rf-testfall]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-installation]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip]
 ziele:
   - Den Aufbau einer .robot-Datei mit Abschnitten, Testfällen und Keywords lesen
   - Trennzeichen richtig setzen und erklären, warum ein einzelnes Leerzeichen nicht trennt

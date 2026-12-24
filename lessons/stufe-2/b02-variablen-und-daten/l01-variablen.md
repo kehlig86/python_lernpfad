@@ -1,14 +1,14 @@
 ---
-id: s2-b02-l02
+id: s2-b02-l01
 titel: Variablen
 stufe: 2
 block: 2
-block_titel: Grundlagen und Struktur
-nummer: 2
+block_titel: Variablen und Daten
+nummer: 1
 dauer_min: 30
 version: 1
 fuehrt_ein: [rf-variablen]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-installation, rf-testfall, rf-ausfuehren, rf-projekt, rf-log, rf-libraries]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log]
 ziele:
   - Skalare, Listen und Dictionaries in Robot anlegen und auf einzelne Einträge zugreifen
   - Den Unterschied zwischen ${liste} und @{liste} beim Übergeben erklären

@@ -439,7 +439,7 @@ describe('Stufe 2: Frage und Übung auf dem eigenen Rechner', () => {
   });
 
   it('Robot-Code in der Werkbank: sprache=robot nur bei Aufgaben, Standard ist Python', () => {
-    const datei = join(__dirname, '../../lessons/stufe-2/b01-robot-zum-laufen-bringen/l02-der-erste-test.md');
+    const datei = join(__dirname, '../../lessons/stufe-2/b01-erste-tests/l01-der-erste-test.md');
     const text = readFileSync(datei, 'utf8');
     const l = parseLektion(text, datei);
     expect(l.schritte.find((s) => s.slug === 'erster-test-im-browser')?.sprache).toBe('robot');

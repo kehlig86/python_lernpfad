@@ -7,6 +7,9 @@ import { parseLektion } from '../../src/lib/lektion';
 import { aufErwartetenStandWarten, ERWARTETE_VERSION, ohneCspVerstoesse } from './hilfen';
 
 const SPEICHER = 'python-lernpfad:fortschritt:v1';
+const LEHRPLAN = JSON.parse(readFileSync(join(process.cwd(), 'lessons', 'lehrplan.json'), 'utf8')) as { bloecke: { lektionen: unknown[] }[] };
+/** Alle Blöcke und Lektionen der drei Stufen, wie sie der Lehrplan führt. */
+const STUFE_LEKTIONEN = { bloecke: LEHRPLAN.bloecke.length, lektionen: LEHRPLAN.bloecke.reduce((n, b) => n + b.lektionen.length, 0) };
 
 ohneCspVerstoesse();
 const LEKTION = 's1-b02-l03';
@@ -145,7 +148,7 @@ test('ausgeliefert ist der erwartete Stand', { tag: ['@live', '@iphone'] }, asyn
   await aufErwartetenStandWarten(page, './');
 });
 
-test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg, beide Stufen, ohne Python und Editor', { tag: ['@live', '@iphone'] }, async ({ page }) => {
+test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg, drei Stufen, ohne Python und Editor', { tag: ['@live', '@iphone'] }, async ({ page }) => {
   const anfragen: string[] = [];
   page.on('request', (r) => anfragen.push(r.url()));
   await page.goto('./');
@@ -163,22 +166,25 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg, beide Stu
   const [w, d] = [(await wahl.boundingBox())!, (await weg.boundingBox())!];
   if (page.viewportSize()!.width > 820) expect([d.x > w.x, Math.abs(d.y - w.y) < 4]).toEqual([true, true]);
   else expect(d.y).toBeGreaterThan(w.y);
-  // Zeitleiste: alle sieben Blöcke von Stufe 1 und alle sechs von Stufe 2 sind bereit.
+  // Zeitleiste: alle Blöcke der drei Stufen sind bereit.
   await expect(page.locator('.zeitleiste-bloecke').nth(0).locator('.bereit')).toHaveCount(7);
   await expect(page.locator('.zeitleiste-bloecke').nth(1).locator('.bereit')).toHaveCount(6);
+  await expect(page.locator('.zeitleiste-bloecke').nth(2).locator('.bereit')).toHaveCount(2);
   await page.getByRole('link', { name: 'Was du in jeder Stufe lernst' }).click();
   await expect(page.getByRole('heading', { name: 'Was du in den Stufen lernst' })).toBeInViewport();
-  // Beide Stufen mit ihrem Nutzen, Stufe 2 unter Stufe 1.
+  // Drei Stufen mit ihrem Nutzen, untereinander.
   const stufe1 = page.getByRole('heading', { name: 'Stufe 1: Python lesen und schreiben' });
-  const stufe2 = page.getByRole('heading', { name: 'Stufe 2: Robot-Tests selbst schreiben' });
+  const stufe2 = page.getByRole('heading', { name: 'Stufe 2: Robot Framework im Browser' });
+  const stufe3 = page.getByRole('heading', { name: 'Stufe 3: Lokal und im Team' });
   await expect(stufe1).toBeVisible();
   expect((await stufe2.boundingBox())!.y).toBeGreaterThan((await stufe1.boundingBox())!.y);
+  expect((await stufe3.boundingBox())!.y).toBeGreaterThan((await stufe2.boundingBox())!.y);
   await expect(page.getByText('Das bringt dir Stufe 2')).toBeVisible();
-  // Alle Blöcke beider Stufen sind bereit: Stufe 1 mit 37 Lektionen, Stufe 2 mit 27.
-  await expect(page.locator('.weg-block-bereit')).toHaveCount(13);
-  await page.getByText('Lektionen von Block 1 bis 7 ansehen').click();
-  await page.getByText('Lektionen von Block 1 bis 6 ansehen').click();
-  await expect(page.locator('details[open] button.pfad-zeile')).toHaveCount(37 + 27);
+  await expect(page.getByText('Das bringt dir Stufe 3')).toBeVisible();
+  // Alle Blöcke sind bereit; die Lektionen jeder Stufe lassen sich aufklappen.
+  await expect(page.locator('.weg-block-bereit')).toHaveCount(STUFE_LEKTIONEN.bloecke);
+  for (const bloecke of ['1 bis 7', '1 bis 6', '1 und 2']) await page.getByText(`Lektionen von Block ${bloecke} ansehen`).click();
+  await expect(page.locator('details[open] button.pfad-zeile')).toHaveCount(STUFE_LEKTIONEN.lektionen);
   await expect(page.locator('button.pfad-zeile', { hasText: 'Abschlussprojekt: Review und Übergabe' })).toBeVisible();
   // Kopf: Navigation als Knopfgruppe, Startseite gewählt, nichts zu sichern, kein Python-Status.
   await expect(nav(page, 'Lernpfad')).toHaveAttribute('aria-current', 'page');
@@ -198,11 +204,12 @@ test('Startseite nach einer Pause: weiter, wo du warst, Lernpfad mit Fortschritt
   // Stufe 1 ist komplett: kein Hinweis auf folgende Blöcke, Block 7 hat seine Karte.
   await expect(page.locator('.weg-folgt')).toHaveCount(0);
   await expect(page.getByText('Stufe 1, Block 7: Brücke zu Robot Framework')).toBeVisible();
-  // Stufe 2 steht darunter, mit der Voraussetzung und eingeklappten Blöcken, weil sie noch weit voraus sind.
-  await expect(page.locator('.weg-stufe2')).toContainText('Läuft auf deinem eigenen Rechner');
-  const block6 = page.locator('details.block-karte', { hasText: 'Stufe 2, Block 6: Abschlussprojekt' });
-  await expect(block6).not.toHaveAttribute('open');
-  await expect(block6).toContainText('0 von 5');
+  // Stufe 2 und 3 stehen darunter, mit ihrer Voraussetzung und eingeklappten Blöcken, weil sie noch weit voraus sind.
+  await expect(page.locator('.weg-stufe2').nth(0)).toContainText('Läuft komplett im Browser');
+  await expect(page.locator('.weg-stufe2').nth(1)).toContainText('Läuft auf deinem eigenen Rechner');
+  const abschluss = page.locator('details.block-karte', { hasText: 'Stufe 3, Block 2: Abschlussprojekt' });
+  await expect(abschluss).not.toHaveAttribute('open');
+  await expect(abschluss).toContainText('0 von 5');
   await page.getByRole('button', { name: 'Weiter mit Schritt 5' }).click();
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Neue Umgebung QA');
 });
@@ -972,7 +979,7 @@ function sicherBis(bis: number) {
 
 const schrittErledigt = { erledigt: true, versuche: 1 };
 const bisErsterTestImBrowser = {
-  's2-b01-l02': {
+  's2-b01-l01': {
     version: 1,
     aktiv: 'erster-test-im-browser',
     schritte: {

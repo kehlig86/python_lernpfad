@@ -1,14 +1,14 @@
 ---
-id: s2-b02-l05
+id: s2-b04-l01
 titel: IF, FOR und TRY in Robot
 stufe: 2
-block: 2
-block_titel: Grundlagen und Struktur
-nummer: 5
+block: 4
+block_titel: Ablauf und Organisation
+nummer: 1
 dauer_min: 25
 version: 1
 fuehrt_ein: [rf-kontrollfluss]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-installation, rf-testfall, rf-ausfuehren, rf-projekt, rf-log, rf-libraries, rf-variablen, rf-keywords, rf-resources]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-umgebungen, rf-keywords, rf-resources, rf-projekt]
 ziele:
   - Bedingungen und Schleifen in Robot-Syntax lesen und schreiben
   - Bedingungen mit Texten richtig formulieren

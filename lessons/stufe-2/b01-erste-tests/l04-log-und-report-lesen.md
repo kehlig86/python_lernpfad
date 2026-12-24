@@ -1,14 +1,14 @@
 ---
-id: s2-b01-l05
+id: s2-b01-l04
 titel: Log und Report lesen
 stufe: 2
 block: 1
-block_titel: Robot zum Laufen bringen
-nummer: 5
+block_titel: Erste Tests
+nummer: 4
 dauer_min: 30
 version: 1
 fuehrt_ein: [rf-log]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-installation, rf-testfall, rf-ausfuehren, rf-projekt]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren]
 ziele:
   - Wissen, wofür report.html, log.html und output.xml da sind
   - Im Log einen roten Test bis zum scheiternden Keyword aufklappen und die Meldung finden
