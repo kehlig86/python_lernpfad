@@ -13,14 +13,15 @@ export const STUFE_1 = {
   titel: 'Stufe 1: Python lesen und schreiben',
   dauer: 'etwa 12 Wochen bei drei Lektionen pro Woche',
   dauerKurz: 'etwa 12 Wochen',
-  kurz: 'Robot-Tests und Fehlermeldungen verstehen, Testdaten sauber ablegen, eigene Funktionen schreiben.',
+  // Stufe 1 ist der Einstieg in Python. Robot Framework ist der Grund dafür, nicht der Inhalt.
+  kurz: 'Python von Grund auf: Code lesen und schreiben, mit Daten arbeiten, eigene Funktionen bauen. Die Basis für Robot Framework.',
   nutzen: [
-    'Robot-Tests und Fehlermeldungen lesen und verstehen, was dahinter passiert',
-    'Testdaten sauber ablegen, etwa die Konfiguration pro Umgebung',
-    'Abläufe steuern, eigene Funktionen schreiben, Fehler abfangen',
+    'Python-Code lesen und Fehlermeldungen verstehen',
+    'Mit Daten arbeiten: Listen, Dictionaries, Dateien und JSON',
+    'Abläufe steuern, eigene Funktionen und Klassen schreiben, Fehler abfangen',
   ],
   warum:
-    'Robot Framework ist in Python gebaut. Unter jedem Testschritt läuft Python. Wer es lesen kann, versteht seine Tests wirklich und baut fehlende Schritte selbst.',
+    'Robot Framework ist in Python gebaut, unter jedem Testschritt läuft Python. Mit den Grundlagen aus Stufe 1 verstehst du, was in deinen Tests passiert, und hast die Basis für Stufe\u00a02.',
 };
 
 export const STUFE_2 = {
