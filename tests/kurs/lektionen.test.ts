@@ -449,6 +449,16 @@ describe('runner.py', () => {
     expect(e.zeile).toBe(2);
   });
 
+  it('logging gibt bei jedem Lauf aus, auch nach basicConfig in einem früheren Lauf', () => {
+    const code = 'import logging\nlogging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")\nlogging.info("los")\n';
+    expect(lauf(code).ausgabe).toBe('INFO los\n');
+    expect(lauf(code).ausgabe).toBe('INFO los\n');
+    // Ohne eigene Einrichtung gilt wieder der Standard: WARNING und das Format LEVEL:name:Text.
+    expect(lauf('import logging\nlogging.info("leise")\nlogging.warning("laut")\n').ausgabe).toBe('WARNING:root:laut\n');
+    const geprueft = lauf(code, 'pruefe(nochmal().ausgabe == "INFO los\\n", "nochmal sieht die Log-Ausgabe")');
+    expect(geprueft.status).toBe('bestanden');
+  });
+
   it('meldet Syntaxfehler mit Zeile', () => {
     const e = lauf('if True\n    print(1)\n');
     expect(e.status).toBe('fehler');
