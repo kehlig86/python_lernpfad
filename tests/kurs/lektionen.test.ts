@@ -158,6 +158,18 @@ describe('Lehrplan', () => {
     expect(dateien.map((l) => [l.id, l.titel])).toEqual(einfuehrungsPlan.map((l) => [l.id, l.titel]));
   });
 
+  it('jede Lektionsdatei trägt Titel, Block und Konzepte wie im Lehrplan', () => {
+    for (const l of lektionen.filter((l) => !l.einfuehrung)) {
+      const block = lehrplan.bloecke.find((b) => b.lektionen.some((p) => p.id === l.id));
+      const plan = block?.lektionen.find((p) => p.id === l.id);
+      expect(plan, `${l.id} fehlt im Lehrplan`).toBeDefined();
+      // Der Titel darf einen Untertitel tragen ("Dictionaries – nachschlagen statt zählen").
+      expect(l.titel.startsWith(plan!.titel), `${l.id}: Titel "${l.titel}" passt nicht zu "${plan!.titel}"`).toBe(true);
+      expect(l.titel, `${l.id}: Anführungszeichen im Titel`).not.toMatch(/^["']/);
+      expect([l.stufe, l.block, l.fuehrtEin], l.id).toEqual([block!.stufe, block!.block, plan!.fuehrt_ein]);
+    }
+  });
+
   it('die Code-Analyse kennt nur Konzepte aus dem Lehrplan', () => {
     const unbekannt = alleKonzeptNamen.filter((k) => k !== 'input' && !(k in lehrplan.konzepte));
     expect(unbekannt).toEqual([]);
