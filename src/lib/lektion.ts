@@ -404,6 +404,10 @@ export function vergleicheVorhersage(vorhersage: string, ausgabe: string, denkfe
     return { richtig: true, hinweis: 'Stimmt. print() zeigt Text allerdings ohne Anführungszeichen.' };
   }
   if (listenLocker(v) === listenLocker(a)) {
+    // JSON-Text (json.dumps) steht in doppelten Anführungszeichen: dann passt der Hinweis auf print() nicht.
+    if (a.includes('"')) {
+      return { richtig: true, hinweis: 'Stimmt. Achte auf die Schreibweise: Diese Ausgabe ist JSON-Text, mit doppelten Anführungszeichen, etwa ["b", "c"].' };
+    }
     return { richtig: true, hinweis: "Stimmt. print() zeigt Listen so: Texte in einfachen Anführungszeichen, nach jedem Komma ein Leerzeichen, etwa ['b', 'c']." };
   }
   const locker = (t: string) => listenLocker(ohneAnfuehrungszeichen(normalisiereAusgabe(t)));

@@ -565,6 +565,13 @@ describe('Vorhersage-Vergleich', () => {
     expect(df).toMatchObject({ richtig: false, denkfehler: { erklaerung: 'Ende gehört nicht dazu' } });
   });
 
+  it('gibt bei JSON-Ausgaben den passenden Hinweis zu doppelten Anführungszeichen', async () => {
+    const { vergleicheVorhersage } = await import('../../src/lib/lektion');
+    const v = vergleicheVorhersage("{'name': 'anna', 'admin': false}", '{"name": "anna", "admin": false}');
+    expect(v).toMatchObject({ richtig: true, hinweis: expect.stringContaining('JSON') });
+    expect(vergleicheVorhersage('[b, c]', "['b', 'c']").hinweis).toContain("['b', 'c']");
+  });
+
   it('erkennt hinterlegte Denkfehler', async () => {
     const { vergleicheVorhersage } = await import('../../src/lib/lektion');
     const v = vergleicheVorhersage('gruen\n6', 'gruen\n3', [{ antwort: 'gruen\n6', erklaerung: 'len zählt Paare' }]);
