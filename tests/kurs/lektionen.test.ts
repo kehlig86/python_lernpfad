@@ -166,7 +166,7 @@ describe('Lehrplan', () => {
       // Der Titel darf einen Untertitel tragen ("Dictionaries – nachschlagen statt zählen").
       expect(l.titel.startsWith(plan!.titel), `${l.id}: Titel "${l.titel}" passt nicht zu "${plan!.titel}"`).toBe(true);
       expect(l.titel, `${l.id}: Anführungszeichen im Titel`).not.toMatch(/^["']/);
-      expect([l.stufe, l.block, l.fuehrtEin], l.id).toEqual([block!.stufe, block!.block, plan!.fuehrt_ein]);
+      expect([l.stufe, l.block, l.blockTitel, l.fuehrtEin], l.id).toEqual([block!.stufe, block!.block, block!.titel, plan!.fuehrt_ein]);
     }
   });
 
