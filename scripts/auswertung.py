@@ -58,6 +58,12 @@ def zeitzone():
     return f"UTC{z[:3]}:{z[3:]}" if z else "UTC"
 
 
+def stand_kurz(version):
+    """Commit wie in Git kurz: „9f578de78076…“ → „9f578de“. Anderes bleibt, wie es ist."""
+    version = version or "unbekannt"
+    return version[:7] if re.fullmatch(r"[0-9a-f]{8,40}", version) else version
+
+
 def browser_kurz(ua):
     """User-Agent → „Chrome 150, macOS“. Unbekanntes bleibt, wie es ist."""
     ua = ua or ""
@@ -196,7 +202,7 @@ def teilnehmer(name, daten, plan):
         "name": name,
         "startweg": daten.get("startweg"),
         "niveau": daten.get("niveau"),
-        "version": umgebung.get("version", "unbekannt"),
+        "version": stand_kurz(umgebung.get("version")),
         "browser": browser_kurz(umgebung.get("browser")),
         "fenster": umgebung.get("fenster", "unbekannt"),
         "einstufung": laeufe,
