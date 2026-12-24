@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { istHolprig, schrittStand } from '../lib/ablauf';
 import type { LektionStand, SchrittStand } from '../lib/fortschritt';
-import { NIVEAUS, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
+import { ANTWORT_TYPEN, mitNiveau, NIVEAUS, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
 import { NIVEAU_INFO, niveauVorschlag } from '../lib/niveau';
 
 /** Wie es nach einer Lektion der Einführung weitergeht. */
@@ -67,6 +67,8 @@ function Sichern({ faellig, onExport }: { faellig: boolean; onExport: () => void
 function beschreibe(typ: SchrittTyp, s: SchrittStand): string {
   if (typ === 'info' || typ === 'robot') return 'gelesen';
   if (typ === 'vorhersage') return s.vorhersageRichtig ? 'Vorhersage richtig' : 'Vorhersage daneben';
+  if (typ === 'frage') return s.vorhersageRichtig ? 'Antwort richtig' : 'Antwort daneben';
+  if (typ === 'lokal') return 'abgehakt';
   if (s.mitLoesung) return 'mit Musterlösung';
   const versuche = s.versuche === 1 ? 'beim ersten Versuch' : `nach ${s.versuche} Versuchen`;
   const tipps = s.tippsGezeigt ? `, ${s.tippsGezeigt} ${s.tippsGezeigt === 1 ? 'Tipp' : 'Tipps'}` : '';
@@ -137,7 +139,7 @@ export function Abschluss(props: Props) {
   const { lektion, schritte, stand, niveau, onZuSchritt, onNiveau, onLernpfad, sicherungFaellig, onExport, einfuehrung } = props;
   if (einfuehrung && !einfuehrung.naechste) return <EinfuehrungGeschafft {...props} weiter={einfuehrung} />;
   // Die Einführung hat kein Niveau: kein Vorschlag, eins höher oder tiefer zu gehen.
-  const vorschlag = einfuehrung ? null : niveauVorschlag(niveau, schritte, stand);
+  const vorschlag = mitNiveau(lektion) ? niveauVorschlag(niveau, schritte, stand) : null;
   const naechste = einfuehrung?.naechste;
   return (
     <div className="abschluss">
@@ -171,7 +173,7 @@ export function Abschluss(props: Props) {
       <ol className="abschluss-liste">
         {schritte.map((s, i) => {
           const st = schrittStand(stand, s.slug);
-          const schwach = (s.typ === 'vorhersage' && !st.vorhersageRichtig) || st.mitLoesung;
+          const schwach = (ANTWORT_TYPEN.includes(s.typ) && !st.vorhersageRichtig) || st.mitLoesung;
           return (
             <li key={s.slug}>
               <button type="button" className="abschluss-zeile" onClick={() => onZuSchritt(i)}>

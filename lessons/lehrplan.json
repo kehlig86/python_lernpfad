@@ -15,7 +15,8 @@
     "f-strings": "f-Strings",
     "listen": "Listen",
     "index": "Zugriff mit [ ]",
-    "len": "len()", "in": "Mitgliedschaft mit in",
+    "len": "len()",
+    "in": "Mitgliedschaft mit in",
     "listen-aendern": "Listen ändern",
     "slicing": "Ausschnitte [a:b]",
     "dict": "Dictionaries",
@@ -52,7 +53,29 @@
     "klassen-design": "Wann eine Klasse?",
     "debugging": "Debugging",
     "venv": "Virtuelle Umgebungen",
-    "pip": "Pakete mit pip"
+    "pip": "Pakete mit pip",
+    "rf-installation": "Robot Framework installieren",
+    "rf-testfall": "Testfälle und Keywords",
+    "rf-ausfuehren": "Tests starten und auswählen",
+    "rf-projekt": "Aufbau eines Testprojekts",
+    "rf-log": "Log und Report",
+    "rf-libraries": "Libraries einbinden",
+    "rf-variablen": "Variablen in Robot",
+    "rf-keywords": "Eigene Keywords",
+    "rf-resources": "Resource-Dateien",
+    "rf-kontrollfluss": "IF, FOR und TRY in Robot",
+    "rf-browser": "Browser Library",
+    "rf-devtools": "Elemente untersuchen",
+    "rf-selektoren": "Stabile Selektoren",
+    "rf-warten": "Warten statt schlafen",
+    "rf-setup": "Setup und Teardown",
+    "rf-tags": "Tags",
+    "rf-daten": "Datengetriebene Tests",
+    "rf-umgebungen": "Mehrere Umgebungen",
+    "rf-python-library": "Eigene Library in Python",
+    "rf-library-meldungen": "Meldungen aus Libraries",
+    "rf-library-klasse": "Library als Klasse",
+    "rf-pytest": "Libraries mit pytest testen"
   },
   "einfuehrung": {
     "_hinweis": "Freiwillig vor Stufe 1, für alle, die noch nie programmiert haben. Führt keine Konzepte ein: Sie erklärt Grundbegriffe, die Werkbank und Fehlermeldungen und nutzt dafür nur, was Lektion 1 einführt.",
@@ -148,6 +171,75 @@
         { "id": "s1-b07-l02", "titel": "Virtuelle Umgebungen", "fuehrt_ein": ["venv"] },
         { "id": "s1-b07-l03", "titel": "Pakete mit pip", "fuehrt_ein": ["pip"] },
         { "id": "s1-b07-l04", "titel": "Mini-Projekt: Fremdes Skript debuggen und einrichten", "art": "projekt", "fuehrt_ein": [] }
+      ]
+    },
+    {
+      "stufe": 2,
+      "block": 1,
+      "titel": "Robot zum Laufen bringen",
+      "lektionen": [
+        { "id": "s2-b01-l01", "titel": "Robot Framework installieren", "fuehrt_ein": ["rf-installation"] },
+        { "id": "s2-b01-l02", "titel": "Der erste Test", "fuehrt_ein": ["rf-testfall"] },
+        { "id": "s2-b01-l03", "titel": "Tests starten", "fuehrt_ein": ["rf-ausfuehren"] },
+        { "id": "s2-b01-l04", "titel": "Aufbau eines Testprojekts", "fuehrt_ein": ["rf-projekt"] },
+        { "id": "s2-b01-l05", "titel": "Log und Report lesen", "fuehrt_ein": ["rf-log"] }
+      ]
+    },
+    {
+      "stufe": 2,
+      "block": 2,
+      "titel": "Grundlagen und Struktur",
+      "lektionen": [
+        { "id": "s2-b02-l01", "titel": "Keywords aus Libraries", "fuehrt_ein": ["rf-libraries"] },
+        { "id": "s2-b02-l02", "titel": "Variablen", "fuehrt_ein": ["rf-variablen"] },
+        { "id": "s2-b02-l03", "titel": "Eigene Keywords", "fuehrt_ein": ["rf-keywords"] },
+        { "id": "s2-b02-l04", "titel": "Resource-Dateien", "fuehrt_ein": ["rf-resources"] },
+        { "id": "s2-b02-l05", "titel": "IF, FOR und TRY in Robot", "fuehrt_ein": ["rf-kontrollfluss"] }
+      ]
+    },
+    {
+      "stufe": 2,
+      "block": 3,
+      "titel": "Selektoren",
+      "lektionen": [
+        { "id": "s2-b03-l01", "titel": "Browser Library einrichten", "fuehrt_ein": ["rf-browser"] },
+        { "id": "s2-b03-l02", "titel": "Elemente untersuchen mit den DevTools", "fuehrt_ein": ["rf-devtools"] },
+        { "id": "s2-b03-l03", "titel": "Stabile Selektoren", "fuehrt_ein": ["rf-selektoren"] },
+        { "id": "s2-b03-l04", "titel": "Warten statt schlafen", "fuehrt_ein": ["rf-warten"] }
+      ]
+    },
+    {
+      "stufe": 2,
+      "block": 4,
+      "titel": "Testdesign",
+      "lektionen": [
+        { "id": "s2-b04-l01", "titel": "Setup und Teardown", "fuehrt_ein": ["rf-setup"] },
+        { "id": "s2-b04-l02", "titel": "Tags", "fuehrt_ein": ["rf-tags"] },
+        { "id": "s2-b04-l03", "titel": "Datengetriebene Tests", "fuehrt_ein": ["rf-daten"] },
+        { "id": "s2-b04-l04", "titel": "Mehrere Umgebungen", "fuehrt_ein": ["rf-umgebungen"] }
+      ]
+    },
+    {
+      "stufe": 2,
+      "block": 5,
+      "titel": "Eigene Python-Libraries",
+      "lektionen": [
+        { "id": "s2-b05-l01", "titel": "Die erste eigene Library", "fuehrt_ein": ["rf-python-library"] },
+        { "id": "s2-b05-l02", "titel": "Meldungen und Fehler aus Libraries", "fuehrt_ein": ["rf-library-meldungen"] },
+        { "id": "s2-b05-l03", "titel": "Library als Klasse", "fuehrt_ein": ["rf-library-klasse"] },
+        { "id": "s2-b05-l04", "titel": "Libraries mit pytest testen", "fuehrt_ein": ["rf-pytest"] }
+      ]
+    },
+    {
+      "stufe": 2,
+      "block": 6,
+      "titel": "Abschlussprojekt",
+      "lektionen": [
+        { "id": "s2-b06-l01", "titel": "Abschlussprojekt: Testfall planen", "art": "projekt", "fuehrt_ein": [] },
+        { "id": "s2-b06-l02", "titel": "Abschlussprojekt: Test schreiben", "art": "projekt", "fuehrt_ein": [] },
+        { "id": "s2-b06-l03", "titel": "Abschlussprojekt: Stabil machen", "art": "projekt", "fuehrt_ein": [] },
+        { "id": "s2-b06-l04", "titel": "Abschlussprojekt: In die Pipeline", "art": "projekt", "fuehrt_ein": [] },
+        { "id": "s2-b06-l05", "titel": "Abschlussprojekt: Review und Übergabe", "art": "projekt", "fuehrt_ein": [] }
       ]
     }
   ]

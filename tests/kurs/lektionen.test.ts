@@ -21,6 +21,7 @@ import {
   alleStarts,
   istAufgabe,
   type Schritt,
+  ANTWORT_TYPEN,
   LESE_TYPEN,
   NIVEAUS,
   parseLektion,
@@ -141,8 +142,8 @@ describe('Lehrplan', () => {
     expect(eingefuehrt.filter((k) => !(k in lehrplan.konzepte)), 'fehlt in "konzepte"').toEqual([]);
   });
 
-  it('jeder Block endet mit genau einem Mini-Projekt, das keine neuen Konzepte einführt', () => {
-    for (const block of lehrplan.bloecke) {
+  it('jeder Block von Stufe 1 endet mit genau einem Mini-Projekt, das keine neuen Konzepte einführt', () => {
+    for (const block of lehrplan.bloecke.filter((b) => b.stufe === 1)) {
       const projekte = block.lektionen.filter((l) => l.art === 'projekt');
       expect(projekte.map((l) => l.id), `Block ${block.block}`).toEqual([block.lektionen.at(-1)!.id]);
       expect(projekte[0].fuehrt_ein, `${projekte[0].id}`).toEqual([]);
@@ -150,6 +151,18 @@ describe('Lehrplan', () => {
       for (const l of block.lektionen) expect(l.titel.startsWith('Mini-Projekt:'), l.id).toBe(l.art === 'projekt');
       const ohneKonzepte = block.lektionen.filter((l) => !l.fuehrt_ein.length && l !== projekte[0]);
       expect(ohneKonzepte.map((l) => l.id), 'Lektion ohne neue Konzepte').toEqual([]);
+    }
+  });
+
+  it('Stufe 2: Abschlussprojekt nur im letzten Block und dort durchgehend, alle anderen Lektionen führen Neues ein', () => {
+    const bloecke = lehrplan.bloecke.filter((b) => b.stufe === 2);
+    const letzter = bloecke.at(-1)!;
+    for (const block of bloecke) {
+      for (const l of block.lektionen) {
+        const projekt = block === letzter;
+        expect([l.id, l.art === 'projekt', l.titel.startsWith('Abschlussprojekt:')]).toEqual([l.id, projekt, projekt]);
+        expect(l.fuehrt_ein.length > 0, `${l.id}: neue Konzepte nur außerhalb des Abschlussprojekts`).toBe(!projekt);
+      }
     }
   });
 
@@ -176,9 +189,9 @@ describe('Lehrplan', () => {
   });
 });
 
-function kartenLaufen(lektion: Lektion) {
-  it('hat mindestens 2 Wiederholungskarten, die fehlerfrei laufen', () => {
-    expect(lektion.karten.length).toBeGreaterThanOrEqual(2);
+function kartenLaufen(lektion: Lektion, mindestens = 2) {
+  it(`hat mindestens ${mindestens} Wiederholungskarten, die fehlerfrei laufen`, () => {
+    expect(lektion.karten.length).toBeGreaterThanOrEqual(mindestens);
     for (const karte of lektion.karten) {
       const e = lauf(karte);
       expect(e.status, e.traceback).toBe('ok');
@@ -235,12 +248,14 @@ function einfuehrungsRegeln(lektion: Lektion) {
 for (const lektion of lektionen) {
   describe(`${lektion.id} (${lektion.quelle})`, () => {
     if (lektion.einfuehrung) einfuehrungsRegeln(lektion);
-    else stufenRegeln(lektion);
+    else if (lektion.stufe === 1) stufenRegeln(lektion);
+    else stufe2Regeln(lektion);
     aufgabenPruefen(lektion);
   });
 }
 
-function stufenRegeln(lektion: Lektion) {
+/** Für beide Stufen: Lehrplan, Vorwissen und die Konzept-Grenzen im gezeigten Python-Code. */
+function planRegeln(lektion: Lektion) {
   const plan = planLektionen.find((l) => l.id === lektion.id);
 
   it('steht im Lehrplan mit denselben neuen Konzepten', () => {
@@ -263,6 +278,55 @@ function stufenRegeln(lektion: Lektion) {
     );
     expect(verstoesse, 'Konzept noch nicht eingeführt (oder in braucht ergänzen)').toEqual([]);
   });
+}
+
+/** Stufe 2: ohne Niveaus und Einstufung. Robot-Code lesen (frage), Python im Browser, Übungen auf dem eigenen Rechner. */
+function stufe2Regeln(lektion: Lektion) {
+  planRegeln(lektion);
+
+  describe('Kursregeln Stufe 2', () => {
+    it('hat 1 bis 3 Lernziele und dauert 15 bis 40 Minuten', () => {
+      expect(lektion.ziele.length).toBeGreaterThanOrEqual(1);
+      expect(lektion.ziele.length).toBeLessThanOrEqual(3);
+      expect(lektion.dauerMin).toBeGreaterThanOrEqual(15);
+      expect(lektion.dauerMin).toBeLessThanOrEqual(40);
+    });
+
+    it('kennt kein Niveau und keine Einstufung', () => {
+      expect(lektion.schritte.filter((s) => s.niveaus).map((s) => s.titel)).toEqual([]);
+      expect(lektion.schritte.flatMap((s) => Object.keys(s.startVarianten).filter((n) => s.startVarianten[n as Niveau]))).toEqual([]);
+      expect(lektion.einstufung).toEqual([]);
+    });
+
+    it(lektion.projekt ? 'Abschlussprojekt: mindestens zwei Übungen auf dem eigenen Rechner' : 'hat mindestens eine Übung auf dem eigenen Rechner', () => {
+      expect(lektion.schritte.filter((s) => s.typ === 'lokal').length).toBeGreaterThanOrEqual(lektion.projekt ? 2 : 1);
+    });
+
+    it('prüft das Verständnis mit einer Frage oder Vorhersage', () => {
+      if (lektion.projekt) return;
+      expect(lektion.schritte.filter((s) => ANTWORT_TYPEN.includes(s.typ)).length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('Fragen haben mindestens drei Antworten, Selbstchecks zwei bis sechs Punkte', () => {
+      for (const s of lektion.schritte) {
+        if (s.typ === 'frage') expect(s.wahlen.length, s.titel).toBeGreaterThanOrEqual(3);
+        if (s.typ === 'lokal') {
+          expect(s.selbstcheck.length, s.titel).toBeGreaterThanOrEqual(2);
+          expect(s.selbstcheck.length, s.titel).toBeLessThanOrEqual(6);
+        }
+      }
+    });
+
+    it('nutzt keinen Robot-Schritt „Wofür in Robot Framework?“: Stufe 2 ist Robot Framework', () => {
+      expect(lektion.schritte.filter((s) => s.typ === 'robot').map((s) => s.titel)).toEqual([]);
+    });
+
+    if (lektion.karten.length) kartenLaufen(lektion, 1);
+  });
+}
+
+function stufenRegeln(lektion: Lektion) {
+  planRegeln(lektion);
 
   describe('Kursregeln', () => {
     it('hat 1 bis 3 Lernziele', () => {

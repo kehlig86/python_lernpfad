@@ -6,8 +6,8 @@ import { NIVEAU_INFO } from '../lib/niveau';
 import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
 import { AUSFUEHREN_TASTE } from '../lib/tasten';
 import { CodeEditor } from './CodeEditor';
-import { Markdown } from './Markdown';
-import { Protokoll } from './Protokoll';
+import { Markdown, MarkdownZeile } from './Markdown';
+import { Merksatz, Protokoll, StatusChip } from './Protokoll';
 import { VergleichAnzeige } from './VergleichAnzeige';
 import { ladefehlerErgebnis, useVorhersage, VorhersageEingabe } from './Vorhersage';
 import { WerkbankKopf } from './WerkbankKopf';
@@ -23,6 +23,8 @@ interface SchrittProps {
   onWeiter: () => void;
   /** Gescheiterter Versuch vor dem ersten PASS, fürs Fehlerprotokoll. */
   onFehlversuch?: (ergebnis: Ergebnis, code: string) => void;
+  /** Letzter Schritt der Lektion: Dann gibt es kein „Später erledigen“. */
+  istLetzter?: boolean;
 }
 
 /** Status, die als gescheiterter Versuch ins Fehlerprotokoll gehen. Eine offene Lücke ist kein Versuch. */
@@ -242,6 +244,141 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
           />
         )}
       </div>
+    </div>
+  );
+}
+
+/** Mehrfachauswahl, etwa „Was passiert bei diesem Robot-Test?“. Gewertet wird die erste Antwort, danach darf man weiter wählen. */
+export function FrageSchritt({ schritt, stand, niveau, weiterText, onStand, onWeiter }: SchrittProps) {
+  const [gewaehlt, setGewaehlt] = useState<number | null>(null);
+  const [daneben, setDaneben] = useState<number[]>([]);
+  const richtigIndex = schritt.wahlen.findIndex((w) => w.richtig);
+  const wahl = gewaehlt === null ? null : schritt.wahlen[gewaehlt];
+  const gefunden = gewaehlt === richtigIndex || (gewaehlt === null && stand.erledigt);
+
+  const waehle = (i: number) => {
+    const w = schritt.wahlen[i];
+    setGewaehlt(i);
+    if (!w.richtig) setDaneben((alt) => (alt.includes(i) ? alt : [...alt, i]));
+    onStand((s) => (s.erledigt ? {} : { erledigt: true, versuche: 1, vorhersageRichtig: w.richtig, vorhersage: w.text }));
+  };
+
+  return (
+    <div className="aufgabe">
+      <section className="lesen">
+        <Markdown text={schritt.text} />
+        <Hintergrund text={schritt.hintergrund} niveau={niveau} />
+      </section>
+      <section className="werkbank werkbank-frage" aria-label="Antworten">
+        <div className="werkbank-kopf">
+          <span className="datei">Antwort wählen</span>
+          <span className="werkbank-hinweis">eine ist richtig</span>
+        </div>
+        <div className="frage-wahlen" role="group" aria-label="Antworten">
+          {schritt.wahlen.map((w, i) => {
+            const art = daneben.includes(i) ? 'daneben' : gefunden && i === richtigIndex ? 'richtig' : '';
+            return (
+              <button
+                key={i}
+                type="button"
+                className={`frage-wahl ${art && `frage-wahl-${art}`}`}
+                aria-pressed={gewaehlt === i}
+                onClick={() => waehle(i)}
+              >
+                <span className="frage-marke" aria-hidden="true">
+                  {art === 'richtig' ? '✓' : art === 'daneben' ? '✗' : String.fromCharCode(65 + i)}
+                </span>
+                <MarkdownZeile text={w.text} />
+                {art && <span className="sr-only">{art === 'richtig' ? ' (richtig)' : ' (falsch)'}</span>}
+              </button>
+            );
+          })}
+        </div>
+        {(wahl || stand.erledigt) && (
+          <section className="protokoll" aria-live="polite">
+            <div className="protokoll-leiste">
+              <StatusChip status={gefunden ? 'bestanden' : 'nicht_bestanden'} />
+              <span className="protokoll-titel">
+                {wahl ? (gefunden ? 'Richtig' : 'Nicht ganz. Wähle eine andere Antwort.') : stand.vorhersageRichtig ? 'Beim ersten Versuch richtig' : 'Beim ersten Versuch daneben'}
+              </span>
+            </div>
+            {wahl && !gefunden && <Markdown text={wahl.erklaerung} className="erklaerung" />}
+            {gefunden && schritt.erklaerung && <Markdown text={schritt.erklaerung} className="erklaerung" />}
+          </section>
+        )}
+        {stand.erledigt && (
+          <div className="werkbank-aktionen">
+            <button type="button" className="knopf knopf-weiter" onClick={onWeiter}>
+              {weiterText}
+            </button>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+/** Übung auf dem eigenen Rechner: Anleitung links, Selbstcheck zum Abhaken rechts. */
+export function LokalSchritt({ schritt, stand, niveau, weiterText, onStand, onWeiter, istLetzter }: SchrittProps) {
+  const [haken, setHaken] = useState<boolean[]>(() => schritt.selbstcheck.map(() => stand.erledigt));
+  const offen = haken.filter((h) => !h).length;
+
+  return (
+    <div className="aufgabe">
+      <section className="lesen">
+        <Markdown text={schritt.text} />
+        <Hintergrund text={schritt.hintergrund} niveau={niveau} />
+        {schritt.tipps.length > 0 && (
+          <details className="lokal-hilfe">
+            <summary>Klappt etwas nicht?</summary>
+            {schritt.tipps.map((tipp, i) => (
+              <div key={i} className="tipp">
+                <Markdown text={tipp} />
+              </div>
+            ))}
+          </details>
+        )}
+      </section>
+      <section className="werkbank werkbank-lokal" aria-label="Selbstcheck">
+        <div className="werkbank-kopf">
+          <span className="datei">Selbstcheck</span>
+          <span className="werkbank-hinweis">auf deinem Rechner</span>
+        </div>
+        <ul className="selbstcheck">
+          {schritt.selbstcheck.map((punkt, i) => (
+            <li key={i}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={haken[i]}
+                  disabled={stand.erledigt}
+                  onChange={(e) => setHaken((alt) => alt.map((h, j) => (j === i ? e.target.checked : h)))}
+                />
+                <MarkdownZeile text={punkt} />
+              </label>
+            </li>
+          ))}
+        </ul>
+        {stand.erledigt && <Merksatz text={schritt.merksatz} />}
+        <div className="werkbank-aktionen">
+          {stand.erledigt ? (
+            <button type="button" className="knopf knopf-weiter" onClick={onWeiter}>
+              {weiterText}
+            </button>
+          ) : (
+            <>
+              {!istLetzter && (
+                <button type="button" className="knopf knopf-leise" onClick={onWeiter}>
+                  Später erledigen
+                </button>
+              )}
+              <button type="button" className="knopf knopf-weiter" disabled={offen > 0} onClick={() => onStand({ erledigt: true, versuche: 1 })}>
+                {offen > 0 ? `Abhaken (noch ${offen} offen)` : 'Abhaken'}
+              </button>
+            </>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

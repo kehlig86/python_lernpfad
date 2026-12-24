@@ -22,3 +22,9 @@ export function Markdown({ text, className = '' }: { text: string; className?: s
 
   return <div ref={ref} className={`prosa ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
 }
+
+/** Kurzer Text in einer Zeile, etwa eine Antwort in einem Knopf: nur Inline-Markdown (Code, fett, kursiv). */
+export function MarkdownZeile({ text }: { text: string }) {
+  const html = useMemo(() => DOMPurify.sanitize(marked.parseInline(text, { async: false, gfm: true }) as string), [text]);
+  return <span className="prosa-zeile" dangerouslySetInnerHTML={{ __html: html }} />;
+}
