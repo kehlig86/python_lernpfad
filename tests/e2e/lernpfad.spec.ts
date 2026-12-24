@@ -133,7 +133,7 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg, beide Stu
   const [w, d] = [(await wahl.boundingBox())!, (await weg.boundingBox())!];
   if (page.viewportSize()!.width > 820) expect([d.x > w.x, Math.abs(d.y - w.y) < 4]).toEqual([true, true]);
   else expect(d.y).toBeGreaterThan(w.y);
-  await expect(page.locator('.zeitleiste-bloecke .bereit')).toHaveCount(2);
+  await expect(page.locator('.zeitleiste-bloecke .bereit')).toHaveCount(7);
   await page.getByRole('link', { name: 'Was du in jeder Stufe lernst' }).click();
   await expect(page.getByRole('heading', { name: 'Was du in den Stufen lernst' })).toBeInViewport();
   // Beide Stufen mit ihrem Nutzen, Stufe 2 unter Stufe 1.
@@ -142,10 +142,10 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg, beide Stu
   await expect(stufe1).toBeVisible();
   expect((await stufe2.boundingBox())!.y).toBeGreaterThan((await stufe1.boundingBox())!.y);
   await expect(page.getByText('Das bringt dir Stufe 2')).toBeVisible();
-  // Niemand soll den Stand für den ganzen Kurs halten: Nur Block 1 und 2 sind als bereit markiert.
-  await expect(page.locator('.weg-block-bereit')).toHaveCount(2);
-  await page.getByText('Lektionen von Block 1 und 2 ansehen').click();
-  await expect(page.locator('button.pfad-zeile')).toHaveCount(11);
+  // Alle sieben Blöcke von Stufe 1 sind bereit, mit zusammen 37 Lektionen.
+  await expect(page.locator('.weg-block-bereit')).toHaveCount(7);
+  await page.getByText('Lektionen von Block 1 bis 7 ansehen').click();
+  await expect(page.locator('button.pfad-zeile')).toHaveCount(37);
   // Kopf: Navigation als Knopfgruppe, Startseite gewählt, nichts zu sichern, kein Python-Status.
   await expect(nav(page, 'Lernpfad')).toHaveAttribute('aria-current', 'page');
   await expect(nav(page, 'Fortschritt')).toHaveAccessibleName('Fortschritt');
@@ -161,7 +161,9 @@ test('Startseite nach einer Pause: weiter, wo du warst, Lernpfad mit Fortschritt
   await expect(page.locator('.weiter-karte h1')).toHaveText('Dictionaries – nachschlagen statt zählen');
   await expect(page.locator('.weiter-meta')).toContainText(/Schritt 5 von \d+: Neue Umgebung QA/);
   await expect(page.getByRole('heading', { name: 'Wo fängst du an?' })).toHaveCount(0);
-  await expect(page.getByText('In Stufe 1 folgen noch Block 3 bis 7')).toBeVisible();
+  // Stufe 1 ist komplett: kein Hinweis auf folgende Blöcke, Block 7 hat seine Karte.
+  await expect(page.locator('.weg-folgt')).toHaveCount(0);
+  await expect(page.getByText('Stufe 1, Block 7: Brücke zu Robot Framework')).toBeVisible();
   await expect(page.locator('.weg-stufe2')).toContainText('startet nach Stufe 1');
   await page.getByRole('button', { name: 'Weiter mit Schritt 5' }).click();
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Neue Umgebung QA');
