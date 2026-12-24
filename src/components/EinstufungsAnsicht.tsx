@@ -74,6 +74,8 @@ interface Props {
   onAbbrechen: () => void;
   /** Durchgang für die Pilot-Auswertung, bei jedem Ende nach dem Start der Aufgaben (auch beim Verlassen). */
   onLauf: (lauf: EinstufungsLauf) => void;
+  /** Zahl der Antworten, die noch nicht übernommen sind (0, sobald die Ansicht verschwindet). */
+  onOffen?: (anzahl: number) => void;
 }
 
 const ERGEBNIS_TEXT: Record<Niveau, string> = {
@@ -133,6 +135,12 @@ export default function EinstufungsAnsicht(props: Props) {
   );
   const antwortenRef = useRef(antworten);
   antwortenRef.current = antworten;
+  // Antworten liegen nur hier im Zustand. Die App fragt nach, bevor Kopfzeile oder Neuladen sie verwerfen.
+  const offen = phase === 'start' ? 0 : Object.keys(antworten).length;
+  const onOffenRef = useRef(props.onOffen);
+  onOffenRef.current = props.onOffen;
+  useEffect(() => onOffenRef.current?.(offen), [offen]);
+  useEffect(() => () => onOffenRef.current?.(0), []);
   const onLaufRef = useRef(onLauf);
   onLaufRef.current = onLauf;
 

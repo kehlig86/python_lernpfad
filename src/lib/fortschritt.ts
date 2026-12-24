@@ -183,14 +183,46 @@ function bereinige(f: Fortschritt): Fortschritt {
   };
 }
 
+/** Hier landet ein gespeicherter Stand, den die App nicht lesen konnte, statt beim nächsten Speichern verloren zu gehen. */
+const SCHLUESSEL_DEFEKT = 'python-lernpfad:fortschritt:defekt';
+
 export function ladeFortschritt(): Fortschritt {
+  let roh: string | null = null;
   try {
-    const roh = localStorage.getItem(SCHLUESSEL);
+    roh = localStorage.getItem(SCHLUESSEL);
     if (!roh) return leererFortschritt();
     const wert = JSON.parse(roh);
-    return istFortschritt(wert) ? bereinige(wert) : leererFortschritt();
+    if (istFortschritt(wert)) return bereinige(wert);
   } catch {
-    return leererFortschritt();
+    // Unlesbar: unten sichern.
+  }
+  if (roh) sichereDefektenStand(roh);
+  return leererFortschritt();
+}
+
+function sichereDefektenStand(roh: string): void {
+  try {
+    // Eine ältere Kopie bleibt: Sie ist näher am letzten guten Stand.
+    if (!localStorage.getItem(SCHLUESSEL_DEFEKT)) localStorage.setItem(SCHLUESSEL_DEFEKT, roh);
+  } catch {
+    // Speicher blockiert oder voll: Dann fehlt nur die Kopie.
+  }
+}
+
+/** Kopie eines unlesbaren Stands, solange sie nicht verworfen ist. */
+export function defekterStand(): string | null {
+  try {
+    return localStorage.getItem(SCHLUESSEL_DEFEKT);
+  } catch {
+    return null;
+  }
+}
+
+export function verwirfDefektenStand(): void {
+  try {
+    localStorage.removeItem(SCHLUESSEL_DEFEKT);
+  } catch {
+    // Speicher blockiert: nichts zu verwerfen.
   }
 }
 
@@ -247,13 +279,22 @@ function aktuelleUmgebung(): Umgebung {
 }
 
 export function exportiereFortschritt(fortschritt: Fortschritt): void {
-  const datum = new Date().toISOString().slice(0, 10);
   const daten = exportDaten(fortschritt, ladeProtokoll(), aktuelleUmgebung());
-  const blob = new Blob([JSON.stringify(daten, null, 2)], { type: 'application/json' });
+  herunterladen(JSON.stringify(daten, null, 2), 'fortschritt');
+}
+
+/** Die Kopie eines unlesbaren Stands unverändert herunterladen, damit sich der alte Fortschritt retten lässt. */
+export function exportiereDefektenStand(roh: string): void {
+  herunterladen(roh, 'defekter-stand');
+}
+
+function herunterladen(text: string, art: string): void {
+  const datum = new Date().toISOString().slice(0, 10);
+  const blob = new Blob([text], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `python-lernpfad-fortschritt-${datum}.json`;
+  link.download = `python-lernpfad-${art}-${datum}.json`;
   document.body.append(link);
   link.click();
   link.remove();

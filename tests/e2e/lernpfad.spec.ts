@@ -1,6 +1,7 @@
 // End-to-End: echte Oberfläche, echtes Python im Browser.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { parseLektion } from '../../src/lib/lektion';
 import { aufErwartetenStandWarten, ERWARTETE_VERSION, ohneCspVerstoesse } from './hilfen';
@@ -70,12 +71,8 @@ async function ausfuehren(page: Page) {
   return page.locator('.werkbank .protokoll .chip').first();
 }
 
-/** Zeile anspringen, die drei Zeichen ___ vor den letzten `rechts` Zeichen markieren und überschreiben. */
-/**
- * Eine Lücke `___` füllen. Fokus abwarten und insertText statt type: Unter Last gingen sonst Tasten verloren
- * oder die automatische Klammer-/Anführungszeichen-Ergänzung des Editors fügte Zeichen hinzu.
- */
-async function fuelleLuecke(page: Page, zeile: number, rechts: number, text: string) {
+/** Zeile anspringen und die drei Zeichen ___ vor den letzten `rechts` Zeichen markieren. Fokus abwarten, sonst gehen Tasten verloren. */
+async function markiereLuecke(page: Page, zeile: number, rechts: number) {
   const editor = page.locator('.werkbank .monaco-editor').first();
   await editor.click();
   await expect(editor).toHaveClass(/\bfocused\b/);
@@ -84,7 +81,27 @@ async function fuelleLuecke(page: Page, zeile: number, rechts: number, text: str
   await page.keyboard.press('End');
   for (let i = 0; i < rechts; i++) await page.keyboard.press('ArrowLeft');
   for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowLeft');
+}
+
+/** Eine Lücke `___` per insertText füllen: schnell und ohne Editor-Automatik, darum Anführungszeichen paarweise angeben. Wie ein Mensch tippt, prüft tippeInLuecke. */
+async function fuelleLuecke(page: Page, zeile: number, rechts: number, text: string) {
+  await markiereLuecke(page, zeile, rechts);
   await page.keyboard.insertText(text);
+}
+
+/** Eine Lücke `___` mit echten Tastendrücken füllen, samt automatischer Anführungszeichen des Editors. */
+async function tippeInLuecke(page: Page, zeile: number, rechts: number, text: string) {
+  await markiereLuecke(page, zeile, rechts);
+  await page.keyboard.type(text, { delay: 20 });
+}
+
+/** Ein beforeunload auslösen: true, wenn die App das Verlassen aufhält (der Browser fragt dann nach). */
+function haeltVerlassenAuf(page: Page) {
+  return page.evaluate(() => {
+    const e = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(e);
+    return e.defaultPrevented;
+  });
 }
 
 /** Startcode (Basis) eines Schritts, direkt aus der Lektionsdatei. */
@@ -195,18 +212,48 @@ test('Einstieg: Lückenaufgabe, Merksatz und falsche Antwort', { tag: ['@live', 
   await oeffneLektion(page);
   await expect(page.locator('.schritt-kopf .typ-marke')).toHaveText('Lücken füllen');
 
-  await fuelleLuecke(page, 5, 0, '"wartung');
-  await fuelleLuecke(page, 6, 2, '"INT');
+  await fuelleLuecke(page, 5, 0, '"wartung"');
+  await fuelleLuecke(page, 6, 2, '"INT"');
   await expect(await ausfuehren(page)).toHaveText('FAIL');
   // Tipps stehen direkt unter der Werkbank, dort, wo man nach einem FAIL hinschaut.
   await expect(page.locator('.werkbank-spalte > .werkbank + .tipps')).toBeVisible();
   await expect(page.locator('.lesen .tipps')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Code zurücksetzen' }).click();
-  await fuelleLuecke(page, 5, 0, '"wartung');
-  await fuelleLuecke(page, 6, 2, '"QA');
+  await fuelleLuecke(page, 5, 0, '"wartung"');
+  await fuelleLuecke(page, 6, 2, '"QA"');
   await expect(await ausfuehren(page)).toHaveText('PASS');
   await expect(page.locator('.merksatz')).toContainText('Neuer Eintrag');
+});
+
+test('Lücke per Tastatur markiert und mit Anführungszeichen getippt: kein doppeltes Schlusszeichen (UX1)', async ({ page }) => {
+  const erledigt = { erledigt: true, versuche: 1 };
+  await mitFortschritt(
+    page,
+    {
+      's1-b01-l01': {
+        version: 1,
+        aktiv: 'testprotokoll-ausgeben',
+        schritte: {
+          'von-oben-nach-unten': erledigt,
+          'text-und-notizen': erledigt,
+          'was-gibt-der-code-aus': { ...erledigt, vorhersageRichtig: true },
+          'mehrere-teile': { ...erledigt, vorhersageRichtig: true },
+          'fehler-finden-anfuehrungszeichen': erledigt,
+          'debug-ausgabe-abschalten': erledigt,
+        },
+      },
+    },
+    { niveau: 'einstieg' },
+  );
+  await oeffneLektion(page, 'Ausgabe und Kommentare');
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Testprotokoll ausgeben');
+  // print("Schritt 1: ___"), print(___) und print("Ergebnis:", ___): einmal ohne, zweimal mit eigenen Anführungszeichen.
+  await tippeInLuecke(page, 3, 2, 'Seite öffnen');
+  await tippeInLuecke(page, 4, 1, '"Schritt 2: Benutzer anmelden"');
+  await tippeInLuecke(page, 5, 1, '"PASS"');
+  await expect(page.locator('.werkbank .view-lines')).toContainText('print("Schritt 2: Benutzer anmelden")print("Ergebnis:", "PASS")');
+  await expect(await ausfuehren(page)).toHaveText('PASS');
 });
 
 test('Fortschritt zurücksetzen: erst nach Rückfrage, danach alles leer', async ({ page }) => {
@@ -353,6 +400,38 @@ test('Einstufung: nach drei Themen ohne Treffer Angebot, mit der Einführung zu 
   expect(laeufe[0].ende).toBe('uebernommen');
   expect(Object.values(laeufe[0].aufgaben)).toHaveLength(6);
   expect(Object.values(laeufe[0].aufgaben).every((a) => (a as { antwort: string }).antwort === 'offen')).toBe(true);
+});
+
+test('Einstufung verlassen: Rückfrage, solange Antworten nicht übernommen sind (SE4)', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Zur Einstufung' }).click();
+  // Ohne Antworten geht es ohne Rückfrage zurück.
+  await nav(page, 'Lernpfad').click();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Zur Einstufung' }).click();
+  await page.getByRole('button', { name: 'Einstufung starten' }).click();
+  for (let nr = 1; nr <= 2; nr++) {
+    await expect(page.getByText(`Aufgabe ${nr} von 18`)).toBeVisible();
+    await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
+  }
+  await expect(page.getByText('Aufgabe 3 von 18')).toBeVisible();
+  // Neuladen oder Schließen: Der Browser fragt nach.
+  expect(await haeltVerlassenAuf(page)).toBe(true);
+
+  await nav(page, 'Lernpfad').click();
+  const frage = page.getByRole('alertdialog', { name: 'Einstufung verlassen?' });
+  await expect(frage).toContainText('Deine 2 Antworten sind noch nicht übernommen.');
+  await expect(page.getByRole('button', { name: 'Weiter einstufen' })).toBeFocused();
+  await page.getByRole('button', { name: 'Weiter einstufen' }).click();
+  await expect(frage).toHaveCount(0);
+  await expect(page.getByText('Aufgabe 3 von 18')).toBeVisible();
+
+  await nav(page, 'Fortschritt').click();
+  await frage.getByRole('button', { name: 'Verlassen' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dein Fortschritt' })).toBeVisible();
+  expect(await haeltVerlassenAuf(page)).toBe(false);
+  const laeufe = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).einstufungsLaeufe, SPEICHER);
+  expect(laeufe.at(-1).ende).toBe('abgebrochen');
 });
 
 test('Einstufung: Ausstieg nach sechs unbekannten Aufgaben führt direkt in die Einführung und übernimmt das Ergebnis', async ({ page }) => {
@@ -783,14 +862,14 @@ test('Pilot: Fehlversuch im Fehlerprotokoll, Export mit Protokoll und Zeit pro S
   await mitFortschritt(page, bisQa);
   await oeffneLektion(page);
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Neue Umgebung QA');
-  await fuelleLuecke(page, 5, 0, '"wartung');
-  await fuelleLuecke(page, 6, 2, '"INT');
+  await fuelleLuecke(page, 5, 0, '"wartung"');
+  await fuelleLuecke(page, 6, 2, '"INT"');
   await expect(await ausfuehren(page)).toHaveText('FAIL');
   // Aktive Zeit zählt ganze Sekunden: etwas verweilen, dann bestehen und weiter.
   await page.waitForTimeout(2500);
   await page.getByRole('button', { name: 'Code zurücksetzen' }).click();
-  await fuelleLuecke(page, 5, 0, '"wartung');
-  await fuelleLuecke(page, 6, 2, '"QA');
+  await fuelleLuecke(page, 5, 0, '"wartung"');
+  await fuelleLuecke(page, 6, 2, '"QA"');
   await expect(await ausfuehren(page)).toHaveText('PASS');
   await page.getByRole('button', { name: /^Weiter zu Schritt/ }).click();
 
@@ -953,4 +1032,76 @@ test('Block-Check: Block 6 sitzt, dann direkt weiter mit Block 7', async ({ page
   await expect(page.locator('.schritt-ort .typ-marke')).toHaveText(`Thema: ${blockLektionen(7)[0].titel}`);
   const gespeichert = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).einstufung, SPEICHER);
   expect(gespeichert[blockLektionen(6)[0].fuehrtEin[0]]).toBe('basis');
+});
+
+test('Unlesbarer Fortschritt: Die App sichert eine Kopie und bietet sie zum Herunterladen an (D1)', async ({ page }) => {
+  await page.addInitScript((k) => {
+    if (!sessionStorage.getItem('vorbelegt')) {
+      localStorage.setItem(k, '{"lektionen": kaputt');
+      sessionStorage.setItem('vorbelegt', '1');
+    }
+  }, SPEICHER);
+  await page.goto('./');
+  const hinweis = page.getByRole('alert').filter({ hasText: 'war beschädigt' });
+  await expect(hinweis).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Kopie herunterladen' }).click();
+  const datei = await download;
+  expect(datei.suggestedFilename()).toMatch(/^python-lernpfad-defekter-stand-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(readFileSync(await datei.path(), 'utf8')).toBe('{"lektionen": kaputt');
+  // Der leere Stand ersetzt den unlesbaren; die Kopie bleibt bis „Kopie verwerfen“, auch nach dem Neuladen.
+  expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).lektionen, SPEICHER)).toEqual({});
+  await page.reload();
+  await expect(hinweis).toBeVisible();
+  await page.getByRole('button', { name: 'Kopie verwerfen' }).click();
+  await expect(hinweis).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('python-lernpfad:fortschritt:defekt'))).toBeNull();
+});
+
+test('Barrierefreiheit: axe findet keine Verstöße gegen WCAG 2.1 AA in den wichtigsten Ansichten (T5)', async ({ page }) => {
+  test.setTimeout(180_000);
+  const verstoesse: string[] = [];
+  const pruefe = async (ansicht: string) => {
+    const ergebnis = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    for (const v of ergebnis.violations) verstoesse.push(`${ansicht}: ${v.id} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`);
+  };
+
+  // Erster Besuch: Startseite, Einstufung, Fortschritt.
+  await page.goto('./');
+  await page.locator('.start').waitFor();
+  await pruefe('Startseite neu');
+  await page.getByRole('button', { name: 'Zur Einstufung' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Einstufung: Was kannst du schon?' })).toBeVisible();
+  await pruefe('Einstufung Start');
+  await nav(page, 'Fortschritt').click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dein Fortschritt' })).toBeVisible();
+  await pruefe('Fortschritt');
+
+  // Mit Fortschritt: Startseite, Schreibaufgabe mit Editor.
+  await mitFortschritt(page, bisQa, { niveau: 'basis', zuletzt: LEKTION });
+  await oeffneLektion(page);
+  await pruefe('Lektion mit Editor');
+  await nav(page, 'Lernpfad').click();
+  await expect(page.locator('.weiter-karte h1')).toBeVisible();
+  await pruefe('Startseite zurück');
+
+  // Stufe 2: Frage nach der Antwort, lokale Übung mit langen Codeblöcken.
+  await oeffneLektion(page, 'Setup und Teardown');
+  await page.locator('.knopf-weiter').click();
+  await page.locator('.frage-wahl', { hasText: 'Test Teardown, Test Setup, Zweiter läuft' }).click();
+  await pruefe('Stufe 2 Frage');
+  await page.locator('.knopf-weiter').click();
+  await page.locator('.frage-wahl', { hasText: 'Der Test ist rot mit' }).click();
+  await page.locator('.knopf-weiter').click();
+  await page.locator('.frage-wahl', { hasText: 'Alle zwanzig Tests rot' }).click();
+  await page.locator('.knopf-weiter').click();
+  await expect(page.locator('.schritt-kopf .typ-marke')).toHaveText('Auf deinem Rechner');
+  await pruefe('Stufe 2 Lokal');
+
+  // Handy.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await nav(page, 'Lernpfad').click();
+  await pruefe('Startseite Handy');
+
+  expect(verstoesse).toEqual([]);
 });

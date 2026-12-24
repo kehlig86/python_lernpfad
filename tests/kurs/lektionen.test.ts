@@ -560,6 +560,15 @@ describe('runner.py', () => {
     expect(e.traceback).not.toContain('runner.py');
   });
 
+  it('erklärt UnboundLocalError mit dem Namen statt „None ist nicht definiert“', () => {
+    const e = lauf('fehler = 0\n\ndef melde():\n    fehler = fehler + 1\n\nmelde()\n');
+    expect(e.status).toBe('fehler');
+    expect(e.zeile).toBe(4);
+    expect(e.meldung).toContain('`fehler` wird gelesen, bevor die Funktion ihr einen Wert gibt');
+    expect(e.meldung).not.toContain('None');
+    expect(e.traceback).toContain('UnboundLocalError');
+  });
+
   it('meldet fehlende Namen aus der Prüfung', () => {
     const e = lauf('x = 1', 'pruefe(gesucht() == 1)');
     expect(e.status).toBe('nicht_bestanden');

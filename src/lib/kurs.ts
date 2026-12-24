@@ -25,7 +25,7 @@ export const STUFE_1 = {
 
 export const STUFE_2 = {
   titel: 'Stufe 2: Robot-Tests selbst schreiben',
-  dauer: 'etwa 6 bis 8 Wochen, auf deinem eigenen Rechner',
+  dauer: 'etwa 9 Wochen, auf deinem eigenen Rechner',
   kurz: 'Robot Framework einrichten, stabile Selektoren, eigene Keywords in Python.',
   nutzen: [
     'Robot Framework einrichten, Tests starten, Log und Report lesen',

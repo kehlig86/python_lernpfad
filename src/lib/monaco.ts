@@ -14,7 +14,7 @@ monaco.editor.defineTheme(THEMA, {
   base: 'vs-dark',
   inherit: true,
   rules: [
-    { token: 'comment', foreground: '7D8B99', fontStyle: 'italic' },
+    { token: 'comment', foreground: '8A97A4', fontStyle: 'italic' }, // 4,9 : 1 auch auf der hervorgehobenen Zeile
     { token: 'keyword', foreground: 'F5C842' },
     { token: 'string', foreground: '9FD8A8' },
     { token: 'number', foreground: 'F2A97A' },

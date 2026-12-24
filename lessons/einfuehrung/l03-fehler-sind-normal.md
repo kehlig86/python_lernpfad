@@ -21,7 +21,7 @@ ziele:
 Wer programmiert, sieht ständig Fehlermeldungen, auch nach Jahren. Eine Fehlermeldung ist kein Urteil, sondern ein Hinweis, wo es hakt. In der Werkbank liest du sie in drei Schritten:
 
 1. **Hinweis auf Deutsch:** Das Protokoll sagt in einem Satz, was los ist, und nennt die Zeile.
-2. **Markierte Zeile:** Im Editor ist die Zeile rot unterschlängelt. Zeigst du mit der Maus darauf, steht der Hinweis dort noch einmal.
+2. **Markierte Zeile:** Im Editor ist die Zeile rot unterschlängelt. So findest du die Stelle auch in längerem Code.
 3. **Meldung von Python:** Unter „Traceback“ steht die Originalmeldung auf Englisch. Die wichtigste Zeile ist die letzte: vorn die **Fehlerart**, dahinter die Beschreibung.
 
 So sieht die Meldung von Python aus, wenn in Zeile 2 ein Anführungszeichen fehlt:

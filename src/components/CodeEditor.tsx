@@ -19,6 +19,10 @@ export function CodeEditor({ wert, label, nurLesen, fehlerZeile, fehlerText, onA
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const rueckrufe = useRef({ onAenderung, onAusfuehren });
   rueckrufe.current = { onAenderung, onAusfuehren };
+  // Eigene Eingaben, die noch nicht als `wert` zurückgekommen sind. Beim schnellen Tippen kommt ein älterer Wert
+  // oft erst an, wenn schon weitergetippt wurde. Ihn zu setzen, würde Zeichen löschen und den Cursor an den Anfang werfen.
+  const ausstehend = useRef<string[]>([]);
+  const setztSelbst = useRef(false);
 
   useEffect(() => {
     const element = huelle.current!;
@@ -46,6 +50,10 @@ export function CodeEditor({ wert, label, nurLesen, fehlerZeile, fehlerText, onA
       // Achtung: .haupt ist ein Container (container-type) und damit Bezugsrahmen für position: fixed.
       // Hover und Vorschläge sind derzeit nicht gebündelt; wer sie dazunimmt, prüft ihre Lage im Browser.
       fixedOverflowWidgets: true,
+      // Markierte Lücke + getipptes Anführungszeichen: Ohne diese Option setzt Monaco die Markierung in Anführungszeichen,
+      // und das selbst getippte Schlusszeichen kommt doppelt dazu ("wert""). Automatisch geschlossene Zeichen
+      // überschreibt Monaco dagegen beim Weitertippen, das bleibt an.
+      autoSurround: 'never',
       // Lernende sollen selbst tippen: keine Wort-Vorschläge.
       quickSuggestions: false,
       suggestOnTriggerCharacters: false,
@@ -63,7 +71,12 @@ export function CodeEditor({ wert, label, nurLesen, fehlerZeile, fehlerText, onA
 
     const aenderung = editor.onDidChangeModelContent(() => {
       passeHoeheAn();
-      rueckrufe.current.onAenderung?.(editor.getValue());
+      const neu = editor.getValue();
+      if (!setztSelbst.current) {
+        ausstehend.current.push(neu);
+        if (ausstehend.current.length > 200) ausstehend.current.shift();
+      }
+      rueckrufe.current.onAenderung?.(neu);
     });
     editor.addAction({
       id: 'lernpfad.ausfuehren',
@@ -85,7 +98,20 @@ export function CodeEditor({ wert, label, nurLesen, fehlerZeile, fehlerText, onA
 
   useEffect(() => {
     const editor = editorRef.current;
-    if (editor && editor.getValue() !== wert) editor.setValue(wert);
+    if (!editor) return;
+    // Echo einer eigenen Eingabe, auch ein veraltetes: nichts überschreiben, nur abhaken.
+    const echo = ausstehend.current.indexOf(wert);
+    if (echo >= 0) {
+      ausstehend.current.splice(0, echo + 1);
+      return;
+    }
+    // Von außen gesetzt (Code zurücksetzen, Musterlösung, anderer Schritt).
+    ausstehend.current = [];
+    if (editor.getValue() !== wert) {
+      setztSelbst.current = true;
+      editor.setValue(wert);
+      setztSelbst.current = false;
+    }
   }, [wert]);
 
   // Schreibschutz kann sich nach dem Anlegen ändern (z. B. Einstufung: Versuche aufgebraucht).

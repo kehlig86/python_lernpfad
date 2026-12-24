@@ -39,7 +39,7 @@ Die Pipeline-Tests (`tests/werkzeuge/pipeline.test.ts`) prüfen: GitHub Actions 
 
 ### End-to-End-Tests
 
-`tests/e2e/lernpfad.spec.ts` testet die gebaute App im Browser, `tests/e2e/auswertung.spec.ts` die Auswertungsseite, in jedem Test ohne Verstoß gegen die Content Security Policy. Abgedeckt sind die Startseite (erster Besuch, Rückkehr), Kopf und Navigation, Lektionen und ihre Aufgabentypen, Einstufung, Wiederholung, Fortschritt sichern, laden und zurücksetzen, die Pilot-Werkzeuge und das Handy-Layout. Die genaue Liste zeigt `npx playwright test --list`.
+`tests/e2e/lernpfad.spec.ts` testet die gebaute App im Browser, `tests/e2e/auswertung.spec.ts` die Auswertungsseite, in jedem Test ohne Verstoß gegen die Content Security Policy. Abgedeckt sind die Startseite (erster Besuch, Rückkehr), Kopf und Navigation, Lektionen und ihre Aufgabentypen, Einstufung, Wiederholung, Fortschritt sichern, laden und zurücksetzen, die Pilot-Werkzeuge, das Handy-Layout und Barrierefreiheit mit axe. Lücken füllen die Tests meist per `insertText`; ein Test tippt mit echten Tastendrücken, damit Editor-Automatik und schnelles Tippen mitgeprüft sind. Die genaue Liste zeigt `npx playwright test --list`.
 
 ```bash
 npm run build
