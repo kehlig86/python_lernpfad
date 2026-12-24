@@ -459,6 +459,15 @@ describe('runner.py', () => {
     expect(geprueft.status).toBe('bestanden');
   });
 
+  it('sys.exit beendet den Lauf ohne Fehler, in der Prüfung ohne Absturz', () => {
+    const e = lauf('import sys\nprint("vorher")\nsys.exit(1)\nprint("nachher")\n');
+    expect(e.status).toBe('ok');
+    expect(e.ausgabe).toBe('vorher\n');
+    const p = lauf('import sys\ndef ende():\n    sys.exit(2)\n', 'ende()');
+    expect(p.status).toBe('nicht_bestanden');
+    expect(p.meldung).toContain('sys.exit()');
+  });
+
   it('meldet Syntaxfehler mit Zeile', () => {
     const e = lauf('if True\n    print(1)\n');
     expect(e.status).toBe('fehler');

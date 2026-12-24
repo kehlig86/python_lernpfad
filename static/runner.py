@@ -324,6 +324,9 @@ def fuehre_aus(code, check=None):
             exec(compile(check, DATEI_CHECK, "exec"), namensraum)
     except (PruefungFehlgeschlagen, AssertionError) as exc:
         return _ergebnis("nicht_bestanden", ausgabe, str(exc) or "Das Ergebnis stimmt noch nicht.")
+    except SystemExit:
+        return _ergebnis("nicht_bestanden", ausgabe,
+                         "Bei einem weiteren Testfall hat sich dein Code mit sys.exit() beendet.")
     except NameError as exc:
         if _zeile(exc) is None:
             return _ergebnis("nicht_bestanden", ausgabe, f"In deinem Code fehlt `{exc.name}`.")
