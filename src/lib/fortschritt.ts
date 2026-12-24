@@ -53,9 +53,9 @@ export interface EinstufungsLauf {
   ende: 'uebernommen' | 'verworfen' | 'abgebrochen';
 }
 
-/** Wie jemand eingestiegen ist: direkt mit Lektion 1, über die Einstufung oder mit selbst gewähltem Niveau. */
-export type Startweg = 'lektion-1' | 'einstufung' | 'niveau';
-const STARTWEGE: Startweg[] = ['lektion-1', 'einstufung', 'niveau'];
+/** Wie jemand eingestiegen ist: mit der Einführung, direkt mit Lektion 1, über die Einstufung oder mit selbst gewähltem Niveau. */
+export type Startweg = 'einfuehrung' | 'lektion-1' | 'einstufung' | 'niveau';
+const STARTWEGE: Startweg[] = ['einfuehrung', 'lektion-1', 'einstufung', 'niveau'];
 
 export interface Fortschritt {
   /** Formatversion des gespeicherten Fortschritts. */

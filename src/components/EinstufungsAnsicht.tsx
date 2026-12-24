@@ -5,11 +5,13 @@ import {
   abbruchAnbieten,
   allgemeinesNiveau,
   auswerten,
+  einfuehrungEmpfohlen,
   empfohlenerStart,
   praxisproben,
   geschaetzteMinuten,
   VERSUCHE_PRO_AUFGABE,
   type Antwort,
+  type Auswertung,
   type EinstufungsAufgabe,
 } from '../lib/einstufung';
 import type { EinstufungsLauf } from '../lib/fortschritt';
@@ -41,12 +43,15 @@ interface Props {
   pyZustand: RunnerZustand;
   /** Bisheriges allgemeines Niveau, für den Vorschlag im Ergebnis und die Niveau-Wahl. */
   allgemein: Niveau;
-  /** Erster Besuch: Kasten für Einsteiger, Niveau-Wahl startet direkt Lektion 1. */
+  /** Erster Besuch: Kasten für alle, denen Programmieren neu ist; Niveau-Wahl startet direkt Lektion 1. */
   neu: boolean;
   /** Keine Einstufung verfügbar: nur die Niveau-Wahl. */
   nurNiveau: boolean;
   /** Direkt zur Niveau-Wahl springen (Link „Ändern“ auf der Startseite). */
   fokusNiveau: boolean;
+  /** Nächste offene Lektion der Einführung; null, wenn sie abgeschlossen ist. */
+  einfuehrung: Lektion | null;
+  onEinfuehrung: () => void;
   onLektion1: () => void;
   onNiveau: (niveau: Niveau) => void;
   onTestStart: () => void;
@@ -62,13 +67,15 @@ const ERGEBNIS_TEXT: Record<Niveau, string> = {
   einstieg: 'Neu für dich',
 };
 
+const STARTEN_OHNE_NACHTEIL = 'Auf dem Niveau Einstieg zu starten ist kein Nachteil: Du lernst dasselbe, nur mit mehr Erklärung und früheren Tipps.';
+
 /** ["A"] → "A", ["A", "B"] → "A und B", ["A", "B", "C"] → "A, B und C". */
 function aufzaehlung(teile: string[]): string {
   return teile.length > 1 ? `${teile.slice(0, -1).join(', ')} und ${teile.at(-1)}` : teile[0];
 }
 
 export default function EinstufungsAnsicht(props: Props) {
-  const { aufgaben, lektionen, pyZustand, allgemein, neu, nurNiveau, fokusNiveau, onUebernehmen, onAbbrechen, onLauf } = props;
+  const { aufgaben, lektionen, pyZustand, allgemein, neu, nurNiveau, fokusNiveau, einfuehrung, onUebernehmen, onAbbrechen, onLauf } = props;
   const [phase, setPhase] = useState<'start' | 'test' | 'angebot' | 'ergebnis'>('start');
   const [angebotGezeigt, setAngebotGezeigt] = useState(false);
   const [index, setIndex] = useState(0);
@@ -116,6 +123,17 @@ export default function EinstufungsAnsicht(props: Props) {
   };
   // Verlassen ohne Übernehmen oder Verwerfen (Kopfzeile, Lernpfad): zählt als abgebrochen.
   useEffect(() => () => melden('abgebrochen'), []);
+
+  // Ergebnis übernehmen, auf Wunsch mit dem vorgeschlagenen allgemeinen Niveau und direkt in der Startlektion.
+  const uebernehmen = (auswertung: Auswertung, start?: Lektion) => {
+    const vorschlag = allgemeinesNiveau(auswertung);
+    melden('uebernommen');
+    onUebernehmen({
+      konzepte: auswertung.konzepte,
+      ...(vorschlag !== allgemein && niveauUebernehmen && { niveau: vorschlag }),
+      ...(start && { startId: start.id }),
+    });
+  };
 
   const starten = () => {
     lauf.current ??= { begonnenAm: new Date().toISOString(), sek: {}, gemeldet: false };
@@ -203,14 +221,32 @@ export default function EinstufungsAnsicht(props: Props) {
                 </button>
               </div>
             </div>
-            {neu && (
+            {neu && einfuehrung && (
+              <aside className="einsteiger-kasten" aria-labelledby="einsteiger-titel">
+                <h2 id="einsteiger-titel">Programmieren ist neu für dich?</h2>
+                <p>
+                  Dann ist die Einführung der bessere Start: drei kurze Lektionen, bevor es mit Python losgeht. Hier musst du nichts
+                  beweisen.
+                </p>
+                <p>
+                  Du kennst Code, aber kein Python? Dann klick bei allem, was du nicht kennst, auf „Weiß ich nicht“. Nach drei
+                  unbekannten Themen kannst du aufhören.
+                </p>
+                <div>
+                  <button type="button" className="knopf knopf-hell" onClick={props.onEinfuehrung}>
+                    Zur Einführung
+                  </button>
+                </div>
+              </aside>
+            )}
+            {neu && !einfuehrung && (
               <aside className="einsteiger-kasten" aria-labelledby="einsteiger-titel">
                 <h2 id="einsteiger-titel">Ganz neu bei Python?</h2>
                 <p>
                   Dann musst du hier nichts beweisen. Klick bei allem, was du nicht kennst, auf „Weiß ich nicht“. Nach drei unbekannten
                   Themen kannst du aufhören.
                 </p>
-                <p>Als Einsteiger zu starten ist kein Nachteil: Du lernst dasselbe, nur mit mehr Erklärung und früheren Tipps.</p>
+                <p>{STARTEN_OHNE_NACHTEIL}</p>
                 <div>
                   <button type="button" className="knopf knopf-hell" onClick={props.onLektion1}>
                     Gleich mit Lektion 1 starten
@@ -232,13 +268,33 @@ export default function EinstufungsAnsicht(props: Props) {
         <h1 ref={kopf} tabIndex={-1}>
           Bisher war alles neu für dich
         </h1>
-        <p className="abschluss-lead">
-          Das ist völlig in Ordnung. Starte am besten mit Lektion 1, dort fängt alles ganz vorne an. Die übrigen {rest} Aufgaben
-          kannst du dir sparen.
-        </p>
-        <p className="abschluss-hinweis">Als Einsteiger zu starten ist kein Nachteil: Du lernst dasselbe, nur mit mehr Erklärung und früheren Tipps.</p>
+        {einfuehrung ? (
+          <>
+            <p className="abschluss-lead">
+              Das ist völlig in Ordnung. Starte am besten mit der Einführung: drei kurze Lektionen, bevor es mit Python losgeht.
+              Danach geht es mit Lektion 1 weiter. Die übrigen {rest} Aufgaben kannst du dir sparen.
+            </p>
+            <p className="abschluss-hinweis">
+              Dein Ergebnis wird übernommen: Jede Lektion startet auf dem Niveau Einstieg, mit ausführlichen Erklärungen und Tipps
+              sofort.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="abschluss-lead">
+              Das ist völlig in Ordnung. Starte am besten mit Lektion 1, dort fängt alles ganz vorne an. Die übrigen {rest} Aufgaben
+              kannst du dir sparen.
+            </p>
+            <p className="abschluss-hinweis">{STARTEN_OHNE_NACHTEIL}</p>
+          </>
+        )}
         <div className="abschluss-knoepfe">
-          <button type="button" className="knopf knopf-weiter" onClick={() => setPhase('ergebnis')}>
+          {einfuehrung && (
+            <button type="button" className="knopf knopf-weiter" onClick={() => uebernehmen(auswerten(aufgaben, antworten), einfuehrung)}>
+              Mit der Einführung starten
+            </button>
+          )}
+          <button type="button" className={einfuehrung ? 'knopf knopf-hell' : 'knopf knopf-weiter'} onClick={() => setPhase('ergebnis')}>
             Zum Ergebnis
           </button>
           <button type="button" className="knopf knopf-hell" onClick={() => setPhase('test')}>
@@ -251,31 +307,33 @@ export default function EinstufungsAnsicht(props: Props) {
 
   if (phase === 'ergebnis') {
     const auswertung = auswerten(aufgaben, antworten);
-    const start = empfohlenerStart(lektionen, auswertung.konzepte);
-    const proben = praxisproben(lektionen, auswertung.konzepte);
     const vorschlag = allgemeinesNiveau(auswertung);
     const anders = vorschlag !== allgemein;
-    const uebernehmen = (mitStart: boolean) => {
-      melden('uebernommen');
-      onUebernehmen({
-        konzepte: auswertung.konzepte,
-        ...(anders && niveauUebernehmen && { niveau: vorschlag }),
-        ...(mitStart && start && { startId: start.id }),
-      });
-    };
+    const mitEinfuehrung = einfuehrung && einfuehrungEmpfohlen(auswertung) ? einfuehrung : null;
+    const start = mitEinfuehrung ?? empfohlenerStart(lektionen, auswertung.konzepte);
+    const proben = praxisproben(lektionen, auswertung.konzepte);
     const vorneAn = vorschlag === 'einstieg';
+    const startTitel = mitEinfuehrung ? `Einführung, Lektion ${mitEinfuehrung.nummer}: ${mitEinfuehrung.titel}` : (start?.titel ?? '');
     return (
       <div className="abschluss einstufung-ergebnis">
         <h1 ref={kopf} tabIndex={-1}>
-          {vorneAn ? 'Du startest am Anfang, genau richtig' : 'Dein Ergebnis'}
+          {mitEinfuehrung ? 'Du startest mit der Einführung' : vorneAn ? 'Du startest am Anfang, genau richtig' : 'Dein Ergebnis'}
         </h1>
-        {vorneAn && (
-          <p className="abschluss-lead">Einstieg heißt: ausführlichere Erklärungen und Tipps sofort. Du lernst dasselbe wie alle anderen.</p>
+        {mitEinfuehrung ? (
+          <p className="abschluss-lead">
+            Lektion 1 und 2 sind neu für dich. Die Einführung zeigt dir in drei kurzen Lektionen, was ein Programm ist, wie du hier
+            arbeitest und wie du Fehlermeldungen liest. Danach geht es mit Lektion 1 weiter, auf dem Niveau Einstieg.
+          </p>
+        ) : (
+          vorneAn && (
+            <p className="abschluss-lead">Einstieg heißt: ausführlichere Erklärungen und Tipps sofort. Du lernst dasselbe wie alle anderen.</p>
+          )
         )}
         <p className="abschluss-lead">
           {start ? (
             <>
-              Empfohlener Start: <strong>{start.titel}</strong>.
+              Empfohlener Start: <strong>{startTitel}</strong>
+              {/[?!]$/.test(startTitel) ? '' : '.'}
             </>
           ) : (
             'Alles, was die Einstufung abdeckt, kannst du schon.'
@@ -327,15 +385,15 @@ export default function EinstufungsAnsicht(props: Props) {
         <div className="abschluss-knoepfe">
           {start ? (
             <>
-              <button type="button" className="knopf knopf-weiter" onClick={() => uebernehmen(true)}>
+              <button type="button" className="knopf knopf-weiter" onClick={() => uebernehmen(auswertung, start)}>
                 Übernehmen und starten
               </button>
-              <button type="button" className="knopf knopf-hell" onClick={() => uebernehmen(false)}>
+              <button type="button" className="knopf knopf-hell" onClick={() => uebernehmen(auswertung)}>
                 Nur übernehmen
               </button>
             </>
           ) : (
-            <button type="button" className="knopf knopf-weiter" onClick={() => uebernehmen(false)}>
+            <button type="button" className="knopf knopf-weiter" onClick={() => uebernehmen(auswertung)}>
               Ergebnis übernehmen
             </button>
           )}

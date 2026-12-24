@@ -46,10 +46,20 @@ Jede Lektion bringt Wiederholungskarten mit: kurzer Code, Lernende sagen die Aus
 
 ## Startseite
 
-- **Erster Besuch** (kein Startweg, keine Lektion, keine Einstufung): Ziel „Von null zum eigenen Robot-Test“ mit einem Beispieltest, dann „Wo fängst du an?“ mit zwei Wegen („Mit Lektion 1 starten“, „Zur Einstufung“), dann „Dein Weg“: Einstufung (freiwillig), Stufe 1 und Stufe 2 untereinander, jeweils mit Nutzen und Blöcken. Fertige Blöcke sind als bereit markiert; ihre Lektionen stehen in einer aufklappbaren Liste.
-- **Danach:** oben „Weiter, wo du warst“ (oder „Als Nächstes“), fällige Wiederholungen, die Erinnerung zum Sichern; darunter „Dein Weg“ mit allgemeinem Niveau („Ändern“, „Einstufung machen“) und den Lektionen pro Block, abgeschlossene Blöcke zugeklappt.
-- **Einstufungsseite:** Ablauf in drei Schritten, Kasten „Ganz neu bei Python?“ (nur beim ersten Besuch), darunter die drei Niveaus zum Selbstwählen.
-- **Startweg** (`startweg` im Fortschritt: `lektion-1`, `einstufung` oder `niveau`): der erste gewählte Weg, für die Pilot-Auswertung. Ändert `geaendertAm` nicht. Wer einmal gewählt hat, sieht „Wo fängst du an?“ nicht wieder.
+- **Erster Besuch** (kein Startweg, keine Lektion, keine Einstufung): Ziel „Von null zum eigenen Robot-Test“ mit einem Beispieltest. Darunter links „Wo fängst du an?“ mit drei Sätzen und je einem Weg: „Code habe ich noch nie geschrieben.“ (Einführung, hervorgehoben), „Ich habe schon Code gesehen, aber Python ist neu.“ (Lektion 1), „Ich kenne Python schon etwas.“ (Einstufung). Rechts daneben „Dein Weg“ als kurze Zeitleiste: vorab Einführung oder Einstufung, Stufe 1 mit bereiten Blöcken, Stufe 2, Ziel. Auf dem Handy untereinander. Ganz unten „Was du in den Stufen lernst“ mit Nutzen und Blöcken beider Stufen; die Lektionen bereiter Blöcke stehen in einer aufklappbaren Liste.
+- **Danach:** oben „Weiter, wo du warst“ (oder „Als Nächstes“), fällige Wiederholungen, die Erinnerung zum Sichern; darunter „Dein Weg“ mit allgemeinem Niveau („Ändern“, „Einstufung machen“) und den Lektionen pro Block, abgeschlossene Blöcke zugeklappt. Die Einführung steht als eigener Block vorn, sobald sie angefangen ist, sonst eingeklappt als freiwilliges Angebot. Für „Als Nächstes“ zählt sie nur, solange noch keine Lektion ab Stufe 1 begonnen ist.
+- **Einstufungsseite:** Ablauf in drei Schritten, Kasten „Programmieren ist neu für dich?“ mit dem Weg zur Einführung (nur beim ersten Besuch), darunter die drei Niveaus zum Selbstwählen.
+- **Startweg** (`startweg` im Fortschritt: `einfuehrung`, `lektion-1`, `einstufung` oder `niveau`): der erste gewählte Weg, für die Pilot-Auswertung. Ändert `geaendertAm` nicht. Wer einmal gewählt hat, sieht „Wo fängst du an?“ nicht wieder.
+
+## Einführung
+
+Freiwillig vor Stufe 1, für alle, die noch nie programmiert haben: drei Lektionen à etwa 15 Minuten (`lessons/einfuehrung/`).
+
+- „Was ist ein Programm?“: Code, Programm, Skript, Anweisung, ausführen, Ausgabe, Funktion; ein Blick auf einen Robot-Test (Keyword, Konsole, Testprotokoll).
+- „Die Werkbank“: Ausführen und Protokoll (PASS, FAIL), Vorhersage, Lücken, Code ändern und zurücksetzen, Tipps, Musterlösung, Wiederholungskarten, Niveau.
+- „Fehler sind normal“: Fehlermeldung lesen (deutscher Hinweis, markierte Zeile, Fehlerart), Abbruch gegen Syntaxfehler, typische Tippfehler, Sonderzeichen auf Windows- und Mac-Tastatur.
+
+Sie führt keine Konzepte ein und zeigt nur, was Lektion 1 einführt; Lektion 1 erklärt alles noch einmal selbst. Sie hat kein Niveau (immer wie Einstieg) und keine Einstufungsaufgaben. Am Ende geht es mit Lektion 1 weiter oder mit der Einstufung. Die Einstufung empfiehlt die Einführung, wenn Lektion 1 und 2 beide „Neu für dich“ sind; der Ausstieg nach drei unbekannten Themen führt direkt dorthin und übernimmt das Ergebnis.
 
 ## Fortschritt sichern
 

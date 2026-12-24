@@ -115,14 +115,27 @@ test('ausgeliefert ist der erwartete Stand', { tag: ['@live', '@iphone'] }, asyn
   await aufErwartetenStandWarten(page, './');
 });
 
-test('Startseite beim ersten Besuch: Ziel, zwei Wege, beide Stufen, ohne Python und Editor', { tag: ['@live', '@iphone'] }, async ({ page }) => {
+test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg, beide Stufen, ohne Python und Editor', { tag: ['@live', '@iphone'] }, async ({ page }) => {
   const anfragen: string[] = [];
   page.on('request', (r) => anfragen.push(r.url()));
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1, name: 'Von null zum eigenen Robot-Test' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Wo fängst du an?' })).toBeVisible();
+  const wahl = page.getByRole('heading', { name: 'Wo fängst du an?' });
+  await expect(wahl).toBeVisible();
+  // Drei Wege als Sätze, der erste ist die Empfehlung für alle, die unsicher sind.
+  await expect(page.locator('.wahl-zeile h3')).toHaveText(['„Code habe ich noch nie geschrieben.“', '„Ich habe schon Code gesehen, aber Python ist neu.“', '„Ich kenne Python schon etwas.“']);
+  await expect(page.locator('.wahl-zeile-haupt')).toContainText('3 Lektionen, je etwa 15 Minuten');
+  await expect(page.getByRole('button', { name: 'Mit der Einführung starten' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Mit Lektion 1 starten' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Zur Einstufung' })).toBeVisible();
+  // Breit stehen Wahl und Weg nebeneinander, schmal untereinander.
+  const weg = page.getByRole('heading', { name: 'Dein Weg' });
+  const [w, d] = [(await wahl.boundingBox())!, (await weg.boundingBox())!];
+  if (page.viewportSize()!.width > 820) expect([d.x > w.x, Math.abs(d.y - w.y) < 4]).toEqual([true, true]);
+  else expect(d.y).toBeGreaterThan(w.y);
+  await expect(page.locator('.zeitleiste-bloecke .bereit')).toHaveCount(2);
+  await page.getByRole('link', { name: 'Was du in jeder Stufe lernst' }).click();
+  await expect(page.getByRole('heading', { name: 'Was du in den Stufen lernst' })).toBeInViewport();
   // Beide Stufen mit ihrem Nutzen, Stufe 2 unter Stufe 1.
   const stufe1 = page.getByRole('heading', { name: 'Stufe 1: Python lesen und schreiben' });
   const stufe2 = page.getByRole('heading', { name: 'Stufe 2: Robot-Tests selbst schreiben' });
@@ -209,23 +222,22 @@ test('Content Security Policy ist gesetzt', { tag: ['@live'] }, async ({ page })
   expect(csp).toContain("object-src 'none'");
 });
 
-test('Einstufung: Einstieg mit Ablauf, Kasten für Einsteiger und den drei Niveaus', async ({ page }) => {
+test('Einstufung: Einstieg mit Ablauf, Hinweis auf die Einführung und den drei Niveaus', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('.wahl-karte', { hasText: 'Ich kenne schon etwas' })).toContainText('18 kurze Aufgaben');
+  await expect(page.locator('.wahl-zeile', { hasText: 'Ich kenne Python schon etwas' })).toContainText('18 Aufgaben, etwa 30 Minuten');
   await page.getByRole('button', { name: 'Zur Einstufung' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Einstufung: Was kannst du schon?' })).toBeFocused();
   await expect(page.getByText('18 kurze Aufgaben, etwa 30 Minuten.')).toBeVisible();
-  await expect(page.getByRole('complementary', { name: 'Ganz neu bei Python?' })).toContainText('kein Nachteil');
+  await expect(page.getByRole('complementary', { name: 'Programmieren ist neu für dich?' })).toContainText('Weiß ich nicht');
   await expect(page.locator('.niveau-karte')).toHaveCount(3);
-  await page.getByRole('button', { name: 'Gleich mit Lektion 1 starten' }).click();
-  // Einstieg beginnt mit dem Info-Schritt.
-  await expect(page.locator('.schritt-kopf h1')).toHaveText('Von oben nach unten');
-  expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).startweg, SPEICHER)).toBe('lektion-1');
+  await page.getByRole('button', { name: 'Zur Einführung' }).click();
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Ein Programm ist eine Liste von Aufträgen');
+  expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).startweg, SPEICHER)).toBe('einfuehrung');
   // Wer einmal gewählt hat, sieht die Wahl nicht wieder, sondern „Als Nächstes“.
   await nav(page, 'Lernpfad').click();
   await expect(page.getByRole('heading', { name: 'Wo fängst du an?' })).toHaveCount(0);
-  await expect(page.locator('.weiter-ort')).toHaveText('Als Nächstes');
-  await expect(page.locator('.weiter-karte h1')).toHaveText('Ausgabe und Kommentare');
+  await expect(page.locator('.weiter-karte h1')).toHaveText('Was ist ein Programm?');
+  await expect(page.locator('.weiter-meta')).toHaveText(/^Einführung, Lektion 1 von 3\./);
 });
 
 test('Einstufung: Ergebnis übernehmen, Bekanntes ist überspringbar', async ({ page }) => {
@@ -283,7 +295,7 @@ test('Einstufung: Ergebnis übernehmen, Bekanntes ist überspringbar', async ({ 
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Zwei Listen, ein Problem');
 });
 
-test('Einstufung: nach drei Themen ohne Treffer Angebot, mit Lektion 1 zu starten', async ({ page }) => {
+test('Einstufung: nach drei Themen ohne Treffer Angebot, mit der Einführung zu starten', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Zur Einstufung' }).click();
   await page.getByRole('button', { name: 'Einstufung starten' }).click();
@@ -294,16 +306,20 @@ test('Einstufung: nach drei Themen ohne Treffer Angebot, mit Lektion 1 zu starte
   }
   await expect(page.getByRole('heading', { name: 'Bisher war alles neu für dich' })).toBeVisible();
   await expect(page.getByText('Die übrigen 12 Aufgaben')).toBeVisible();
-  await expect(page.getByText('Als Einsteiger zu starten ist kein Nachteil')).toBeVisible();
+  await expect(page.getByText('Starte am besten mit der Einführung')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Mit der Einführung starten' })).toBeVisible();
   await page.getByRole('button', { name: 'Zum Ergebnis' }).click();
-  await expect(page.getByText('Empfohlener Start: Ausgabe und Kommentare')).toBeVisible();
+  // Lektion 1 und 2 sitzen nicht: Das Ergebnis empfiehlt die Einführung vor Lektion 1.
+  await expect(page.getByRole('heading', { name: 'Du startest mit der Einführung' })).toBeVisible();
+  await expect(page.getByText('Empfohlener Start: Einführung, Lektion 1: Was ist ein Programm? Überspringbare')).toBeVisible();
   await expect(page.locator('.einstufung-zeile', { hasText: 'Neu für dich' })).toHaveCount(9);
   await expect(page.locator('.einstufung-allgemein')).toContainText('Dein allgemeines Niveau Einstieg passt zu deinem Ergebnis.');
 
-  // Übernehmen und starten: direkt in die empfohlene Lektion, auf dem Niveau der Einstufung.
+  // Übernehmen und starten: direkt in die Einführung, ohne Niveau-Wahl.
   await page.getByRole('button', { name: 'Übernehmen und starten' }).click();
-  await expect(page.locator('.lektion-titel')).toHaveText('Ausgabe und Kommentare');
-  await expect(page.getByLabel('Niveau dieser Lektion').locator('option:checked')).toHaveText('Laut Einstufung: Einstieg');
+  await expect(page.locator('.lektion-titel')).toHaveText('Was ist ein Programm?');
+  await expect(page.locator('.lektion-ort')).toHaveText('Einführung, Lektion 1 von 3');
+  await expect(page.getByLabel('Niveau dieser Lektion')).toHaveCount(0);
 
   // Der Durchgang ist für die Pilot-Auswertung gespeichert: sechs bearbeitete Aufgaben, alle offen.
   const laeufe = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).einstufungsLaeufe, SPEICHER);
@@ -311,6 +327,76 @@ test('Einstufung: nach drei Themen ohne Treffer Angebot, mit Lektion 1 zu starte
   expect(laeufe[0].ende).toBe('uebernommen');
   expect(Object.values(laeufe[0].aufgaben)).toHaveLength(6);
   expect(Object.values(laeufe[0].aufgaben).every((a) => (a as { antwort: string }).antwort === 'offen')).toBe(true);
+});
+
+test('Einstufung: Ausstieg nach sechs unbekannten Aufgaben führt direkt in die Einführung und übernimmt das Ergebnis', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Zur Einstufung' }).click();
+  await page.getByRole('button', { name: 'Einstufung starten' }).click();
+  for (let nr = 1; nr <= 6; nr++) {
+    await expect(page.getByText(`Aufgabe ${nr} von 18`)).toBeVisible();
+    await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
+  }
+  await page.getByRole('button', { name: 'Mit der Einführung starten' }).click();
+  await expect(page.locator('.lektion-titel')).toHaveText('Was ist ein Programm?');
+  await expect(page.getByText('Einstufung übernommen.')).toBeVisible();
+  const f = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), SPEICHER);
+  expect([f.startweg, f.einstufung.print, f.einstufungsLaeufe[0].ende]).toEqual(['einstufung', 'einstieg', 'uebernommen']);
+});
+
+test('Einführung: von der Startseite in die erste Lektion, ohne Niveau, Lücke füllen', { tag: ['@live', '@iphone'] }, async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Mit der Einführung starten' }).click();
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Ein Programm ist eine Liste von Aufträgen');
+  await expect(page.locator('.lektion-ort')).toHaveText('Einführung, Lektion 1 von 3');
+  await expect(page.getByLabel('Niveau dieser Lektion')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Weiter zu Schritt 2' }).click();
+  await pythonBereit(page);
+  await page.getByLabel('Deine Vorhersage').fill('Browser öffnen\nBenutzer anmelden\nAbmelden');
+  await page.getByRole('button', { name: /Ausführen und vergleichen/ }).click();
+  await expect(page.getByText('Vorhersage stimmt')).toBeVisible();
+  await page.getByRole('button', { name: 'Weiter zu Schritt 3' }).click();
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Funktionen: Befehle mit Klammern');
+  await page.getByRole('button', { name: 'Weiter zu Schritt 4' }).click();
+  await pythonBereit(page);
+  // Tipps gibt es sofort, wie auf Einstieg.
+  await expect(page.getByRole('button', { name: /^Tipp anzeigen/ })).toBeVisible();
+  await fuelleLuecke(page, 1, 2, 'Hallo Team');
+  await expect(await ausfuehren(page)).toHaveText('PASS');
+  await expect(page.locator('.merksatz')).toContainText('Buchstabe für Buchstabe');
+  expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).startweg, SPEICHER)).toBe('einfuehrung');
+  // Im Lernpfad steht die Einführung als eigener Block vor Stufe 1.
+  await nav(page, 'Lernpfad').click();
+  await expect(page.locator('.weiter-karte h1')).toHaveText('Was ist ein Programm?');
+  await expect(page.locator('.block-titel').first()).toHaveText('Einführung');
+});
+
+test('Einführung: am Ende geht es mit Lektion 1 oder der Einstufung weiter', async ({ page }) => {
+  const lektion = parseLektion(readFileSync(join(process.cwd(), 'lessons/einfuehrung/l03-fehler-sind-normal.md'), 'utf8'), 'l03');
+  const fertig = { schritte: {}, abgeschlossenAm: '2026-12-20T10:00:00Z' };
+  await mitFortschritt(
+    page,
+    {
+      'e-l01': fertig,
+      'e-l02': fertig,
+      'e-l03': {
+        ...fertig,
+        aktiv: '__abschluss',
+        schritte: Object.fromEntries(lektion.schritte.map((s) => [s.slug, { erledigt: true, versuche: 1 }])),
+      },
+    },
+    { startweg: 'einfuehrung', gesichertAm: '2026-12-21T10:00:00Z' },
+  );
+  await page.goto('./');
+  // Die Einführung ist fertig: Als Nächstes kommt Lektion 1.
+  await expect(page.locator('.weiter-karte h1')).toHaveText('Ausgabe und Kommentare');
+  await page.locator('details.block-karte > summary', { hasText: 'Einführung' }).click();
+  await page.locator('button.pfad-zeile', { hasText: 'Fehler sind normal' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Einführung geschafft' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Zur Einstufung' })).toBeVisible();
+  await page.getByRole('button', { name: 'Mit Lektion 1 starten' }).click();
+  await expect(page.locator('.lektion-titel')).toHaveText('Ausgabe und Kommentare');
+  await expect(page.getByLabel('Niveau dieser Lektion').locator('option:checked')).toHaveText('Allgemeines Niveau: Einstieg');
 });
 
 test('Einstufung: Weiter-Knöpfe breit neben dem Text, schmal unter der Werkbank', async ({ page }) => {

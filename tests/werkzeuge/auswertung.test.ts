@@ -122,6 +122,28 @@ describe('Auswertungsskript', () => {
     expect(aus).toContain('| Mini-Projekt: Testdaten pro Umgebung | 0 | – | – | 1 |  |');
   });
 
+  it('führt die Einführung als eigenen Startweg und ihre Lektionen vor Stufe 1', () => {
+    const cleo = {
+      version: 2,
+      startweg: 'einfuehrung',
+      lektionen: {
+        'e-l01': {
+          abgeschlossenAm: '2027-01-13T09:20:00.000Z',
+          schritte: { programm: { erledigt: true, versuche: 1, aktivSek: 300 }, 'erste-luecke': { erledigt: true, versuche: 2, aktivSek: 540 } },
+        },
+      },
+      protokoll: [],
+      umgebung: { version: 'abc1234', browser: 'Firefox', fenster: '1440x900' },
+    };
+    const { code, aus } = aufruf({ 'cleo.json': cleo });
+    expect(code).toBe(0);
+    expect(aus).toContain('- Startweg: Einführung: 1');
+    expect(aus).toContain('| Einführung: Was ist ein Programm? | 1 | 14 Min | 14 Min | 0 |  |');
+    // Die Einführung ist nie überspringbar, auch nicht bei voller Einstufung.
+    const { aus: mitEinstufung } = aufruf({ 'cleo.json': { ...cleo, einstufung: Object.fromEntries(alleKonzepteBis2.map((k) => [k, 'sicher'])) } });
+    expect(mitEinstufung).not.toMatch(/[Üü]berspringbar[^\n]*Einführung/);
+  });
+
   it('listet Hänger, Fehlversuche und App-Fehler, gesamt und pro Person', () => {
     const { aus } = aufruf({ 'anna.json': anna, 'ben.json': ben });
     expect(aus).toContain('- Mini-Projekt: Testdaten pro Umgebung / `fehler-finden-abbruch-login`: 1 Person');

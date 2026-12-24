@@ -6,6 +6,7 @@ import { ABSCHLUSS, ablauf } from '../../src/lib/ablauf';
 import {
   abbruchAnbieten,
   auswerten,
+  einfuehrungEmpfohlen,
   einstufungFreigeschaltet,
   einstufungsAufgaben,
   empfohlenerStart,
@@ -17,8 +18,9 @@ import {
 } from '../../src/lib/einstufung';
 import { fehlendesVorwissen, lehrplan } from '../../src/lib/lehrplan';
 import { lektionen as alleLektionen } from '../../src/lib/lektionen';
-import { leererFortschritt, type Fortschritt, type LektionStand } from '../../src/lib/fortschritt';
+import { importiereFortschritt, leererFortschritt, type Fortschritt, type LektionStand } from '../../src/lib/fortschritt';
 import { fortschrittReducer } from '../../src/lib/fortschrittReducer';
+import { einfuehrungsLektionen, ersteLektion, naechsteLektion, offeneEinfuehrung } from '../../src/lib/lernweg';
 import { parseLektion, sichtbareSchritte } from '../../src/lib/lektion';
 import { lektionsNiveau, niveauVorschlag } from '../../src/lib/niveau';
 import { faelligeKarten, heute, kartenAnlegen, kartenBewerten, plusTage } from '../../src/lib/wiederholung';
@@ -259,6 +261,76 @@ describe('Einstufung', () => {
     expect(abbruchAnbieten(test, alle('offen', 5), 5)).toBe(false); // mitten im dritten Thema
     expect(abbruchAnbieten(test, { ...alle('offen', 6), 'b#1': 'richtig' }, 6)).toBe(false);
     expect(abbruchAnbieten(test, alle('offen', 8), 8)).toBe(false); // keine Aufgabe mehr
+  });
+});
+
+describe('Einführung', () => {
+  const einfuehrung = einfuehrungsLektionen(alleLektionen);
+  const l01 = ersteLektion(alleLektionen);
+  const fertig = (...ids: string[]): Fortschritt => ({
+    ...leererFortschritt(),
+    lektionen: Object.fromEntries(ids.map((id) => [id, { schritte: {}, abgeschlossenAm: '2027-01-11T10:00:00Z' }])),
+  });
+  const angefangen = (f: Fortschritt, id: string): Fortschritt => ({ ...f, lektionen: { ...f.lektionen, [id]: { schritte: {} } } });
+
+  it('steht vor Stufe 1, Lektion 1 ist die erste Lektion von Stufe 1', () => {
+    expect(einfuehrung.map((l) => l.id)).toEqual(['e-l01', 'e-l02', 'e-l03']);
+    expect(alleLektionen.slice(0, 3)).toEqual(einfuehrung);
+    expect(l01.id).toBe('s1-b01-l01');
+  });
+
+  it('zählt für „Weiter“ nur, wer sie angefangen hat, und nur bis zur ersten Lektion von Stufe 1', () => {
+    expect(naechsteLektion(leererFortschritt(), alleLektionen)).toBe(l01);
+    let f = angefangen(leererFortschritt(), 'e-l01');
+    expect(naechsteLektion(f, alleLektionen)?.id).toBe('e-l01');
+    f = fertig('e-l01');
+    expect(naechsteLektion(f, alleLektionen)?.id).toBe('e-l02');
+    f = fertig('e-l01', 'e-l02', 'e-l03');
+    expect(naechsteLektion(f, alleLektionen)).toBe(l01);
+    // Zu Lektion 1 gesprungen: Die Einführung drängt sich nicht mehr vor.
+    f = { ...fertig('e-l01', 's1-b01-l01'), zuletzt: 's1-b01-l01' };
+    expect(naechsteLektion(f, alleLektionen)?.id).toBe('s1-b01-l02');
+  });
+
+  it('kennt die nächste offene Lektion der Einführung, keine mehr, wenn alle abgeschlossen sind', () => {
+    expect(offeneEinfuehrung(leererFortschritt(), alleLektionen)?.id).toBe('e-l01');
+    expect(offeneEinfuehrung(fertig('e-l01'), alleLektionen)?.id).toBe('e-l02');
+    expect(offeneEinfuehrung(fertig('e-l01', 'e-l02', 'e-l03'), alleLektionen)).toBeUndefined();
+  });
+
+  it('hat kein Niveau: immer Einstieg, auch bei anderem allgemeinem Niveau', () => {
+    const f = fortschrittReducer(leererFortschritt(), { typ: 'allgemeines-niveau', niveau: 'sicher' });
+    expect(lektionsNiveau(einfuehrung[0], f)).toBe('einstieg');
+    expect(lektionsNiveau(l01, f)).toBe('sicher');
+  });
+
+  it('ist nie überspringbar und nie empfohlener Start der Einstufung', () => {
+    expect(istUeberspringbar(einfuehrung[0], {}, alleLektionen)).toBe(false);
+    expect(empfohlenerStart(alleLektionen, {})).toBe(l01);
+  });
+
+  it('wird empfohlen, wenn in der Einstufung Lektion 1 und 2 beide neu sind', () => {
+    const aufgaben = einstufungsAufgaben(alleLektionen);
+    const l02 = alleLektionen.find((l) => l.id === 's1-b01-l02')!;
+    const mit = (bekannt: string[]) =>
+      auswerten(aufgaben, Object.fromEntries(aufgaben.map((a) => [a.schluessel, bekannt.includes(a.lektion.id) ? 'richtig' : 'offen'])));
+    expect(einfuehrungEmpfohlen(mit([]))).toBe(true);
+    // Später Bekanntes ändert nichts, wenn die Grundlagen fehlen.
+    expect(einfuehrungEmpfohlen(mit(['s1-b02-l01']))).toBe(true);
+    expect(einfuehrungEmpfohlen(mit([l01.id]))).toBe(false);
+    expect(einfuehrungEmpfohlen(mit([l02.id]))).toBe(false);
+    // Eine von zwei Aufgaben richtig heißt teilweise bekannt: keine Einführung.
+    const eineRichtig = auswerten(aufgaben, { [aufgaben[0].schluessel]: 'richtig' });
+    expect(einfuehrungEmpfohlen(eineRichtig)).toBe(false);
+    expect(einfuehrungEmpfohlen({ lektionen: [], konzepte: {} })).toBe(false);
+  });
+
+  it('merkt sich die Einführung als Startweg, aber nur als ersten Einstieg', () => {
+    let f = fortschrittReducer(leererFortschritt(), { typ: 'startweg', weg: 'einfuehrung' });
+    f = fortschrittReducer(f, { typ: 'startweg', weg: 'lektion-1' });
+    expect(f.startweg).toBe('einfuehrung');
+    // Der Import kennt den neuen Startweg (sonst fiele er beim Laden weg).
+    expect(importiereFortschritt(JSON.stringify(f)).startweg).toBe('einfuehrung');
   });
 });
 

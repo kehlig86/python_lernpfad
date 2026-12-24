@@ -17,7 +17,7 @@ ziele:
 
 ## Ein Name für einen Wert {id=ein-name-fuer-einen-wert typ=info niveau=einstieg}
 
-Eine **Variable** ist ein Name für einen Wert. Mit `=` legst du den Wert unter dem Namen ab:
+Eine **Variable** ist ein Name für einen Wert. Mit `=` legst du den Wert unter dem Namen ab, eine solche Zeile heißt **Zuweisung**:
 
 ```python
 timeout = 30
@@ -44,7 +44,7 @@ Zwei Rechenarten brauchst du oft beim Umrechnen: `//` teilt ganzzahlig und schne
 `/` liefert immer eine Kommazahl: `10 / 2` ergibt `5.0`. Python schreibt sie mit Punkt.
 
 ```markdown hintergrund
-`=` heißt nicht „ist gleich“, sondern „lege ab“. Python rechnet zuerst die rechte Seite aus und legt das Ergebnis unter dem Namen links ab. Darum funktioniert `versuche = versuche + 1`: Rechts steht der alte Wert plus 1, links wird er überschrieben.
+`=` heißt nicht „ist gleich“, sondern „lege ab“. Darum heißt eine Zeile mit `=` **Zuweisung**: Sie weist einem Namen einen Wert zu. Python rechnet zuerst die rechte Seite aus und legt das Ergebnis unter dem Namen links ab. Darum funktioniert `versuche = versuche + 1`: Rechts steht der alte Wert plus 1, links wird er überschrieben.
 
 Ein Name zeigt immer auf den Wert, den er zuletzt bekommen hat. Was vorher damit ausgerechnet wurde, ändert sich dadurch nicht mehr.
 ```
@@ -77,7 +77,7 @@ Maximal gesamt Sekunden
 ```
 
 ```markdown erklaerung
-Python arbeitet von oben nach unten. `gesamt` bekommt in Zeile 3 den Wert 90 und behält ihn. Die neue Zuweisung an `timeout` in Zeile 5 ändert nur `timeout`.
+Python arbeitet von oben nach unten. `gesamt` bekommt in Zeile 3 den Wert 90 und behält ihn. Die Zeile `timeout = 10` legt nur unter `timeout` einen neuen Wert ab, `gesamt` bleibt 90.
 ```
 
 ## Teilen mit / und // {id=teilen-mit-schraegstrich typ=vorhersage niveau=einstieg}
@@ -388,7 +388,7 @@ print("Quote:", quote, "Prozent")
 
 ## Wofür in Robot Framework? {id=wofuer-in-robot-framework typ=robot}
 
-In Robot Framework stehen Variablen als `${NAME}`. Feste Werte legst du im Abschnitt `*** Variables ***` ab. Gerechnet wird mit dem Keyword `Evaluate`: Was dahinter steht, ist ein Python-Ausdruck.
+In Robot Framework stehen Variablen als `${NAME}`. Feste Werte legst du im Abschnitt `*** Variables ***` ab. Gerechnet wird mit dem Keyword `Evaluate`: Was dahinter steht, rechnet Python aus. Ein Stück Code, das einen Wert ergibt, wie `30 * 3`, heißt **Ausdruck**.
 
 ```robot
 *** Variables ***

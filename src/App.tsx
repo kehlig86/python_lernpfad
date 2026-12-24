@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useReducer, useState, useSyncExternalStore }
 import { FortschrittSeite } from './components/FortschrittSeite';
 import { Kopf } from './components/Kopf';
 import { Startseite } from './components/Startseite';
-import { einstufungFreigeschaltet, einstufungsAufgaben } from './lib/einstufung';
+import { einstufungFreigeschaltet, einstufungsAufgaben, geschaetzteMinuten } from './lib/einstufung';
 import {
   exportiereFortschritt,
   importiereFortschritt,
@@ -16,6 +16,7 @@ import {
 import { fortschrittReducer } from './lib/fortschrittReducer';
 import { lehrplan } from './lib/lehrplan';
 import { lektionen } from './lib/lektionen';
+import { ersteLektion, offeneEinfuehrung } from './lib/lernweg';
 import type { Niveau } from './lib/lektion';
 import { NIVEAU_INFO } from './lib/niveau';
 import { leereProtokoll } from './lib/protokoll';
@@ -39,6 +40,7 @@ const einstufung = einstufungsAufgaben(lektionen);
 const einstufungSichtbar =
   einstufungFreigeschaltet(lehrplan.bloecke, lektionen) ||
   new URLSearchParams(window.location.search).get('vorschau') === 'einstufung';
+const einstufungAktiv = einstufungSichtbar && einstufung.length > 0;
 
 export function App() {
   const [fortschritt, dispatch] = useReducer(fortschrittReducer, undefined, () => migriere(ladeFortschritt(), lektionen));
@@ -68,10 +70,15 @@ export function App() {
 
   const neu = istNeu(fortschritt);
 
-  // Direkt mit Lektion 1 starten; der erste gewählte Einstieg wird für die Pilot-Auswertung gemerkt.
+  // Mit der Einführung oder direkt mit Lektion 1 starten; der erste gewählte Einstieg wird für die Pilot-Auswertung gemerkt.
+  const einfuehrung = offeneEinfuehrung(fortschritt, lektionen) ?? null;
+  const starteEinfuehrung = () => {
+    dispatch({ typ: 'startweg', weg: 'einfuehrung' });
+    oeffneLektion((einfuehrung ?? lektionen.find((l) => l.einfuehrung) ?? ersteLektion(lektionen)).id);
+  };
   const starteLektion1 = () => {
     dispatch({ typ: 'startweg', weg: 'lektion-1' });
-    oeffneLektion(lektionen[0].id);
+    oeffneLektion(ersteLektion(lektionen).id);
   };
 
   // Niveau selbst wählen: Beim ersten Besuch geht es danach direkt los, sonst zurück zur Startseite.
@@ -79,7 +86,7 @@ export function App() {
     dispatch({ typ: 'allgemeines-niveau', niveau });
     if (neu) {
       dispatch({ typ: 'startweg', weg: 'niveau' });
-      oeffneLektion(lektionen[0].id);
+      oeffneLektion(ersteLektion(lektionen).id);
     } else {
       setHinweis({ text: `Allgemeines Niveau: ${NIVEAU_INFO[niveau].name}.`, art: 'ok' });
       setAnsicht({ art: 'start' });
@@ -113,7 +120,7 @@ export function App() {
 
   let inhalt;
   if (ansicht.art === 'lektion') {
-    const lektion = lektionen.find((l) => l.id === ansicht.id) ?? lektionen[0];
+    const lektion = lektionen.find((l) => l.id === ansicht.id) ?? ersteLektion(lektionen);
     inhalt = (
       <Suspense fallback={laden}>
         <LektionsAnsicht
@@ -123,6 +130,12 @@ export function App() {
           pyZustand={pyZustand}
           dispatch={dispatch}
           onLernpfad={zumStart}
+          onOeffne={oeffneLektion}
+          zurEinstufung={
+            einstufungAktiv
+              ? { aufgaben: einstufung.length, minuten: geschaetzteMinuten(einstufung), onClick: () => setAnsicht({ art: 'einstufung' }) }
+              : null
+          }
           onWiederholen={() => starteWiederholung(false)}
           sicherungFaellig={sicherungFaellig(fortschritt)}
           onExport={exportieren}
@@ -140,8 +153,10 @@ export function App() {
             pyZustand={pyZustand}
             allgemein={fortschritt.niveau ?? 'einstieg'}
             neu={neu}
-            nurNiveau={!einstufungSichtbar || einstufung.length === 0}
+            nurNiveau={!einstufungAktiv}
             fokusNiveau={!!ansicht.fokusNiveau}
+            einfuehrung={einfuehrung}
+            onEinfuehrung={starteEinfuehrung}
             onLektion1={starteLektion1}
             onNiveau={waehleNiveau}
             onTestStart={() => dispatch({ typ: 'startweg', weg: 'einstufung' })}
@@ -193,8 +208,9 @@ export function App() {
         <Startseite
           fortschritt={fortschritt}
           lektionen={lektionen}
-          einstufung={einstufungSichtbar && einstufung.length > 0 ? einstufung : null}
+          einstufung={einstufungAktiv ? einstufung : null}
           onOeffne={oeffneLektion}
+          onEinfuehrung={starteEinfuehrung}
           onLektion1={starteLektion1}
           onEinstufung={() => setAnsicht({ art: 'einstufung' })}
           onNiveau={() => setAnsicht({ art: 'einstufung', fokusNiveau: true })}

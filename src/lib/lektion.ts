@@ -2,7 +2,8 @@
 //
 // Aufbau einer Lektion:
 //   ---                                 Frontmatter: id, titel, stufe, block, block_titel, nummer, dauer_min,
-//                                       fuehrt_ein: [...], braucht: [...], ziele: (Liste mit "  - ")
+//                                       fuehrt_ein: [...], braucht: [...], ziele: (Liste mit "  - "),
+//                                       art: projekt | einfuehrung (optional)
 //   ---
 //   ## Titel {id=steckbrief typ=luecke niveau=einstieg,basis alt=alter-name}
 //                                       ein Schritt pro "## "-Überschrift
@@ -94,6 +95,8 @@ export interface Lektion {
   ziele: string[];
   /** Mini-Projekt am Blockende (Frontmatter `art: projekt`): fremdes Skript lesen und erweitern, keine neuen Konzepte. */
   projekt: boolean;
+  /** Lektion der freiwilligen Einführung vor Stufe 1 (Frontmatter `art: einfuehrung`): kein Niveau, keine Einstufung. */
+  einfuehrung: boolean;
   schritte: Schritt[];
   /** Wiederholungskarten: kurzer Code, Lernende sagen die Ausgabe voraus. */
   karten: string[];
@@ -319,8 +322,11 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     if (!schritte.some((s) => istSichtbar(s, n))) fehler(`Für niveau=${n} bleibt kein Schritt übrig`);
   }
 
-  if (meta.art !== undefined && meta.art !== 'projekt') fehler(`art: nur "projekt" erlaubt (fehlt = reguläre Lektion)`);
+  if (meta.art !== undefined && meta.art !== 'projekt' && meta.art !== 'einfuehrung') {
+    fehler(`art: nur "projekt" oder "einfuehrung" erlaubt (fehlt = reguläre Lektion)`);
+  }
   const projekt = meta.art === 'projekt';
+  const einfuehrung = meta.art === 'einfuehrung';
   return {
     id: pflicht('id', 'string') as string,
     titel: pflicht('titel', 'string') as string,
@@ -330,11 +336,12 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     nummer: pflicht('nummer', 'number') as number,
     dauerMin: pflicht('dauer_min', 'number') as number,
     version: meta.version === undefined ? 1 : (pflicht('version', 'number') as number),
-    // Mini-Projekte führen nichts Neues ein, sie wenden an.
-    fuehrtEin: liste('fuehrt_ein', !projekt),
+    // Mini-Projekte führen nichts Neues ein, sie wenden an. Die Einführung erklärt nur Begriffe und die Werkbank.
+    fuehrtEin: liste('fuehrt_ein', !projekt && !einfuehrung),
     braucht: liste('braucht', false),
     ziele: liste('ziele', true),
     projekt,
+    einfuehrung,
     schritte,
     karten,
     einstufung,

@@ -102,9 +102,18 @@ export function istUeberspringbar(lektion: Lektion, einstufung: Fortschritt['ein
   return block.length > 0 && block.every((l) => istUeberspringbar(l, einstufung, lektionen));
 }
 
-/** Erste Lektion, die laut Einstufung nicht überspringbar ist. */
+/** Erste Lektion ab Stufe 1, die laut Einstufung nicht überspringbar ist. Die Einführung empfiehlt einfuehrungEmpfohlen(). */
 export function empfohlenerStart(lektionen: Lektion[], einstufung: Fortschritt['einstufung']): Lektion | undefined {
-  return lektionen.find((l) => !istUeberspringbar(l, einstufung, lektionen));
+  return lektionen.find((l) => !l.einfuehrung && !istUeberspringbar(l, einstufung, lektionen));
+}
+
+/**
+ * Sitzen die ersten beiden Lektionen nicht (beide „Neu für dich“), fehlen die Grundlagen:
+ * Dann empfiehlt die Einstufung die Einführung vor Lektion 1.
+ */
+export function einfuehrungEmpfohlen(auswertung: Auswertung): boolean {
+  const [erste, zweite] = auswertung.lektionen;
+  return !!erste && !!zweite && erste.niveau === 'einstieg' && zweite.niveau === 'einstieg';
 }
 
 /** Überspringbare Mini-Projekte: Im Ergebnis als freiwillige Praxisprobe angeboten. */
