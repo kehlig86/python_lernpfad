@@ -16,7 +16,7 @@ Die App läuft komplett im Browser. Python kommt per Pyodide (WebAssembly) mit, 
 
 ## So lernt man damit
 
-- **Kleine Lektionen** von etwa 25 Minuten: Ausgabe vorhersagen, Code ändern, Fehler finden, selbst schreiben. Jede endet mit „Wofür in Robot Framework?“.
+- **Kleine Lektionen** von etwa 25 Minuten: Ausgabe vorhersagen, Code ändern, Fehler finden, selbst schreiben. In Stufe 1 endet jede mit „Wofür in Robot Framework?“.
 - **Drei Niveaus** (Einstieg, Basis, Sicher): Alle lernen dasselbe; das Niveau bestimmt, wie viel erklärt wird und wie viel man selbst schreibt.
 - **Einstufung** zu Beginn, freiwillig: Was schon sitzt, ist danach als überspringbar markiert, und jede Lektion startet auf dem passenden Niveau.
 - **Mini-Projekt** am Ende jedes Blocks: ein fremdes Skript lesen, reparieren und erweitern.
