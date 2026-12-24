@@ -45,7 +45,7 @@ Eine Kollegin hat Robot Framework installiert:
 ```text
 > python -m venv .venv
 > python -m pip install robotframework
-Successfully installed robotframework-7.1.1
+Successfully installed robotframework-7.5.1
 ```
 
 Am nächsten Morgen öffnet sie ein neues Terminal im selben Ordner:
@@ -202,13 +202,13 @@ robot --version
 Halte die Version fest, damit du sie später genauso wieder bekommst. Leg dazu eine Datei `requirements.txt` an, mit der Version, die `robot --version` gemeldet hat, etwa:
 
 ```text
-robotframework==7.1.1
+robotframework==7.5.1
 ```
 
 Dann den Editor: Installiere in VS Code die Erweiterung **RobotCode**, öffne den Ordner `robot-lernen` und wähle über „Python: Select Interpreter“ das Python aus `.venv`. Leg zum Test eine leere Datei `test.robot` an und tippe `*** Test Cases ***`: Der Editor sollte die Zeile einfärben.
 
 ```markdown selbstcheck
-- `robot --version` meldet Robot Framework 7 oder neuer
+- `robot --version` meldet Robot Framework 7.4 oder neuer
 - vor der Eingabezeile steht `(.venv)`
 - `requirements.txt` enthält `robotframework==` mit deiner Version
 - VS Code färbt `*** Test Cases ***` in `test.robot` ein
