@@ -207,7 +207,9 @@ def _alle_gruen(funktion):
 ergebnis = _alle_gruen(_original)
 if ergebnis is not None:
     name, fehler = ergebnis
-    pruefe(False, f"Mit der richtigen Library scheitert {name}: {type(fehler).__name__} {fehler}. Prüf, ob dein erwarteter Wert stimmt.")
+    art = type(fehler).__name__
+    text = f"{art}: {fehler}" if str(fehler) else art
+    pruefe(False, f"Mit der richtigen Library scheitert {name} ({text}). Prüf, ob dein erwarteter Wert stimmt.")
 for mutant, regel in [(_ohne_satzzeichen, "Satzzeichen werden nicht entfernt"), (_ohne_fehler, "ohne Nummer kommt None statt ValueError"), (_zu_grosszuegig, "jedes Wort mit B- gilt als Nummer")]:
     pruefe(_alle_gruen(mutant) is not None, f"Ein Fehler bleibt unentdeckt: {regel}. Schreib einen Test, der ihn findet.")
 globals()["bestellnummer_aus_text"] = _original
