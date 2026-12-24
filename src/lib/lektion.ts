@@ -57,7 +57,7 @@ type Rolle = (typeof ROLLEN)[number];
 type Einzelrolle = Exclude<Rolle, 'tipp' | 'denkfehler' | 'falsch' | 'richtig' | 'karte' | 'wahl' | 'wahl-richtig'>;
 
 /** Antwortmöglichkeit einer Frage (typ=frage). Falsche Antworten erklären, warum sie nicht stimmen. */
-export interface Wahl {
+interface Wahl {
   text: string;
   richtig: boolean;
   erklaerung: string;
