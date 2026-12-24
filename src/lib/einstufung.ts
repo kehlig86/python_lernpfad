@@ -179,7 +179,7 @@ export function blockSitzt(block: number, lektionen: Lektion[], einstufung: Fort
 }
 
 /** Ein Block-Check ist möglich für Blöcke von Stufe 1 nach Teil 1, die Einstufungsaufgaben haben. */
-export function blockCheckMoeglich(block: number, lektionen: Lektion[]): boolean {
+function blockCheckMoeglich(block: number, lektionen: Lektion[]): boolean {
   return !TEIL_1.includes(block) && einstufungsAufgaben(lektionen, [block]).length > 0;
 }
 

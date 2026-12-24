@@ -202,7 +202,7 @@ export default function EinstufungsAnsicht(props: Props) {
         </p>
         <p className="abschluss-hinweis">
           Wie in Teil 1: ohne Tipps, mit {VERSUCHE_PRO_AUFGABE} Versuchen pro Code-Aufgabe, und „Weiß ich nicht“ ist völlig in Ordnung.
-          Gibt es in den ersten {THEMEN_OHNE_TREFFER_BLOCK} Themen keinen Treffer, kannst du aufhören: Dann startest du mit Block {block}.
+          Gibt es in den ersten zwei Themen keinen Treffer, kannst du aufhören: Dann startest du mit Block {block}.
         </p>
         <div className="abschluss-knoepfe">
           <button type="button" className="knopf knopf-weiter knopf-gross" onClick={starten}>
