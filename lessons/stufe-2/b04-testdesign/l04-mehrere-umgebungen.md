@@ -261,8 +261,8 @@ Was sich zwischen Umgebungen unterscheidet, steht in einer Variablendatei. Passw
 
 Bau in `robot-lernen` eine Variablendatei und nutze sie:
 
-1. Leg `variablen/umgebungen.py` mit deiner Lösung an. Trag für `dev` die Adresse deiner lokalen Übungsseite ein, für `test` die Übungsseite aus Block 3.
-2. Ersetz in einem Browser-Test die feste Adresse durch `${BASIS_URL}`.
+1. Leg `variablen/umgebungen.py` mit deiner Lösung an. Trag für `dev` und `test` die Adressen ein, unter denen die Anwendung deines Teams läuft. Ohne Zugang nimmst du für beide die Übungsseite aus Block 3 und unterscheidest nur das Zeitlimit.
+2. Ersetz im Anmeldetest aus Block 3 die feste Adresse durch `${BASIS_URL}` und das feste Zeitlimit, falls es eins gibt, durch `${TIMEOUT}`.
 3. Starte einmal mit `--variablefile variablen/umgebungen.py:dev` und einmal mit `:test`.
 4. Starte mit `:prod` und lies die Meldung.
 5. Setz eine Umgebungsvariable und lies sie in einem Test als `Secret`:
@@ -284,7 +284,7 @@ Geheimnis bleibt geheim
 ```
 
 ```markdown selbstcheck
-- Derselbe Test läuft ohne Änderung gegen beide Adressen
+- Derselbe Test läuft ohne Änderung mit `:dev` und mit `:test`
 - Bei `:prod` nennt die Meldung die bekannten Umgebungen
 - Im Log steht `<secret>` und nicht das Passwort
 - In keiner Datei im Projekt steht ein Passwort
