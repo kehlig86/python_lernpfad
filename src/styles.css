@@ -13,7 +13,7 @@
   --blau-hell: #dde8f3;
   --gelb: #f5c842;
   --pass: #1e7a4c;
-  --pass-chip: #2e9e63;
+  --pass-chip: #1f7a4c;
   --fail: #b42318;
   --fail-chip: #d93a2b;
   --warn: #8a5a00;
@@ -254,6 +254,18 @@ kbd {
 .banner-fehler {
   background: #fbe6e3;
   color: var(--fail);
+}
+
+.banner p {
+  margin: 0;
+  max-width: 90ch;
+}
+
+.banner-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .rumpf {
@@ -2431,7 +2443,8 @@ button.pfad-zeile:hover {
   color: var(--pass);
 }
 
-.zuruecksetzen-frage {
+.zuruecksetzen-frage,
+.rueckfrage {
   max-width: 68ch;
   padding: 16px 18px;
   border: 1px solid var(--linie);
@@ -2440,19 +2453,32 @@ button.pfad-zeile:hover {
   background: var(--flaeche);
 }
 
-.zuruecksetzen-frage h3 {
+.zuruecksetzen-frage h3,
+.rueckfrage-titel {
   margin: 0 0 6px;
   font-size: 16px;
   font-weight: 600;
 }
 
-.zuruecksetzen-frage p {
+.zuruecksetzen-frage p,
+.rueckfrage p {
   margin: 0 0 14px;
   color: var(--tinte-2);
 }
 
-.zuruecksetzen-frage .abschluss-knoepfe {
+.zuruecksetzen-frage .abschluss-knoepfe,
+.rueckfrage .abschluss-knoepfe {
   align-items: center;
+}
+
+/* Rückfrage über der Einstufung: Abstand zum Inhalt darunter; der Titel ist Fließtext, keine Überschrift. */
+.rueckfrage {
+  margin-bottom: 24px;
+}
+
+.rueckfrage p.rueckfrage-titel {
+  margin: 0 0 6px;
+  color: var(--tinte);
 }
 
 /* ---------- Einstufung ---------- */

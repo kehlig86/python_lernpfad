@@ -14,6 +14,14 @@ Für den Pilot sammelt die App Messwerte, nur im Browser. Verschickt wird nichts
 - **Export:** oben rechts „Fortschritt“, dann „Exportieren“. Die Datei enthält den Lernstand plus `protokoll` und `umgebung` (ausgelieferter Stand, Browser, Fenstergröße). Die Seite sagt das neben „Exportieren“ und zeigt die letzten 20 Protokolleinträge.
 - **Import:** übernimmt nur den Lernstand; Protokoll und Umgebung bleiben auf dem Gerät, auf dem sie entstanden.
 - „Fortschritt zurücksetzen“ leert auch das Protokoll.
+- **Unlesbarer Stand:** Kann die App den gespeicherten Fortschritt nicht lesen, legt sie eine Kopie unter `python-lernpfad:fortschritt:defekt` ab und bietet sie oben zum Herunterladen an. Damit lässt sich der alte Stand von Hand retten.
+
+## Hinweise für Teilnehmende
+
+Diese zwei Sätze gehören in die Einladung zum Pilot:
+
+- **Nur ein Tab:** Die App in einem einzigen Tab öffnen. Zwei offene Tabs überschreiben sich gegenseitig den Fortschritt.
+- **Nicht Browser-Zurück:** Zum Lernpfad über den Knopf oben rechts. Die Zurück-Taste des Browsers verlässt die App.
 
 ## Auswertung
 

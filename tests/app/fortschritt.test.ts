@@ -1,7 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { importiereFortschritt, migriere, sicherungFaellig, type Fortschritt } from '../../src/lib/fortschritt';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  defekterStand,
+  importiereFortschritt,
+  ladeFortschritt,
+  migriere,
+  sicherungFaellig,
+  verwirfDefektenStand,
+  type Fortschritt,
+} from '../../src/lib/fortschritt';
 import { fortschrittReducer } from '../../src/lib/fortschrittReducer';
 import { parseLektion } from '../../src/lib/lektion';
 
@@ -137,5 +145,40 @@ describe('Erinnerung zum Sichern', () => {
     expect(nachher.gesichertAm).toBe('2026-12-10T12:00:00Z');
     expect(nachher.geaendertAm).toBe(vorher.geaendertAm);
     expect(sicherungFaellig(nachher, jetzt)).toBe(false);
+  });
+});
+
+describe('ladeFortschritt', () => {
+  const SCHLUESSEL = 'python-lernpfad:fortschritt:v1';
+  function speicher(start: Record<string, string>) {
+    const daten = new Map(Object.entries(start));
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => daten.get(k) ?? null,
+      setItem: (k: string, v: string) => void daten.set(k, v),
+      removeItem: (k: string) => void daten.delete(k),
+    });
+    return daten;
+  }
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('sichert einen unlesbaren Stand, statt ihn beim nächsten Speichern zu verlieren (D1)', () => {
+    const daten = speicher({ [SCHLUESSEL]: '{"lektionen": kaputt' });
+    expect(ladeFortschritt().lektionen).toEqual({});
+    expect(defekterStand()).toBe('{"lektionen": kaputt');
+    // Eine ältere Kopie bleibt stehen, auch wenn später noch etwas Unlesbares auftaucht.
+    daten.set(SCHLUESSEL, '"fremd"');
+    expect(ladeFortschritt().lektionen).toEqual({});
+    expect(defekterStand()).toBe('{"lektionen": kaputt');
+    verwirfDefektenStand();
+    expect(defekterStand()).toBeNull();
+  });
+
+  it('legt bei leerem oder gültigem Speicher keine Kopie an', () => {
+    speicher({});
+    ladeFortschritt();
+    expect(defekterStand()).toBeNull();
+    speicher({ [SCHLUESSEL]: JSON.stringify({ version: 2, geaendertAm: '2026-12-01T00:00:00Z', lektionen: {} }) });
+    ladeFortschritt();
+    expect(defekterStand()).toBeNull();
   });
 });

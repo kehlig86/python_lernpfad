@@ -6,7 +6,11 @@ import { monaco } from '../lib/monaco';
 // Lektionstexte kommen per Merge Request ins Repo. DOMPurify entfernt trotzdem Skripte und Event-Handler,
 // bevor das HTML auf der öffentlichen Seite landet.
 export function Markdown({ text, className = '' }: { text: string; className?: string }) {
-  const html = useMemo(() => DOMPurify.sanitize(marked.parse(text, { async: false, gfm: true }) as string), [text]);
+  // Codeblöcke können seitlich scrollen: Mit tabindex erreicht man sie auch per Tastatur (Pfeiltasten scrollen).
+  const html = useMemo(
+    () => DOMPurify.sanitize(marked.parse(text, { async: false, gfm: true }) as string).replaceAll('<pre>', '<pre tabindex="0">'),
+    [text],
+  );
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

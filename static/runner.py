@@ -180,6 +180,12 @@ def _hinweis(exc):
                 "Python nutzt Einrückung statt Klammern: 4 Leerzeichen pro Ebene.")
     if isinstance(exc, SyntaxError):
         return f"Syntaxfehler in Zeile {exc.lineno}. Prüfe Klammern, Doppelpunkte und Anführungszeichen."
+    # UnboundLocalError ist eine Sonderform von NameError, hat aber kein exc.name: zuerst prüfen.
+    if isinstance(exc, UnboundLocalError):
+        treffer = re.search(r"local variable '(\w+)'", str(exc))
+        name = f"`{treffer.group(1)}`" if treffer else "Die Variable"
+        return (f"{name} wird gelesen, bevor die Funktion ihr einen Wert gibt. Weil die Funktion {name} etwas zuweist, "
+                "gilt der Name in der ganzen Funktion als lokal, auch in den Zeilen davor.")
     if isinstance(exc, NameError):
         return f"`{exc.name}` ist nicht definiert. Tippfehler, oder wird der Name erst später angelegt?"
     if isinstance(exc, KeyError):

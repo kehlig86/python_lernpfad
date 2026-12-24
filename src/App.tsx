@@ -4,6 +4,8 @@ import { Kopf } from './components/Kopf';
 import { Startseite } from './components/Startseite';
 import { einstufungFreigeschaltet, einstufungsAufgaben, geschaetzteMinuten, TEIL_1 } from './lib/einstufung';
 import {
+  defekterStand,
+  exportiereDefektenStand,
   exportiereFortschritt,
   importiereFortschritt,
   istNeu,
@@ -12,6 +14,7 @@ import {
   migriere,
   sicherungFaellig,
   speichereFortschritt,
+  verwirfDefektenStand,
 } from './lib/fortschritt';
 import { fortschrittReducer } from './lib/fortschrittReducer';
 import { lehrplan } from './lib/lehrplan';
@@ -48,6 +51,10 @@ export function App() {
   const [speicherOk, setSpeicherOk] = useState(true);
   const [hinweis, setHinweis] = useState<{ text: string; art: 'ok' | 'fehler' } | null>(null);
   const [ansicht, setAnsicht] = useState<Ansicht>({ art: 'start' });
+  const [einstufungOffen, setEinstufungOffen] = useState(0);
+  // Erst nach dem Laden lesen: ladeFortschritt() legt die Kopie eines unlesbaren Stands an.
+  const [defekt, setDefekt] = useState<string | null>(() => defekterStand());
+  const [verlassen, setVerlassen] = useState<{ ziel: () => void } | null>(null);
   const pyZustand = useSyncExternalStore(pyRunner.abonnieren, () => pyRunner.aktuellerZustand);
 
   useEffect(() => {
@@ -117,6 +124,22 @@ export function App() {
   };
 
   const zumStart = () => setAnsicht({ art: 'start' });
+
+  // Laufende Einstufung mit Antworten, die noch nicht übernommen sind: vor dem Verlassen fragen.
+  const antwortenOffen = ansicht.art === 'einstufung' && einstufungOffen > 0;
+  const wegnavigieren = (ziel: () => void) => {
+    if (antwortenOffen) setVerlassen({ ziel });
+    else ziel();
+  };
+  useEffect(() => {
+    if (!antwortenOffen) return;
+    const warnen = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = ''; // ältere Browser zeigen die Rückfrage nur damit
+    };
+    window.addEventListener('beforeunload', warnen);
+    return () => window.removeEventListener('beforeunload', warnen);
+  }, [antwortenOffen]);
   const laden = <p className="laden">Wird geladen …</p>;
 
   let inhalt;
@@ -146,6 +169,33 @@ export function App() {
   } else if (ansicht.art === 'einstufung') {
     inhalt = (
       <main className="haupt haupt-breit">
+        {verlassen && (
+          <div className="rueckfrage" role="alertdialog" aria-labelledby="verlassen-titel" aria-describedby="verlassen-text">
+            <p id="verlassen-titel" className="rueckfrage-titel">
+              Einstufung verlassen?
+            </p>
+            <p id="verlassen-text">
+              {einstufungOffen === 1 ? 'Deine Antwort ist' : `Deine ${einstufungOffen} Antworten sind`} noch nicht übernommen. Verlässt
+              du die Einstufung jetzt, gehen sie verloren.
+            </p>
+            <div className="abschluss-knoepfe">
+              <button
+                type="button"
+                className="knopf knopf-gefahr"
+                onClick={() => {
+                  const { ziel } = verlassen;
+                  setVerlassen(null);
+                  ziel();
+                }}
+              >
+                Verlassen
+              </button>
+              <button type="button" className="knopf knopf-hell" autoFocus onClick={() => setVerlassen(null)}>
+                Weiter einstufen
+              </button>
+            </div>
+          </div>
+        )}
         <Suspense fallback={laden}>
           <EinstufungsAnsicht
             key={ansicht.fokusNiveau ? 'niveau' : `einstufung-${(ansicht.bloecke ?? TEIL_1).join('-')}`}
@@ -173,6 +223,7 @@ export function App() {
             }}
             onAbbrechen={zumStart}
             onLauf={(lauf) => dispatch({ typ: 'einstufungs-lauf', lauf })}
+            onOffen={setEinstufungOffen}
           />
         </Suspense>
       </main>
@@ -235,14 +286,37 @@ export function App() {
         seiteOffen={ansicht.art === 'start' || ansicht.art === 'fortschritt'}
         breit={ansicht.art === 'lektion'}
         ungesichert={sicherungFaellig(fortschritt)}
-        onLernpfad={zumStart}
-        onFortschritt={() => setAnsicht({ art: 'fortschritt' })}
+        onLernpfad={() => wegnavigieren(zumStart)}
+        onFortschritt={() => wegnavigieren(() => setAnsicht({ art: 'fortschritt' }))}
       />
       {!speicherOk && (
         <p className="banner banner-warn">
           Der Browser blockiert den lokalen Speicher. Dein Fortschritt geht beim Schließen verloren. Sichere ihn mit
           „Fortschritt exportieren“.
         </p>
+      )}
+      {defekt && (
+        <div className="banner banner-warn" role="alert">
+          <p>
+            Dein gespeicherter Fortschritt war beschädigt und ließ sich nicht laden. Die App hat neu begonnen und eine Kopie des
+            alten Stands aufgehoben. Mit ihr lässt er sich meist retten.
+          </p>
+          <div className="banner-knoepfe">
+            <button type="button" className="knopf knopf-hell" onClick={() => exportiereDefektenStand(defekt)}>
+              Kopie herunterladen
+            </button>
+            <button
+              type="button"
+              className="knopf knopf-hell"
+              onClick={() => {
+                verwirfDefektenStand();
+                setDefekt(null);
+              }}
+            >
+              Kopie verwerfen
+            </button>
+          </div>
+        </div>
       )}
       {pyZustand === 'fehler' && (
         <p className="banner banner-fehler">
