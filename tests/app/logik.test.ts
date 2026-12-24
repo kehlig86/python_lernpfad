@@ -438,6 +438,18 @@ describe('Stufe 2: Frage und Übung auf dem eigenen Rechner', () => {
     expect(istHolprig(l.schritte, stand)).toBe(true);
   });
 
+  it('Robot-Code in der Werkbank: sprache=robot nur bei Aufgaben, Standard ist Python', () => {
+    const datei = join(__dirname, '../../lessons/stufe-2/b01-robot-zum-laufen-bringen/l02-der-erste-test.md');
+    const text = readFileSync(datei, 'utf8');
+    const l = parseLektion(text, datei);
+    expect(l.schritte.find((s) => s.slug === 'erster-test-im-browser')?.sprache).toBe('robot');
+    expect(l.schritte.filter((s) => s.slug !== 'erster-test-im-browser').every((s) => s.sprache === 'python')).toBe(true);
+    const kopfzeile = '{id=erster-test-im-browser typ=schreiben sprache=robot}';
+    expect(text).toContain(kopfzeile);
+    expect(() => parseLektion(text.replace(kopfzeile, kopfzeile.replace('robot}', 'java}')), datei)).toThrow(/unbekannte sprache "java"/);
+    expect(() => parseLektion(quelle(frage.replace('typ=frage}', 'typ=frage sprache=robot}')), 't')).toThrow(/sprache=robot geht nur mit/);
+  });
+
   it('Stufe 2 hat keine Niveau-Wahl, folgt auf Stufe 1 im Lernweg', () => {
     const s2 = alleLektionen.filter((l) => l.stufe === 2);
     expect(s2.length).toBeGreaterThan(0);

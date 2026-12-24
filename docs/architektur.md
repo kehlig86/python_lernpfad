@@ -1,6 +1,6 @@
 # Architektur
 
-Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in einem Web Worker, der Editor ist Monaco. Lektionen sind Markdown-Dateien im Repo.
+Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in einem Web Worker, Robot Framework im selben Worker, der Editor ist Monaco. Lektionen sind Markdown-Dateien im Repo.
 
 ## Module
 
@@ -10,9 +10,10 @@ Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in e
 | Lektionen | `lessons/**/*.md` | Inhalt als Markdown, Prüf-Code inklusive |
 | Parser | `src/lib/lektion.ts` | Markdown → Schritte; von App und Tests genutzt |
 | Niveau | `src/lib/niveau.ts` | Einstieg / Basis / Sicher pro Lektion |
-| Python-Worker | `static/py-worker.mjs` | lädt Pyodide im Web Worker |
-| Runner | `static/runner.py` | führt Code aus, wertet Prüfungen aus, kürzt Tracebacks, deutsche Fehlerhinweise |
-| Timeout | `src/lib/pyRunner.ts` | beendet den Worker nach 5 s und startet ihn neu |
+| Python-Worker | `static/py-worker.mjs` | lädt Pyodide im Web Worker, Robot Framework erst mit dem ersten Robot-Schritt |
+| Robot Framework | `static/robot/*.whl` | Wheel von PyPI, wird im Worker entpackt (siehe unten) |
+| Runner | `static/runner.py` | führt Python- und Robot-Code aus, wertet Prüfungen aus, kürzt Tracebacks, deutsche Fehlerhinweise |
+| Timeout | `src/lib/pyRunner.ts` | beendet den Worker nach 5 s (Robot: 20 s) und startet ihn neu |
 | Fortschritt | `src/lib/fortschritt.ts` | localStorage, Export/Import als JSON, Bereinigung, Migration, Erinnerung zum Sichern |
 | Änderungen | `src/lib/fortschrittReducer.ts` | alle Änderungen am Fortschritt als Aktionen, ohne Browser testbar |
 | Fehlerprotokoll | `src/lib/protokoll.ts` | lokaler Ringpuffer für App-Fehler, Python-Ladefehler und Fehlversuche, geht mit dem Export weiter |
@@ -25,7 +26,7 @@ Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in e
 | Startseite | `src/components/Startseite.tsx`, `Weg.tsx` | erster Besuch und Rückkehr, „Dein Weg“ |
 | Dein Fortschritt | `src/components/FortschrittSeite.tsx` | exportieren, importieren, Fehlerprotokoll, zurücksetzen |
 | Kopf | `src/components/Kopf.tsx` | Marke und Navigation (Lernpfad, Fortschritt) als Knopfgruppe |
-| Werkbank-Kopf | `src/components/WerkbankKopf.tsx` | Dateiname, Hinweis und Python-Status über dem Code |
+| Werkbank-Kopf | `src/components/WerkbankKopf.tsx` | Dateiname, Hinweis und Status von Python oder Robot Framework über dem Code |
 | Vorhersage | `src/components/Vorhersage.tsx` | Ausgabe vorhersagen und vergleichen, gemeinsam für Lektion, Wiederholung, Einstufung |
 | Fehlerseite | `src/components/Fehlergrenze.tsx` | statt weißer Seite: Fortschritt exportieren, neu laden, zurücksetzen |
 | Konzept-Analyse | `tests/kurs/konzepte.py` | erkennt per AST, welche Konzepte Code benutzt |
@@ -46,6 +47,18 @@ Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in e
 - **Einstufung verlassen.** Antworten liegen bis zum Übernehmen nur in der Ansicht. Kopfzeile und Neuladen fragen deshalb vorher nach (`onOffen` meldet die Zahl an die App).
 - **DOMPurify** bereinigt das HTML aus Markdown. Monacos eigene, veraltete DOMPurify-Kopie wird per `overrides` in `package.json` auf dieselbe Version gehoben (`npm audit`: 0 Schwachstellen).
 - **Fehlendes Vorwissen.** Solange Lektionen fehlen, zeigt eine Lektion an, welches Vorwissen aus noch nicht fertigen Lektionen sie voraussetzt (`fehlendesVorwissen` in `src/lib/lehrplan.ts`).
+
+## Robot Framework im Browser
+
+Seit Dezember 2026 läuft in Stufe 2 echtes Robot Framework im Browser. Es ist reines Python ohne Abhängigkeiten und läuft deshalb in Pyodide.
+
+- **Auslieferung.** Das Wheel liegt unter `static/robot/` und kommt mit dem Build von der eigenen Pages-Domain, wie Pyodide. Kein CDN, kein neuer Host in `connect-src`. Größe etwa 0,8 MB.
+- **Laden.** Ein Schritt mit `sprache=robot` bittet den Worker beim Öffnen, Robot Framework zu laden (`pyRunner.robotVorbereiten`). Der Worker holt das Wheel, `installiere_robot()` entpackt es nach `site-packages`. Bis dahin zeigt der Werkbank-Kopf „Robot Framework lädt …“. Startet der Worker nach einem Timeout neu, lädt er Robot Framework gleich wieder.
+- **Lauf.** `fuehre_robot_aus()` schreibt den Code nach `/tmp/robot-lauf/tests.robot`, startet `robot.run` mit Konsole im Speicher und ohne `log.html`/`report.html`, liest `output.xml` mit `ExecutionResult` und führt den Prüf-Code aus. Was der Prüf-Code sieht, steht in `docs/lektionen-schreiben.md`.
+- **Gemessen** (headless Chromium, lokaler Server, 2 Kerne): Python bereit nach etwa 5,2 s, Robot Framework bereit nach etwa 6,3 s, also etwa 1 s mehr. Ein Lauf dauert 0,2 bis 0,3 s. Über das Netz kommt die Übertragung von 0,8 MB dazu.
+- **Grenzen.** `[Timeout]` geht nicht („Timeouts are not supported on this platform.“). Die Bibliotheken `Process`, `Telnet`, `Dialogs` und `Screenshot` gehen nicht; `BuiltIn`, `Collections`, `String`, `DateTime`, `XML` und `OperatingSystem` (Dateien im Speicher des Browsers) gehen. Browser Library und SeleniumLibrary gehen nicht, Web-Tests bleiben lesen und vorhersagen. Eine eigene Python-Library neben der `.robot`-Datei braucht noch mehrere Dateien pro Aufgabe (Block 5).
+- **`log.html`** lässt sich in der App nicht zeigen: Ein `blob:`-iframe verbietet die CSP (`default-src 'self'`), in einem `srcdoc`-iframe gilt die CSP weiter und blockiert die eingebetteten Skripte („Opening Robot Framework log failed“). Die CSP dafür zu lockern kommt nicht in Frage. Weg für später: eine eigene Ansicht aus `output.xml`, auf Wunsch zusätzlich `log.html` herunterladen (per `rebot`, öffnet lokal ohne CSP).
+- **Neue Version.** Wheel von PyPI laden, SHA-256 mit dem Wert auf pypi.org vergleichen, die Datei in `static/robot/` ersetzen, Dateiname in `static/py-worker.mjs` (`ROBOT_WHEEL`) und in `tests/kurs/lektionen.test.ts` (`ROBOT_WHEEL`, `SHA256`) anpassen, `npm test` und die E2E-Tests laufen lassen. Ein Test schlägt fehl, wenn Datei, Hash und Worker nicht zusammenpassen.
 
 ## Oberfläche: Kopf und Knöpfe
 

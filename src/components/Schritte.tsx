@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { SchrittStand } from '../lib/fortschritt';
 import type { StandAenderung } from '../lib/fortschrittReducer';
 import { startFuer, type Niveau, type Schritt, type Vergleich } from '../lib/lektion';
@@ -161,12 +161,16 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
   const start = startFuer(schritt, niveau);
   const code = stand.code ?? start;
   const tippsGezeigt = stand.tippsGezeigt ?? 0;
+  const robot = schritt.sprache === 'robot';
+  useEffect(() => {
+    if (robot) pyRunner.robotVorbereiten();
+  }, [robot]);
 
   const ausfuehren = async (aktuellerCode = code) => {
     if (laeuft || pyZustand !== 'bereit') return;
     setLaeuft(true);
     try {
-      const e = await pyRunner.ausfuehren(aktuellerCode, schritt.check);
+      const e = await pyRunner.ausfuehren(aktuellerCode, schritt.check, schritt.sprache);
       setErgebnis(e);
       setMarkerAktiv(true);
       if (!stand.erledigt && FEHLVERSUCH.includes(e.status)) onFehlversuch?.(e, aktuellerCode);
@@ -202,10 +206,15 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
       {/* Tipps direkt unter dem Protokoll: Nach einem FAIL schaut man dorthin, nicht zurück zum Aufgabentext. */}
       <div className="werkbank-spalte">
         <section className="werkbank" aria-label="Werkbank">
-          <WerkbankKopf datei="dein_code.py" hinweis={stand.loesungGeladen && code === schritt.loesung && 'Musterlösung geladen'} />
+          <WerkbankKopf
+            datei={robot ? 'tests.robot' : 'dein_code.py'}
+            hinweis={stand.loesungGeladen && code === schritt.loesung && 'Musterlösung geladen'}
+            robot={robot}
+          />
           <CodeEditor
             wert={code}
-            label="Dein Python-Code"
+            sprache={robot ? 'robotframework' : 'python'}
+            label={robot ? 'Dein Robot-Code' : 'Dein Python-Code'}
             fehlerZeile={markerAktiv ? ergebnis?.zeile : null}
             fehlerText={ergebnis?.meldung}
             onAenderung={(neu) => {

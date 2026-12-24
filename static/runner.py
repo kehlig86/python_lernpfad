@@ -344,3 +344,105 @@ def fuehre_aus(code, check=None):
                          "Bei einem weiteren Testfall ist dein Code abgestürzt. " + _hinweis(exc),
                          _traceback(exc), _zeile(exc))
     return _ergebnis("bestanden", ausgabe, "Alle Prüfungen bestanden.")
+
+
+# ---------------------------------------------------------------------------
+# Robot Framework im Browser (Stufe 2). Das Wheel liefert die App selbst aus (static/robot/),
+# der Worker schreibt es ins virtuelle Dateisystem und ruft installiere_robot() einmal auf.
+
+ROBOT_ARBEIT = "/tmp/robot-lauf"
+
+
+def installiere_robot(pfad):
+    """Entpackt das Robot-Framework-Wheel (reines Python, ohne Abhängigkeiten) nach site-packages."""
+    import importlib
+    import zipfile
+    try:
+        import robot  # noqa: F401  schon da
+        return True
+    except ImportError:
+        pass
+    ziel = next(p for p in sys.path if p.endswith("site-packages"))
+    with zipfile.ZipFile(pfad) as wheel:
+        wheel.extractall(ziel)
+    importlib.invalidate_caches()
+    import robot  # noqa: F401,F811
+    return True
+
+
+def _normiert(name):
+    """Keyword-Namen vergleicht Robot ohne Groß- und Kleinschreibung, Leerzeichen und Unterstriche."""
+    return re.sub(r"[\s_]", "", str(name)).lower()
+
+
+def _keywords_in(element):
+    """Namen aller aufgerufenen Keywords eines Tests, auch in FOR, IF und TRY, in Aufrufreihenfolge."""
+    namen = []
+    for teil in getattr(element, "body", []):
+        if getattr(teil, "type", "") == "KEYWORD":
+            namen.append(teil.name)
+        namen.extend(_keywords_in(teil))
+    return namen
+
+
+def fuehre_robot_aus(code, check=None):
+    """Führt den Inhalt einer .robot-Datei aus und prüft das Ergebnis. Liefert JSON wie fuehre_aus.
+
+    Im Prüf-Code verfügbar: tests (Liste mit name, status, message, tags, keywords), test(name),
+    benutzt(t, keyword), ausgabe (Konsole), fehler (Meldungen beim Einlesen), rc, ergebnis
+    (robot.api.ExecutionResult) und pruefe(bedingung, meldung).
+    """
+    if LUECKE in code:
+        zeile = next(i for i, z in enumerate(code.splitlines(), 1) if LUECKE in z)
+        return _ergebnis("luecke", meldung=f"Ersetze zuerst die Lücke {LUECKE} in Zeile {zeile}.", zeile=zeile)
+
+    import io
+    import os
+    import shutil
+    from robot import run as robot_run
+    from robot.api import ExecutionResult
+
+    shutil.rmtree(ROBOT_ARBEIT, ignore_errors=True)
+    os.makedirs(ROBOT_ARBEIT)
+    datei = os.path.join(ROBOT_ARBEIT, "tests.robot")
+    with open(datei, "w", encoding="utf-8") as f:
+        f.write(code)
+    konsole = io.StringIO()
+    ausgabe_xml = os.path.join(ROBOT_ARBEIT, "output.xml")
+    rc = robot_run(datei, outputdir=ROBOT_ARBEIT, output=ausgabe_xml, log="NONE", report="NONE",
+                   stdout=konsole, stderr=konsole, consolecolors="off", consolewidth=64)
+    ausgabe = konsole.getvalue().replace(ROBOT_ARBEIT + "/", "")
+    if not os.path.exists(ausgabe_xml):
+        if "contains no tests" in ausgabe or "no tests" in ausgabe.lower():
+            return _ergebnis("fehler", ausgabe, "Robot Framework findet keinen Test. Steht dein Test unter *** Test Cases *** "
+                             "und der Name ganz links am Zeilenanfang?")
+        return _ergebnis("fehler", ausgabe, "Robot Framework konnte die Datei nicht ausführen.")
+
+    ergebnis = ExecutionResult(ausgabe_xml)
+    fehler = [m.message for m in ergebnis.errors.messages]
+    tests = [
+        {"name": t.name, "status": t.status, "message": t.message, "tags": list(t.tags), "keywords": _keywords_in(t)}
+        for t in ergebnis.suite.all_tests
+    ]
+    if not tests:
+        return _ergebnis("fehler", ausgabe, "Robot Framework findet keinen Test. Steht dein Test unter *** Test Cases ***?")
+    if not check:
+        # Ohne Prüfung zählt ein roter Test wie eine Exception in Python.
+        rot = [t for t in tests if t["status"] == "FAIL"]
+        if rot:
+            return _ergebnis("fehler", ausgabe, f"{len(rot)} von {len(tests)} Tests rot. {rot[0]['name']}: {rot[0]['message']}")
+        return _ergebnis("ok", ausgabe)
+
+    def test(name):
+        return next((t for t in tests if _normiert(t["name"]) == _normiert(name)), None)
+
+    def benutzt(t, keyword):
+        return t is not None and _normiert(keyword) in {_normiert(k) for k in t["keywords"]}
+
+    namensraum = {"tests": tests, "test": test, "benutzt": benutzt, "ausgabe": ausgabe, "fehler": fehler,
+                  "rc": rc, "ergebnis": ergebnis, "code": code, "pruefe": pruefe}
+    try:
+        exec(compile(check, DATEI_CHECK, "exec"), namensraum)
+    except (PruefungFehlgeschlagen, AssertionError) as exc:
+        return _ergebnis("nicht_bestanden", ausgabe, str(exc) or "Das Ergebnis stimmt noch nicht.", "\n".join(fehler))
+    return _ergebnis("bestanden", ausgabe, "Alle Prüfungen bestanden.")

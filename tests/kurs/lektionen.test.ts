@@ -13,6 +13,7 @@
 //               1–2 Einstufungsaufgaben, die die neuen Konzepte der Lektion prüfen
 //   Einführung: steht im Lehrplan unter "einfuehrung", führt nichts ein, zeigt nur Konzepte von Lektion 1,
 //               kein Niveau, keine Einstufung, mindestens eine Aufgabe, Robot-Schritt am Ende, Karten
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { loadPyodide } from 'pyodide';
@@ -116,15 +117,23 @@ function zaehle(lektion: Lektion, niveau: Niveau) {
 }
 
 let fuehreAus: (code: string, check: string | null) => string;
+let fuehreRobotAus: (code: string, check: string | null) => string;
 let konzepteVon: (code: string) => string[];
 let alleKonzeptNamen: string[];
 const lauf = (code: string, check?: string): Ergebnis => JSON.parse(fuehreAus(code, check ?? null));
+const laufRobot = (code: string, check?: string): Ergebnis => JSON.parse(fuehreRobotAus(code, check ?? null));
+/** Robot-Aufgaben laufen mit echtem Robot Framework, wie im Browser. */
+const laufFuer = (schritt: Schritt) => (schritt.sprache === 'robot' ? laufRobot : lauf);
+const ROBOT_WHEEL = 'robotframework-7.5.1-py3-none-any.whl';
 
 beforeAll(async () => {
   const pyodide = await loadPyodide();
   pyodide.FS.writeFile('runner.py', readFileSync(join(WURZEL, 'static/runner.py'), 'utf8'));
   pyodide.FS.writeFile('konzepte.py', readFileSync(join(WURZEL, 'tests/kurs/konzepte.py'), 'utf8'));
   fuehreAus = pyodide.pyimport('runner').fuehre_aus;
+  pyodide.FS.writeFile('/tmp/robotframework.whl', readFileSync(join(WURZEL, 'static/robot', ROBOT_WHEEL)));
+  pyodide.pyimport('runner').installiere_robot('/tmp/robotframework.whl');
+  fuehreRobotAus = pyodide.pyimport('runner').fuehre_robot_aus;
   const k = pyodide.pyimport('konzepte');
   konzepteVon = (code) => JSON.parse(k.konzepte(code));
   alleKonzeptNamen = JSON.parse(k.alle_namen());
@@ -472,6 +481,7 @@ function aufgabenPruefen(lektion: Lektion) {
       }
     }
     if (istAufgabe(schritt.typ)) {
+      const lauf = laufFuer(schritt);
       it(`${titel}: Musterlösung besteht`, () => {
         const e = lauf(schritt.loesung!, schritt.check);
         expect(e.status, `${e.meldung}\n${e.traceback}`).toBe('bestanden');
@@ -514,6 +524,46 @@ describe('Funde in Prüfungen', () => {
     const e = lauf(ueberschreibt, aufgabe.check);
     expect(e.status).toBe('nicht_bestanden');
     expect(e.meldung).toContain('Dein Code ändert die Daten');
+  });
+});
+
+describe('runner.py: Robot Framework im Browser', () => {
+  const zwei = '*** Test Cases ***\nGrün\n    Should Be Equal    INT    INT\n\nRot\n    Should Be Equal As Integers    1    2\n';
+
+  it('führt echte Tests aus und liefert Konsole, Status und Keywords je Test', () => {
+    const e = laufRobot(zwei, 'pruefe(len(tests) == 2)\npruefe(test("grün")["status"] == "PASS")\npruefe(test("Rot")["message"] == "1 != 2")\npruefe(benutzt(test("Rot"), "should be equal as integers"))\npruefe(rc == 1)');
+    expect(e.status, e.meldung).toBe('bestanden');
+    expect(e.ausgabe).toContain('2 tests, 1 passed, 1 failed');
+    expect(e.ausgabe).not.toContain('/tmp/');
+  });
+
+  it('meldet Lücken, fehlende Tests und gescheiterte Prüfungen', () => {
+    expect(laufRobot('*** Test Cases ***\nT\n    Log    ___\n', 'pruefe(True)')).toMatchObject({ status: 'luecke', zeile: 3 });
+    expect(laufRobot('*** Variables ***\n${X}    1\n', 'pruefe(True)').status).toBe('fehler');
+    expect(laufRobot(zwei, 'pruefe(test("Rot")["status"] == "PASS", "Rot ist rot")')).toMatchObject({ status: 'nicht_bestanden', meldung: 'Rot ist rot' });
+  });
+
+  it('ohne Prüfung zählt ein roter Test als Fehler, grün als ok', () => {
+    expect(laufRobot(zwei)).toMatchObject({ status: 'fehler', meldung: '1 von 2 Tests rot. Rot: 1 != 2' });
+    expect(laufRobot('*** Test Cases ***\nGrün\n    Log    hallo\n').status).toBe('ok');
+  });
+
+  it('findet Keywords auch in FOR und IF; ein Leerzeichen zu wenig ergibt ein unbekanntes Keyword', () => {
+    const code = '*** Test Cases ***\nSchleife\n    FOR    ${i}    IN RANGE    2\n        IF    ${i} == 1\n            Log    eins\n        END\n    END\n\nEin Leerzeichen\n    Should Be Equal ${x} INT\n';
+    const e = laufRobot(code, 'pruefe(benutzt(test("Schleife"), "Log"))\npruefe(not benutzt(test("Ein Leerzeichen"), "Should Be Equal"))\npruefe("No keyword with name" in test("Ein Leerzeichen")["message"])');
+    expect(e.status, e.meldung).toBe('bestanden');
+  });
+});
+
+describe('Robot Framework: ausgeliefertes Wheel', () => {
+  // Hash von PyPI (pypi.org/pypi/robotframework/7.5.1/json). Neue Version: docs/architektur.md, Abschnitt Robot Framework.
+  const SHA256 = 'a46196098d92a30cb8b68c426d8d9a35b048d7936fc2cd9959b8c5c6f57524c8';
+
+  it('genau ein Wheel, unverändert von PyPI, und der Worker lädt genau dieses', () => {
+    expect(readdirSync(join(WURZEL, 'static/robot'))).toEqual([ROBOT_WHEEL]);
+    const inhalt = readFileSync(join(WURZEL, 'static/robot', ROBOT_WHEEL));
+    expect(createHash('sha256').update(inhalt).digest('hex')).toBe(SHA256);
+    expect(readFileSync(join(WURZEL, 'static/py-worker.mjs'), 'utf8')).toContain(`const ROBOT_WHEEL = '${ROBOT_WHEEL}';`);
   });
 });
 

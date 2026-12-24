@@ -970,6 +970,56 @@ function sicherBis(bis: number) {
   return { einstufung: Object.fromEntries(konzepte.map((k) => [k, 'sicher'])), eingestuftAm: '2026-12-01T00:00:00Z', startweg: 'einstufung' };
 }
 
+const schrittErledigt = { erledigt: true, versuche: 1 };
+const bisErsterTestImBrowser = {
+  's2-b01-l02': {
+    version: 1,
+    aktiv: 'erster-test-im-browser',
+    schritte: {
+      'aufbau-einer-robot-datei': schrittErledigt,
+      'ein-leerzeichen-zu-wenig': schrittErledigt,
+      'was-laeuft-noch': schrittErledigt,
+      'zeilen-wie-robot-zerlegen': schrittErledigt,
+    },
+  },
+};
+
+test('Stufe 2 im Browser: Robot Framework kommt vom eigenen Server und läuft, auch auf dem iPhone', { tag: ['@live', '@iphone'] }, async ({ page }) => {
+  test.setTimeout(120_000);
+  await mitFortschritt(page, bisErsterTestImBrowser);
+  await oeffneLektion(page, 'Der erste Test');
+  await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit');
+  // Startcode unverändert: Der Test enthält nur einen Kommentar, Robot meldet ihn rot.
+  await expect(await ausfuehren(page)).toHaveText('FAIL');
+  await expect(page.locator('.werkbank .protokoll')).toContainText('1 test, 0 passed, 1 failed');
+});
+
+test('Stufe 2 im Browser: echtes Robot Framework, Prüfung über das Ergebnis, ein Leerzeichen zu wenig wird erklärt', async ({ page }) => {
+  await mitFortschritt(page, bisErsterTestImBrowser);
+  const geoeffnet = Date.now();
+  await oeffneLektion(page, 'Der erste Test');
+  // Der Status über dem Code nennt Robot Framework und ist erst grün, wenn es geladen ist.
+  await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit');
+  console.log(`Lektion öffnen bis Robot Framework bereit, mit Python-Start: ${Date.now() - geoeffnet} ms`);
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Dein erster Test im Browser');
+  await expect(page.locator('.werkbank-kopf')).toContainText('tests.robot');
+
+  // Ein Leerzeichen zu wenig: Robot sucht ein Keyword mit dem ganzen Text, die Prüfung nennt die Ursache.
+  await fuegeCodeEin(page, '*** Test Cases ***\nUmgebung stimmt\n    ${umgebung}=    Set Variable    INT\n    Should Be Equal ${umgebung} INT\n');
+  const start = Date.now();
+  await expect(await ausfuehren(page)).toHaveText('FAIL');
+  console.log(`Erster Robot-Lauf: ${Date.now() - start} ms`);
+  await expect(page.locator('.werkbank .protokoll')).toContainText('mindestens zwei Leerzeichen');
+  await expect(page.locator('.werkbank .protokoll')).toContainText('1 test, 0 passed, 1 failed');
+
+  await fuegeCodeEin(page, '*** Test Cases ***\nUmgebung stimmt\n    ${umgebung}=    Set Variable    INT\n    Should Be Equal    ${umgebung}    INT\n');
+  const zweiter = Date.now();
+  await expect(await ausfuehren(page)).toHaveText('PASS');
+  console.log(`Zweiter Robot-Lauf: ${Date.now() - zweiter} ms`);
+  await expect(page.locator('.werkbank .protokoll')).toContainText('1 test, 1 passed, 0 failed');
+  await expect(page.locator('.merksatz')).toContainText('mindestens zwei Leerzeichen');
+});
+
 test('Block-Check im Lernpfad: nach zwei unbekannten Themen aufhören, der Block ist der Start', async ({ page }) => {
   await mitFortschritt(page, {}, sicherBis(2));
   await page.goto('./');
