@@ -37,7 +37,7 @@ HAENGER_VERSUCHE = 4
 ANGESEHEN_SEK = 60
 
 ENDE_TEXT = {"uebernommen": "übernommen", "verworfen": "verworfen", "abgebrochen": "abgebrochen"}
-STARTWEG_TEXT = {"lektion-1": "direkt mit Lektion 1", "einstufung": "Einstufung", "niveau": "Niveau selbst gewählt"}
+STARTWEG_TEXT = {"einfuehrung": "Einführung", "lektion-1": "direkt mit Lektion 1", "einstufung": "Einstufung", "niveau": "Niveau selbst gewählt"}
 
 
 def minuten(sek):
@@ -90,8 +90,20 @@ def lade_lehrplan(pfad=LEHRPLAN):
 
 
 def plan_aus(roh):
-    """Lektionen aus lehrplan.json: Titel, Block und neue Konzepte pro Lektions-ID, in Kursreihenfolge."""
+    """Lektionen aus lehrplan.json: Titel, Block und neue Konzepte pro Lektions-ID, in Kursreihenfolge.
+
+    Die freiwillige Einführung steht vorn (Stufe 0, Block 0); sie führt keine Konzepte ein und ist nie überspringbar.
+    """
     plan = {}
+    einfuehrung = roh.get("einfuehrung") or {"titel": "Einführung", "lektionen": []}
+    for lektion in einfuehrung["lektionen"]:
+        plan[lektion["id"]] = {
+            "titel": f'{einfuehrung["titel"]}: {lektion["titel"]}',
+            "stufe": 0,
+            "block": 0,
+            "projekt": False,
+            "fuehrt_ein": [],
+        }
     for block in roh["bloecke"]:
         for lektion in block["lektionen"]:
             plan[lektion["id"]] = {

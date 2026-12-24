@@ -16,7 +16,13 @@ export interface PlanBlock {
   lektionen: PlanLektion[];
 }
 
-export const lehrplan = roh as { konzepte: Record<string, string>; bloecke: PlanBlock[] };
+/** Freiwillige Einführung vor Stufe 1: führt keine Konzepte ein. */
+interface PlanEinfuehrung {
+  titel: string;
+  lektionen: { id: string; titel: string }[];
+}
+
+export const lehrplan = roh as { konzepte: Record<string, string>; einfuehrung: PlanEinfuehrung; bloecke: PlanBlock[] };
 
 export interface KursStand {
   /** Blöcke von Stufe 1, deren Lektionen alle vorhanden sind. */

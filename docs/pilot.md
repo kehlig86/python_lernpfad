@@ -6,7 +6,7 @@ Für den Pilot sammelt die App Messwerte, nur im Browser. Verschickt wird nichts
 
 - **Aktive Zeit pro Schritt** (`aktivSek`, dazu `begonnenAm` und `erledigtAm` im Schrittstand): zählt nur, solange die Seite sichtbar ist und in den letzten zwei Minuten getippt, geklickt oder gescrollt wurde. Ein über Nacht offener Tab verfälscht nichts.
 - **Einstufungs-Durchgänge** (`einstufungsLaeufe`, die letzten zehn): Beginn, aktive Zeit gesamt, pro Aufgabe Antwort und Sekunden, Ende (übernommen, verworfen, abgebrochen).
-- **Startweg** (`startweg`): der erste gewählte Einstieg, `lektion-1`, `einstufung` oder `niveau`.
+- **Startweg** (`startweg`): der erste gewählte Einstieg, `einfuehrung`, `lektion-1`, `einstufung` oder `niveau`. Die Lektionen der Einführung stehen in der Auswertung vorn, mit „Einführung:“ vor dem Titel.
 - **Fehlerprotokoll** (eigener Schlüssel `python-lernpfad:protokoll:v1`, höchstens 200 Einträge): Fehler der App (Fehlerseite, unbehandelte Fehler und Promises; Rauschen wie ResizeObserver gefiltert), Python-Ladefehler und jeder Fehlversuch vor dem ersten PASS mit Meldung und Code (gekürzt auf 2000 Zeichen). Gleiche Meldungen innerhalb von 10 Sekunden zählen einmal.
 
 ## Export und Import

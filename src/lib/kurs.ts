@@ -12,6 +12,8 @@ export const ZIELBILD = {
 export const STUFE_1 = {
   titel: 'Stufe 1: Python lesen und schreiben',
   dauer: 'etwa 12 Wochen bei drei Lektionen pro Woche',
+  dauerKurz: 'etwa 12 Wochen',
+  kurz: 'Robot-Tests und Fehlermeldungen verstehen, Testdaten sauber ablegen, eigene Funktionen schreiben.',
   nutzen: [
     'Robot-Tests und Fehlermeldungen lesen und verstehen, was dahinter passiert',
     'Testdaten sauber ablegen, etwa die Konfiguration pro Umgebung',
@@ -24,6 +26,7 @@ export const STUFE_1 = {
 export const STUFE_2 = {
   titel: 'Stufe 2: Robot-Tests selbst schreiben',
   dauer: 'etwa 6 bis 8 Wochen, auf deinem eigenen Rechner',
+  kurz: 'Robot Framework einrichten, stabile Selektoren, eigene Keywords in Python.',
   nutzen: [
     'Robot Framework einrichten, Tests starten, Log und Report lesen',
     'Browser-Tests mit stabilen Selektoren und der Browser Library',
@@ -34,7 +37,8 @@ export const STUFE_2 = {
   bloecke: ['Robot zum Laufen bringen', 'Grundlagen und Struktur', 'Selektoren', 'Testdesign', 'Eigene Python-Libraries', 'Abschlussprojekt'],
 };
 
-export const ZIEL = 'verstehst du, wie Testautomatisierung funktioniert, schreibst eigene Robot-Tests und findest selbst heraus, warum einer rot ist.';
+/** Am Ziel des Wegs, als letzter Punkt von „Dein Weg“. */
+export const ZIEL = 'Ein echter Test für die Testsuite des Teams, von der ersten Zeile bis zum grünen Lauf.';
 
 /** Blöcke von Stufe 1 aus dem Lehrplan. */
 export const STUFE_1_BLOECKE = lehrplan.bloecke.filter((b) => b.stufe === 1);

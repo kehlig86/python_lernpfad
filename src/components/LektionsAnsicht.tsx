@@ -11,7 +11,8 @@ import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
 import { faelligeKarten } from '../lib/wiederholung';
 import { useAktiveZeit } from '../lib/zeit';
 import { beobachteSchmal, istSchmal, merkeSeiteEingeklappt, seiteEingeklapptGemerkt } from '../lib/ansicht';
-import { Abschluss } from './Abschluss';
+import { einfuehrungsLektionen, ersteLektion } from '../lib/lernweg';
+import { Abschluss, type EinfuehrungWeiter } from './Abschluss';
 import { AufgabeSchritt, InfoSchritt, VorhersageSchritt } from './Schritte';
 
 const TYP_NAME: Record<SchrittTyp, string> = {
@@ -84,12 +85,16 @@ interface Props {
   pyZustand: RunnerZustand;
   dispatch: (aktion: Aktion) => void;
   onLernpfad: () => void;
+  onOeffne: (id: string) => void;
+  /** Einstufung, wenn sie verfügbar ist: als Weg nach der Einführung. */
+  zurEinstufung: EinfuehrungWeiter['zurEinstufung'];
   onWiederholen: () => void;
   sicherungFaellig: boolean;
   onExport: () => void;
 }
 
-export default function LektionsAnsicht({ lektion, fortschritt, pyZustand, dispatch, onLernpfad, onWiederholen, sicherungFaellig, onExport }: Props) {
+export default function LektionsAnsicht(props: Props) {
+  const { lektion, fortschritt, pyZustand, dispatch, onLernpfad, onOeffne, zurEinstufung, onWiederholen, sicherungFaellig, onExport } = props;
   useEffect(() => pyRunner.vorbereiten(), []);
   const kopf = useRef<HTMLHeadingElement>(null);
   const seite = useSeitenleiste();
@@ -102,6 +107,11 @@ export default function LektionsAnsicht({ lektion, fortschritt, pyZustand, dispa
   const schritt = schritte[aktivIndex];
   const istLetzter = aktivIndex === schritte.length - 1;
   const faelligAndere = faelligeKarten(fortschritt, lektionen, lektion.id).length;
+  const einfuehrung = einfuehrungsLektionen(lektionen);
+  const lektion1 = ersteLektion(lektionen);
+  const einfuehrungWeiter: EinfuehrungWeiter | undefined = lektion.einfuehrung
+    ? { naechste: einfuehrung[einfuehrung.indexOf(lektion) + 1], lektion1, niveau1: lektionsNiveau(lektion1, fortschritt), zurEinstufung, onOeffne }
+    : undefined;
 
   // Nach jedem Schrittwechsel steht der Fokus auf der Überschrift: Tastatur und Screenreader starten oben.
   useEffect(() => kopf.current?.focus({ preventScroll: true }), [aktivIndex, schritt?.slug]);
@@ -142,7 +152,7 @@ export default function LektionsAnsicht({ lektion, fortschritt, pyZustand, dispa
             className="seite-schalter"
             aria-expanded={!seite.eingeklappt}
             aria-controls="seite-inhalt"
-            aria-label="Schritte und Niveau"
+            aria-label={lektion.einfuehrung ? 'Schritte' : 'Schritte und Niveau'}
             title={seite.eingeklappt ? 'Seitenleiste ausklappen' : 'Seitenleiste einklappen'}
             onClick={seite.umschalten}
           >
@@ -155,28 +165,32 @@ export default function LektionsAnsicht({ lektion, fortschritt, pyZustand, dispa
         <div id="seite-inhalt" className="seite-inhalt">
           <div className="lektion-karte">
             <span className="lektion-ort">
-              Stufe {lektion.stufe}, Block {lektion.block}: {lektion.blockTitel}
+              {lektion.einfuehrung
+                ? `Einführung, Lektion ${lektion.nummer} von ${einfuehrung.length}`
+                : `Stufe ${lektion.stufe}, Block ${lektion.block}: ${lektion.blockTitel}`}
             </span>
             <span className="lektion-titel">{lektion.titel}</span>
             <span className="lektion-meta">ca. {lektion.dauerMin} Min</span>
           </div>
 
-          <label className="niveau-wahl">
-            <span>Niveau dieser Lektion</span>
-            <select
-              value={stand?.niveau ?? ''}
-              onChange={(e) => dispatch({ typ: 'lektions-niveau', lektion, niveau: (e.target.value || undefined) as Niveau | undefined })}
-            >
-              <option value="">
-                {standard.quelle === 'einstufung' ? 'Laut Einstufung' : 'Allgemein'}: {NIVEAU_INFO[standard.niveau].name}
-              </option>
-              {NIVEAUS.map((n) => (
-                <option key={n} value={n}>
-                  {NIVEAU_INFO[n].name}
+          {!lektion.einfuehrung && (
+            <label className="niveau-wahl">
+              <span>Niveau dieser Lektion</span>
+              <select
+                value={stand?.niveau ?? ''}
+                onChange={(e) => dispatch({ typ: 'lektions-niveau', lektion, niveau: (e.target.value || undefined) as Niveau | undefined })}
+              >
+                <option value="">
+                  {standard.quelle === 'einstufung' ? 'Laut Einstufung' : 'Allgemeines Niveau'}: {NIVEAU_INFO[standard.niveau].name}
                 </option>
-              ))}
-            </select>
-          </label>
+                {NIVEAUS.map((n) => (
+                  <option key={n} value={n}>
+                    {NIVEAU_INFO[n].name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
 
           <ol className="schritt-liste" aria-label="Schritte dieser Lektion">
             {schritte.map((s, i) => {
@@ -243,6 +257,7 @@ export default function LektionsAnsicht({ lektion, fortschritt, pyZustand, dispa
             onLernpfad={onLernpfad}
             sicherungFaellig={sicherungFaellig}
             onExport={onExport}
+            einfuehrung={einfuehrungWeiter}
           />
         ) : (
           <>

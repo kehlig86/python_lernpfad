@@ -41,8 +41,9 @@ function ausEinstufung(lektion: Lektion, fortschritt: Fortschritt): Niveau | und
   return NIVEAUS[Math.min(...eingestuft.map((n) => NIVEAUS.indexOf(n)))];
 }
 
-/** Reihenfolge: nur für diese Lektion gewählt > Einstufungstest > allgemeines Niveau > Einstieg. */
+/** Reihenfolge: nur für diese Lektion gewählt > Einstufungstest > allgemeines Niveau > Einstieg. Die Einführung hat kein Niveau. */
 export function lektionsNiveau(lektion: Lektion, fortschritt: Fortschritt): Niveau {
+  if (lektion.einfuehrung) return 'einstieg';
   return fortschritt.lektionen[lektion.id]?.niveau ?? ausEinstufung(lektion, fortschritt) ?? fortschritt.niveau ?? 'einstieg';
 }
 

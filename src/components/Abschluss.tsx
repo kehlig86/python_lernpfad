@@ -4,6 +4,17 @@ import type { LektionStand, SchrittStand } from '../lib/fortschritt';
 import { NIVEAUS, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
 import { NIVEAU_INFO, niveauVorschlag } from '../lib/niveau';
 
+/** Wie es nach einer Lektion der Einführung weitergeht. */
+export interface EinfuehrungWeiter {
+  /** Nächste Lektion der Einführung; fehlt nach der letzten. */
+  naechste?: Lektion;
+  /** Lektion 1 von Stufe 1 und ihr Niveau. */
+  lektion1: Lektion;
+  niveau1: Niveau;
+  zurEinstufung: { aufgaben: number; minuten: number; onClick: () => void } | null;
+  onOeffne: (id: string) => void;
+}
+
 interface Props {
   lektion: Lektion;
   schritte: Schritt[];
@@ -14,6 +25,8 @@ interface Props {
   onLernpfad: () => void;
   sicherungFaellig: boolean;
   onExport: () => void;
+  /** Nur in der Einführung. */
+  einfuehrung?: EinfuehrungWeiter;
 }
 
 /**
@@ -60,8 +73,72 @@ function beschreibe(typ: SchrittTyp, s: SchrittStand): string {
   return versuche + tipps;
 }
 
-export function Abschluss({ lektion, schritte, stand, niveau, onZuSchritt, onNiveau, onLernpfad, sicherungFaellig, onExport }: Props) {
-  const vorschlag = niveauVorschlag(niveau, schritte, stand);
+function KartenHinweis({ lektion, schritte, stand }: Pick<Props, 'lektion' | 'schritte' | 'stand'>) {
+  return (
+    <p className="abschluss-hinweis">
+      {lektion.karten.length} Wiederholungskarten zu dieser Lektion sind angelegt.{' '}
+      {istHolprig(schritte, stand) ? 'Weil nicht alles glatt lief, sind sie schon heute fällig.' : 'Sie sind ab morgen fällig.'}
+    </p>
+  );
+}
+
+/** Ende der Einführung: kein Rückblick auf Schritte, sondern die Frage, wie es weitergeht. */
+function EinfuehrungGeschafft({ lektion, schritte, stand, sicherungFaellig, onExport, weiter }: Props & { weiter: EinfuehrungWeiter }) {
+  const { lektion1, niveau1, zurEinstufung, onOeffne } = weiter;
+  return (
+    <div className="abschluss abschluss-einfuehrung">
+      <p className="abschluss-ort">
+        Einführung, Lektion {lektion.nummer} von {lektion.nummer}
+      </p>
+      <h1 ref={(h) => h?.focus({ preventScroll: true })} tabIndex={-1}>
+        Einführung geschafft
+      </h1>
+      <p className="abschluss-lead">
+        Du weißt jetzt, was ein Programm ist, wie du hier Code ausführst und prüfst und wie du eine Fehlermeldung liest. Das brauchst
+        du ab jetzt in jeder Lektion.
+      </p>
+      <section className="abschluss-weiter" aria-labelledby="weiter-titel">
+        <h2 id="weiter-titel">Wie geht es weiter?</h2>
+        <div className="abschluss-wege">
+          <div className="wahl-karte wahl-karte-haupt">
+            <h3>Mit Python anfangen</h3>
+            <p>
+              Lektion 1 baut direkt auf der Einführung auf und startet auf dem Niveau {NIVEAU_INFO[niveau1].name}. Die meisten machen
+              hier weiter.
+            </p>
+            <button type="button" className="knopf knopf-weiter" onClick={() => onOeffne(lektion1.id)}>
+              Mit Lektion 1 starten
+            </button>
+            <p className="wahl-fuss">
+              {lektion1.titel}, etwa {lektion1.dauerMin} Minuten
+            </p>
+          </div>
+          {zurEinstufung && (
+            <div className="wahl-karte">
+              <h3>Kam dir vieles bekannt vor?</h3>
+              <p>Dann zeigt dir die Einstufung, welche Lektionen du überspringen kannst.</p>
+              <button type="button" className="knopf knopf-hell" onClick={zurEinstufung.onClick}>
+                Zur Einstufung
+              </button>
+              <p className="wahl-fuss">
+                {zurEinstufung.aufgaben} kurze Aufgaben, etwa {zurEinstufung.minuten} Minuten
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+      <KartenHinweis lektion={lektion} schritte={schritte} stand={stand} />
+      <Sichern faellig={sicherungFaellig} onExport={onExport} />
+    </div>
+  );
+}
+
+export function Abschluss(props: Props) {
+  const { lektion, schritte, stand, niveau, onZuSchritt, onNiveau, onLernpfad, sicherungFaellig, onExport, einfuehrung } = props;
+  if (einfuehrung && !einfuehrung.naechste) return <EinfuehrungGeschafft {...props} weiter={einfuehrung} />;
+  // Die Einführung hat kein Niveau: kein Vorschlag, eins höher oder tiefer zu gehen.
+  const vorschlag = einfuehrung ? null : niveauVorschlag(niveau, schritte, stand);
+  const naechste = einfuehrung?.naechste;
   return (
     <div className="abschluss">
       <h1 ref={(h) => h?.focus({ preventScroll: true })} tabIndex={-1}>
@@ -105,13 +182,15 @@ export function Abschluss({ lektion, schritte, stand, niveau, onZuSchritt, onNiv
           );
         })}
       </ol>
-      <p className="abschluss-hinweis">
-        {lektion.karten.length} Wiederholungskarten zu dieser Lektion sind angelegt.{' '}
-        {istHolprig(schritte, stand) ? 'Weil nicht alles glatt lief, sind sie schon heute fällig.' : 'Sie sind ab morgen fällig.'}
-      </p>
+      <KartenHinweis lektion={lektion} schritte={schritte} stand={stand} />
       <Sichern faellig={sicherungFaellig} onExport={onExport} />
       <div className="abschluss-knoepfe">
-        <button type="button" className="knopf knopf-weiter" onClick={onLernpfad}>
+        {naechste && (
+          <button type="button" className="knopf knopf-weiter" onClick={() => einfuehrung.onOeffne(naechste.id)}>
+            Nächste Lektion: {naechste.titel}
+          </button>
+        )}
+        <button type="button" className={naechste ? 'knopf knopf-hell' : 'knopf knopf-weiter'} onClick={onLernpfad}>
           Zum Lernpfad
         </button>
         <button type="button" className="knopf knopf-hell" onClick={() => onZuSchritt(0)}>

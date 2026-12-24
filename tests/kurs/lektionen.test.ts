@@ -11,6 +11,8 @@
 //               das Gerüst nimmt von Einstieg über Basis zu Sicher ab,
 //               je höher das Niveau, desto weniger Lesen und mehr Schreiben, Wiederholungskarten,
 //               1–2 Einstufungsaufgaben, die die neuen Konzepte der Lektion prüfen
+//   Einführung: steht im Lehrplan unter "einfuehrung", führt nichts ein, zeigt nur Konzepte von Lektion 1,
+//               kein Niveau, keine Einstufung, mindestens eine Aufgabe, Robot-Schritt am Ende, Karten
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { loadPyodide } from 'pyodide';
@@ -38,12 +40,16 @@ interface Ergebnis {
 }
 interface Lehrplan {
   konzepte: Record<string, string>;
+  einfuehrung: { titel: string; lektionen: { id: string; titel: string }[] };
   bloecke: { stufe: number; block: number; titel: string; lektionen: { id: string; titel: string; art?: 'projekt'; fuehrt_ein: string[] }[] }[];
 }
 
 const WURZEL = join(__dirname, '../..');
 const lehrplan: Lehrplan = JSON.parse(readFileSync(join(WURZEL, 'lessons/lehrplan.json'), 'utf8'));
 const planLektionen = lehrplan.bloecke.flatMap((b) => b.lektionen);
+const einfuehrungsPlan = lehrplan.einfuehrung.lektionen;
+/** Die Einführung zeigt vorab, was Lektion 1 einführt (print, Text, Kommentare), und nicht mehr. */
+const VORSCHAU = new Set(planLektionen[0].fuehrt_ein);
 
 function markdownDateien(ordner: string): string[] {
   return readdirSync(ordner, { withFileTypes: true }).flatMap((e) =>
@@ -124,8 +130,8 @@ beforeAll(async () => {
 });
 
 describe('Lehrplan', () => {
-  it('Lektions-IDs sind eindeutig', () => {
-    const ids = planLektionen.map((l) => l.id);
+  it('Lektions-IDs sind eindeutig, auch über Einführung und Stufen hinweg', () => {
+    const ids = [...einfuehrungsPlan, ...planLektionen].map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
@@ -147,217 +153,279 @@ describe('Lehrplan', () => {
     }
   });
 
+  it('jede Lektion der Einführung liegt als Datei vor, in der Reihenfolge des Lehrplans', () => {
+    const dateien = lektionen.filter((l) => l.einfuehrung).sort((a, b) => a.nummer - b.nummer);
+    expect(dateien.map((l) => [l.id, l.titel])).toEqual(einfuehrungsPlan.map((l) => [l.id, l.titel]));
+  });
+
   it('die Code-Analyse kennt nur Konzepte aus dem Lehrplan', () => {
     const unbekannt = alleKonzeptNamen.filter((k) => k !== 'input' && !(k in lehrplan.konzepte));
     expect(unbekannt).toEqual([]);
   });
 });
 
-for (const lektion of lektionen) {
-  describe(`${lektion.id} (${lektion.quelle})`, () => {
-    const plan = planLektionen.find((l) => l.id === lektion.id);
-
-    it('steht im Lehrplan mit denselben neuen Konzepten', () => {
-      expect(plan, `${lektion.id} fehlt in lessons/lehrplan.json`).toBeDefined();
-      expect([...lektion.fuehrtEin].sort()).toEqual([...plan!.fuehrt_ein].sort());
-      expect(lektion.projekt, 'art: projekt wie im Lehrplan').toBe(plan!.art === 'projekt');
-    });
-
-    it('braucht nur Konzepte aus früheren Lektionen', () => {
-      const vorher = bekanntVor(lektion.id);
-      expect(lektion.braucht.filter((k) => !vorher.has(k))).toEqual([]);
-    });
-
-    it('der gezeigte Code nutzt nur braucht + fuehrt_ein', () => {
-      const erlaubt = new Set([...lektion.braucht, ...lektion.fuehrtEin]);
-      const verstoesse = gezeigterCode(lektion).flatMap(({ wo, code }) =>
-        konzepteVon(code)
-          .filter((k) => !erlaubt.has(k))
-          .map((k) => `${wo}: ${k}`),
-      );
-      expect(verstoesse, 'Konzept noch nicht eingeführt (oder in braucht ergänzen)').toEqual([]);
-    });
-
-    describe('Kursregeln', () => {
-      it('hat 1 bis 3 Lernziele', () => {
-        expect(lektion.ziele.length).toBeGreaterThanOrEqual(1);
-        expect(lektion.ziele.length).toBeLessThanOrEqual(3);
-      });
-
-      it('endet mit genau einem Schritt "Wofür in Robot Framework?"', () => {
-        expect(lektion.schritte.filter((s) => s.typ === 'robot')).toHaveLength(1);
-        expect(lektion.schritte.at(-1)?.typ).toBe('robot');
-        expect(lektion.schritte.at(-1)?.niveaus).toBeUndefined();
-      });
-
-      for (const niveau of NIVEAUS) {
-        it(`${niveau}: mindestens eine Aufgabe "Selbst schreiben"`, () => {
-          expect(zaehle(lektion, niveau).schreiben).toBeGreaterThanOrEqual(1);
-        });
-      }
-
-      it('Einstieg ergänzt nur einzelne Werte: Gerüst = Musterlösung mit Lücken', () => {
-        const ohneKommentare = (c: string) =>
-          c.split('\n').filter((z) => z.trim() && !z.trim().startsWith('#')).join('\n');
-        const schreiben = zaehle(lektion, 'einstieg').schritte.filter((s) => s.typ === 'schreiben');
-        for (const s of schreiben) {
-          const start = ohneKommentare(startFuer(s, 'einstieg'));
-          expect(start, `${s.titel}: Einstieg braucht Lücken ___`).toContain('___');
-          const muster = new RegExp(
-            '^' + start.split('___').map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$',
-          );
-          const treffer = muster.exec(ohneKommentare(s.loesung!));
-          expect(treffer, `${s.titel}: Gerüst passt nicht zur Musterlösung`).not.toBeNull();
-          for (const wert of treffer!.slice(1)) expect(wert.length, `Lücke zu groß: ${wert}`).toBeLessThanOrEqual(40);
-        }
-      });
-
-      it('Basis und Sicher schreiben selbst: kein ___ im Startcode von Schreibaufgaben', () => {
-        for (const niveau of ['basis', 'sicher'] as const) {
-          const mitLuecke = zaehle(lektion, niveau)
-            .schritte.filter((s) => s.typ === 'schreiben' && startFuer(s, niveau).includes('___'))
-            .map((s) => `${niveau}: ${s.titel}`);
-          expect(mitLuecke).toEqual([]);
-        }
-      });
-
-      it('das Gerüst nimmt ab: Einstieg > Basis > Sicher (Codezeilen im Startcode)', () => {
-        const codeZeilen = (c: string) => c.split('\n').filter((z) => z.trim() && !z.trim().startsWith('#')).length;
-        const fuerAlle = lektion.schritte.filter((s) => s.typ === 'schreiben' && !s.niveaus);
-        expect(fuerAlle.length, 'mindestens eine Schreibaufgabe für alle Niveaus').toBeGreaterThanOrEqual(1);
-        for (const s of fuerAlle) {
-          const [e, b, z] = NIVEAUS.map((n) => codeZeilen(startFuer(s, n)));
-          expect(e, `${s.titel}: Einstieg muss mehr Gerüst haben als Basis`).toBeGreaterThan(b);
-          expect(b, `${s.titel}: Basis muss mehr Gerüst haben als Sicher`).toBeGreaterThan(z);
-        }
-      });
-
-      it('Sicher: mindestens zwei Schreibaufgaben', () => {
-        expect(zaehle(lektion, 'sicher').schreiben).toBeGreaterThanOrEqual(2);
-      });
-
-      it('je höher das Niveau, desto weniger Lesen und mehr Schreiben', () => {
-        const [e, b, s] = NIVEAUS.map((n) => zaehle(lektion, n));
-        expect(e.lesen).toBeGreaterThanOrEqual(b.lesen);
-        expect(b.lesen).toBeGreaterThanOrEqual(s.lesen);
-        expect(e.schreiben).toBeLessThanOrEqual(b.schreiben);
-        expect(b.schreiben).toBeLessThanOrEqual(s.schreiben);
-        expect(s.schreiben).toBeGreaterThan(e.schreiben);
-      });
-
-      it('Mini-Projekt: zeigt ein fremdes Skript (mind. 20 Codezeilen), keine neuen Konzepte, keine Einstufung', () => {
-        if (!lektion.projekt) return;
-        const codeZeilen = (c = '') => c.split('\n').filter((z) => z.trim() && !z.trim().startsWith('#')).length;
-        const laengstes = Math.max(...lektion.schritte.map((s) => Math.max(codeZeilen(s.code), codeZeilen(s.start))));
-        expect(laengstes, 'längstes gezeigtes Skript').toBeGreaterThanOrEqual(20);
-        expect(lektion.fuehrtEin).toEqual([]);
-        expect(lektion.einstufung).toEqual([]);
-      });
-
-      it('Mini-Projekt: Kopien des Skripts weichen nur gezielt vom Skript der Vorhersage ab', () => {
-        if (!lektion.projekt) return;
-        // Das Skript steht in vielen Blöcken (Startcode, Lösung, falsch …). Ändert jemand eine Zeile nur in einem Teil
-        // der Kopien, weicht diese Zeile in vielen Kopien ab. Gewollte Abweichungen (Fehler, Aufgabe) betreffen wenige.
-        const referenz = lektion.schritte
-          .filter((s) => s.typ === 'vorhersage')
-          .map((s) => s.code!)
-          .reduce((a, b) => (b.split('\n').length > a.split('\n').length ? b : a))
-          .split('\n');
-        const kopien = [...lektion.schritte]
-          .flatMap((s) => [
-            ...[...s.text.matchAll(/```python\n([\s\S]*?)\n```/g)].map((m) => m[1]),
-            ...(s.code ? [s.code] : []),
-            ...(istAufgabe(s.typ) ? alleStarts(s) : []),
-            ...(s.loesung ? [s.loesung] : []),
-            ...s.falsch,
-            ...s.richtig,
-          ])
-          .map((c) => ({ code: c, ...fehlendeZeilen(referenz, c.split('\n')) }))
-          .filter((k) => k.gemeinsam >= referenz.length * (2 / 3));
-        expect(kopien.length, 'Kopien des Skripts').toBeGreaterThanOrEqual(5);
-        const abweichend = new Map<number, number>();
-        for (const k of kopien) for (const i of k.fehlend) abweichend.set(i, (abweichend.get(i) ?? 0) + 1);
-        const zuOft = [...abweichend].filter(([, n]) => n > kopien.length / 3).map(([i, n]) => `${n}/${kopien.length}: ${referenz[i]}`);
-        expect(zuOft, 'Zeilen, die in vielen Kopien anders sind: alle Kopien angleichen').toEqual([]);
-      });
-
-      it('hat 1 bis 2 Einstufungsaufgaben, die neue Konzepte der Lektion prüfen', () => {
-        if (lektion.projekt) return;
-        expect(lektion.einstufung.length).toBeGreaterThanOrEqual(1);
-        expect(lektion.einstufung.length).toBeLessThanOrEqual(2);
-        for (const s of lektion.einstufung) {
-          const genutzt = konzepteVon(s.loesung ?? s.code!);
-          expect(
-            genutzt.filter((k) => lektion.fuehrtEin.includes(k)),
-            `${s.titel}: prüft keins der neuen Konzepte ${lektion.fuehrtEin.join(', ')}`,
-          ).not.toEqual([]);
-        }
-      });
-
-      it('hat mindestens 2 Wiederholungskarten, die fehlerfrei laufen', () => {
-        expect(lektion.karten.length).toBeGreaterThanOrEqual(2);
-        for (const karte of lektion.karten) {
-          const e = lauf(karte);
-          expect(e.status, e.traceback).toBe('ok');
-          expect(e.ausgabe.trim()).not.toBe('');
-        }
-      });
-    });
-
-    const pruefbar: [Schritt, string][] = [
-      ...lektion.schritte.map((s): [Schritt, string] => [s, s.titel]),
-      ...lektion.einstufung.map((s): [Schritt, string] => [s, s.titel]),
-    ];
-    for (const [schritt, titel] of pruefbar) {
-      const fuerEinstufung = lektion.einstufung.includes(schritt);
-      if (schritt.typ === 'vorhersage') {
-        it(`${titel}: Code läuft fehlerfrei`, () => {
-          const e = lauf(schritt.code!);
-          expect(e.status, e.traceback).toBe('ok');
-          expect(e.ausgabe.trim()).not.toBe('');
-        });
-        if (schritt.denkfehler.length) {
-          it(`${titel}: Denkfehler weichen von der echten Ausgabe ab`, () => {
-            const echt = lauf(schritt.code!).ausgabe;
-            // Auch der lockere Vergleich (Anführungszeichen, Listen-Schreibweise) darf einen Denkfehler nicht als richtig werten.
-            for (const d of schritt.denkfehler) expect(vergleicheVorhersage(d.antwort, echt).richtig, d.antwort).toBe(false);
-          });
-        }
-      }
-      if (istAufgabe(schritt.typ)) {
-        it(`${titel}: Musterlösung besteht`, () => {
-          const e = lauf(schritt.loesung!, schritt.check);
-          expect(e.status, `${e.meldung}\n${e.traceback}`).toBe('bestanden');
-        });
-        for (const [i, start] of alleStarts(schritt).entries()) {
-          it(`${titel}: Startcode-Variante ${i + 1} besteht nicht`, () => {
-            expect(lauf(start, schritt.check).status).not.toBe('bestanden');
-          });
-        }
-        it(`${titel}: hat typische falsche Lösungen${fuerEinstufung ? '' : ' und einen Merksatz'}`, () => {
-          expect(schritt.falsch.length, 'mindestens ein falsch-Block').toBeGreaterThanOrEqual(1);
-          if (!fuerEinstufung) expect(schritt.merksatz, 'merksatz-Block fehlt').toBeTruthy();
-        });
-        for (const [i, falsch] of schritt.falsch.entries()) {
-          it(`${titel}: falsche Lösung ${i + 1} wird abgelehnt`, () => {
-            const e = lauf(falsch, schritt.check);
-            expect(e.status, `fälschlich bestanden:\n${falsch}`).not.toBe('bestanden');
-          });
-        }
-        if (schritt.typ === 'schreiben') {
-          it(`${titel}: hat mindestens eine andere richtige Lösung (richtig)`, () => {
-            expect(schritt.richtig.length, 'richtig-Block fehlt: eine Lösung, wie Lernende sie anders schreiben').toBeGreaterThanOrEqual(1);
-          });
-        }
-        for (const [i, richtig] of schritt.richtig.entries()) {
-          it(`${titel}: andere richtige Lösung ${i + 1} besteht`, () => {
-            const e = lauf(richtig, schritt.check);
-            expect(e.status, `fälschlich abgelehnt: ${e.meldung}\n${richtig}`).toBe('bestanden');
-          });
-        }
-      }
+function kartenLaufen(lektion: Lektion) {
+  it('hat mindestens 2 Wiederholungskarten, die fehlerfrei laufen', () => {
+    expect(lektion.karten.length).toBeGreaterThanOrEqual(2);
+    for (const karte of lektion.karten) {
+      const e = lauf(karte);
+      expect(e.status, e.traceback).toBe('ok');
+      expect(e.ausgabe.trim()).not.toBe('');
     }
   });
+}
+
+function einfuehrungsRegeln(lektion: Lektion) {
+  it('steht im Lehrplan unter "einfuehrung", vor Stufe 1, ohne neue Konzepte', () => {
+    const plan = einfuehrungsPlan.find((l) => l.id === lektion.id);
+    expect(plan, `${lektion.id} fehlt in lessons/lehrplan.json unter "einfuehrung"`).toBeDefined();
+    expect(lektion.nummer).toBe(einfuehrungsPlan.indexOf(plan!) + 1);
+    expect([lektion.stufe, lektion.block, lektion.projekt]).toEqual([0, 0, false]);
+    expect(lektion.fuehrtEin).toEqual([]);
+    expect(lektion.braucht).toEqual([]);
+  });
+
+  it('der gezeigte Code nutzt nur, was Lektion 1 einführt', () => {
+    const verstoesse = gezeigterCode(lektion).flatMap(({ wo, code }) =>
+      konzepteVon(code)
+        .filter((k) => !VORSCHAU.has(k))
+        .map((k) => `${wo}: ${k}`),
+    );
+    expect(verstoesse, 'Die Einführung zeigt nur print, Text und Kommentare').toEqual([]);
+  });
+
+  describe('Kursregeln der Einführung', () => {
+    it('hat 1 bis 3 Lernziele und dauert höchstens 20 Minuten', () => {
+      expect(lektion.ziele.length).toBeGreaterThanOrEqual(1);
+      expect(lektion.ziele.length).toBeLessThanOrEqual(3);
+      expect(lektion.dauerMin).toBeLessThanOrEqual(20);
+    });
+
+    it('endet mit genau einem Schritt zu Robot Framework', () => {
+      expect(lektion.schritte.filter((s) => s.typ === 'robot')).toHaveLength(1);
+      expect(lektion.schritte.at(-1)?.typ).toBe('robot');
+    });
+
+    it('kennt kein Niveau und keine Einstufung', () => {
+      expect(lektion.schritte.filter((s) => s.niveaus).map((s) => s.titel)).toEqual([]);
+      expect(lektion.schritte.flatMap((s) => Object.keys(s.startVarianten).filter((n) => s.startVarianten[n as Niveau]))).toEqual([]);
+      expect(lektion.einstufung).toEqual([]);
+    });
+
+    it('hat mindestens eine Aufgabe zum Ausprobieren', () => {
+      expect(lektion.schritte.filter((s) => istAufgabe(s.typ)).length).toBeGreaterThanOrEqual(1);
+    });
+
+    kartenLaufen(lektion);
+  });
+}
+
+for (const lektion of lektionen) {
+  describe(`${lektion.id} (${lektion.quelle})`, () => {
+    if (lektion.einfuehrung) einfuehrungsRegeln(lektion);
+    else stufenRegeln(lektion);
+    aufgabenPruefen(lektion);
+  });
+}
+
+function stufenRegeln(lektion: Lektion) {
+  const plan = planLektionen.find((l) => l.id === lektion.id);
+
+  it('steht im Lehrplan mit denselben neuen Konzepten', () => {
+    expect(plan, `${lektion.id} fehlt in lessons/lehrplan.json`).toBeDefined();
+    expect([...lektion.fuehrtEin].sort()).toEqual([...plan!.fuehrt_ein].sort());
+    expect(lektion.projekt, 'art: projekt wie im Lehrplan').toBe(plan!.art === 'projekt');
+  });
+
+  it('braucht nur Konzepte aus früheren Lektionen', () => {
+    const vorher = bekanntVor(lektion.id);
+    expect(lektion.braucht.filter((k) => !vorher.has(k))).toEqual([]);
+  });
+
+  it('der gezeigte Code nutzt nur braucht + fuehrt_ein', () => {
+    const erlaubt = new Set([...lektion.braucht, ...lektion.fuehrtEin]);
+    const verstoesse = gezeigterCode(lektion).flatMap(({ wo, code }) =>
+      konzepteVon(code)
+        .filter((k) => !erlaubt.has(k))
+        .map((k) => `${wo}: ${k}`),
+    );
+    expect(verstoesse, 'Konzept noch nicht eingeführt (oder in braucht ergänzen)').toEqual([]);
+  });
+
+  describe('Kursregeln', () => {
+    it('hat 1 bis 3 Lernziele', () => {
+      expect(lektion.ziele.length).toBeGreaterThanOrEqual(1);
+      expect(lektion.ziele.length).toBeLessThanOrEqual(3);
+    });
+
+    it('endet mit genau einem Schritt "Wofür in Robot Framework?"', () => {
+      expect(lektion.schritte.filter((s) => s.typ === 'robot')).toHaveLength(1);
+      expect(lektion.schritte.at(-1)?.typ).toBe('robot');
+      expect(lektion.schritte.at(-1)?.niveaus).toBeUndefined();
+    });
+
+    for (const niveau of NIVEAUS) {
+      it(`${niveau}: mindestens eine Aufgabe "Selbst schreiben"`, () => {
+        expect(zaehle(lektion, niveau).schreiben).toBeGreaterThanOrEqual(1);
+      });
+    }
+
+    it('Einstieg ergänzt nur einzelne Werte: Gerüst = Musterlösung mit Lücken', () => {
+      const ohneKommentare = (c: string) =>
+        c.split('\n').filter((z) => z.trim() && !z.trim().startsWith('#')).join('\n');
+      const schreiben = zaehle(lektion, 'einstieg').schritte.filter((s) => s.typ === 'schreiben');
+      for (const s of schreiben) {
+        const start = ohneKommentare(startFuer(s, 'einstieg'));
+        expect(start, `${s.titel}: Einstieg braucht Lücken ___`).toContain('___');
+        const muster = new RegExp(
+          '^' + start.split('___').map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$',
+        );
+        const treffer = muster.exec(ohneKommentare(s.loesung!));
+        expect(treffer, `${s.titel}: Gerüst passt nicht zur Musterlösung`).not.toBeNull();
+        for (const wert of treffer!.slice(1)) expect(wert.length, `Lücke zu groß: ${wert}`).toBeLessThanOrEqual(40);
+      }
+    });
+
+    it('Basis und Sicher schreiben selbst: kein ___ im Startcode von Schreibaufgaben', () => {
+      for (const niveau of ['basis', 'sicher'] as const) {
+        const mitLuecke = zaehle(lektion, niveau)
+          .schritte.filter((s) => s.typ === 'schreiben' && startFuer(s, niveau).includes('___'))
+          .map((s) => `${niveau}: ${s.titel}`);
+        expect(mitLuecke).toEqual([]);
+      }
+    });
+
+    it('das Gerüst nimmt ab: Einstieg > Basis > Sicher (Codezeilen im Startcode)', () => {
+      const codeZeilen = (c: string) => c.split('\n').filter((z) => z.trim() && !z.trim().startsWith('#')).length;
+      const fuerAlle = lektion.schritte.filter((s) => s.typ === 'schreiben' && !s.niveaus);
+      expect(fuerAlle.length, 'mindestens eine Schreibaufgabe für alle Niveaus').toBeGreaterThanOrEqual(1);
+      for (const s of fuerAlle) {
+        const [e, b, z] = NIVEAUS.map((n) => codeZeilen(startFuer(s, n)));
+        expect(e, `${s.titel}: Einstieg muss mehr Gerüst haben als Basis`).toBeGreaterThan(b);
+        expect(b, `${s.titel}: Basis muss mehr Gerüst haben als Sicher`).toBeGreaterThan(z);
+      }
+    });
+
+    it('Sicher: mindestens zwei Schreibaufgaben', () => {
+      expect(zaehle(lektion, 'sicher').schreiben).toBeGreaterThanOrEqual(2);
+    });
+
+    it('je höher das Niveau, desto weniger Lesen und mehr Schreiben', () => {
+      const [e, b, s] = NIVEAUS.map((n) => zaehle(lektion, n));
+      expect(e.lesen).toBeGreaterThanOrEqual(b.lesen);
+      expect(b.lesen).toBeGreaterThanOrEqual(s.lesen);
+      expect(e.schreiben).toBeLessThanOrEqual(b.schreiben);
+      expect(b.schreiben).toBeLessThanOrEqual(s.schreiben);
+      expect(s.schreiben).toBeGreaterThan(e.schreiben);
+    });
+
+    it('Mini-Projekt: zeigt ein fremdes Skript (mind. 20 Codezeilen), keine neuen Konzepte, keine Einstufung', () => {
+      if (!lektion.projekt) return;
+      const codeZeilen = (c = '') => c.split('\n').filter((z) => z.trim() && !z.trim().startsWith('#')).length;
+      const laengstes = Math.max(...lektion.schritte.map((s) => Math.max(codeZeilen(s.code), codeZeilen(s.start))));
+      expect(laengstes, 'längstes gezeigtes Skript').toBeGreaterThanOrEqual(20);
+      expect(lektion.fuehrtEin).toEqual([]);
+      expect(lektion.einstufung).toEqual([]);
+    });
+
+    it('Mini-Projekt: Kopien des Skripts weichen nur gezielt vom Skript der Vorhersage ab', () => {
+      if (!lektion.projekt) return;
+      // Das Skript steht in vielen Blöcken (Startcode, Lösung, falsch …). Ändert jemand eine Zeile nur in einem Teil
+      // der Kopien, weicht diese Zeile in vielen Kopien ab. Gewollte Abweichungen (Fehler, Aufgabe) betreffen wenige.
+      const referenz = lektion.schritte
+        .filter((s) => s.typ === 'vorhersage')
+        .map((s) => s.code!)
+        .reduce((a, b) => (b.split('\n').length > a.split('\n').length ? b : a))
+        .split('\n');
+      const kopien = [...lektion.schritte]
+        .flatMap((s) => [
+          ...[...s.text.matchAll(/```python\n([\s\S]*?)\n```/g)].map((m) => m[1]),
+          ...(s.code ? [s.code] : []),
+          ...(istAufgabe(s.typ) ? alleStarts(s) : []),
+          ...(s.loesung ? [s.loesung] : []),
+          ...s.falsch,
+          ...s.richtig,
+        ])
+        .map((c) => ({ code: c, ...fehlendeZeilen(referenz, c.split('\n')) }))
+        .filter((k) => k.gemeinsam >= referenz.length * (2 / 3));
+      expect(kopien.length, 'Kopien des Skripts').toBeGreaterThanOrEqual(5);
+      const abweichend = new Map<number, number>();
+      for (const k of kopien) for (const i of k.fehlend) abweichend.set(i, (abweichend.get(i) ?? 0) + 1);
+      const zuOft = [...abweichend].filter(([, n]) => n > kopien.length / 3).map(([i, n]) => `${n}/${kopien.length}: ${referenz[i]}`);
+      expect(zuOft, 'Zeilen, die in vielen Kopien anders sind: alle Kopien angleichen').toEqual([]);
+    });
+
+    it('hat 1 bis 2 Einstufungsaufgaben, die neue Konzepte der Lektion prüfen', () => {
+      if (lektion.projekt) return;
+      expect(lektion.einstufung.length).toBeGreaterThanOrEqual(1);
+      expect(lektion.einstufung.length).toBeLessThanOrEqual(2);
+      for (const s of lektion.einstufung) {
+        const genutzt = konzepteVon(s.loesung ?? s.code!);
+        expect(
+          genutzt.filter((k) => lektion.fuehrtEin.includes(k)),
+          `${s.titel}: prüft keins der neuen Konzepte ${lektion.fuehrtEin.join(', ')}`,
+        ).not.toEqual([]);
+      }
+    });
+
+    kartenLaufen(lektion);
+  });
+}
+
+function aufgabenPruefen(lektion: Lektion) {
+  const pruefbar: [Schritt, string][] = [
+    ...lektion.schritte.map((s): [Schritt, string] => [s, s.titel]),
+    ...lektion.einstufung.map((s): [Schritt, string] => [s, s.titel]),
+  ];
+  for (const [schritt, titel] of pruefbar) {
+    const fuerEinstufung = lektion.einstufung.includes(schritt);
+    if (schritt.typ === 'vorhersage') {
+      it(`${titel}: Code läuft fehlerfrei`, () => {
+        const e = lauf(schritt.code!);
+        expect(e.status, e.traceback).toBe('ok');
+        expect(e.ausgabe.trim()).not.toBe('');
+      });
+      if (schritt.denkfehler.length) {
+        it(`${titel}: Denkfehler weichen von der echten Ausgabe ab`, () => {
+          const echt = lauf(schritt.code!).ausgabe;
+          // Auch der lockere Vergleich (Anführungszeichen, Listen-Schreibweise) darf einen Denkfehler nicht als richtig werten.
+          for (const d of schritt.denkfehler) expect(vergleicheVorhersage(d.antwort, echt).richtig, d.antwort).toBe(false);
+        });
+      }
+    }
+    if (istAufgabe(schritt.typ)) {
+      it(`${titel}: Musterlösung besteht`, () => {
+        const e = lauf(schritt.loesung!, schritt.check);
+        expect(e.status, `${e.meldung}\n${e.traceback}`).toBe('bestanden');
+      });
+      for (const [i, start] of alleStarts(schritt).entries()) {
+        it(`${titel}: Startcode-Variante ${i + 1} besteht nicht`, () => {
+          expect(lauf(start, schritt.check).status).not.toBe('bestanden');
+        });
+      }
+      it(`${titel}: hat typische falsche Lösungen${fuerEinstufung ? '' : ' und einen Merksatz'}`, () => {
+        expect(schritt.falsch.length, 'mindestens ein falsch-Block').toBeGreaterThanOrEqual(1);
+        if (!fuerEinstufung) expect(schritt.merksatz, 'merksatz-Block fehlt').toBeTruthy();
+      });
+      for (const [i, falsch] of schritt.falsch.entries()) {
+        it(`${titel}: falsche Lösung ${i + 1} wird abgelehnt`, () => {
+          const e = lauf(falsch, schritt.check);
+          expect(e.status, `fälschlich bestanden:\n${falsch}`).not.toBe('bestanden');
+        });
+      }
+      if (schritt.typ === 'schreiben') {
+        it(`${titel}: hat mindestens eine andere richtige Lösung (richtig)`, () => {
+          expect(schritt.richtig.length, 'richtig-Block fehlt: eine Lösung, wie Lernende sie anders schreiben').toBeGreaterThanOrEqual(1);
+        });
+      }
+      for (const [i, richtig] of schritt.richtig.entries()) {
+        it(`${titel}: andere richtige Lösung ${i + 1} besteht`, () => {
+          const e = lauf(richtig, schritt.check);
+          expect(e.status, `fälschlich abgelehnt: ${e.meldung}\n${richtig}`).toBe('bestanden');
+        });
+      }
+    }
+  }
 }
 
 describe('runner.py', () => {

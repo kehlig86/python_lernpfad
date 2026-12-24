@@ -1064,6 +1064,36 @@ kbd {
   max-width: 64ch;
 }
 
+/* Ende der Einführung: zwei Wege nebeneinander brauchen mehr Breite. */
+.abschluss-einfuehrung {
+  max-width: 860px;
+}
+
+.abschluss-ort {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: var(--tinte-3);
+}
+
+.abschluss-weiter {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.abschluss-weiter h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.abschluss-wege {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
 .abschluss h1 {
   margin: 0 0 4px;
   font-size: 28px;
@@ -1282,12 +1312,203 @@ kbd {
   color: var(--tinte-2);
 }
 
-/* Wo fängst du an? Zwei Wege nebeneinander, der erste hervorgehoben. */
-.start-wahl {
+/* Erster Besuch: links „Wo fängst du an?“ als Liste von Sätzen, rechts der Weg als kurze Zeitleiste. */
+.start-wahl-weg {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
 }
+
+.wahl-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--flaeche);
+  overflow: hidden;
+}
+
+.wahl-zeile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 24px;
+}
+
+.wahl-zeile + .wahl-zeile {
+  border-top: 1px solid var(--linie);
+}
+
+/* Der erste Satz ist die Empfehlung für alle, die unsicher sind: leicht grün hinterlegt. */
+.wahl-zeile-haupt {
+  background: #eaf4ee;
+}
+
+.start .wahl-zeile h3 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.wahl-zeile p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--tinte-2);
+}
+
+.wahl-zeile-fuss {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  font-size: 14px;
+  color: var(--tinte-3);
+}
+
+.wahl-hinweis {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--tinte-2);
+}
+
+/* Dein Weg, kurz: vier Punkte auf einer Linie. */
+.weg-kurz {
+  padding: 22px 22px 20px;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--flaeche);
+}
+
+.zeitleiste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.zeitleiste li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 14px;
+  padding-bottom: 22px;
+}
+
+.zeitleiste li:last-child {
+  padding-bottom: 0;
+}
+
+.zeitleiste li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 32px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--linie);
+}
+
+.zeitleiste li > div {
+  min-width: 0;
+  padding-top: 4px;
+}
+
+.zeitleiste p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--tinte-2);
+}
+
+.zeitleiste p.zeitleiste-titel {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--tinte);
+}
+
+.zeitleiste p.weg-meta {
+  font-size: 14px;
+  color: var(--tinte-3);
+}
+
+.zeitleiste-marke {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.zeitleiste-marke-leise {
+  border: 2px solid #b8c2cc;
+  background: #fff;
+  color: var(--tinte-2);
+}
+
+.zeitleiste-marke-voll {
+  background: var(--pass);
+  color: #fff;
+}
+
+.zeitleiste-marke-rand {
+  border: 2px solid var(--pass);
+  background: #fff;
+  color: var(--pass);
+}
+
+.zeitleiste-marke-ziel {
+  background: var(--tinte);
+  color: var(--gelb);
+}
+
+/* Blöcke von Stufe 1 als Balken: bereite grün. */
+.zeitleiste-bloecke {
+  display: flex;
+  gap: 4px;
+  margin: 8px 0 2px;
+}
+
+.zeitleiste-bloecke span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: #dfe5ea;
+}
+
+.zeitleiste-bloecke span.bereit {
+  background: var(--pass);
+}
+
+.weg-kurz-link {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--linie);
+  font-size: 15px;
+}
+
+.weg-kurz-link a {
+  color: var(--blau);
+  text-underline-offset: 3px;
+}
+
+/* Ziel des Links „Was du in jeder Stufe lernst“: nicht unter der festen Kopfleiste verschwinden. */
+.stufen {
+  scroll-margin-top: calc(var(--kopf-hoehe) + 16px);
+}
+
+/* Karten für Wege, etwa am Ende der Einführung. */
 
 .wahl-karte {
   display: flex;
@@ -1364,59 +1585,6 @@ kbd {
   color: var(--tinte-3);
 }
 
-/* Dein Weg: Etappen untereinander, mit Nummern-Marken links. */
-.weg {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.weg-etappe {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-}
-
-.weg-ziel {
-  align-items: center;
-}
-
-.weg-marke {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.weg-marke-leise {
-  border: 2px solid #b8c2cc;
-  background: #fff;
-  color: var(--tinte-2);
-}
-
-.weg-marke-voll {
-  background: var(--pass);
-  color: #fff;
-}
-
-.weg-marke-rand {
-  border: 2px solid var(--pass);
-  background: #fff;
-  color: var(--pass);
-}
-
-.weg-marke-ziel {
-  background: var(--tinte);
-  color: var(--gelb);
-}
-
 .weg-karte {
   display: flex;
   flex-direction: column;
@@ -1425,30 +1593,6 @@ kbd {
   border: 1px solid var(--linie);
   border-radius: 12px;
   background: var(--flaeche);
-}
-
-.weg-karte-leise {
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px 24px;
-  padding: 16px 22px;
-  border-style: dashed;
-  border-color: #b8c2cc;
-  background: none;
-}
-
-.weg-karte-leise p {
-  margin: 0;
-  font-size: 16px;
-  color: var(--tinte-2);
-}
-
-.weg-karte-leise strong,
-.weg-ziel strong {
-  font-weight: 600;
-  color: var(--tinte);
 }
 
 .weg-karte-kopf {
@@ -1557,12 +1701,6 @@ kbd {
 
 .weg-block-bereit strong {
   color: var(--pass);
-}
-
-.weg-ziel p {
-  margin: 0;
-  font-size: 17px;
-  line-height: 1.55;
 }
 
 .lektionen-liste > summary {
@@ -2560,25 +2698,28 @@ h1[tabindex='-1']:focus {
 }
 
 @media (max-width: 820px) {
-  .start-wahl,
-  .weg-spalten {
+  .start-wahl-weg,
+  .weg-spalten,
+  .abschluss-wege {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .start-wahl-weg {
+    gap: 48px;
+  }
+
+  .wahl-zeile {
+    padding: 18px;
+  }
+
+  .wahl-zeile-fuss .knopf {
+    width: 100%;
+    justify-content: center;
   }
 
   .weg-bloecke,
   .weg-bloecke-6 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .weg-etappe {
-    grid-template-columns: 36px minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .weg-marke {
-    width: 34px;
-    height: 34px;
-    font-size: 15px;
   }
 
   .weg-karte {

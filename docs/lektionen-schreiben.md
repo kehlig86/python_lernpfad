@@ -126,6 +126,10 @@ Neben den Pflicht-Blöcken aus der Tabelle braucht jede Aufgabe mindestens ein `
 
 Mini-Projekte am Blockende tragen `art: projekt` im Frontmatter (und im Lehrplan); der Titel beginnt mit „Mini-Projekt:“, entscheidend ist aber `art`.
 
+## Einführung
+
+Die Lektionen der freiwilligen Einführung liegen unter `lessons/einfuehrung/` und stehen im Lehrplan unter `einfuehrung`, nicht in einem Block. Frontmatter: `art: einfuehrung`, `stufe: 0`, `block: 0`, `block_titel: Einführung`, `fuehrt_ein: []`, `braucht: []`. Eigene Regeln (prüft `npm test`): kein `niveau` und keine Niveau-Varianten im Startcode, keine Einstufungsaufgaben, mindestens eine Aufgabe, höchstens 20 Minuten, Robot-Schritt am Ende, mindestens 2 Karten. Der gezeigte Code nutzt nur, was Lektion 1 einführt (`print`, Text, Kommentare). Die Regeln für Niveaus und Schreibaufgaben gelten hier nicht; Aufgaben werden geprüft wie überall.
+
 ## IDs und Versionen
 
 Überschrift: `id=` ist Pflicht und ändert sich nie, der Fortschritt hängt daran. Muss eine ID doch wechseln, kommt die alte in `alt=`, ihr Fortschritt wird übernommen. Ändert sich der Inhalt einer Lektion so, dass gespeicherter Code nicht mehr passt, wird `version:` im Frontmatter erhöht: Gespeicherter Code offener Schritte wird dann verworfen, erledigte Schritte bleiben erledigt.

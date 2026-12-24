@@ -1,14 +1,15 @@
-// Startseite in zwei Zuständen: Beim ersten Besuch geht es um eine Entscheidung (Wo fängst du an?) und den Weg,
-// danach um „Weiter, wo du warst“.
+// Startseite in zwei Zuständen: Beim ersten Besuch geht es um eine Entscheidung (Wo fängst du an?, drei Wege)
+// und daneben den Weg, danach um „Weiter, wo du warst“.
 import { ablauf } from '../lib/ablauf';
-import { geschaetzteMinuten, istUeberspringbar, type EinstufungsAufgabe } from '../lib/einstufung';
+import { geschaetzteMinuten, type EinstufungsAufgabe } from '../lib/einstufung';
 import { istNeu, sicherungFaellig, type Fortschritt } from '../lib/fortschritt';
 import { STUFE_1_BLOECKE, ZIELBILD } from '../lib/kurs';
+import { einfuehrungsLektionen, ersteLektion, naechsteLektion } from '../lib/lernweg';
 import { sichtbareSchritte, type Lektion } from '../lib/lektion';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
 import { angelegteKarten, faelligeKarten } from '../lib/wiederholung';
 import { ImportKnopf } from './ImportKnopf';
-import { WegFortschritt, WegUeberblick } from './Weg';
+import { einfuehrungsDauer, StufenDetails, WegFortschritt, WegKurz } from './Weg';
 
 interface Props {
   fortschritt: Fortschritt;
@@ -16,6 +17,7 @@ interface Props {
   /** Aufgaben des Einstufungstests; null, solange er noch nicht freigeschaltet ist. */
   einstufung: EinstufungsAufgabe[] | null;
   onOeffne: (id: string) => void;
+  onEinfuehrung: () => void;
   onLektion1: () => void;
   onEinstufung: () => void;
   onNiveau: () => void;
@@ -35,8 +37,33 @@ const Haken = () => (
   </svg>
 );
 
-function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onLektion1, onEinstufung, onImport }: Props) {
-  const erste = lektionen[0];
+/** Eine Zeile in „Wo fängst du an?“: ein Satz, den man über sich sagen würde, und der passende Einstieg. */
+function WahlZeile({ satz, text, fuss, knopf, onClick, haupt = false }: {
+  satz: string;
+  text: string;
+  fuss: string;
+  knopf: string;
+  onClick: () => void;
+  haupt?: boolean;
+}) {
+  return (
+    <li className={haupt ? 'wahl-zeile wahl-zeile-haupt' : 'wahl-zeile'}>
+      <h3>„{satz}“</h3>
+      <p>{text}</p>
+      <div className="wahl-zeile-fuss">
+        <span>{fuss}</span>
+        <button type="button" className={haupt ? 'knopf knopf-weiter' : 'knopf knopf-hell'} onClick={onClick}>
+          {knopf}
+        </button>
+      </div>
+    </li>
+  );
+}
+
+function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung, onLektion1, onEinstufung, onImport }: Props) {
+  const erste = ersteLektion(lektionen);
+  const einfuehrung = einfuehrungsLektionen(lektionen);
+  const dauer = lektionen.map((l) => l.dauerMin);
   return (
     <div className="start">
       <section className="start-held">
@@ -59,7 +86,7 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onLektion1, on
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 7v5l3 2" />
               </svg>
-              Kleine Lektionen, etwa 25 Minuten
+              Kleine Lektionen, {Math.min(...dauer)} bis {Math.max(...dauer)} Minuten
             </li>
             <li>
               <Haken />
@@ -95,40 +122,52 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onLektion1, on
         </figure>
       </section>
 
-      <section className="start-abschnitt" aria-labelledby="wahl-titel">
-        <h2 id="wahl-titel">Wo fängst du an?</h2>
-        <div className="start-wahl">
-          <div className="wahl-karte wahl-karte-haupt">
-            <h3>Ich fange bei null an</h3>
-            <p>Du startest mit Lektion 1 auf dem Niveau Einstieg: ausführliche Erklärungen, Tipps sofort. Die meisten fangen hier an.</p>
-            <button type="button" className="knopf knopf-weiter knopf-gross" onClick={onLektion1}>
-              Mit Lektion 1 starten
-            </button>
-            <p className="wahl-fuss">
-              Lektion 1: {erste.titel}, etwa {erste.dauerMin} Minuten
-            </p>
+      <div className="start-wahl-weg">
+        <section className="start-abschnitt" aria-labelledby="wahl-titel">
+          <div className="abschnitt-kopf">
+            <h2 id="wahl-titel">Wo fängst du an?</h2>
+            <p>Welcher Satz passt am besten zu dir?</p>
           </div>
-          <div className="wahl-karte">
-            <h3>Ich kenne schon etwas</h3>
+          <ul className="wahl-liste">
+            <WahlZeile
+              haupt
+              satz="Code habe ich noch nie geschrieben."
+              text="Drei kurze Lektionen: was ein Programm ist, wie du hier Code ausführst und wie du Fehlermeldungen liest."
+              fuss={`${einfuehrung.length} Lektionen, ${einfuehrungsDauer(einfuehrung, 'je')}`}
+              knopf="Mit der Einführung starten"
+              onClick={onEinfuehrung}
+            />
+            <WahlZeile
+              satz="Ich habe schon Code gesehen, aber Python ist neu."
+              text="Etwa in Robot-Tests. Lektion 1 startet auf dem Niveau Einstieg: ausführliche Erklärungen, Tipps sofort."
+              fuss={`Lektion 1, etwa ${erste.dauerMin} Minuten`}
+              knopf="Mit Lektion 1 starten"
+              onClick={onLektion1}
+            />
             {einstufung ? (
-              <p>Die Einstufung zeigt dir in etwa {geschaetzteMinuten(einstufung)} Minuten, was du überspringen kannst. Jede Lektion startet danach auf deinem Niveau.</p>
+              <WahlZeile
+                satz="Ich kenne Python schon etwas."
+                text="Die Einstufung zeigt dir, was du überspringen kannst, und stellt jede Lektion auf dein Niveau."
+                fuss={`${einstufung.length} Aufgaben, etwa ${geschaetzteMinuten(einstufung)} Minuten`}
+                knopf="Zur Einstufung"
+                onClick={onEinstufung}
+              />
             ) : (
-              <p>Wähle selbst, auf welchem Niveau du startest. Pro Lektion kannst du es jederzeit ändern.</p>
+              <WahlZeile
+                satz="Ich kenne Python schon etwas."
+                text="Wähle selbst, auf welchem Niveau du startest. Pro Lektion kannst du es jederzeit ändern."
+                fuss="Einstieg, Basis oder Sicher"
+                knopf="Niveau wählen"
+                onClick={onEinstufung}
+              />
             )}
-            <button type="button" className="knopf knopf-hell knopf-gross" onClick={onEinstufung}>
-              {einstufung ? 'Zur Einstufung' : 'Niveau wählen'}
-            </button>
-            {einstufung && <p className="wahl-fuss">{einstufung.length} kurze Aufgaben. „Weiß ich nicht“ ist eine gute Antwort.</p>}
-          </div>
-        </div>
-      </section>
+          </ul>
+          <p className="wahl-hinweis">Unsicher? Nimm den ersten Satz. Kommt dir in der Einführung alles bekannt vor, springst du jederzeit zu Lektion 1.</p>
+        </section>
+        <WegKurz lektionen={lektionen} einstufungMinuten={einstufung ? geschaetzteMinuten(einstufung) : null} />
+      </div>
 
-      <WegUeberblick
-        fortschritt={fortschritt}
-        lektionen={lektionen}
-        onOeffne={onOeffne}
-        einstufungMinuten={einstufung ? geschaetzteMinuten(einstufung) : null}
-      />
+      <StufenDetails fortschritt={fortschritt} lektionen={lektionen} onOeffne={onOeffne} />
 
       <p className="start-fuss">
         Dein Fortschritt bleibt in diesem Browser.{' '}
@@ -138,14 +177,6 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onLektion1, on
       </p>
     </div>
   );
-}
-
-/** Die Lektion für „Weiter“: zuletzt geöffnet und offen, sonst die erste offene, die nicht überspringbar ist. */
-function naechsteLektion(f: Fortschritt, lektionen: Lektion[]): Lektion | undefined {
-  const offen = (l: Lektion) => !f.lektionen[l.id]?.abgeschlossenAm;
-  const zuletzt = lektionen.find((l) => l.id === f.zuletzt);
-  if (zuletzt && offen(zuletzt)) return zuletzt;
-  return lektionen.find((l) => offen(l) && !istUeberspringbar(l, f.einstufung, lektionen)) ?? lektionen.find(offen);
 }
 
 function WeiterKarte({ fortschritt, lektionen, onOeffne }: Pick<Props, 'fortschritt' | 'lektionen' | 'onOeffne'>) {
@@ -167,6 +198,9 @@ function WeiterKarte({ fortschritt, lektionen, onOeffne }: Pick<Props, 'fortschr
   const { aktivIndex, erledigt } = ablauf(schritte, stand);
   const block = STUFE_1_BLOECKE.find((b) => b.block === lektion.block);
   const nr = (block?.lektionen.findIndex((p) => p.id === lektion.id) ?? -1) + 1;
+  const ort = lektion.einfuehrung
+    ? `Einführung, Lektion ${lektion.nummer} von ${einfuehrungsLektionen(lektionen).length}.`
+    : `Block ${lektion.block}, Lektion ${nr}, Niveau ${NIVEAU_INFO[niveau].name}.`;
   const begonnen = !!stand;
   return (
     <div className="weiter-karte">
@@ -175,7 +209,7 @@ function WeiterKarte({ fortschritt, lektionen, onOeffne }: Pick<Props, 'fortschr
       </p>
       <h1>{lektion.titel}</h1>
       <p className="weiter-meta">
-        Block {lektion.block}, Lektion {nr}, Niveau {NIVEAU_INFO[niveau].name}.
+        {ort}
         {begonnen && ` Schritt ${aktivIndex + 1} von ${schritte.length}: ${schritte[aktivIndex].titel}`}
       </p>
       {begonnen && (

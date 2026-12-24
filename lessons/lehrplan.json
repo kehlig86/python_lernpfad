@@ -54,6 +54,15 @@
     "venv": "Virtuelle Umgebungen",
     "pip": "Pakete mit pip"
   },
+  "einfuehrung": {
+    "_hinweis": "Freiwillig vor Stufe 1, für alle, die noch nie programmiert haben. Führt keine Konzepte ein: Sie erklärt Grundbegriffe, die Werkbank und Fehlermeldungen und nutzt dafür nur, was Lektion 1 einführt.",
+    "titel": "Einführung",
+    "lektionen": [
+      { "id": "e-l01", "titel": "Was ist ein Programm?" },
+      { "id": "e-l02", "titel": "Die Werkbank" },
+      { "id": "e-l03", "titel": "Fehler sind normal" }
+    ]
+  },
   "bloecke": [
     {
       "stufe": 1,
