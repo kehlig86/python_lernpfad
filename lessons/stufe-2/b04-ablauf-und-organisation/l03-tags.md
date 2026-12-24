@@ -6,322 +6,574 @@ block: 4
 block_titel: Ablauf und Organisation
 nummer: 3
 dauer_min: 25
-version: 1
+version: 2
 fuehrt_ein: [rf-tags]
 braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit, rf-umgebungen, rf-keywords, rf-argumente, rf-resources, rf-projekt, rf-kontrollfluss, rf-setup]
 ziele:
-  - Tests mit Tags nach Zweck und Fachgebiet kennzeichnen
-  - Mit --include und --exclude genau die Tests starten, die gerade gebraucht werden
-  - Tags so wählen, dass Report und Pipeline davon profitieren
+  - Tests mit Test Tags und [Tags] markieren
+  - Mit --include und --exclude Tests nach Tags auswählen
+  - Vorhersagen, welche Tests bei einer Tag-Auswahl laufen
 ---
 
 ## Tests markieren {id=tests-markieren typ=info}
 
-Tags sind Etiketten an Tests. Mit ihnen startest du gezielt eine Auswahl und siehst im Report Zahlen pro Etikett:
+Eine Suite wächst schnell auf hunderte Tests. Nicht alle sollen immer laufen: Nach jedem Commit nur die schnellen Smoke-Tests, nachts alles. Dafür bekommen Tests **Tags**:
 
 ```robot
 *** Settings ***
-Test Tags    login
+Test Tags    stage
 
 *** Test Cases ***
-Anmelden
-    [Tags]    smoke
-    Log    a
+Login
+    [Tags]    smoke    login
+    Log To Console    Login ok
 
-Passwort vergessen
-    [Tags]    smoke    wip
-    Log    b
+Suche
+    [Tags]    regression
+    Log To Console    Suche ok
 
-Abmelden
-    [Tags]    -login    regression
-    Log    c
+Export
+    [Tags]    smoke    langsam
+    Log To Console    Export ok
 ```
 
-- `Test Tags` unter `*** Settings ***` gilt für alle Tests der Datei, `[Tags]` für einen Test.
-- Ein Tag mit Minus wie `-login` nimmt einen geerbten Tag wieder weg.
-- Groß- und Kleinschreibung, Leerzeichen und Unterstriche zählen bei Tags nicht.
+- `Test Tags` in `*** Settings ***` gibt jedem Test der Datei Tags, hier `stage`.
+- `[Tags]` im Test ergänzt eigene Tags. `Login` hat also `login`, `smoke` und `stage`.
+- Im Report und im Log stehen die Tags neben jedem Test; der Report zählt grüne und rote Tests pro Tag.
 
-Beim Start wählst du aus:
+Ausgewählt wird im Befehl:
 
-```text
-robot --include smoke tests/                     # nur Tests mit smoke
-robot --include smoke --exclude wip tests/       # smoke, aber nichts, was in Arbeit ist
-robot --include "smoke AND login" tests/         # beides muss passen
-```
+| Befehl | Es laufen |
+| --- | --- |
+| `robot --include smoke tests.robot` | Login, Export |
+| `robot --exclude smoke tests.robot` | Suche |
+| `robot --include smoke --exclude langsam tests.robot` | Login |
+| `robot --include smokeANDlogin tests.robot` | Login |
 
-Bewährte Tags: `smoke` für den schnellen Rauchtest nach jedem Deployment und `regression` für den großen Lauf. Dazu Fachgebiete wie `login`, die Nummer eines Tickets und `wip` für Tests, die noch nicht fertig sind.
+`--include` (kurz `-i`) nimmt nur Tests mit dem Tag, `--exclude` (kurz `-e`) wirft Tests mit dem Tag raus. `--exclude` gewinnt. Mehrere `--include` gelten als „oder“, `AND` in einem Tag-Muster als „und“. Groß- und Kleinschreibung spielt keine Rolle.
 
 ```markdown hintergrund
-Neben `AND` gibt es `OR` und `NOT`: `--include "smoke NOT wip"`. Schreib Operatoren groß und mit Leerzeichen drumherum, sonst warnt das aktuelle Robot Framework.
+Gute Tags beschreiben, **wann** ein Test laufen soll (`smoke`, `nightly`) oder **was** er prüft (`login`, `export`), nicht wer ihn geschrieben hat. Eine kleine, feste Liste von Tags im Team hält die Auswahl verlässlich.
 
-In Python gibt es für solche Prüfungen zwei Abkürzungen: `all(...)` ist wahr, wenn jede Bedingung wahr ist, `any(...)`, wenn mindestens eine wahr ist. Die zweite Musterlösung nutzt sie.
-
-Tags mit dem Präfix `robot:` haben feste Bedeutungen. `robot:skip` überspringt einen Test, er erscheint im Report gelb als übersprungen.
-
-In älteren Suiten triffst du `Force Tags` und `Default Tags`. Sie laufen noch, neu schreibst du `Test Tags` und nimmst Ausnahmen mit `-tag` im einzelnen Test.
+In der Pipeline (Stufe 3) steht genau so ein Befehl: `robot --include smoke tests/` nach jedem Commit, `robot tests/` jede Nacht.
 ```
 
 ## Welche Tests laufen? {id=welche-tests-laufen typ=frage}
 
-Mit den drei Tests oben: Welche laufen bei `robot --include smoke --exclude wip tests/`?
+Welche Tests laufen mit `robot --include regression --exclude langsam tests.robot`?
+
+```robot
+*** Settings ***
+Test Tags    stage
+
+*** Test Cases ***
+Anmeldung
+    [Tags]    smoke
+    No Operation
+
+Suche
+    [Tags]    regression
+    No Operation
+
+Bericht
+    [Tags]    regression    langsam
+    No Operation
+
+Profil
+    No Operation
+```
 
 ```text wahl-richtig
-Nur `Anmelden`.
+Nur `Suche`.
 ```
 
 ```text wahl
-`Anmelden` und `Passwort vergessen`.
+`Suche` und `Bericht`
 ---
-`Passwort vergessen` hat zwar `smoke`, aber auch `wip`. `--exclude` gewinnt.
+`Bericht` hat auch `langsam`, und `--exclude` gewinnt gegen `--include`.
 ```
 
 ```text wahl
-Alle drei, weil `login` über `Test Tags` an allen hängt.
+`Anmeldung`, `Suche` und `Profil`
 ---
-Gefiltert wird nach `smoke` und `wip`. `login` spielt hier keine Rolle, und `Abmelden` hat es ohnehin entfernt.
+Mit `--include` laufen nur Tests, die den Tag haben. Ohne `--include` liefen alle außer `Bericht`.
 ```
 
 ```markdown erklaerung
-Erst nimmt `--include` alle Tests mit `smoke`, dann wirft `--exclude` alles mit `wip` hinaus. Übrig bleibt `Anmelden`.
+`--include regression` nimmt `Suche` und `Bericht`. `--exclude langsam` wirft `Bericht` wieder raus. Übrig bleibt `Suche`.
 ```
 
-## Welche Tags hat der Test? {id=welche-tags-hat-der-test typ=frage}
+## Welche Tags hat der Test? {id=welche-tags-hat-der-test typ=frage niveau=einstieg,basis}
 
-Welche Tags hat `Abmelden` aus dem Beispiel oben?
+Welche Tags hat `Login` im Report?
+
+```robot
+*** Settings ***
+Test Tags    stage    web
+
+*** Test Cases ***
+Login
+    [Tags]    smoke
+    No Operation
+```
 
 ```text wahl-richtig
-Nur `regression`.
+`smoke`, `stage` und `web`
 ```
 
 ```text wahl
-`login` und `regression`.
+Nur `smoke`
 ---
-`-login` in `[Tags]` entfernt das geerbte `login` aus `Test Tags`.
+`[Tags]` ersetzt `Test Tags` nicht, es ergänzt sie.
 ```
 
 ```text wahl
-`login`, `regression` und `-login`.
+Nur `stage` und `web`
 ---
-Ein Tag mit Minus vorne ist kein eigener Tag, sondern die Anweisung, diesen Tag zu entfernen.
+`[Tags]` im Test kommt zu den Tags aus den Einstellungen dazu.
 ```
 
 ```markdown erklaerung
-`Test Tags` gibt allen Tests `login`, `[Tags]    -login    regression` entfernt es wieder und fügt `regression` hinzu. So hat ein einzelner Test eine Ausnahme, ohne dass man die Einstellung für alle ändert.
+Ein Test hat alle Tags aus `Test Tags` und dazu seine eigenen aus `[Tags]`. Im Report stehen sie alphabetisch sortiert.
 ```
 
-## Auswahl wie robot {id=auswahl-wie-robot typ=schreiben}
+## Nur die Smoke-Tests {id=nur-die-smoke-tests typ=aendern sprache=robot}
 
-Ein Planungswerkzeug soll vorab zeigen, welche Tests eine Auswahl trifft.
+Nach jedem Commit sollen nur die Smoke-Tests laufen.
 
-**Aufgabe:** Schreib `laeuft(tags, include, exclude)`. `tags` ist die Liste der Tags eines Tests, `include` und `exclude` sind Listen von Mustern. Ein Muster ist ein Tag oder mehrere, verbunden mit ` AND `. Ein Muster passt, wenn alle seine Tags am Test hängen. Groß- und Kleinschreibung, Leerzeichen und Unterstriche zählen nicht. Ein Test läuft, wenn `include` leer ist oder eins seiner Muster passt, und keins aus `exclude` passt. Gib für jede Auswahl in `AUSWAHLEN` die Namen der laufenden Tests aus:
+**Aufgabe:** Ändere den **Befehl** unter dem Editor so, dass nur Tests mit dem Tag `smoke` laufen. Den Code musst du nicht ändern.
 
-```text
-['Anmelden', 'Passwort vergessen']
-['Anmelden']
-['Anmelden', 'Passwort vergessen']
-['Anmelden', 'Abmelden']
+```robot start
+*** Test Cases ***
+Login
+    [Tags]    smoke    login
+    Log To Console    Login ok
+
+Suche
+    [Tags]    regression
+    Log To Console    Suche ok
+
+Export
+    [Tags]    smoke
+    Log To Console    Export ok
 ```
 
-```python start
-TESTS = {
-    "Anmelden": ["login", "smoke"],
-    "Passwort vergessen": ["login", "smoke", "wip"],
-    "Abmelden": ["regression"],
-}
-AUSWAHLEN = [
-    (["smoke"], []),
-    (["smoke"], ["wip"]),
-    (["SMOKE AND login"], []),
-    ([], ["WIP"]),
-]
-# Dein Code
+```text befehl
+robot tests.robot
 ```
 
-```text tipp
-Schreib zuerst `normalisiere(tag)`: klein, ohne Leerzeichen und Unterstriche. Ein Muster zerlegst du mit `muster.split(" AND ")`.
+```text befehl-loesung
+robot --include smoke tests.robot
 ```
 
 ```text tipp
-`passt(tags, muster)` ist wahr, wenn jeder Teil des Musters in den normalisierten Tags steht. Fehlt ein Teil, gibst du sofort `False` zurück. In `laeuft` prüfst du zuerst `exclude`, dann `include`.
+Zwischen `robot` und `tests.robot` steht die Option `--include` mit dem Tag.
+```
+
+```robot loesung
+*** Test Cases ***
+Login
+    [Tags]    smoke    login
+    Log To Console    Login ok
+
+Suche
+    [Tags]    regression
+    Log To Console    Suche ok
+
+Export
+    [Tags]    smoke
+    Log To Console    Export ok
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
-pruefe(zeilen == ["['Anmelden', 'Passwort vergessen']", "['Anmelden']", "['Anmelden', 'Passwort vergessen']", "['Anmelden', 'Abmelden']"], f"Die Ausgabe passt noch nicht: {zeilen}")
-pruefe(laeuft(["Ticket_123"], ["ticket 123"], []) is True, "Unterstriche und Leerzeichen zählen nicht.")
-pruefe(laeuft(["smoke"], ["smoke AND login"], []) is False, "Bei AND müssen alle Tags passen.")
-pruefe(laeuft(["smoke", "login"], ["regression", "smoke"], ["wip AND login"]) is True, "Ein passendes Include reicht, ein Exclude mit AND braucht beide Tags.")
-pruefe(laeuft(["smoke", "login", "wip"], [], ["wip AND login"]) is False, "Passt ein Exclude, läuft der Test nicht.")
+pruefe("Suche" in code, "Lass den Test Suche stehen und wähle im Befehl aus.")
+pruefe(sorted(t["name"] for t in tests) == ["Export", "Login"], f"Es sollen Login und Export laufen. Gelaufen sind: {[t['name'] for t in tests]}.")
 ```
 
-```python loesung
-TESTS = {
-    "Anmelden": ["login", "smoke"],
-    "Passwort vergessen": ["login", "smoke", "wip"],
-    "Abmelden": ["regression"],
-}
-AUSWAHLEN = [
-    (["smoke"], []),
-    (["smoke"], ["wip"]),
-    (["SMOKE AND login"], []),
-    ([], ["WIP"]),
-]
+```robot falsch
+*** Test Cases ***
+Login
+    [Tags]    smoke    login
+    Log To Console    Login ok
 
-def normalisiere(tag):
-    return tag.lower().replace(" ", "").replace("_", "")
-
-def passt(tags, muster):
-    vorhanden = [normalisiere(t) for t in tags]
-    for teil in muster.split(" AND "):
-        if normalisiere(teil) not in vorhanden:
-            return False
-    return True
-
-def laeuft(tags, include, exclude):
-    for muster in exclude:
-        if passt(tags, muster):
-            return False
-    if not include:
-        return True
-    for muster in include:
-        if passt(tags, muster):
-            return True
-    return False
-
-for include, exclude in AUSWAHLEN:
-    print([name for name, tags in TESTS.items() if laeuft(tags, include, exclude)])
-```
-
-```python falsch
-TESTS = {
-    "Anmelden": ["login", "smoke"],
-    "Passwort vergessen": ["login", "smoke", "wip"],
-    "Abmelden": ["regression"],
-}
-AUSWAHLEN = [
-    (["smoke"], []),
-    (["smoke"], ["wip"]),
-    (["SMOKE AND login"], []),
-    ([], ["WIP"]),
-]
-
-def laeuft(tags, include, exclude):
-    for muster in exclude:
-        if muster in tags:
-            return False
-    if not include:
-        return True
-    for muster in include:
-        if muster in tags:
-            return True
-    return False
-
-for include, exclude in AUSWAHLEN:
-    print([name for name, tags in TESTS.items() if laeuft(tags, include, exclude)])
-```
-
-```python falsch
-TESTS = {
-    "Anmelden": ["login", "smoke"],
-    "Passwort vergessen": ["login", "smoke", "wip"],
-    "Abmelden": ["regression"],
-}
-AUSWAHLEN = [
-    (["smoke"], []),
-    (["smoke"], ["wip"]),
-    (["SMOKE AND login"], []),
-    ([], ["WIP"]),
-]
-
-def normalisiere(tag):
-    return tag.lower().replace(" ", "").replace("_", "")
-
-def passt(tags, muster):
-    vorhanden = [normalisiere(t) for t in tags]
-    for teil in muster.split(" AND "):
-        if normalisiere(teil) in vorhanden:
-            return True
-    return False
-
-def laeuft(tags, include, exclude):
-    for muster in exclude:
-        if passt(tags, muster):
-            return False
-    if not include:
-        return True
-    for muster in include:
-        if passt(tags, muster):
-            return True
-    return False
-
-for include, exclude in AUSWAHLEN:
-    print([name for name, tags in TESTS.items() if laeuft(tags, include, exclude)])
-```
-
-```python richtig
-TESTS = {
-    "Anmelden": ["login", "smoke"],
-    "Passwort vergessen": ["login", "smoke", "wip"],
-    "Abmelden": ["regression"],
-}
-AUSWAHLEN = [
-    (["smoke"], []),
-    (["smoke"], ["wip"]),
-    (["SMOKE AND login"], []),
-    ([], ["WIP"]),
-]
-
-def normalisiere(tag):
-    return tag.lower().replace(" ", "").replace("_", "")
-
-def passt(tags, muster):
-    vorhanden = [normalisiere(t) for t in tags]
-    return all(normalisiere(teil) in vorhanden for teil in muster.split(" AND "))
-
-def laeuft(tags, include, exclude):
-    raus = any(passt(tags, m) for m in exclude)
-    drin = not include or any(passt(tags, m) for m in include)
-    return drin and not raus
-
-for include, exclude in AUSWAHLEN:
-    print([name for name, tags in TESTS.items() if laeuft(tags, include, exclude)])
+Export
+    [Tags]    smoke
+    Log To Console    Export ok
 ```
 
 ```markdown merksatz
-`--include` wählt aus, `--exclude` wirft wieder hinaus, und `--exclude` gewinnt. Tags vergleicht Robot Framework ohne Groß- und Kleinschreibung, Leerzeichen und Unterstriche.
+`robot --include <tag> tests.robot` startet nur Tests mit diesem Tag. Die Tests selbst bleiben unverändert.
 ```
 
-## Tags auf deinem Rechner {id=tags-auf-deinem-rechner typ=lokal}
+## Fehler finden: der Smoke-Test fehlt {id=fehler-finden-smoke-fehlt typ=bug sprache=robot}
 
-Versieh deine Tests in `robot-lernen` mit Tags:
+Mit `robot --include smoke tests.robot` sollen `Login` und `Export` laufen. Es läuft nur `Login`.
 
-1. Gib allen Tests in `tests/01__einstieg/` über `Test Tags` den Tag `einstieg`, den Browser-Tests `browser`.
-2. Markiere zwei schnelle Tests mit `smoke` und den absichtlich roten Test mit `wip`.
-3. Starte nacheinander:
+**Aufgabe:** Finde den Fehler im Code. Der Befehl bleibt.
 
-```text
-robot --outputdir ergebnisse --include smoke tests/
-robot --outputdir ergebnisse --exclude wip tests/
-robot --outputdir ergebnisse --include "browser AND smoke" tests/
+```robot start
+*** Test Cases ***
+Login
+    [Tags]    smoke
+    Log To Console    Login ok
+
+Suche
+    [Tags]    regression
+    Log To Console    Suche ok
+
+Export
+    [Tags]    smoke, langsam
+    Log To Console    Export ok
 ```
 
-4. Öffne nach dem zweiten Lauf `report.html` und such die Statistik nach Tags.
-
-```markdown selbstcheck
-- Mit `--include smoke` laufen genau deine zwei Smoke-Tests
-- Mit `--exclude wip` ist der Lauf grün, weil der absichtlich rote Test fehlt
-- Der Report zeigt eine Statistik pro Tag
-- Mit `"browser AND smoke"` laufen nur Tests, die beide Tags haben, oder keiner, wenn es keinen gibt
+```text befehl
+robot --include smoke tests.robot
 ```
 
 ```text tipp
-Ohne Anführungszeichen wird `browser AND smoke` an den Leerzeichen getrennt, und robot hält `AND` und `smoke` für Pfade.
+Wie trennt Robot Framework Werte in einer Zeile? Ein Komma gehört nicht dazu.
 ```
 
-```text tipp
-Trifft eine Auswahl keinen einzigen Test, endet robot mit einem Fehler und dem Exit-Code 252, wie bei `--test` (Block 1).
+```python check
+pruefe(sorted(t["name"] for t in tests) == ["Export", "Login"], f"Es sollen Login und Export laufen. Gelaufen sind: {[t['name'] for t in tests]}.")
+e = test("Export")
+pruefe("langsam" in e["tags"], "Export behält den Tag langsam.")
+```
+
+```robot loesung
+*** Test Cases ***
+Login
+    [Tags]    smoke
+    Log To Console    Login ok
+
+Suche
+    [Tags]    regression
+    Log To Console    Suche ok
+
+Export
+    [Tags]    smoke    langsam
+    Log To Console    Export ok
+```
+
+```robot falsch
+*** Test Cases ***
+Login
+    [Tags]    smoke
+    Log To Console    Login ok
+
+Suche
+    [Tags]    regression
+    Log To Console    Suche ok
+
+Export
+    [Tags]    smoke
+    Log To Console    Export ok
 ```
 
 ```markdown merksatz
-Tags machen aus einer großen Suite viele kleine: Rauchtest nach dem Deployment, Fachgebiet beim Entwickeln, alles in der Nacht.
+Tags trennst du wie alle Werte mit mindestens zwei Leerzeichen. `smoke, langsam` ist ein einziger Tag mit Komma.
+```
+
+## Tags vergeben {id=tags-vergeben typ=schreiben sprache=robot}
+
+**Aufgabe:** Vergib die Tags: Alle Tests bekommen über `Test Tags` den Tag `stage`. `Login` bekommt `smoke`, `Export` bekommt `smoke` und `langsam`, `Suche` bekommt `regression`.
+
+```robot start-einstieg
+*** Settings ***
+Test Tags    ___
+
+*** Test Cases ***
+Login
+    [Tags]    smoke
+    Log To Console    Login ok
+
+Suche
+    [Tags]    ___
+    Log To Console    Suche ok
+
+Export
+    [Tags]    smoke    ___
+    Log To Console    Export ok
+```
+
+```robot start
+*** Settings ***
+Test Tags    stage
+
+*** Test Cases ***
+Login
+    # Tags
+    Log To Console    Login ok
+
+Suche
+    # Tags
+    Log To Console    Suche ok
+
+Export
+    # Tags
+    Log To Console    Export ok
+```
+
+```robot start-sicher
+*** Test Cases ***
+Login
+    Log To Console    Login ok
+
+Suche
+    Log To Console    Suche ok
+
+Export
+    Log To Console    Export ok
+```
+
+```text tipp
+`[Tags]` steht als erste Zeile im Test, dahinter die Tags mit je zwei Leerzeichen Abstand.
+```
+
+```text tipp
+`Test Tags    stage` gehört in einen Abschnitt `*** Settings ***` über den Tests.
+```
+
+```python check
+pruefe(len(tests) == 3, f"Alle drei Tests sollen laufen. Gelaufen sind: {[t['name'] for t in tests]}")
+soll = {"Login": ["smoke", "stage"], "Suche": ["regression", "stage"], "Export": ["langsam", "smoke", "stage"]}
+for name, tags in soll.items():
+    t = test(name)
+    pruefe(t is not None, f"Der Test {name} fehlt.")
+    pruefe(sorted(x.lower() for x in t["tags"]) == tags, f"{name} hat die Tags {sorted(t['tags'])}, soll aber {tags} haben.")
+pruefe("Test Tags" in code, "Gib stage über Test Tags an alle Tests.")
+```
+
+```robot loesung
+*** Settings ***
+Test Tags    stage
+
+*** Test Cases ***
+Login
+    [Tags]    smoke
+    Log To Console    Login ok
+
+Suche
+    [Tags]    regression
+    Log To Console    Suche ok
+
+Export
+    [Tags]    smoke    langsam
+    Log To Console    Export ok
+```
+
+```robot richtig
+*** Settings ***
+Test Tags    STAGE
+
+*** Test Cases ***
+Login
+    [Tags]    Smoke
+    Log To Console    Login ok
+
+Suche
+    [Tags]    regression
+    Log To Console    Suche ok
+
+Export
+    [Tags]    langsam    smoke
+    Log To Console    Export ok
+```
+
+```robot falsch
+*** Test Cases ***
+Login
+    [Tags]    smoke    stage
+    Log To Console    Login ok
+
+Suche
+    [Tags]    regression    stage
+    Log To Console    Suche ok
+
+Export
+    [Tags]    smoke    langsam    stage
+    Log To Console    Export ok
+```
+
+```robot falsch
+*** Settings ***
+Test Tags    stage
+
+*** Test Cases ***
+Login
+    [Tags]    smoke
+    Log To Console    Login ok
+
+Suche
+    [Tags]    regression
+    Log To Console    Suche ok
+
+Export
+    [Tags]    smoke langsam
+    Log To Console    Export ok
+```
+
+```markdown merksatz
+`Test Tags` für alle Tests einer Datei, `[Tags]` für die eigenen eines Tests. Beide zusammen ergeben die Tags im Report.
+```
+
+## Herausforderung: Test und Auswahl {id=herausforderung-test-und-auswahl typ=schreiben sprache=robot niveau=sicher}
+
+**Aufgabe:** Ergänze den Test `Passwort ändern` mit den Tags `login` und `regression`; er schreibt `Passwort ok`. Ändere dann den **Befehl** so, dass alle Tests mit `login` laufen, aber keiner mit `smoke`.
+
+```robot start
+*** Test Cases ***
+Login
+    [Tags]    smoke    login
+    Log To Console    Login ok
+
+Suche
+    [Tags]    regression
+    Log To Console    Suche ok
+```
+
+```text befehl
+robot tests.robot
+```
+
+```text befehl-loesung
+robot --include login --exclude smoke tests.robot
+```
+
+```text tipp
+`--include` und `--exclude` dürfen beide im Befehl stehen.
+```
+
+```python check
+pruefe("Log To Console    Login ok" in code, "Lass den Test Login stehen und wähle im Befehl aus.")
+pruefe([t["name"] for t in tests] == ["Passwort ändern"], f"Es soll nur „Passwort ändern“ laufen. Gelaufen sind: {[t['name'] for t in tests]}.")
+t = tests[0]
+pruefe(sorted(x.lower() for x in t["tags"]) == ["login", "regression"], f"„Passwort ändern“ hat die Tags {t['tags']}.")
+pruefe("Passwort ok" in ausgabe and t["status"] == "PASS", "Der Test schreibt „Passwort ok“ und ist grün.")
+pruefe("smoke" in befehl, "Wirf die smoke-Tests im Befehl mit --exclude raus.")
+```
+
+```robot loesung
+*** Test Cases ***
+Login
+    [Tags]    smoke    login
+    Log To Console    Login ok
+
+Suche
+    [Tags]    regression
+    Log To Console    Suche ok
+
+Passwort ändern
+    [Tags]    login    regression
+    Log To Console    Passwort ok
+```
+
+```robot richtig
+*** Test Cases ***
+Passwort ändern
+    [Tags]    regression    login
+    Log To Console    Passwort ok
+
+Login
+    [Tags]    smoke    login
+    Log To Console    Login ok
+
+Suche
+    [Tags]    regression
+    Log To Console    Suche ok
+```
+
+```robot falsch
+*** Test Cases ***
+Login
+    [Tags]    smoke    login
+    Log To Console    Login ok
+
+Suche
+    [Tags]    regression
+    Log To Console    Suche ok
+
+Passwort ändern
+    [Tags]    regression
+    Log To Console    Passwort ok
+```
+
+```markdown merksatz
+Ein Befehl kann Tags ein- und ausschließen. So entsteht aus einer Suite der passende Lauf für jeden Anlass.
+```
+
+## Wiederholung {typ=karten}
+
+```robot karte
+*** Settings ***
+Test Tags    stage
+
+*** Test Cases ***
+T
+    [Tags]    smoke
+    Log To Console    ${TEST TAGS}
+```
+
+```robot karte
+*** Test Cases ***
+Erster
+    [Tags]    smoke
+    Log To Console    ${TEST NAME}
+Zweiter
+    Log To Console    ${TEST NAME}
+```
+
+## Einstufung: Auswahl nach Tag {id=einstufung-auswahl-nach-tag typ=aendern sprache=robot zweck=einstufung}
+
+**Aufgabe:** Ändere den **Befehl** so, dass alle Tests laufen außer denen mit dem Tag `langsam`.
+
+```robot start
+*** Test Cases ***
+Login
+    [Tags]    smoke
+    Log To Console    Login ok
+
+Bericht
+    [Tags]    langsam
+    Log To Console    Bericht ok
+
+Suche
+    Log To Console    Suche ok
+```
+
+```text befehl
+robot tests.robot
+```
+
+```text befehl-loesung
+robot --exclude langsam tests.robot
+```
+
+```robot loesung
+*** Test Cases ***
+Login
+    [Tags]    smoke
+    Log To Console    Login ok
+
+Bericht
+    [Tags]    langsam
+    Log To Console    Bericht ok
+
+Suche
+    Log To Console    Suche ok
+```
+
+```python check
+pruefe("Bericht" in code, "Lass den Test Bericht stehen und wähle im Befehl aus.")
+pruefe(sorted(t["name"] for t in tests) == ["Login", "Suche"], f"Es sollen Login und Suche laufen. Gelaufen sind: {[t['name'] for t in tests]}.")
+```
+
+```robot falsch
+*** Test Cases ***
+Login
+    [Tags]    smoke
+    Log To Console    Login ok
+
+Suche
+    Log To Console    Suche ok
 ```

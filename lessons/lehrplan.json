@@ -579,6 +579,12 @@
           "fuehrt_ein": [
             "rf-daten"
           ]
+        },
+        {
+          "id": "s2-b04-l05",
+          "titel": "Mini-Projekt: Regressionslauf mit Tags und Daten",
+          "art": "projekt",
+          "fuehrt_ein": []
         }
       ]
     },

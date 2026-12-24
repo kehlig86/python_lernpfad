@@ -917,28 +917,26 @@ test('Welche Struktur wann?: falsche Ebene, deutscher Hinweis, dann PASS', async
   await expect(page.locator('.merksatz')).toContainText('von außen nach innen');
 });
 
-test('Stufe 2: Fragen beantworten, Übung auf dem eigenen Rechner abhaken, ohne Niveau', async ({ page }) => {
-  await oeffneLektion(page, 'Setup und Teardown');
-  await expect(page.locator('.schritt-kopf h1')).toHaveText('Vorbereiten und aufräumen');
-  // Stufe 2 kennt kein Niveau.
+test('Stufe 3: Fragen beantworten, Übung auf dem eigenen Rechner abhaken, ohne Niveau', async ({ page }) => {
+  await oeffneLektion(page, 'Browser Library einrichten');
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Browser, Kontext, Seite');
+  // Ohne Schreibaufgabe gibt es kein Niveau.
   await expect(page.getByLabel('Niveau dieser Lektion')).toHaveCount(0);
   await page.locator('.knopf-weiter').click();
 
   // Frage: erst daneben mit Erklärung, dann richtig.
   await expect(page.locator('.schritt-kopf .typ-marke')).toHaveText('Frage');
-  await page.locator('.frage-wahl', { hasText: 'Suite Setup, Test Setup, Erster läuft, Zweiter läuft' }).click();
+  await page.locator('.frage-wahl', { hasText: 'nicht in' }).click();
   await expect(page.locator('.protokoll-titel')).toHaveText('Nicht ganz. Wähle eine andere Antwort.');
-  await expect(page.locator('.erklaerung')).toContainText('um jeden Test herum');
-  await page.locator('.frage-wahl', { hasText: 'Test Teardown, Test Setup, Zweiter läuft' }).click();
+  await expect(page.locator('.erklaerung')).toContainText('No keyword with name');
+  await page.locator('.frage-wahl', { hasText: 'rfbrowser init' }).click();
   await expect(page.locator('.protokoll-titel')).toHaveText('Richtig');
   await expect(page.locator('.frage-wahl-richtig .frage-marke')).toHaveText('✓');
   await expect(page.locator('.frage-wahl-daneben')).toHaveCount(1);
   await page.locator('.knopf-weiter').click();
 
-  // Die nächsten beiden Fragen gleich richtig.
-  await page.locator('.frage-wahl', { hasText: 'Der Test ist rot mit' }).click();
-  await page.locator('.knopf-weiter').click();
-  await page.locator('.frage-wahl', { hasText: 'Alle zwanzig Tests rot' }).click();
+  // Die nächste Frage gleich richtig.
+  await page.locator('.frage-wahl', { hasText: 'eigene Sitzung' }).click();
   await page.locator('.knopf-weiter').click();
 
   // Übung auf dem eigenen Rechner: abhaken erst, wenn alles im Selbstcheck erledigt ist. Letzter Schritt: kein „Später erledigen“.
@@ -955,7 +953,7 @@ test('Stufe 2: Fragen beantworten, Übung auf dem eigenen Rechner abhaken, ohne 
   await expect(page.locator('.merksatz')).toBeVisible();
   await page.locator('.knopf-weiter').click();
 
-  // Abschluss: ohne Niveau-Vorschlag, mit den Stufe-2-Bezeichnungen.
+  // Abschluss: ohne Niveau-Vorschlag.
   await expect(page.getByRole('heading', { name: 'Lektion abgeschlossen' })).toBeVisible();
   await expect(page.locator('.abschluss')).toContainText('Antwort daneben');
   await expect(page.locator('.abschluss')).toContainText('Antwort richtig');
@@ -1170,18 +1168,16 @@ test('Barrierefreiheit: axe findet keine Verstöße gegen WCAG 2.1 AA in den wic
   await expect(page.locator('.weiter-karte h1')).toBeVisible();
   await pruefe('Startseite zurück');
 
-  // Stufe 2: Frage nach der Antwort, lokale Übung mit langen Codeblöcken.
-  await oeffneLektion(page, 'Setup und Teardown');
+  // Stufe 3: Frage nach der Antwort, lokale Übung mit langen Codeblöcken.
+  await oeffneLektion(page, 'Browser Library einrichten');
   await page.locator('.knopf-weiter').click();
-  await page.locator('.frage-wahl', { hasText: 'Test Teardown, Test Setup, Zweiter läuft' }).click();
-  await pruefe('Stufe 2 Frage');
+  await page.locator('.frage-wahl', { hasText: 'rfbrowser init' }).click();
+  await pruefe('Stufe 3 Frage');
   await page.locator('.knopf-weiter').click();
-  await page.locator('.frage-wahl', { hasText: 'Der Test ist rot mit' }).click();
-  await page.locator('.knopf-weiter').click();
-  await page.locator('.frage-wahl', { hasText: 'Alle zwanzig Tests rot' }).click();
+  await page.locator('.frage-wahl', { hasText: 'eigene Sitzung' }).click();
   await page.locator('.knopf-weiter').click();
   await expect(page.locator('.schritt-kopf .typ-marke')).toHaveText('Auf deinem Rechner');
-  await pruefe('Stufe 2 Lokal');
+  await pruefe('Stufe 3 Lokal');
 
   // Handy.
   await page.setViewportSize({ width: 390, height: 844 });

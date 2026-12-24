@@ -394,12 +394,20 @@ _ROBOT_HINWEISE = [
                "und hier gültig?"),
     (r"Keyword '(.+?)' expected (.+?) arguments?, got (\d+)",
      lambda m: f"„{m.group(1).split('.')[-1]}“ erwartet {m.group(2).replace(' to ', ' bis ')} Argument{'' if m.group(2) == '1' else 'e'}, bekommt aber {m.group(3)}. Stimmen die Abstände: zwei "
-               "Leerzeichen zwischen den Argumenten, keine zwei Leerzeichen innerhalb eines Werts?"),
+               "Leerzeichen zwischen den Argumenten, keine zwei Leerzeichen innerhalb eines Werts? Ein leerer Wert braucht ${EMPTY}."),
     (r"Argument '(\w+)' got value '(.+?)' that cannot be converted",
      lambda m: f"Das Argument {m.group(1)} bekommt den Wert „{m.group(2)}“, der dort nicht passt. Argumente landen der Reihe "
                "nach in den Parametern: Steht ein Wert an der falschen Stelle?"),
     (r"Test cannot be empty|Test case contains no keywords",
      lambda m: "Der Test hat keinen Schritt. Die Schritte stehen eingerückt unter dem Testnamen."),
+    (r"WHILE loop was aborted because it did not finish within the limit of (\d+) iterations",
+     lambda m: f"Die WHILE-Schleife lief {m.group(1)} Mal und wurde abgebrochen. Ändert sich in der Schleife etwas an der "
+               "Bedingung?"),
+    (r"Keyword '([^']+)' can only be used in (test|suite) teardown",
+     lambda m: f"„{m.group(1)}“ geht nur im {'Test' if m.group(2) == 'test' else 'Suite'} Teardown, nicht zwischen den "
+               "Schritten eines Tests."),
+    (r"EXCEPT AS accepts only one value",
+     lambda m: "Hinter AS steht genau eine Variable, und AS kommt als Letztes: EXCEPT    Meldung*    type=GLOB    AS    ${fehler}"),
     (r"User keyword cannot be empty",
      lambda m: "Ein eigenes Keyword hat keinen Schritt. Seine Schritte stehen eingerückt unter seinem Namen."),
     (r"Timeouts are not supported on this platform",
@@ -589,7 +597,8 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
     ausgabe = konsole.getvalue().replace(ROBOT_ARBEIT + "/", "")
     if not os.path.exists(ausgabe_xml):
         if "matching" in ausgabe and "contains no tests" in ausgabe:
-            return _ergebnis("fehler", ausgabe, "Kein Test passt zur Auswahl im Befehl. Robot vergleicht Namen ohne Groß- und "
+            was = "Tags" if ("tag" in ausgabe.split("matching")[1][:80].lower()) else "Namen"
+            return _ergebnis("fehler", ausgabe, f"Kein Test passt zur Auswahl im Befehl. Robot vergleicht {was} ohne Groß- und "
                              "Kleinschreibung und Leerzeichen; * steht für beliebige Zeichen.")
         if "contains no tests" in ausgabe or "no tests" in ausgabe.lower():
             return _ergebnis("fehler", ausgabe, "Robot Framework findet keinen Test. Steht dein Test unter *** Test Cases *** "
