@@ -393,18 +393,22 @@ _ROBOT_HINWEISE = [
      lambda m: f"Die Variable {m.group(1)} gibt es an dieser Stelle nicht. Ist sie vorher gesetzt, genauso geschrieben "
                "und hier gültig?"),
     (r"Keyword '(.+?)' expected (.+?) arguments?, got (\d+)",
-     lambda m: f"„{m.group(1).split('.')[-1]}“ erwartet {m.group(2).replace(' to ', ' bis ')} Argumente, bekommt aber {m.group(3)}. Stimmen die Abstände: zwei "
+     lambda m: f"„{m.group(1).split('.')[-1]}“ erwartet {m.group(2).replace(' to ', ' bis ')} Argument{'' if m.group(2) == '1' else 'e'}, bekommt aber {m.group(3)}. Stimmen die Abstände: zwei "
                "Leerzeichen zwischen den Argumenten, keine zwei Leerzeichen innerhalb eines Werts?"),
     (r"Argument '(\w+)' got value '(.+?)' that cannot be converted",
      lambda m: f"Das Argument {m.group(1)} bekommt den Wert „{m.group(2)}“, der dort nicht passt. Argumente landen der Reihe "
                "nach in den Parametern: Steht ein Wert an der falschen Stelle?"),
     (r"Test cannot be empty|Test case contains no keywords",
      lambda m: "Der Test hat keinen Schritt. Die Schritte stehen eingerückt unter dem Testnamen."),
+    (r"User keyword cannot be empty",
+     lambda m: "Ein eigenes Keyword hat keinen Schritt. Seine Schritte stehen eingerückt unter seinem Namen."),
     (r"Timeouts are not supported on this platform",
      lambda m: "[Timeout] geht im Browser nicht. Lass es hier weg; auf deinem Rechner (Stufe 3) funktioniert es."),
     (r"Processing variable file '(?:.*/)?([\w.-]+)'(?: with arguments \[(.*?)\])? failed: (\w+Error): (.*)",
      lambda m: f"Die Variablendatei {m.group(1)} lässt sich nicht laden ({m.group(3)}: {m.group(4).strip()}). "
                "Stimmt das Argument hinter dem Doppelpunkt, und gibt es dazu einen Eintrag?"),
+    (r"Resource file with '(Test Cases|Tasks)' section is invalid",
+     lambda m: "Eine Resource-Datei enthält keine Tests. Erlaubt sind *** Settings ***, *** Variables *** und *** Keywords ***."),
     (r"Resource file '(?:.*/)?([\w.-]+)' does not exist",
      lambda m: f"Die Resource-Datei {m.group(1)} gibt es nicht. Stimmt der Name unter *** Settings ***?"),
     (r"Importing library '(?:robot\.libraries\.)?(Process|Telnet|Dialogs|Screenshot)' failed|emscripten does not support processes",
@@ -541,14 +545,15 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
     os.makedirs(ROBOT_ARBEIT)
     weitere = json.loads(dateien) if dateien else {}
     for name, inhalt in {**weitere, datei: code}.items():
-        if not re.fullmatch(r"[\w-]+\.(robot|resource|py|json)", name):
+        if not re.fullmatch(r"([\w-]+/)?[\w-]+\.(robot|resource|py|json)", name):
             return _ergebnis("fehler", "", f"Ungültiger Dateiname: {name}")
+        os.makedirs(os.path.dirname(os.path.join(ROBOT_ARBEIT, name)), exist_ok=True)
         with open(os.path.join(ROBOT_ARBEIT, name), "w", encoding="utf-8") as f:
             f.write(inhalt)
     # Libraries und Variablendateien neben den Tests importiert Python frisch: alte Module vergessen.
     for name in weitere | {datei: code}:
         if name.endswith(".py"):
-            sys.modules.pop(name[:-3], None)
+            sys.modules.pop(name[:-3].split("/")[-1], None)
     datei = os.path.join(ROBOT_ARBEIT, "tests.robot")
     konsole = io.StringIO()
     ausgabe_xml = os.path.join(ROBOT_ARBEIT, "output.xml")
@@ -593,7 +598,7 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
         return _ergebnis("fehler", ausgabe, " ".join(t for t in ["Robot Framework konnte die Datei nicht ausführen.", hinweis] if t))
 
     ergebnis = ExecutionResult(ausgabe_xml)
-    fehler = [m.message for m in ergebnis.errors.messages]
+    fehler = [m.message.replace(ROBOT_ARBEIT + "/", "") for m in ergebnis.errors.messages]
     log = _log(ergebnis)
     tests = [
         {"name": t.name, "status": t.status, "message": t.message, "tags": list(t.tags), "keywords": _keywords_in(t)}

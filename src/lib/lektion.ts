@@ -149,7 +149,8 @@ export interface Beilage {
   inhalt: string;
 }
 
-const DATEINAME = /^[\w-]+\.(robot|resource|py|json)$/;
+/** Dateiname mit höchstens einem Ordner davor, etwa resources/login.resource. */
+const DATEINAME = /^([\w-]+\/)?[\w-]+\.(robot|resource|py|json)$/;
 
 /** Was ein Robot-Lauf außer dem Code braucht: die Beilagen und den Namen der Datei im Editor. */
 export function laufDateien(schritt: Schritt): { dateien?: Record<string, string>; datei: string } {
@@ -328,7 +329,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     const beilagen: Beilage[] = [];
     const rest = zeilen
       .join('\n')
-      .replace(/^```([\w-]*)[ \t]+([a-z-]+)(?:[ \t]+([\w.-]+))?[ \t]*\n([\s\S]*?)\n```[ \t]*$/gm, (_ganz, wort: string, rolle: string, name: string | undefined, inhalt: string) => {
+      .replace(/^```([\w-]*)[ \t]+([a-z-]+)(?:[ \t]+([\w./-]+))?[ \t]*\n([\s\S]*?)\n```[ \t]*$/gm, (_ganz, wort: string, rolle: string, name: string | undefined, inhalt: string) => {
         if (name !== undefined && rolle !== 'beilage') fehler(`${wo}: nur beilage trägt einen Dateinamen`);
         if (!(ROLLEN as readonly string[]).includes(rolle)) fehler(`${wo}: unbekannte Rolle "${rolle}"`);
         if (!ERLAUBT[typ].includes(rolle as Rolle)) fehler(`${wo}: Rolle "${rolle}" passt nicht zu typ=${typ}`);
