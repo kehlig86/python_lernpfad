@@ -1,6 +1,7 @@
 import type { Ergebnis, Status } from '../lib/pyRunner';
 import { AUSFUEHREN_TASTE } from '../lib/tasten';
 import { Markdown } from './Markdown';
+import { RobotLog } from './RobotLog';
 
 const CHIP: Record<Status, { text: string; art: string; titel: string }> = {
   bestanden: { text: 'PASS', art: 'pass', titel: 'Bestanden' },
@@ -94,6 +95,7 @@ export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft 
           <pre>{ergebnis.ausgabe}</pre>
         </div>
       )}
+      {ergebnis.log && <RobotLog tests={ergebnis.log} />}
       {ergebnis.status === 'bestanden' && <Merksatz text={merksatz} />}
       {ergebnis.traceback && (
         <details className="protokoll-block traceback" open={ergebnis.status === 'fehler'}>

@@ -55,6 +55,8 @@ const ROLLEN = [
   'wahl',
   'wahl-richtig',
   'selbstcheck',
+  'befehl',
+  'befehl-loesung',
 ] as const;
 type Rolle = (typeof ROLLEN)[number];
 type Einzelrolle = Exclude<Rolle, 'tipp' | 'denkfehler' | 'falsch' | 'richtig' | 'karte' | 'wahl' | 'wahl-richtig'>;
@@ -81,6 +83,10 @@ export interface Schritt {
   typ: SchrittTyp;
   /** Sprache von Startcode, Lösung und Varianten (Attribut sprache=…); die Prüfung ist immer Python. */
   sprache: Sprache;
+  /** Robot-Aufgaben: Kommandozeile, mit der der Test startet (`robot … tests.robot`); Lernende können sie ändern. */
+  befehl?: string;
+  /** Kommandozeile der Musterlösung, wenn die Aufgabe den Befehl ändert. */
+  befehlLoesung?: string;
   /** Nur für diese Niveaus sichtbar; undefined = für alle. */
   niveaus?: Niveau[];
   text: string;
@@ -217,10 +223,10 @@ const ERLAUBT: Record<SchrittTyp | 'karten', readonly Rolle[]> = {
   info: ['hintergrund'],
   robot: ['hintergrund'],
   vorhersage: ['code', 'erklaerung', 'hintergrund', 'denkfehler'],
-  luecke: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz'],
-  bug: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz'],
-  aendern: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz'],
-  schreiben: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz'],
+  luecke: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung'],
+  bug: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung'],
+  aendern: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung'],
+  schreiben: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung'],
   frage: ['wahl', 'wahl-richtig', 'erklaerung', 'hintergrund'],
   lokal: ['selbstcheck', 'tipp', 'hintergrund', 'merksatz'],
   karten: ['karte'],
@@ -331,6 +337,11 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       return;
     }
 
+    if (rollen.befehl !== undefined && sprache !== 'robot') fehler(`${wo}: befehl geht nur mit sprache=robot`);
+    for (const r of ['befehl', 'befehl-loesung'] as const) {
+      if (rollen[r] !== undefined && !/^robot (.+ )?tests\.robot$/.test(rollen[r]!.trim())) fehler(`${wo}: ${r} hat die Form "robot … tests.robot"`);
+    }
+    if (rollen['befehl-loesung'] !== undefined && rollen.befehl === undefined) fehler(`${wo}: befehl-loesung braucht einen befehl`);
     if (typ === 'vorhersage' && !rollen.code) fehler(`${wo}: typ=vorhersage braucht einen "code"-Block`);
     if (typ === 'frage') {
       if (wahlen.length < 2) fehler(`${wo}: typ=frage braucht mindestens zwei Antworten (wahl, wahl-richtig)`);
@@ -362,6 +373,8 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       titel,
       typ,
       sprache,
+      befehl: rollen.befehl?.trim(),
+      befehlLoesung: rollen['befehl-loesung']?.trim(),
       niveaus,
       text: rest,
       code: rollen.code,

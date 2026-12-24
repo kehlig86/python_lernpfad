@@ -58,9 +58,11 @@ interface EingabeProps {
   onAbschicken: () => void;
   nurLesen?: boolean;
   zeilen?: number;
+  /** Robot-Code: Vorhergesagt wird, was Log To Console schreibt. */
+  robot?: boolean;
 }
 
-export function VorhersageEingabe({ wert, onAenderung, onAbschicken, nurLesen = false, zeilen = 3 }: EingabeProps) {
+export function VorhersageEingabe({ wert, onAenderung, onAbschicken, nurLesen = false, zeilen = 3, robot = false }: EingabeProps) {
   return (
     <label className="vorhersage">
       <span>Deine Vorhersage</span>
@@ -68,7 +70,7 @@ export function VorhersageEingabe({ wert, onAenderung, onAbschicken, nurLesen = 
         value={wert}
         rows={zeilen}
         spellCheck={false}
-        placeholder="Eine Zeile pro print()"
+        placeholder={robot ? 'Eine Zeile pro Log To Console' : 'Eine Zeile pro print()'}
         readOnly={nurLesen}
         onChange={(e) => onAenderung(e.target.value)}
         onKeyDown={(e) => {

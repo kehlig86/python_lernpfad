@@ -74,6 +74,7 @@ export function Wiederholung({ karten, pyZustand, onBewertet, onFertig }: Props)
         />
         <VorhersageEingabe
           wert={vorhersage}
+          robot={karte.sprache === 'robot'}
           nurLesen={!!vergleich}
           onAenderung={setVorhersage}
           onAbschicken={() => (vergleich ? naechste() : void vergleichen())}

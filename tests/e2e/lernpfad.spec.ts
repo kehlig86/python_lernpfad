@@ -980,23 +980,25 @@ function sicherBis(bis: number) {
 const schrittErledigt = { erledigt: true, versuche: 1 };
 const bisErsterTestImBrowser = {
   's2-b01-l01': {
-    version: 1,
+    version: 2,
     aktiv: 'erster-test-im-browser',
     schritte: {
       'aufbau-einer-robot-datei': schrittErledigt,
+      'was-zeigt-die-konsole': { ...schrittErledigt, vorhersageRichtig: true },
       'ein-leerzeichen-zu-wenig': schrittErledigt,
       'was-laeuft-noch': schrittErledigt,
-      'zeilen-wie-robot-zerlegen': schrittErledigt,
+      'erwarteten-wert-ergaenzen': schrittErledigt,
+      'fehler-finden-ein-leerzeichen': schrittErledigt,
     },
   },
 };
 
 test('Stufe 2 im Browser: Robot Framework kommt vom eigenen Server und läuft, auch auf dem iPhone', { tag: ['@live', '@iphone'] }, async ({ page }) => {
   test.setTimeout(120_000);
-  await mitFortschritt(page, bisErsterTestImBrowser);
+  await mitFortschritt(page, bisErsterTestImBrowser, { niveau: 'basis' });
   await oeffneLektion(page, 'Der erste Test');
   await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit');
-  // Startcode unverändert: Der Test enthält nur einen Kommentar, Robot meldet ihn rot.
+  // Startcode auf Basis unverändert: Der Test enthält nur einen Kommentar, Robot meldet ihn rot.
   await expect(await ausfuehren(page)).toHaveText('FAIL');
   await expect(page.locator('.werkbank .protokoll')).toContainText('1 test, 0 passed, 1 failed');
 });
@@ -1025,6 +1027,32 @@ test('Stufe 2 im Browser: echtes Robot Framework, Prüfung über das Ergebnis, e
   console.log(`Zweiter Robot-Lauf: ${Date.now() - zweiter} ms`);
   await expect(page.locator('.werkbank .protokoll')).toContainText('1 test, 1 passed, 0 failed');
   await expect(page.locator('.merksatz')).toContainText('mindestens zwei Leerzeichen');
+});
+
+test('Stufe 2: Befehl unter dem Editor wählt Tests aus, das Log zeigt jeden Schritt', async ({ page }) => {
+  await mitFortschritt(page, {
+    's2-b01-l03': {
+      version: 2,
+      aktiv: 'nur-einen-test-starten',
+      schritte: { 'der-befehl-robot': schrittErledigt, 'welche-tests-laufen': schrittErledigt, 'was-meldet-die-zusammenfassung': schrittErledigt },
+    },
+  });
+  await oeffneLektion(page, 'Tests starten');
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Nur einen Test starten');
+  await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit');
+  const befehl = page.getByRole('textbox', { name: 'Befehl, mit dem der Test startet' });
+  await expect(befehl).toHaveValue('robot tests.robot');
+  await expect(await ausfuehren(page)).toHaveText('FAIL');
+  await expect(page.locator('.werkbank .protokoll')).toContainText('3 tests, 2 passed, 1 failed');
+  // Nur den Befehl ändern, Enter startet den Lauf.
+  await befehl.fill('robot --test Abmelden tests.robot');
+  await befehl.press('Enter');
+  await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('PASS', { timeout: 20_000 });
+  await expect(page.locator('.werkbank .protokoll')).toContainText('1 test, 1 passed, 0 failed');
+  await page.getByText('Log: jeder Schritt mit Argumenten und Meldungen').click();
+  await expect(page.locator('.robot-log-test')).toHaveCount(1);
+  await expect(page.locator('.robot-log-test')).toContainText('Abmelden');
+  await expect(page.locator('.robot-log-schritt').first()).toContainText('Log To Console');
 });
 
 test('Block-Check im Lernpfad: nach zwei unbekannten Themen aufhören, der Block ist der Start', async ({ page }) => {

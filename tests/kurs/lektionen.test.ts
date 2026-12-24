@@ -119,7 +119,7 @@ function zaehle(lektion: Lektion, niveau: Niveau) {
 }
 
 let fuehreAus: (code: string, check: string | null) => string;
-let fuehreRobotAus: (code: string, check: string | null, nurAusgabe: boolean) => string;
+let fuehreRobotAus: (code: string, check: string | null, nurAusgabe: boolean, befehl?: string | null) => string;
 let konzepteVon: (code: string) => string[];
 let alleKonzeptNamen: string[];
 const lauf = (code: string, check?: string): Ergebnis => JSON.parse(fuehreAus(code, check ?? null));
@@ -127,10 +127,13 @@ const laufRobot = (code: string, check?: string): Ergebnis => JSON.parse(fuehreR
 /** Robot wie in Vorhersage und Karte: Ausgabe ist nur, was Log To Console schreibt. */
 const laufRobotAusgabe = (code: string): Ergebnis => JSON.parse(fuehreRobotAus(code, null, true));
 /** Robot-Aufgaben laufen mit echtem Robot Framework, wie im Browser. */
-const laufFuer = (schritt: Schritt) => (schritt.sprache === 'robot' ? laufRobot : lauf);
+const laufFuer = (schritt: Schritt, befehl = schritt.befehl) =>
+  schritt.sprache === 'robot'
+    ? (code: string, check?: string): Ergebnis => JSON.parse(fuehreRobotAus(code, check ?? null, false, befehl ?? null))
+    : lauf;
 const ROBOT_WHEEL = 'robotframework-7.5.1-py3-none-any.whl';
 /** Blöcke von Stufe 2, die schon im Browser-Format sind. Wächst mit jedem Umbau-Schritt; sind alle sechs umgebaut, entfällt die Liste. */
-const UMGEBAUT = new Set<number>([]);
+const UMGEBAUT = new Set<number>([1]);
 
 beforeAll(async () => {
   const pyodide = await loadPyodide();
@@ -559,8 +562,10 @@ function aufgabenPruefen(lektion: Lektion) {
     }
     if (istAufgabe(schritt.typ)) {
       const lauf = laufFuer(schritt);
+      // Ändert die Aufgabe den Befehl, laufen Musterlösung und andere richtige Lösungen mit dem Befehl der Lösung.
+      const laufLoesung = laufFuer(schritt, schritt.befehlLoesung ?? schritt.befehl);
       it(`${titel}: Musterlösung besteht`, () => {
-        const e = lauf(schritt.loesung!, schritt.check);
+        const e = laufLoesung(schritt.loesung!, schritt.check);
         expect(e.status, `${e.meldung}\n${e.traceback}`).toBe('bestanden');
       });
       for (const [i, start] of alleStarts(schritt).entries()) {
@@ -585,7 +590,7 @@ function aufgabenPruefen(lektion: Lektion) {
       }
       for (const [i, richtig] of schritt.richtig.entries()) {
         it(`${titel}: andere richtige Lösung ${i + 1} besteht`, () => {
-          const e = lauf(richtig, schritt.check);
+          const e = laufLoesung(richtig, schritt.check);
           expect(e.status, `fälschlich abgelehnt: ${e.meldung}\n${richtig}`).toBe('bestanden');
         });
       }

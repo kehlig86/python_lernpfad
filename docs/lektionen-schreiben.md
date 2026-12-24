@@ -139,6 +139,8 @@ Stufe 2 lehrt Robot Framework von null, komplett im Browser. Die Lektionen liege
 | `tests` | Liste aller Tests, je ein Dictionary mit `name`, `status` (`PASS`, `FAIL`, `SKIP`), `message`, `tags`, `keywords` (aufgerufene Keywords in Reihenfolge, auch in FOR, IF, TRY) |
 | `test(name)` | den Test mit diesem Namen oder `None`; Groß- und Kleinschreibung, Leerzeichen und Unterstriche zählen nicht |
 | `benutzt(t, keyword)` | ob Test `t` das Keyword aufruft, verglichen wie in Robot Framework |
+| `meldungen(t)` | alle Log-Meldungen von Test `t` in Reihenfolge, je `{"stufe": "INFO", "text": …}` |
+| `befehl`, `optionen` | Kommandozeile des Laufs und die Optionen zwischen `robot` und `tests.robot` (siehe `befehl` unten) |
 | `ausgabe` | Konsolenausgabe von `robot` |
 | `fehler` | Meldungen beim Einlesen der Datei (etwa ein unbekannter Abschnitt) |
 | `rc` | Rückgabewert von `robot`: Zahl der roten Tests |

@@ -5,287 +5,437 @@ stufe: 2
 block: 1
 block_titel: Erste Tests
 nummer: 3
-dauer_min: 25
-version: 1
+dauer_min: 30
+version: 2
 fuehrt_ein: [rf-ausfuehren]
 braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries]
 ziele:
-  - Einen ganzen Ordner, eine Datei oder einzelne Tests starten
-  - Die wichtigsten Optionen von robot nutzen, etwa für den Ergebnisordner
-  - Den Exit-Code von robot lesen, wie es eine Pipeline tut
+  - Tests mit dem Befehl robot starten und einzelne Tests mit --test auswählen
+  - Mit --dryrun Tippfehler finden, ohne die Tests wirklich auszuführen
+  - Die Zusammenfassung der Konsole lesen
 ---
 
-## Was robot startet {id=was-robot-startet typ=info}
+## Der Befehl robot {id=der-befehl-robot typ=info}
 
-`robot` bekommt Optionen und einen Pfad. Der Pfad kann eine Datei sein oder ein Ordner:
+Robot Framework startet man mit einem Befehl. In der App steht er unter dem Editor, auf deinem Rechner tippst du ihn später im Terminal (Stufe 3):
 
 ```text
-robot erster_test.robot          # eine Datei
-robot tests/                     # alle .robot-Dateien im Ordner, auch in Unterordnern
+robot tests.robot
 ```
 
-Jede Datei ist eine **Suite**, jeder Ordner auch. Aus `tests/login_tests.robot` wird die Suite `Tests.Login Tests`: Unterstriche werden zu Leerzeichen, Anfangsbuchstaben groß.
+Zwischen `robot` und der Datei stehen **Optionen**. Die wichtigsten zum Start:
 
-Die Optionen, die du am häufigsten brauchst:
-
-| Option | Wirkung |
+| Befehl | Wirkung |
 | --- | --- |
-| `--outputdir ergebnisse` (kurz `-d`) | Log, Report und `output.xml` landen dort statt im aktuellen Ordner |
-| `--test "Login*"` (kurz `-t`) | nur Tests mit passendem Namen, `*` steht für beliebigen Text |
-| `--suite "Login Tests"` (kurz `-s`) | nur diese Suite |
-| `--variable UMGEBUNG:test` (kurz `-v`) | setzt eine Variable von außen |
-| `--loglevel DEBUG` (kurz `-L`) | mehr Details im Log |
+| `robot tests.robot` | alle Tests der Datei |
+| `robot --test Anmelden tests.robot` | nur den Test `Anmelden` |
+| `robot --test "Login*" tests.robot` | alle Tests, deren Name mit `Login` beginnt |
+| `robot --dryrun tests.robot` | nur prüfen, ob alles lesbar ist und jedes Keyword existiert |
 
-Groß- und Kleinschreibung zählen bei `--test` und `--suite` nicht.
-
-Am Ende meldet `robot` einen **Exit-Code**: 0, wenn alle Tests grün sind, sonst die Zahl der fehlgeschlagenen Tests. Daran erkennt eine Pipeline, ob sie weitermachen darf.
+- `--test` (kurz `-t`) vergleicht Namen ohne Groß- und Kleinschreibung und ohne Leerzeichen. `*` steht für beliebige Zeichen. Namen mit Leerzeichen stehen in Anführungszeichen: `--test "Login Admin"`.
+- Am Ende meldet die Konsole, wie viele Tests liefen: `3 tests, 2 passed, 1 failed`.
+- Der **Rückgabewert** von `robot` ist die Zahl der roten Tests, `0` heißt alles grün. Daran erkennt später die Pipeline, ob sie rot wird.
 
 ```markdown hintergrund
-Höhere Exit-Codes haben feste Bedeutungen: 250 heißt „250 oder mehr Tests rot“, 251 kommt nach `--help` oder `--version`, 252 bei ungültigen Optionen oder wenn kein Test zum Filter passt, 253 nach einem Abbruch mit Strg+C, 255 bei einem internen Fehler.
+`--dryrun` führt kein Keyword aus. Ein `Sleep    10 min` dauert dann keine zehn Minuten, und trotzdem fallen falsch geschriebene Keywords und fehlende Argumente auf. Praktisch vor einem langen Lauf.
 
-`python -m robot` ist dasselbe wie `robot` und funktioniert auch ohne aktivierte venv, wenn man das Python der venv direkt aufruft.
-
-Mit `robot --rerunfailed ergebnisse/output.xml tests/` startest du nur die Tests erneut, die beim letzten Lauf rot waren.
+Mit `--test` kannst du die Option mehrfach angeben: `robot --test Anmelden --test Abmelden tests.robot` startet beide.
 ```
 
 ## Welche Tests laufen? {id=welche-tests-laufen typ=frage}
 
-Im Ordner `tests/` liegen zwei Dateien:
+Die Datei enthält vier Tests: `Login Admin`, `login gast`, `Logout` und `Suche`. Welche startet dieser Befehl?
 
-```robot
-*** Test Cases ***
-Login klappt
-    Log    a
-
-Login scheitert
-    Fail    absichtlich
+```text
+robot --test "Log*" tests.robot
 ```
-
-```robot
-*** Test Cases ***
-Suche findet etwas
-    Log    b
-```
-
-Die erste heißt `login_tests.robot`, die zweite `suche.robot`. Was passiert bei `robot --test "login*" tests/`?
 
 ```text wahl-richtig
-Die beiden Login-Tests laufen, einer grün, einer rot.
+`Login Admin`, `login gast` und `Logout`
 ```
 
 ```text wahl
-Kein Test läuft, weil die Namen mit großem L beginnen.
+`Login Admin` und `Logout`
 ---
-Bei `--test` zählt Groß- und Kleinschreibung nicht.
+`--test` unterscheidet nicht zwischen Groß- und Kleinschreibung. `login gast` passt genauso zu `Log*`.
 ```
 
 ```text wahl
-Alle drei Tests laufen, weil der Filter nur für Dateinamen gilt.
+Nur `Login Admin` und `login gast`
 ---
-`--test` filtert nach Testnamen. Für Suiten gibt es `--suite`.
+`*` steht für beliebige Zeichen, auch für `out`. Darum passt auch `Logout`.
 ```
 
 ```text wahl
-Nur `Login klappt` läuft. Ein roter Test wird vom Filter ausgeschlossen.
+Keinen, weil kein Test genau `Log*` heißt.
 ---
-Der Filter fragt nur nach dem Namen, nicht nach dem Ergebnis.
+Das `*` ist ein Platzhalter. Ohne `*` müsste der Name genau passen.
 ```
 
 ```markdown erklaerung
-`login*` passt auf `Login klappt` und `Login scheitert`, unabhängig von der Schreibweise. `Suche findet etwas` bleibt draußen. Die Konsole meldet `2 tests, 1 passed, 1 failed`, der Exit-Code ist 1.
+Robot Framework vergleicht Testnamen ohne Groß- und Kleinschreibung und ohne Leerzeichen, und `*` steht für beliebige Zeichen. Alle Tests, die mit `log` beginnen, laufen: `Login Admin`, `login gast` und `Logout`.
 ```
 
-## Exit-Code in der Pipeline {id=exit-code-in-der-pipeline typ=frage}
+## Was meldet die Zusammenfassung? {id=was-meldet-die-zusammenfassung typ=frage niveau=einstieg,basis}
 
-Eine Pipeline startet `robot tests/`. Drei von zwanzig Tests sind rot. Was passiert?
+Eine Datei hat drei Tests. Der zweite scheitert an `Should Be Equal    1    2`. Was steht am Ende der Konsole?
 
 ```text wahl-richtig
-`robot` endet mit dem Exit-Code 3, die Pipeline wertet den Schritt als fehlgeschlagen.
+`3 tests, 2 passed, 1 failed`
 ```
 
 ```text wahl
-`robot` endet mit 0, weil der Lauf selbst geklappt hat.
+`1 test, 0 passed, 1 failed`
 ---
-0 gibt es nur, wenn alle Tests grün sind. Sonst wäre jede rote Suite in der Pipeline unsichtbar.
+Ein roter Test hält die anderen nicht auf. Alle drei laufen, nur einer scheitert.
 ```
 
 ```text wahl
-`robot` endet mit 1, egal wie viele Tests rot sind.
+`2 tests, 1 passed, 1 failed`
 ---
-Der Exit-Code ist die Zahl der roten Tests, bis 250.
+Der dritte Test läuft trotz des Fehlers im zweiten. Gezählt werden alle drei.
 ```
 
 ```markdown erklaerung
-Pipelines brechen bei jedem Exit-Code ungleich 0 ab. Mit 3 roten Tests ist der Code 3. Log und Report solltest du trotzdem aufheben, auch und gerade wenn der Schritt rot ist.
+Jeder Test läuft für sich. Die Zusammenfassung zählt alle Tests: drei gelaufen, zwei grün, einer rot. Der Rückgabewert von `robot` ist hier `1`, die Zahl der roten Tests.
 ```
 
-## Exit-Codes übersetzen {id=exit-codes-uebersetzen typ=schreiben}
+## Nur einen Test starten {id=nur-einen-test-starten typ=aendern sprache=robot}
 
-Ein Skript fasst den Lauf für den Team-Chat zusammen. Dafür übersetzt es den Exit-Code von `robot`.
+In der Datei sind drei Tests. `Suche` ist gerade rot, weil die Suche noch nicht fertig ist. Du willst jetzt nur `Abmelden` laufen lassen.
 
-**Aufgabe:** Schreib `bedeutung(rc)`:
+**Aufgabe:** Ändere den **Befehl** unter dem Editor so, dass nur der Test `Abmelden` läuft. Den Code musst du nicht ändern.
 
-- 0: `alle Tests grün`
-- 1 bis 249: `<rc> Tests rot`, bei 1 aber `1 Test rot`
-- 250: `250 oder mehr Tests rot`
-- 251: `Hilfe oder Version angezeigt`
-- 252: `ungültige Optionen oder keine passenden Tests`
-- 253: `vom Benutzer abgebrochen`
-- jeder andere Wert: `interner Fehler`
+```robot start
+*** Test Cases ***
+Anmelden
+    Should Be Equal    admin    admin
 
-Gib für die Codes in `CODES` je eine Zeile `<rc>: <bedeutung>` aus.
+Suche
+    Should Be Equal    3 Treffer    5 Treffer
 
-```python start
-CODES = [0, 1, 3, 252, 255]
-# Dein Code
+Abmelden
+    Log To Console    abgemeldet
+```
+
+```text befehl
+robot tests.robot
+```
+
+```text befehl-loesung
+robot --test Abmelden tests.robot
 ```
 
 ```text tipp
-Prüfe die Sonderfälle mit `if` und `elif` von oben nach unten. Für 1 bis 249 hilft ein Vergleich wie `1 <= rc <= 249`.
-```
-
-```text tipp
-Einzahl und Mehrzahl: `1 Test rot`, aber `3 Tests rot`. Dafür braucht 1 einen eigenen Zweig.
+Zwischen `robot` und `tests.robot` steht die Option `--test` mit dem Namen des Tests.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
-pruefe(zeilen == ["0: alle Tests grün", "1: 1 Test rot", "3: 3 Tests rot", "252: ungültige Optionen oder keine passenden Tests", "255: interner Fehler"], f"Die Ausgabe passt noch nicht: {zeilen}")
-for rc, soll in [(249, "249 Tests rot"), (250, "250 oder mehr Tests rot"), (251, "Hilfe oder Version angezeigt"), (253, "vom Benutzer abgebrochen"), (254, "interner Fehler"), (2, "2 Tests rot")]:
-    pruefe(bedeutung(rc) == soll, f"bedeutung({rc}) soll {soll!r} liefern, nicht {bedeutung(rc)!r}.")
+pruefe("Suche" in code and "Anmelden" in code, "Lass die anderen Tests stehen und wähle nur im Befehl aus.")
+pruefe([t["name"] for t in tests] == ["Abmelden"], f"Es sollen nur Abmelden laufen. Gelaufen sind: {[t['name'] for t in tests]}. Wähle den Test im Befehl mit --test aus.")
+pruefe(tests[0]["status"] == "PASS", f"Abmelden ist rot: {tests[0]['message']}")
 ```
 
-```python loesung
-CODES = [0, 1, 3, 252, 255]
+```robot loesung
+*** Test Cases ***
+Anmelden
+    Should Be Equal    admin    admin
 
-def bedeutung(rc):
-    if rc == 0:
-        return "alle Tests grün"
-    if rc == 1:
-        return "1 Test rot"
-    if 2 <= rc <= 249:
-        return f"{rc} Tests rot"
-    if rc == 250:
-        return "250 oder mehr Tests rot"
-    if rc == 251:
-        return "Hilfe oder Version angezeigt"
-    if rc == 252:
-        return "ungültige Optionen oder keine passenden Tests"
-    if rc == 253:
-        return "vom Benutzer abgebrochen"
-    return "interner Fehler"
+Suche
+    Should Be Equal    3 Treffer    5 Treffer
 
-for rc in CODES:
-    print(f"{rc}: {bedeutung(rc)}")
+Abmelden
+    Log To Console    abgemeldet
 ```
 
-```python falsch
-CODES = [0, 1, 3, 252, 255]
+```robot falsch
+*** Test Cases ***
+Anmelden
+    Should Be Equal    admin    admin
 
-def bedeutung(rc):
-    if rc == 0:
-        return "alle Tests grün"
-    if rc < 250:
-        return f"{rc} Tests rot"
-    if rc == 250:
-        return "250 oder mehr Tests rot"
-    if rc == 252:
-        return "ungültige Optionen oder keine passenden Tests"
-    return "interner Fehler"
-
-for rc in CODES:
-    print(f"{rc}: {bedeutung(rc)}")
-```
-
-```python falsch
-CODES = [0, 1, 3, 252, 255]
-
-def bedeutung(rc):
-    if rc == 0:
-        return "alle Tests grün"
-    if rc == 1:
-        return "1 Test rot"
-    if rc <= 250:
-        return f"{rc} Tests rot"
-    if rc == 251:
-        return "Hilfe oder Version angezeigt"
-    if rc == 252:
-        return "ungültige Optionen oder keine passenden Tests"
-    if rc == 253:
-        return "vom Benutzer abgebrochen"
-    return "interner Fehler"
-
-for rc in CODES:
-    print(f"{rc}: {bedeutung(rc)}")
-```
-
-```python richtig
-CODES = [0, 1, 3, 252, 255]
-
-FESTE = {
-    0: "alle Tests grün",
-    1: "1 Test rot",
-    250: "250 oder mehr Tests rot",
-    251: "Hilfe oder Version angezeigt",
-    252: "ungültige Optionen oder keine passenden Tests",
-    253: "vom Benutzer abgebrochen",
-}
-
-def bedeutung(rc):
-    if rc in FESTE:
-        return FESTE[rc]
-    if 2 <= rc <= 249:
-        return f"{rc} Tests rot"
-    return "interner Fehler"
-
-for rc in CODES:
-    print(f"{rc}: {bedeutung(rc)}")
+Abmelden
+    Log To Console    abgemeldet
 ```
 
 ```markdown merksatz
-Exit-Code 0 heißt alles grün, 1 bis 250 zählt die roten Tests, ab 251 ist etwas anderes passiert. Pipelines stoppen bei allem außer 0.
+Mit `robot --test Name tests.robot` läuft nur ein Test. Den Code musst du dafür nicht anfassen.
 ```
 
-## Starten auf deinem Rechner {id=starten-auf-deinem-rechner typ=lokal}
+## Fehler finden: kein passender Test {id=fehler-finden-kein-passender-test typ=bug sprache=robot}
 
-Leg in `robot-lernen` einen Ordner `tests` an und verschiebe `erster_test.robot` hinein. Leg daneben `tests/suche.robot` mit einem kleinen grünen Test an. Dann probierst du die Optionen aus:
+Der Befehl soll den Login-Test starten, aber Robot Framework meldet, dass kein Test passt.
 
-```text
-robot --outputdir ergebnisse tests/
-robot --outputdir ergebnisse --test "Begrüßung*" tests/
-robot --outputdir ergebnisse --test "gibt es nicht" tests/
+**Aufgabe:** Finde heraus, warum, und korrigiere den **Befehl** so, dass genau dieser Test läuft. Der Testname bleibt.
+
+```robot start
+*** Test Cases ***
+Anmelden als Admin
+    ${benutzer}=    Set Variable    admin
+    Should Be Equal    ${benutzer}    admin
+
+Suche
+    Should Be Equal    3 Treffer    5 Treffer
 ```
 
-Lass dir nach jedem Lauf den Exit-Code anzeigen:
-
-```text
-echo $?                 # Linux, macOS, Git Bash
-echo $LASTEXITCODE      # PowerShell
-echo %ERRORLEVEL%       # Eingabeaufforderung (cmd)
+```text befehl
+robot --test Login tests.robot
 ```
 
-Leg zum Schluss eine Datei `.gitignore` an, die den Ergebnisordner und die venv ausschließt:
-
-```text
-.venv/
-ergebnisse/
-```
-
-```markdown selbstcheck
-- Der Lauf über den ganzen Ordner zeigt die Suiten `Tests.Erster Test` und `Tests.Suche`
-- `log.html` und `report.html` liegen jetzt in `ergebnisse/`, nicht mehr im Projektordner
-- Mit `--test "gibt es nicht"` meldet robot einen Fehler und den Exit-Code 252
-- `.gitignore` schließt `.venv/` und `ergebnisse/` aus
+```text befehl-loesung
+robot --test "Anmelden als Admin" tests.robot
 ```
 
 ```text tipp
-Steht der Name in Anführungszeichen? Ohne sie wird `--test Begrüßung stimmt` an der Leerstelle getrennt, und `stimmt` gilt als Pfad.
+`--test` sucht nach dem Namen des Tests. Wie heißt der Test wirklich?
 ```
 
 ```text tipp
-Liegen noch alte `log.html` und `report.html` im Projektordner? Die stammen aus der letzten Lektion und können weg.
+Ein Name mit Leerzeichen steht in Anführungszeichen. Oder du nimmst `*`: `--test "Anmelden*"`.
+```
+
+```python check
+pruefe([t["name"] for t in tests] == ["Anmelden als Admin"], f"Es soll genau „Anmelden als Admin“ laufen. Gelaufen sind: {[t['name'] for t in tests]}.")
+pruefe(tests[0]["status"] == "PASS", f"Der Test ist rot: {tests[0]['message']}")
+pruefe(test("Anmelden als Admin") is not None, "Der Testname bleibt „Anmelden als Admin“.")
+```
+
+```robot loesung
+*** Test Cases ***
+Anmelden als Admin
+    ${benutzer}=    Set Variable    admin
+    Should Be Equal    ${benutzer}    admin
+
+Suche
+    Should Be Equal    3 Treffer    5 Treffer
+```
+
+```robot falsch
+*** Test Cases ***
+Login
+    ${benutzer}=    Set Variable    admin
+    Should Be Equal    ${benutzer}    admin
+
+Suche
+    Should Be Equal    3 Treffer    5 Treffer
 ```
 
 ```markdown merksatz
-Ergebnisse gehören in einen eigenen Ordner, der nicht ins Repository kommt: `--outputdir ergebnisse` und ein Eintrag in `.gitignore`.
+Meldet Robot Framework, dass kein Test zur Auswahl passt, stimmt der Name in `--test` nicht. Namen mit Leerzeichen gehören in Anführungszeichen.
+```
+
+## Ein Test für die Auswahl {id=ein-test-fuer-die-auswahl typ=schreiben sprache=robot}
+
+Der Befehl unter dem Editor startet nur Tests, deren Name mit `Login` beginnt. Der Test `Suche` bleibt dadurch außen vor.
+
+**Aufgabe:** Schreib den Test `Login Gast`. Er speichert `gast` in `${benutzer}` und prüft mit `Should Be Equal`, dass `${benutzer}` den Wert `gast` hat. Lass den Befehl, wie er ist.
+
+```robot start-einstieg
+*** Test Cases ***
+Suche
+    Should Be Equal    3 Treffer    5 Treffer
+
+Login Gast
+    ${benutzer}=    Set Variable    ___
+    Should Be Equal    ${benutzer}    ___
+```
+
+```robot start
+*** Test Cases ***
+Suche
+    Should Be Equal    3 Treffer    5 Treffer
+
+Login Gast
+    # Set Variable und Should Be Equal
+```
+
+```robot start-sicher
+*** Test Cases ***
+Suche
+    Should Be Equal    3 Treffer    5 Treffer
+```
+
+```text befehl
+robot --test "Login*" tests.robot
+```
+
+```text tipp
+Der Name `Login Gast` steht ganz links, darunter die eingerückten Schritte.
+```
+
+```text tipp
+`${benutzer}=    Set Variable    gast` und `Should Be Equal    ${benutzer}    gast`.
+```
+
+```python check
+pruefe(test("Login Gast") is not None, f"Es läuft kein Test „Login Gast“. Gelaufen sind: {[t['name'] for t in tests]}.")
+pruefe(all(t["name"].lower().startswith("login") for t in tests), "Lass den Befehl, wie er ist: Es sollen nur Login-Tests laufen.")
+t = test("Login Gast")
+pruefe(benutzt(t, "Should Be Equal"), "Prüfe den Benutzer mit Should Be Equal.")
+pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
+```
+
+```robot loesung
+*** Test Cases ***
+Suche
+    Should Be Equal    3 Treffer    5 Treffer
+
+Login Gast
+    ${benutzer}=    Set Variable    gast
+    Should Be Equal    ${benutzer}    gast
+```
+
+```robot richtig
+*** Test Cases ***
+Login Gast
+    ${benutzer}=    Set Variable    gast
+    Should Be Equal    ${benutzer}    gast
+
+Suche
+    Should Be Equal    3 Treffer    5 Treffer
+```
+
+```robot falsch
+*** Test Cases ***
+Suche
+    Should Be Equal    3 Treffer    5 Treffer
+
+Gast Login
+    ${benutzer}=    Set Variable    gast
+    Should Be Equal    ${benutzer}    gast
+```
+
+```robot falsch
+*** Test Cases ***
+Suche
+    Should Be Equal    3 Treffer    5 Treffer
+
+Login Gast
+    ${benutzer}=    Set Variable    gast
+    Should Be Equal    ${benutzer}    Gast
+```
+
+```markdown merksatz
+Wer Tests mit `--test` auswählt, braucht sprechende Namen. Ein gemeinsamer Anfang wie `Login` macht eine ganze Gruppe auswählbar.
+```
+
+## Herausforderung: Tippfehler ohne Warten finden {id=herausforderung-dryrun typ=schreiben sprache=robot niveau=sicher}
+
+Der Test wartet erst zehn Minuten und prüft dann. Ein Tippfehler im letzten Schritt fiele erst nach zehn Minuten auf. Der Befehl startet deshalb mit `--dryrun`: Robot Framework prüft nur, ob jedes Keyword existiert, und führt nichts aus.
+
+**Aufgabe:** Schreib den Test `Export prüfen` mit drei Schritten: `Sleep    10 min`, dann `${datei}=    Set Variable    bericht.csv`, dann `Should End With    ${datei}    .csv`. Der Trockenlauf muss grün sein. Lass `--dryrun` im Befehl.
+
+```robot start
+*** Test Cases ***
+# Test „Export prüfen“
+```
+
+```text befehl
+robot --dryrun tests.robot
+```
+
+```text tipp
+Im Trockenlauf meldet Robot Framework jedes unbekannte Keyword, etwa `Should End Wiht`. Vergleiche die Schreibweise genau.
+```
+
+```python check
+pruefe("--dryrun" in optionen, "Lass --dryrun im Befehl, sonst wartet der Test wirklich zehn Minuten.")
+t = test("Export prüfen")
+pruefe(t is not None, f"Es gibt keinen Test „Export prüfen“. Gefunden: {[x['name'] for x in tests]}")
+for kw in ["Sleep", "Set Variable", "Should End With"]:
+    pruefe(benutzt(t, kw), f"Im Test fehlt noch {kw}.")
+pruefe(t["status"] == "PASS", f"Der Trockenlauf ist rot: {t['message']}")
+```
+
+```robot loesung
+*** Test Cases ***
+Export prüfen
+    Sleep    10 min
+    ${datei}=    Set Variable    bericht.csv
+    Should End With    ${datei}    .csv
+```
+
+```robot richtig
+*** Test Cases ***
+Export prüfen
+    Sleep    10 minutes
+    ${datei}    Set Variable    bericht.csv
+    Should End With    ${datei}    .csv
+```
+
+```robot falsch
+*** Test Cases ***
+Export prüfen
+    Sleep    10 min
+    ${datei}=    Set Variable    bericht.csv
+    Should End Wiht    ${datei}    .csv
+```
+
+```robot falsch
+*** Test Cases ***
+Export prüfen
+    ${datei}=    Set Variable    bericht.csv
+    Should End With    ${datei}    .csv
+```
+
+```markdown merksatz
+`robot --dryrun tests.robot` findet unbekannte Keywords und falsche Argumente, ohne etwas auszuführen. Vor einem langen Lauf spart das Zeit.
+```
+
+## Wiederholung {typ=karten}
+
+```robot karte
+*** Test Cases ***
+Erster
+    Log To Console    1
+Zweiter
+    Log To Console    2
+```
+
+```robot karte
+*** Test Cases ***
+Zwei Ausgaben
+    Log To Console    vorher
+    Log To Console    nachher
+```
+
+## Einstufung: nur einen Test starten {id=einstufung-nur-einen-test typ=aendern sprache=robot zweck=einstufung}
+
+**Aufgabe:** Ändere den Befehl so, dass nur der Test `Export` läuft.
+
+```robot start
+*** Test Cases ***
+Import
+    Should Be Equal    10 Zeilen    12 Zeilen
+
+Export
+    Should End With    bericht.csv    .csv
+```
+
+```text befehl
+robot tests.robot
+```
+
+```text befehl-loesung
+robot --test Export tests.robot
+```
+
+```python check
+pruefe("Import" in code, "Lass den Test Import stehen und wähle nur im Befehl aus.")
+pruefe([t["name"] for t in tests] == ["Export"], f"Es sollen nur Export laufen. Gelaufen sind: {[t['name'] for t in tests]}.")
+pruefe(tests[0]["status"] == "PASS", f"Export ist rot: {tests[0]['message']}")
+```
+
+```robot loesung
+*** Test Cases ***
+Import
+    Should Be Equal    10 Zeilen    12 Zeilen
+
+Export
+    Should End With    bericht.csv    .csv
+```
+
+```robot falsch
+*** Test Cases ***
+Export
+    Should End With    bericht.csv    .csv
 ```

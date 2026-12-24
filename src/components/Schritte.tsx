@@ -5,6 +5,7 @@ import { startFuer, type Niveau, type Schritt, type Vergleich } from '../lib/lek
 import { NIVEAU_INFO } from '../lib/niveau';
 import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
 import { AUSFUEHREN_TASTE } from '../lib/tasten';
+import { BefehlZeile } from './BefehlZeile';
 import { CodeEditor } from './CodeEditor';
 import { Markdown, MarkdownZeile } from './Markdown';
 import { Merksatz, Protokoll, StatusChip } from './Protokoll';
@@ -132,6 +133,7 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
         <VorhersageEingabe
           wert={vorhersage}
           zeilen={4}
+          robot={robot}
           onAenderung={(neu) => onStand({ vorhersage: neu })}
           onAbschicken={() => void vergleichen()}
         />
@@ -163,6 +165,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
   const code = stand.code ?? start;
   const tippsGezeigt = stand.tippsGezeigt ?? 0;
   const robot = schritt.sprache === 'robot';
+  const befehl = stand.befehl ?? schritt.befehl;
   useEffect(() => {
     if (robot) pyRunner.robotVorbereiten();
   }, [robot]);
@@ -171,7 +174,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
     if (laeuft || pyZustand !== 'bereit') return;
     setLaeuft(true);
     try {
-      const e = await pyRunner.ausfuehren(aktuellerCode, schritt.check, schritt.sprache);
+      const e = await pyRunner.ausfuehren(aktuellerCode, schritt.check, schritt.sprache, { befehl });
       setErgebnis(e);
       setMarkerAktiv(true);
       if (!stand.erledigt && FEHLVERSUCH.includes(e.status)) onFehlversuch?.(e, aktuellerCode);
@@ -226,13 +229,21 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
             }}
             onAusfuehren={(aktuell) => void ausfuehren(aktuell)}
           />
+          {befehl !== undefined && (
+            <BefehlZeile wert={befehl} onAenderung={(neu) => onStand({ befehl: neu })} onAusfuehren={() => void ausfuehren()} />
+          )}
           <div className="werkbank-aktionen">
             <AusfuehrenKnopf pyZustand={pyZustand} laeuft={laeuft} onClick={() => void ausfuehren()} />
-            <button type="button" className="knopf knopf-leise" onClick={() => setzeCode(start)} disabled={code === start}>
+            <button
+              type="button"
+              className="knopf knopf-leise"
+              onClick={() => setzeCode(start, schritt.befehl !== undefined ? { befehl: schritt.befehl } : {})}
+              disabled={code === start && befehl === schritt.befehl}
+            >
               Code zurücksetzen
             </button>
             {loesungAnbieten && (
-              <button type="button" className="knopf knopf-leise" onClick={() => setzeCode(schritt.loesung!, { loesungGeladen: true })}>
+              <button type="button" className="knopf knopf-leise" onClick={() => setzeCode(schritt.loesung!, { loesungGeladen: true, ...(schritt.befehlLoesung && { befehl: schritt.befehlLoesung }) })}>
                 Musterlösung laden
               </button>
             )}

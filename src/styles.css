@@ -3063,3 +3063,132 @@ h1[tabindex='-1']:focus {
 .einstufung-weiter p {
   margin: 0 0 12px;
 }
+
+/* Robot-Aufgaben: Kommandozeile unter dem Editor, wie im Terminal. */
+.befehl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--werkbank-linie);
+  background: #121a22;
+  font: 400 14px/1.4 var(--mono);
+}
+
+.befehl-prompt {
+  color: var(--werkbank-text-2);
+}
+
+.befehl input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--werkbank-linie);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--werkbank-text);
+  font: inherit;
+}
+
+.befehl input:focus-visible {
+  outline: 2px solid var(--gelb);
+  outline-offset: 1px;
+}
+
+/* Log eines Robot-Laufs: Baum der Schritte, Status wie im Report von Robot Framework. */
+.robot-log-test {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #121a22;
+}
+
+.robot-log-test h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--werkbank-text);
+}
+
+.robot-log-tags {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--werkbank-text-2);
+}
+
+.robot-log-meldung {
+  margin: 0 0 6px;
+  color: #ffb4ab;
+  font: 400 13px/1.5 var(--mono);
+}
+
+.robot-log-kinder {
+  margin: 0;
+  padding-left: 18px;
+  list-style: none;
+}
+
+.robot-log-test > .robot-log-kinder {
+  padding-left: 0;
+}
+
+.robot-log-schritt {
+  margin: 4px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--werkbank-text);
+}
+
+.robot-log-status {
+  display: inline-block;
+  min-width: 38px;
+  margin-right: 6px;
+  padding: 0 4px;
+  border-radius: 3px;
+  font: 600 11px/1.6 var(--mono);
+  text-align: center;
+  color: #fff;
+  background: #4b5866;
+}
+
+.robot-log-status-pass {
+  background: var(--pass-chip);
+}
+
+.robot-log-status-fail {
+  background: var(--fail-chip);
+}
+
+.robot-log-name {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.robot-log-block > .robot-log-name,
+.robot-log-zweig > .robot-log-name {
+  color: #f5c842;
+}
+
+.robot-log-arg {
+  margin-left: 10px;
+  font-family: var(--mono);
+  color: #8fc8f0;
+}
+
+.robot-log-meldungen {
+  margin: 2px 0 0 44px;
+  padding: 0;
+  list-style: none;
+  font: 400 12.5px/1.5 var(--mono);
+  color: var(--werkbank-text-2);
+  word-break: break-word;
+}
+
+.robot-log-stufe {
+  font-size: 11px;
+  color: #9aa6b2;
+}

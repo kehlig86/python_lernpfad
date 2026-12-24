@@ -28,6 +28,7 @@ import { NIVEAU_INFO } from '../lib/niveau';
 import { protokolliere } from '../lib/protokoll';
 import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
 import { useAktiveZeit } from '../lib/zeit';
+import { BefehlZeile } from './BefehlZeile';
 import { CodeEditor } from './CodeEditor';
 import { Markdown } from './Markdown';
 import { Protokoll } from './Protokoll';
@@ -695,7 +696,7 @@ function VorhersageAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps
       <section className="werkbank" aria-label="Werkbank">
         <WerkbankKopf datei={robot ? 'aufgabe.robot' : 'aufgabe.py'} hinweis="nur lesen" robot={robot} />
         <CodeEditor wert={schritt.code!} sprache={robot ? 'robotframework' : 'python'} label="Code der Aufgabe" nurLesen />
-        <VorhersageEingabe wert={vorhersage} nurLesen={!!vergleich} onAenderung={setVorhersage} onAbschicken={() => void pruefen()} />
+        <VorhersageEingabe wert={vorhersage} nurLesen={!!vergleich} robot={robot} onAenderung={setVorhersage} onAbschicken={() => void pruefen()} />
         {!vergleich && (
           <div className="werkbank-aktionen">
             <AusfuehrenKnopf pyZustand={pyZustand} laeuft={laeuft} text="Prüfen" gesperrt={leer} onClick={() => void pruefen()} />
@@ -713,6 +714,7 @@ function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
   const { schritt } = aufgabe;
   const start = schritt.start ?? '';
   const [code, setCode] = useState(start);
+  const [befehl, setBefehl] = useState(schritt.befehl);
   const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
   const [laeuft, setLaeuft] = useState(false);
   const [versuche, setVersuche] = useState(0);
@@ -722,7 +724,7 @@ function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
     if (laeuft || pyZustand !== 'bereit' || fertig) return;
     setLaeuft(true);
     try {
-      const e = await pyRunner.ausfuehren(aktuell, schritt.check, schritt.sprache).catch(ladefehlerErgebnis);
+      const e = await pyRunner.ausfuehren(aktuell, schritt.check, schritt.sprache, { befehl }).catch(ladefehlerErgebnis);
       setErgebnis(e);
       if (FEHLVERSUCH.includes(e.status)) {
         protokolliere({ art: 'fehlversuch', einstufung: true, lektion: aufgabe.lektion.id, schritt: schritt.slug, status: e.status, meldung: e.meldung, code: aktuell });
@@ -761,13 +763,14 @@ function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
         <CodeEditor
           sprache={schritt.sprache === 'robot' ? 'robotframework' : 'python'}
           wert={code}
-          label="Dein Python-Code"
+          label={schritt.sprache === 'robot' ? 'Dein Robot-Code' : 'Dein Python-Code'}
           nurLesen={!!fertig}
           fehlerZeile={ergebnis?.zeile}
           fehlerText={ergebnis?.meldung}
           onAenderung={setCode}
           onAusfuehren={(aktuell) => void pruefen(aktuell)}
         />
+        {befehl !== undefined && <BefehlZeile wert={befehl} nurLesen={!!fertig} onAenderung={setBefehl} onAusfuehren={() => void pruefen()} />}
         {!fertig && (
           <div className="werkbank-aktionen">
             <AusfuehrenKnopf pyZustand={pyZustand} laeuft={laeuft} text="Prüfen" onClick={() => void pruefen()} />

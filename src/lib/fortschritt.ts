@@ -6,6 +6,8 @@ export interface SchrittStand {
   erledigt: boolean;
   versuche: number;
   code?: string;
+  /** Robot-Aufgaben: zuletzt benutzte Kommandozeile. */
+  befehl?: string;
   vorhersage?: string;
   vorhersageRichtig?: boolean;
   /** Musterlösung wurde mindestens einmal geladen. */
@@ -105,6 +107,7 @@ function bereinigeSchritt(w: unknown): SchrittStand | undefined {
     erledigt: w.erledigt === true,
     versuche: alsZahl(w.versuche, 0),
     ...(typeof w.code === 'string' && { code: w.code }),
+    ...(typeof w.befehl === 'string' && { befehl: w.befehl }),
     ...(typeof w.vorhersage === 'string' && { vorhersage: w.vorhersage }),
     ...(typeof w.vorhersageRichtig === 'boolean' && { vorhersageRichtig: w.vorhersageRichtig }),
     ...(w.loesungGeladen === true && { loesungGeladen: true }),

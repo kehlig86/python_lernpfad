@@ -453,6 +453,12 @@
           "fuehrt_ein": [
             "rf-log"
           ]
+        },
+        {
+          "id": "s2-b01-l05",
+          "titel": "Mini-Projekt: Smoke-Suite lesen und reparieren",
+          "art": "projekt",
+          "fuehrt_ein": []
         }
       ]
     },

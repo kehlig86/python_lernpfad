@@ -6,13 +6,13 @@ block: 1
 block_titel: Erste Tests
 nummer: 2
 dauer_min: 30
-version: 1
+version: 2
 fuehrt_ein: [rf-libraries]
 braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall]
 ziele:
-  - Libraries einbinden und ihre Keywords in der Dokumentation nachschlagen
+  - Libraries einbinden und ihre Keywords nutzen
   - Argumente mit Position und mit Namen übergeben und Rückgabewerte speichern
-  - Erklären, wie Robot Framework einen Keyword-Namen auflöst
+  - Erklären, warum Get Length eine Zahl liefert und Should Be Equal As Integers sie vergleicht
 ---
 
 ## Woher Keywords kommen {id=woher-keywords-kommen typ=info}
@@ -21,9 +21,9 @@ Jedes Keyword stammt aus einer **Library**. Drei Sorten gibt es:
 
 | Sorte | Beispiele | Einbinden |
 | --- | --- | --- |
-| BuiltIn | `Log`, `Should Be Equal`, `Set Variable` | nie nötig, ist immer da |
-| Standard-Libraries, kommen mit Robot Framework | `Collections`, `String`, `OperatingSystem`, `DateTime`, `Process` | `Library    Collections` |
-| externe Libraries, per pip | `Browser`, `RequestsLibrary` | erst installieren, dann `Library    Browser` |
+| BuiltIn | `Log`, `Should Be Equal`, `Set Variable`, `Get Length` | nie nötig, ist immer da |
+| Standard-Libraries, kommen mit Robot Framework | `Collections`, `String`, `DateTime`, `OperatingSystem` | `Library    Collections` |
+| externe Libraries | `Browser`, `RequestsLibrary` | erst installieren (Stufe 3), dann `Library    Browser` |
 
 ```robot
 *** Settings ***
@@ -38,14 +38,52 @@ Umgebungen prüfen
     Log    Fertig    level=WARN
 ```
 
-- **Rückgabewerte** speicherst du links mit `${name}=`.
+- `Library    Collections` steht unter `*** Settings ***` und bindet die Library ein.
+- **Rückgabewerte** speicherst du links mit `${name}=`, wie bei `Set Variable`.
 - **Argumente** gibst du der Reihe nach oder mit Namen: `level=WARN` setzt das Argument `level` von `Log`. Mit Namen sind Aufrufe lesbarer, und optionale Argumente kann man überspringen.
-- Welche Argumente ein Keyword hat, steht in seiner **Dokumentation**: auf der Website von Robot Framework unter „Keyword Documentation“, im Editor beim Darüberfahren mit der Maus oder mit `libdoc Collections Collections.html`.
+- Welche Argumente ein Keyword hat, steht in seiner **Dokumentation**: auf der Website von Robot Framework unter „Keyword Documentation“.
 
 ```markdown hintergrund
 Robot Framework sucht Keywords ohne Rücksicht auf Groß- und Kleinschreibung, Leerzeichen und Unterstriche: `get_from_list` findet `Get From List`. Gibt es denselben Namen in zwei Libraries, schreibst du den Namen der Library davor: `Collections.Get From List`.
 
 Libraries sind Python-Code. `Get From List` ist eine Funktion `get_from_list` in der Library `Collections`. Genau so schreibst du in Block 5 deine eigenen Keywords.
+
+Im Browser laufen BuiltIn, Collections, String, DateTime, XML und OperatingSystem. `Process`, `Telnet`, `Dialogs` und `Screenshot` brauchen einen echten Rechner.
+```
+
+## Was zeigt die Konsole? {id=was-zeigt-die-konsole typ=vorhersage sprache=robot}
+
+`Split String` aus der Library `String` zerlegt einen Text an einem Trennzeichen in eine Liste.
+
+```robot code
+*** Settings ***
+Library    String
+
+*** Test Cases ***
+Umgebungen zerlegen
+    ${text}=    Convert To Upper Case    qa
+    Log To Console    ${text}
+    ${teile}=    Split String    dev,test,prod    ,
+    ${anzahl}=    Get Length    ${teile}
+    Log To Console    ${anzahl}
+```
+
+```text denkfehler
+qa
+3
+---
+`Convert To Upper Case` gibt den Text in Großbuchstaben zurück, und `${text}` speichert genau diesen Rückgabewert.
+```
+
+```text denkfehler
+QA
+13
+---
+`Get Length` zählt hier die Einträge der Liste, nicht die Zeichen des ursprünglichen Texts.
+```
+
+```markdown erklaerung
+`Convert To Upper Case    qa` liefert `QA`. `Split String` macht aus `dev,test,prod` die Liste `['dev', 'test', 'prod']`, und `Get Length` zählt drei Einträge. Wie in Python: `"qa".upper()` und `len("dev,test,prod".split(","))`.
 ```
 
 ## Keyword nicht gefunden {id=keyword-nicht-gefunden typ=frage}
@@ -70,7 +108,7 @@ Konfiguration lesen
 ```
 
 ```text wahl
-`Collections` muss erst mit pip installiert werden.
+`Collections` muss erst installiert werden.
 ---
 `Collections` ist eine Standard-Library und kommt mit Robot Framework. Einbinden reicht.
 ```
@@ -82,10 +120,10 @@ Dann hieße die Meldung anders, etwa `Dictionary does not contain key 'timeout'.
 ```
 
 ```markdown erklaerung
-Nur BuiltIn ist immer da. Für alle anderen Libraries braucht die Datei `Library    Collections` unter `*** Settings ***`. Ein Blick in die Keyword-Dokumentation zeigt, aus welcher Library ein Keyword stammt.
+Nur BuiltIn ist immer da. Für alle anderen Libraries braucht die Datei `Library    Collections` unter `*** Settings ***`. Die Keyword-Dokumentation zeigt, aus welcher Library ein Keyword stammt.
 ```
 
-## Eine eigene Fehlermeldung {id=eine-eigene-fehlermeldung typ=frage}
+## Eine eigene Fehlermeldung {id=eine-eigene-fehlermeldung typ=frage niveau=einstieg,basis}
 
 `Should Be Equal` hat nach den beiden Werten ein optionales Argument `msg` für eine eigene Meldung. Welche Meldung erscheint hier?
 
@@ -107,12 +145,6 @@ Mit `msg` setzt du eine eigene Meldung. Die Werte hängt `Should Be Equal` von s
 ```
 
 ```text wahl
-`Unerwarteter HTTP-Status`
----
-Ohne weitere Angabe zeigt `Should Be Equal` die Werte zusätzlich zur Meldung. Mit `values=False` ließe es sie weg.
-```
-
-```text wahl
 Keine, der Test ist grün, weil `msg` nur ins Log geht.
 ---
 `500` und `200` sind verschieden, also scheitert der Test. `msg` ändert nur, was dabei gemeldet wird.
@@ -122,232 +154,378 @@ Keine, der Test ist grün, weil `msg` nur ins Log geht.
 Eigene Meldungen machen rote Tests verständlich: Im Report steht sofort, worum es ging. Den Namen `msg=` musst du nicht schreiben, das dritte Argument ist `msg`. Mit Namen ist der Aufruf aber klarer.
 ```
 
-## Keyword-Namen auflösen {id=keyword-namen-aufloesen typ=schreiben}
+## Die Library einbinden {id=library-einbinden typ=luecke sprache=robot}
 
-Du baust in Python vereinfacht nach, wie Robot Framework einen Keyword-Aufruf einer Library zuordnet.
+Der Test nutzt `Create List` aus BuiltIn und `List Should Contain Value` aus einer Standard-Library.
 
-**Aufgabe:** Schreib zuerst `normalisiere(name)`: Kleinbuchstaben, ohne Leerzeichen und Unterstriche. Dann `finde(aufruf)` für die Libraries in `BIBLIOTHEKEN`:
+**Aufgabe:** Ersetze die Lücke durch den Namen der Library.
 
-- Steht ein Punkt im Aufruf, ist der Teil davor die Library: `Collections.Get From List` sucht nur in `Collections`.
-- Sonst sucht sie in allen Libraries.
-- Genau ein Treffer: Sie gibt `Library.Keyword` mit der Schreibweise aus der Library zurück.
-- Kein Treffer: `ValueError("No keyword with name '<aufruf>' found.")`
-- Mehrere Treffer: `ValueError("Multiple keywords with name '<aufruf>' found: <A.Name>, <B.Name>")`, die Treffer alphabetisch.
+```robot start
+*** Settings ***
+Library    ___
 
-Gib für jeden Aufruf in `AUFRUFE` eine Zeile `<aufruf> -> <ergebnis>` aus, bei einem Fehler `<aufruf> -> Fehler: <meldung>`.
-
-```text
-log -> BuiltIn.Log
-get_from_list -> Fehler: Multiple keywords with name 'get_from_list' found: Collections.Get From List, Teamlib.Get From List
-Collections.Get From List -> Collections.Get From List
-Open Browser -> Fehler: No keyword with name 'Open Browser' found.
-```
-
-```python start
-BIBLIOTHEKEN = {
-    "BuiltIn": ["Log", "Should Be Equal", "Set Variable"],
-    "Collections": ["Get From List", "Get From Dictionary", "List Should Contain Value"],
-    "Teamlib": ["Melde Benutzer An", "Get From List"],
-}
-AUFRUFE = ["log", "get_from_list", "Collections.Get From List", "Open Browser"]
-# Dein Code
+*** Test Cases ***
+Testumgebung vorhanden
+    ${umgebungen}=    Create List    dev    test    prod
+    List Should Contain Value    ${umgebungen}    test
 ```
 
 ```text tipp
-Sammle die Treffer in einer Liste von Texten `f"{library}.{keyword}"`. Danach entscheidet `len(treffer)`, ob du zurückgibst oder welchen Fehler du auslöst.
-```
-
-```text tipp
-Bei einem Punkt hilft `aufruf.split(".", 1)`. Dann durchsuchst du nur `BIBLIOTHEKEN[library]`, und zwar mit dem normalisierten Namen hinter dem Punkt.
+Keywords für Listen und Dictionaries stehen in der Library `Collections`.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
-pruefe(zeilen == ["log -> BuiltIn.Log", "get_from_list -> Fehler: Multiple keywords with name 'get_from_list' found: Collections.Get From List, Teamlib.Get From List", "Collections.Get From List -> Collections.Get From List", "Open Browser -> Fehler: No keyword with name 'Open Browser' found."], f"Die Ausgabe passt noch nicht: {zeilen}")
-pruefe(normalisiere("Should_Be equal") == "shouldbeequal", "normalisiere soll klein schreiben und Leerzeichen und Unterstriche entfernen.")
-pruefe(finde("MELDE_BENUTZER_AN") == "Teamlib.Melde Benutzer An", "Groß- und Kleinschreibung und Unterstriche zählen nicht.")
-pruefe(finde("Teamlib.get from list") == "Teamlib.Get From List", "Mit Library-Namen soll nur dort gesucht werden.")
-try:
-    finde("Collections.Log")
-    meldung = None
-except ValueError as fehler:
-    meldung = str(fehler)
-pruefe(meldung == "No keyword with name 'Collections.Log' found.", f"Log gibt es nicht in Collections: {meldung!r}")
+t = test("Testumgebung vorhanden")
+pruefe(t is not None, "Der Test soll weiter „Testumgebung vorhanden“ heißen.")
+pruefe(benutzt(t, "List Should Contain Value"), f"Robot Framework findet List Should Contain Value noch nicht: {t['message']}")
+pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}")
 ```
 
-```python loesung
-BIBLIOTHEKEN = {
-    "BuiltIn": ["Log", "Should Be Equal", "Set Variable"],
-    "Collections": ["Get From List", "Get From Dictionary", "List Should Contain Value"],
-    "Teamlib": ["Melde Benutzer An", "Get From List"],
-}
-AUFRUFE = ["log", "get_from_list", "Collections.Get From List", "Open Browser"]
+```robot loesung
+*** Settings ***
+Library    Collections
 
-def normalisiere(name):
-    return name.lower().replace(" ", "").replace("_", "")
-
-def finde(aufruf):
-    if "." in aufruf:
-        library, name = aufruf.split(".", 1)
-        orte = {library: BIBLIOTHEKEN.get(library, [])}
-    else:
-        name = aufruf
-        orte = BIBLIOTHEKEN
-    treffer = []
-    for library, keywords in orte.items():
-        for keyword in keywords:
-            if normalisiere(keyword) == normalisiere(name):
-                treffer.append(f"{library}.{keyword}")
-    if not treffer:
-        raise ValueError(f"No keyword with name '{aufruf}' found.")
-    if len(treffer) > 1:
-        raise ValueError(f"Multiple keywords with name '{aufruf}' found: " + ", ".join(sorted(treffer)))
-    return treffer[0]
-
-for aufruf in AUFRUFE:
-    try:
-        print(f"{aufruf} -> {finde(aufruf)}")
-    except ValueError as fehler:
-        print(f"{aufruf} -> Fehler: {fehler}")
+*** Test Cases ***
+Testumgebung vorhanden
+    ${umgebungen}=    Create List    dev    test    prod
+    List Should Contain Value    ${umgebungen}    test
 ```
 
-```python falsch
-BIBLIOTHEKEN = {
-    "BuiltIn": ["Log", "Should Be Equal", "Set Variable"],
-    "Collections": ["Get From List", "Get From Dictionary", "List Should Contain Value"],
-    "Teamlib": ["Melde Benutzer An", "Get From List"],
-}
-AUFRUFE = ["log", "get_from_list", "Collections.Get From List", "Open Browser"]
+```robot falsch
+*** Settings ***
+Library    String
 
-def normalisiere(name):
-    return name.lower().replace(" ", "").replace("_", "")
-
-def finde(aufruf):
-    for library, keywords in BIBLIOTHEKEN.items():
-        for keyword in keywords:
-            if normalisiere(keyword) == normalisiere(aufruf.split(".")[-1]):
-                return f"{library}.{keyword}"
-    raise ValueError(f"No keyword with name '{aufruf}' found.")
-
-for aufruf in AUFRUFE:
-    try:
-        print(f"{aufruf} -> {finde(aufruf)}")
-    except ValueError as fehler:
-        print(f"{aufruf} -> Fehler: {fehler}")
-```
-
-```python falsch
-BIBLIOTHEKEN = {
-    "BuiltIn": ["Log", "Should Be Equal", "Set Variable"],
-    "Collections": ["Get From List", "Get From Dictionary", "List Should Contain Value"],
-    "Teamlib": ["Melde Benutzer An", "Get From List"],
-}
-AUFRUFE = ["log", "get_from_list", "Collections.Get From List", "Open Browser"]
-
-def normalisiere(name):
-    return name.lower().replace(" ", "")
-
-def finde(aufruf):
-    if "." in aufruf:
-        library, name = aufruf.split(".", 1)
-        orte = {library: BIBLIOTHEKEN.get(library, [])}
-    else:
-        name = aufruf
-        orte = BIBLIOTHEKEN
-    treffer = []
-    for library, keywords in orte.items():
-        for keyword in keywords:
-            if normalisiere(keyword) == normalisiere(name):
-                treffer.append(f"{library}.{keyword}")
-    if not treffer:
-        raise ValueError(f"No keyword with name '{aufruf}' found.")
-    if len(treffer) > 1:
-        raise ValueError(f"Multiple keywords with name '{aufruf}' found: " + ", ".join(sorted(treffer)))
-    return treffer[0]
-
-for aufruf in AUFRUFE:
-    try:
-        print(f"{aufruf} -> {finde(aufruf)}")
-    except ValueError as fehler:
-        print(f"{aufruf} -> Fehler: {fehler}")
-```
-
-```python richtig
-BIBLIOTHEKEN = {
-    "BuiltIn": ["Log", "Should Be Equal", "Set Variable"],
-    "Collections": ["Get From List", "Get From Dictionary", "List Should Contain Value"],
-    "Teamlib": ["Melde Benutzer An", "Get From List"],
-}
-AUFRUFE = ["log", "get_from_list", "Collections.Get From List", "Open Browser"]
-
-def normalisiere(name):
-    for zeichen in " _":
-        name = name.replace(zeichen, "")
-    return name.lower()
-
-def finde(aufruf):
-    library, _, name = aufruf.rpartition(".")
-    gesucht = normalisiere(name)
-    treffer = sorted(
-        f"{lib}.{kw}"
-        for lib, kws in BIBLIOTHEKEN.items()
-        if library in ("", lib)
-        for kw in kws
-        if normalisiere(kw) == gesucht
-    )
-    if len(treffer) == 1:
-        return treffer[0]
-    if treffer:
-        raise ValueError(f"Multiple keywords with name '{aufruf}' found: {', '.join(treffer)}")
-    raise ValueError(f"No keyword with name '{aufruf}' found.")
-
-for aufruf in AUFRUFE:
-    try:
-        print(f"{aufruf} -> {finde(aufruf)}")
-    except ValueError as fehler:
-        print(f"{aufruf} -> Fehler: {fehler}")
+*** Test Cases ***
+Testumgebung vorhanden
+    ${umgebungen}=    Create List    dev    test    prod
+    List Should Contain Value    ${umgebungen}    test
 ```
 
 ```markdown merksatz
-Robot Framework vergleicht Keyword-Namen ohne Groß- und Kleinschreibung, Leerzeichen und Unterstriche. Bei gleichen Namen in zwei Libraries entscheidet der Library-Name davor.
+Nur BuiltIn ist immer da. Jede andere Library bindest du unter `*** Settings ***` mit `Library    Name` ein.
 ```
 
-## Libraries auf deinem Rechner {id=libraries-auf-deinem-rechner typ=lokal}
+## Fehler finden: Zahl oder Text? {id=fehler-finden-zahl-oder-text typ=bug sprache=robot}
 
-Leg `tests/02__grundlagen/libraries.robot` an und schreib einen Test mit Keywords aus `Collections` und `String`:
+Dieser Test ist rot mit `3 (integer) != 3 (string)`. Dabei sieht doch beides nach drei aus.
 
-```robot
+**Aufgabe:** Mach den Test grün. Die Liste und die erwartete Anzahl bleiben.
+
+```robot start
+*** Settings ***
+Library    Collections
+
+*** Test Cases ***
+Drei Umgebungen
+    ${umgebungen}=    Create List    dev    test    prod
+    ${anzahl}=    Get Length    ${umgebungen}
+    Should Be Equal    ${anzahl}    3
+```
+
+```text tipp
+`Get Length` liefert eine Zahl, wie `len()` in Python. Die `3` im Test ist Text, denn in einer `.robot`-Datei ist jedes Argument zuerst Text.
+```
+
+```text tipp
+`Should Be Equal As Integers` wandelt beide Werte in ganze Zahlen um, bevor es vergleicht.
+```
+
+```python check
+t = test("Drei Umgebungen")
+pruefe(t is not None, "Der Test soll weiter „Drei Umgebungen“ heißen.")
+pruefe(benutzt(t, "Get Length"), "Zähle die Einträge weiter mit Get Length.")
+pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}")
+pruefe("3" in code.split("Get Length")[1], "Die erwartete Anzahl bleibt 3.")
+```
+
+```robot loesung
+*** Settings ***
+Library    Collections
+
+*** Test Cases ***
+Drei Umgebungen
+    ${umgebungen}=    Create List    dev    test    prod
+    ${anzahl}=    Get Length    ${umgebungen}
+    Should Be Equal As Integers    ${anzahl}    3
+```
+
+```robot richtig
+*** Settings ***
+Library    Collections
+
+*** Test Cases ***
+Drei Umgebungen
+    ${umgebungen}=    Create List    dev    test    prod
+    Length Should Be    ${umgebungen}    3
+    ${anzahl}=    Get Length    ${umgebungen}
+    Should Be Equal    ${anzahl}    ${3}
+```
+
+```robot falsch
+*** Settings ***
+Library    Collections
+
+*** Test Cases ***
+Drei Umgebungen
+    ${umgebungen}=    Create List    dev    test    prod
+    ${anzahl}=    Get Length    ${umgebungen}
+    Should Be Equal As Integers    ${anzahl}    4
+```
+
+```markdown merksatz
+Argumente in einer `.robot`-Datei sind Text. Zahlen vergleichst du mit `Should Be Equal As Integers`, sonst meldet Robot `3 (integer) != 3 (string)`.
+```
+
+## Umgebungsliste prüfen {id=umgebungsliste-pruefen typ=schreiben sprache=robot}
+
+**Aufgabe:** Schreib den Test `Umgebungsliste stimmt`. Er legt mit `Create List` die Liste `dev`, `test`, `prod` an, zählt mit `Get Length`, prüft mit `Should Be Equal As Integers`, dass es 3 sind, und prüft mit `List Should Contain Value`, dass `prod` dabei ist.
+
+```robot start-einstieg
+*** Settings ***
+Library    ___
+
+*** Test Cases ***
+Umgebungsliste stimmt
+    ${umgebungen}=    Create List    dev    test    prod
+    ${anzahl}=    Get Length    ${umgebungen}
+    Should Be Equal As Integers    ${anzahl}    ___
+    List Should Contain Value    ${umgebungen}    ___
+```
+
+```robot start
+*** Settings ***
+Library    Collections
+
+*** Test Cases ***
+Umgebungsliste stimmt
+    # Create List, Get Length, Should Be Equal As Integers, List Should Contain Value
+```
+
+```robot start-sicher
+*** Test Cases ***
+# Test „Umgebungsliste stimmt“
+```
+
+```text tipp
+`${umgebungen}=    Create List    dev    test    prod` legt die Liste an.
+```
+
+```text tipp
+`${anzahl}=    Get Length    ${umgebungen}` zählt, `Should Be Equal As Integers    ${anzahl}    3` prüft.
+```
+
+```text tipp
+`List Should Contain Value` gehört zu `Collections`. Die Library bindest du unter `*** Settings ***` ein.
+```
+
+```python check
+t = test("Umgebungsliste stimmt")
+pruefe(t is not None, "Der Test soll „Umgebungsliste stimmt“ heißen.")
+for kw in ["Create List", "Get Length", "Should Be Equal As Integers", "List Should Contain Value"]:
+    pruefe(benutzt(t, kw), f"Im Test fehlt noch {kw}.")
+pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
+pruefe("prod" in code.split("List Should Contain Value")[1].splitlines()[0], "Prüfe mit List Should Contain Value, dass prod dabei ist.")
+```
+
+```robot loesung
+*** Settings ***
+Library    Collections
+
+*** Test Cases ***
+Umgebungsliste stimmt
+    ${umgebungen}=    Create List    dev    test    prod
+    ${anzahl}=    Get Length    ${umgebungen}
+    Should Be Equal As Integers    ${anzahl}    3
+    List Should Contain Value    ${umgebungen}    prod
+```
+
+```robot richtig
+*** Settings ***
+Library    Collections
+
+*** Test Cases ***
+Umgebungsliste stimmt
+    ${umgebungen}=    Create List    dev    test    prod
+    List Should Contain Value    ${umgebungen}    prod
+    ${anzahl}=    Get Length    ${umgebungen}
+    Should Be Equal As Integers    ${anzahl}    3    msg=Es sollen drei Umgebungen sein
+```
+
+```robot falsch
+*** Test Cases ***
+Umgebungsliste stimmt
+    ${umgebungen}=    Create List    dev    test    prod
+    ${anzahl}=    Get Length    ${umgebungen}
+    Should Be Equal As Integers    ${anzahl}    3
+    List Should Contain Value    ${umgebungen}    prod
+```
+
+```robot falsch
+*** Settings ***
+Library    Collections
+
+*** Test Cases ***
+Umgebungsliste stimmt
+    ${umgebungen}=    Create List    dev    test    prod
+    ${anzahl}=    Get Length    ${umgebungen}
+    Should Be Equal    ${anzahl}    3
+    List Should Contain Value    ${umgebungen}    prod
+```
+
+```robot falsch
+*** Settings ***
+Library    Collections
+
+*** Test Cases ***
+Umgebungsliste stimmt
+    ${umgebungen}=    Create List    dev    test    prod
+    ${anzahl}=    Get Length    ${umgebungen}
+    Should Be Equal As Integers    ${anzahl}    3
+```
+
+```markdown merksatz
+Rückgabewerte speicherst du links mit `${name}=`. Keywords aus Standard-Libraries brauchen `Library    Name` unter `*** Settings ***`.
+```
+
+## Herausforderung: Text zerlegen und prüfen {id=herausforderung-text-zerlegen typ=schreiben sprache=robot niveau=sicher}
+
+Die Konfiguration liefert die Umgebungen als Text: `dev,test,prod`.
+
+**Aufgabe:** Schreib den Test `Umgebungen aus Text`. Er zerlegt den Text mit `Split String` aus der Library `String` am Komma, prüft mit `Length Should Be`, dass es 3 Einträge sind, und mit `Should Be Equal`, dass der erste Eintrag `dev` ist. Den ersten Eintrag holt `Get From List    ${teile}    0` aus `Collections`.
+
+```robot start
+*** Test Cases ***
+# Test „Umgebungen aus Text“
+```
+
+```text tipp
+Zwei Libraries, zwei Zeilen unter `*** Settings ***`: `Library    String` und `Library    Collections`.
+```
+
+```text tipp
+`${teile}=    Split String    dev,test,prod    ,` zerlegt am Komma.
+```
+
+```python check
+t = test("Umgebungen aus Text")
+pruefe(t is not None, "Der Test soll „Umgebungen aus Text“ heißen.")
+for kw in ["Split String", "Length Should Be", "Get From List", "Should Be Equal"]:
+    pruefe(benutzt(t, kw), f"Im Test fehlt noch {kw}.")
+pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
+```
+
+```robot loesung
+*** Settings ***
+Library    String
+Library    Collections
+
+*** Test Cases ***
+Umgebungen aus Text
+    ${teile}=    Split String    dev,test,prod    ,
+    Length Should Be    ${teile}    3
+    ${erste}=    Get From List    ${teile}    0
+    Should Be Equal    ${erste}    dev
+```
+
+```robot richtig
 *** Settings ***
 Library    Collections
 Library    String
 
 *** Test Cases ***
-Umgebungen prüfen
-    ${umgebungen}=    Create List    dev    test    prod
-    ${anzahl}=    Get Length    ${umgebungen}
-    Should Be Equal As Integers    ${anzahl}    3
-    List Should Contain Value    ${umgebungen}    test
-    ${gross}=    Convert To Upper Case    prod
-    Should Be Equal    ${gross}    PROD    msg=Umwandlung stimmt nicht
+Umgebungen aus Text
+    ${teile}=    Split String    dev,test,prod    separator=,
+    ${erste}=    Get From List    ${teile}    0
+    Should Be Equal    ${erste}    dev
+    Length Should Be    ${teile}    3
 ```
 
-Starte ihn. Dann such in der Keyword-Dokumentation (Website von Robot Framework, „Keyword Documentation“) die Library `String` und darin ein Keyword, das einen Text an einem Zeichen zerlegt. Ergänze einen Schritt, der `dev,test,prod` zerlegt und prüft, dass drei Teile herauskommen.
+```robot falsch
+*** Settings ***
+Library    String
+Library    Collections
 
-```markdown selbstcheck
-- Der Test ist grün
-- Du hast in der Dokumentation das Keyword zum Zerlegen gefunden und eingebaut
-- Wenn du `Library    String` löschst, scheitert der Test mit `No keyword with name`
-- Der Editor zeigt beim Darüberfahren über `Create List` die Dokumentation an
+*** Test Cases ***
+Umgebungen aus Text
+    ${teile}=    Split String    dev,test,prod    ,
+    Length Should Be    ${teile}    3
+    ${erste}=    Get From List    ${teile}    1
+    Should Be Equal    ${erste}    dev
 ```
 
-```text tipp
-Gesucht ist `Split String`. Es gibt eine Liste zurück: `${teile}=    Split String    dev,test,prod    ,`. Danach hilft `Length Should Be    ${teile}    3`.
-```
+```robot falsch
+*** Settings ***
+Library    Collections
 
-```text tipp
-Der Editor zeigt keine Dokumentation? Dann nutzt er nicht das Python aus deiner venv (Lektion 1 von Block 1).
+*** Test Cases ***
+Umgebungen aus Text
+    ${teile}=    Split String    dev,test,prod    ,
+    Length Should Be    ${teile}    3
+    ${erste}=    Get From List    ${teile}    0
+    Should Be Equal    ${erste}    dev
 ```
 
 ```markdown merksatz
-Bevor du ein Keyword selbst baust, schau in die Standard-Libraries. Was es dort gibt, ist getestet und dokumentiert.
+Mehrere Libraries stehen untereinander unter `*** Settings ***`. Listen zählen ab 0, wie in Python.
+```
+
+## Wiederholung {typ=karten}
+
+```robot karte
+*** Settings ***
+Library    String
+
+*** Test Cases ***
+Groß
+    ${name}=    Convert To Upper Case    stage
+    Log To Console    ${name}
+```
+
+```robot karte
+*** Test Cases ***
+Länge
+    ${liste}=    Create List    a    b    c    d
+    ${n}=    Get Length    ${liste}
+    Log To Console    ${n}
+```
+
+## Einstufung: Library ergänzen {id=einstufung-library-ergaenzen typ=bug sprache=robot zweck=einstufung}
+
+**Aufgabe:** Der Test scheitert mit `No keyword with name 'Get From Dictionary' found.` Mach ihn grün.
+
+```robot start
+*** Test Cases ***
+Timeout lesen
+    ${konfig}=    Create Dictionary    timeout=30
+    ${timeout}=    Get From Dictionary    ${konfig}    timeout
+    Should Be Equal As Integers    ${timeout}    30
+```
+
+```python check
+t = test("Timeout lesen")
+pruefe(t is not None, "Der Test soll weiter „Timeout lesen“ heißen.")
+pruefe(benutzt(t, "Get From Dictionary"), "Lies den Wert weiter mit Get From Dictionary.")
+pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}")
+```
+
+```robot loesung
+*** Settings ***
+Library    Collections
+
+*** Test Cases ***
+Timeout lesen
+    ${konfig}=    Create Dictionary    timeout=30
+    ${timeout}=    Get From Dictionary    ${konfig}    timeout
+    Should Be Equal As Integers    ${timeout}    30
+```
+
+```robot falsch
+*** Settings ***
+Library    String
+
+*** Test Cases ***
+Timeout lesen
+    ${konfig}=    Create Dictionary    timeout=30
+    ${timeout}=    Get From Dictionary    ${konfig}    timeout
+    Should Be Equal As Integers    ${timeout}    30
 ```
