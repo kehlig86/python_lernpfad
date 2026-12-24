@@ -44,6 +44,12 @@ export function kursStand(vorhanden: Lektion[], bloecke = lehrplan.bloecke): Kur
   return stand;
 }
 
+/** "Block 1 und 2 sind bereit", "Alle 7 Blöcke sind bereit". */
+export function bereitText(bereit: number[], gesamt: number): string {
+  if (bereit.length === gesamt) return `Alle ${gesamt} Blöcke sind bereit`;
+  return `${bloeckeText(bereit)} ${bereit.length === 1 ? 'ist' : 'sind'} bereit`;
+}
+
 /** [1] → "Block 1", [1, 2] → "Block 1 und 2", [3, 4, 5] → "Block 3 bis 5", [1, 2, 4] → "Block 1, 2 und 4". */
 export function bloeckeText(nummern: number[]): string {
   if (nummern.length >= 3 && nummern.every((n, i) => i === 0 || n === nummern[i - 1] + 1)) {

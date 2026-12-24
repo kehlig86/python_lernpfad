@@ -3,7 +3,7 @@
 import { istUeberspringbar } from '../lib/einstufung';
 import type { Fortschritt } from '../lib/fortschritt';
 import { STUFE_1, STUFE_1_BLOECKE, STUFE_2, ZIEL } from '../lib/kurs';
-import { bloeckeText, kursStand, lehrplan, type PlanBlock } from '../lib/lehrplan';
+import { bereitText, bloeckeText, kursStand, lehrplan, type PlanBlock } from '../lib/lehrplan';
 import { einfuehrungsLektionen } from '../lib/lernweg';
 import { sichtbareSchritte, type Lektion, type Niveau } from '../lib/lektion';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
@@ -105,7 +105,7 @@ export function WegKurz({ lektionen, einstufungMinuten }: { lektionen: Lektion[]
               <p className="zeitleiste-titel">{STUFE_1.titel}</p>
               <p>{STUFE_1.kurz}</p>
               {bereit.length > 0 && (
-                <span className="zeitleiste-bloecke" role="img" aria-label={`${bloeckeText(bereit)} von ${STUFE_1_BLOECKE.length} bereit`}>
+                <span className="zeitleiste-bloecke" role="img" aria-label={bereitText(bereit, STUFE_1_BLOECKE.length)}>
                   {STUFE_1_BLOECKE.map((b) => (
                     <span key={b.block} className={bereit.includes(b.block) ? 'bereit' : undefined} />
                   ))}
@@ -113,7 +113,7 @@ export function WegKurz({ lektionen, einstufungMinuten }: { lektionen: Lektion[]
               )}
               <p className="weg-meta">
                 {STUFE_1_BLOECKE.length} Blöcke, {STUFE_1.dauerKurz}.
-                {bereit.length > 0 && ` ${bloeckeText(bereit)} ${bereit.length === 1 ? 'ist' : 'sind'} bereit.`}
+                {bereit.length > 0 && ` ${bereitText(bereit, STUFE_1_BLOECKE.length)}.`}
               </p>
             </div>
           </li>

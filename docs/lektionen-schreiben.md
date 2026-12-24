@@ -165,6 +165,16 @@ Regeln für Prüfungen:
 - Andere richtige Lösungen als `richtig` hinterlegen; die Pipeline stellt sicher, dass die Prüfung sie annimmt. Prüfungen in beide Richtungen ausprobieren: Wird Falsches abgelehnt? Wird anders geschriebenes Richtiges angenommen?
 - In `nochmal()` alle Eingaben variieren, die das Ergebnis beeinflussen (nicht nur `bestanden`, auch `gesamt`). Sonst besteht eine Lösung mit fest eingetragener Zahl.
 
+Muster für Block 4 bis 7:
+
+- **Fehler prüfen:** Den Aufruf in `try`/`except` setzen und die Meldung vergleichen (`str(fehler)`). `nochmal()` reicht Fehler aus dem Code der Lernenden durch, auch `AssertionError`.
+- **Dateien lesen (Block 5, Lektion 3):** Aufgaben lesen mit `io.StringIO(text)` wie aus einer Datei. `open()` zum Lesen steht nur in Beispielen, weil es in der Werkbank keine Dateien vom Rechner gibt.
+- **Dateien schreiben (ab Block 5, Lektion 4):** Dateien entstehen wirklich, im Speicher des Browsers, und bleiben zwischen den Läufen erhalten. Prüfungen schreiben darum zuerst einen alten Inhalt in die Datei, rufen `nochmal()` auf und lesen dann. So fällt `"a"` statt `"w"` auf, unabhängig davon, was vorher passiert ist. Endlosschleifen in Start- oder Falsch-Code vermeiden: Unter Node gibt es keinen Timeout.
+- **Module simulieren (Block 4, Lektion 5):** `exec(code, {"__name__": "logtools"})` prüft, ob ein Import still bleibt.
+- **logging (Block 7):** Der Runner setzt `logging` vor jedem Lauf zurück, also wirkt `basicConfig` bei jedem Lauf. Ob Meldungen wirklich über einen Logger gehen statt über `print`, prüft ein eigener `logging.Handler`, der die Datensätze sammelt.
+- **sys.exit:** Im normalen Lauf endet der Code still. Ruft die Prüfung `nochmal()` auf, fängt sie `SystemExit` selbst ab; sonst meldet der Runner „mit sys.exit() beendet“.
+- **Mini-Projekte** entstehen mit einem Generator-Skript aus einem Grundskript, damit alle Kopien gleich bleiben. Das Sicher-Gerüst behält die Beispieldaten, und die Aufgabe zeigt die ganze erwartete Ausgabe.
+
 ## Regeln für den Text
 
 - ein neues Konzept pro Schritt
@@ -177,7 +187,7 @@ Regeln für Prüfungen:
 
 Die Pipeline lässt eine Lektion nur durch, wenn all das stimmt:
 
-- Lehrplan: jedes Konzept wird genau einmal eingeführt; jeder Block endet mit einem Mini-Projekt (`art: projekt`, Titel „Mini-Projekt: …“, keine neuen Konzepte).
+- Lehrplan: jedes Konzept wird genau einmal eingeführt; jeder Block endet mit einem Mini-Projekt (`art: projekt`, Titel „Mini-Projekt: …“, keine neuen Konzepte). Jede Lektionsdatei passt zum Lehrplan: Titel (ein Untertitel nach dem Lehrplan-Titel ist erlaubt, keine Anführungszeichen), Stufe, Block, Blocktitel und `fuehrt_ein`.
 - `braucht` enthält nur Konzepte aus früheren Lektionen.
 - Aller gezeigte Code (Beispiele, Startcode, Lösung, Karten, Einstufungsaufgaben) und jede `richtig`-Lösung nutzt nur `braucht` + `fuehrt_ein`. Erkannt per AST: Schleifen, Funktionen, if, Dictionaries, f-Strings usw. Methoden nur grob. Absichtlich kaputter Startcode (Syntaxfehler) wird übersprungen; die Musterlösung daneben wird geprüft.
 - Musterlösung und jede `richtig`-Lösung bestehen, jede Startcode-Variante und jede `falsch`-Lösung besteht nicht; jede Aufgabe hat einen Merksatz, jede Schreibaufgabe mindestens ein `richtig`.

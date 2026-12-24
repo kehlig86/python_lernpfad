@@ -17,6 +17,7 @@ import ast
 import copy
 import json
 import re
+import sys
 import linecache
 import traceback
 import types
@@ -36,6 +37,27 @@ def pruefe(bedingung, meldung="Das Ergebnis stimmt noch nicht."):
     """Hilfsfunktion für Prüf-Code in Lektionen."""
     if not bedingung:
         raise PruefungFehlgeschlagen(meldung)
+
+
+def _logging_zuruecksetzen():
+    """Setzt das logging-Modul vor jedem Lauf zurück.
+
+    Die Python-Laufzeit lebt über mehrere Läufe weiter. Ohne Zurücksetzen wäre
+    logging.basicConfig() ab dem zweiten Lauf wirkungslos, und die Handler
+    schrieben in den Ausgabepuffer eines früheren Laufs.
+    """
+    logging = sys.modules.get("logging")
+    if logging is None:
+        return
+    loggers = [logging.root] + [l for l in logging.Logger.manager.loggerDict.values() if isinstance(l, logging.Logger)]
+    for logger in loggers:
+        for handler in logger.handlers[:]:
+            logger.removeHandler(handler)
+        logger.setLevel(logging.NOTSET)
+        logger.disabled = False
+        logger.propagate = True
+    logging.root.setLevel(logging.WARNING)
+    logging.disable(logging.NOTSET)
 
 
 class _Puffer:
@@ -251,6 +273,7 @@ def _nochmal_fuer(code):
             "__ersatz__": lambda name: copy.deepcopy(ersetzungen[name]),
         }
         puffer = _Puffer()
+        _logging_zuruecksetzen()
         with redirect_stdout(puffer), redirect_stderr(puffer):
             exec(kompiliert, namensraum)
         werte = {k: v for k, v in namensraum.items() if not k.startswith("__")}
@@ -281,6 +304,7 @@ def fuehre_aus(code, check=None):
 
     namensraum = {"__name__": "__main__", "input": _kein_input}
     puffer = _Puffer()
+    _logging_zuruecksetzen()
     try:
         with redirect_stdout(puffer), redirect_stderr(puffer):
             exec(kompiliert, namensraum)
@@ -300,6 +324,9 @@ def fuehre_aus(code, check=None):
             exec(compile(check, DATEI_CHECK, "exec"), namensraum)
     except (PruefungFehlgeschlagen, AssertionError) as exc:
         return _ergebnis("nicht_bestanden", ausgabe, str(exc) or "Das Ergebnis stimmt noch nicht.")
+    except SystemExit:
+        return _ergebnis("nicht_bestanden", ausgabe,
+                         "Bei einem weiteren Testfall hat sich dein Code mit sys.exit() beendet.")
     except NameError as exc:
         if _zeile(exc) is None:
             return _ergebnis("nicht_bestanden", ausgabe, f"In deinem Code fehlt `{exc.name}`.")

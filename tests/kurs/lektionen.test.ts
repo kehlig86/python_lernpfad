@@ -158,6 +158,18 @@ describe('Lehrplan', () => {
     expect(dateien.map((l) => [l.id, l.titel])).toEqual(einfuehrungsPlan.map((l) => [l.id, l.titel]));
   });
 
+  it('jede Lektionsdatei trägt Titel, Block und Konzepte wie im Lehrplan', () => {
+    for (const l of lektionen.filter((l) => !l.einfuehrung)) {
+      const block = lehrplan.bloecke.find((b) => b.lektionen.some((p) => p.id === l.id));
+      const plan = block?.lektionen.find((p) => p.id === l.id);
+      expect(plan, `${l.id} fehlt im Lehrplan`).toBeDefined();
+      // Der Titel darf einen Untertitel tragen ("Dictionaries – nachschlagen statt zählen").
+      expect(l.titel.startsWith(plan!.titel), `${l.id}: Titel "${l.titel}" passt nicht zu "${plan!.titel}"`).toBe(true);
+      expect(l.titel, `${l.id}: Anführungszeichen im Titel`).not.toMatch(/^["']/);
+      expect([l.stufe, l.block, l.blockTitel, l.fuehrtEin], l.id).toEqual([block!.stufe, block!.block, block!.titel, plan!.fuehrt_ein]);
+    }
+  });
+
   it('die Code-Analyse kennt nur Konzepte aus dem Lehrplan', () => {
     const unbekannt = alleKonzeptNamen.filter((k) => k !== 'input' && !(k in lehrplan.konzepte));
     expect(unbekannt).toEqual([]);
@@ -359,6 +371,8 @@ function stufenRegeln(lektion: Lektion) {
       if (lektion.projekt) return;
       expect(lektion.einstufung.length).toBeGreaterThanOrEqual(1);
       expect(lektion.einstufung.length).toBeLessThanOrEqual(2);
+      // Manche Konzepte hinterlassen keine Spur im Code (etwa pip): Dann prüft ein Mensch, was die Aufgabe abfragt.
+      if (!lektion.fuehrtEin.some((k) => alleKonzeptNamen.includes(k))) return;
       for (const s of lektion.einstufung) {
         const genutzt = konzepteVon(s.loesung ?? s.code!);
         expect(
@@ -433,6 +447,25 @@ describe('runner.py', () => {
     const e = lauf('x = 1\ny = ___\n');
     expect(e.status).toBe('luecke');
     expect(e.zeile).toBe(2);
+  });
+
+  it('logging gibt bei jedem Lauf aus, auch nach basicConfig in einem früheren Lauf', () => {
+    const code = 'import logging\nlogging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")\nlogging.info("los")\n';
+    expect(lauf(code).ausgabe).toBe('INFO los\n');
+    expect(lauf(code).ausgabe).toBe('INFO los\n');
+    // Ohne eigene Einrichtung gilt wieder der Standard: WARNING und das Format LEVEL:name:Text.
+    expect(lauf('import logging\nlogging.info("leise")\nlogging.warning("laut")\n').ausgabe).toBe('WARNING:root:laut\n');
+    const geprueft = lauf(code, 'pruefe(nochmal().ausgabe == "INFO los\\n", "nochmal sieht die Log-Ausgabe")');
+    expect(geprueft.status).toBe('bestanden');
+  });
+
+  it('sys.exit beendet den Lauf ohne Fehler, in der Prüfung ohne Absturz', () => {
+    const e = lauf('import sys\nprint("vorher")\nsys.exit(1)\nprint("nachher")\n');
+    expect(e.status).toBe('ok');
+    expect(e.ausgabe).toBe('vorher\n');
+    const p = lauf('import sys\ndef ende():\n    sys.exit(2)\n', 'ende()');
+    expect(p.status).toBe('nicht_bestanden');
+    expect(p.meldung).toContain('sys.exit()');
   });
 
   it('meldet Syntaxfehler mit Zeile', () => {
@@ -563,6 +596,13 @@ describe('Vorhersage-Vergleich', () => {
     expect(df).toMatchObject({ richtig: false, denkfehler: { erklaerung: 'Ende gehört nicht dazu' } });
   });
 
+  it('gibt bei JSON-Ausgaben den passenden Hinweis zu doppelten Anführungszeichen', async () => {
+    const { vergleicheVorhersage } = await import('../../src/lib/lektion');
+    const v = vergleicheVorhersage("{'name': 'anna', 'admin': false}", '{"name": "anna", "admin": false}');
+    expect(v).toMatchObject({ richtig: true, hinweis: expect.stringContaining('JSON') });
+    expect(vergleicheVorhersage('[b, c]', "['b', 'c']").hinweis).toContain("['b', 'c']");
+  });
+
   it('erkennt hinterlegte Denkfehler', async () => {
     const { vergleicheVorhersage } = await import('../../src/lib/lektion');
     const v = vergleicheVorhersage('gruen\n6', 'gruen\n3', [{ antwort: 'gruen\n6', erklaerung: 'len zählt Paare' }]);
@@ -603,5 +643,36 @@ describe('Konzept-Analyse', () => {
     expect(konzepteVon('d = {"a": 1}\nprint(d["a"], d.get("b", 0))')).toEqual(
       expect.arrayContaining(['dict', 'index', 'get', 'print', 'variablen']),
     );
+  });
+});
+
+describe('Konzept-Analyse ab Block 4', () => {
+  it('erkennt Parameter an Standardwerten und Argumenten mit Namen, nicht an einfachen Parametern', () => {
+    expect(konzepteVon('def f(x):\n    return x')).not.toContain('parameter');
+    expect(konzepteVon('def f(x, n=3):\n    return x')).toContain('parameter');
+    expect(konzepteVon('f(1, n=2)')).toContain('parameter');
+  });
+
+  it('erkennt eigene Module, Schreiben in Dateien und JSON', () => {
+    expect(konzepteVon('if __name__ == "__main__":\n    print(1)')).toContain('eigene-module');
+    expect(konzepteVon('with open("a.txt", "w") as d:\n    d.write("x")')).toEqual(expect.arrayContaining(['dateien', 'dateien-schreiben', 'with']));
+    expect(konzepteVon('with open("a.txt") as d:\n    print(d.read())')).not.toContain('dateien-schreiben');
+    expect(konzepteVon('import json\nprint(json.loads("{}"))')).toEqual(expect.arrayContaining(['json', 'module']));
+  });
+
+  it('erkennt Methoden, Zustand und Datenklassen', () => {
+    const nurInit = 'class A:\n    def __init__(self, x):\n        self.x = x';
+    expect(konzepteVon(nurInit)).toContain('klassen');
+    expect(konzepteVon(nurInit).filter((k) => ['self', 'zustand'].includes(k))).toEqual([]);
+    const methode = 'class A:\n    def __init__(self):\n        self.n = 0\n    def zeige(self):\n        return self.n';
+    expect(konzepteVon(methode)).toContain('self');
+    expect(konzepteVon(methode)).not.toContain('zustand');
+    expect(konzepteVon(methode.replace('return self.n', 'self.n += 1'))).toContain('zustand');
+    expect(konzepteVon('from dataclasses import dataclass\n@dataclass\nclass A:\n    x: int')).toContain('klassen-design');
+  });
+
+  it('erkennt logging und sys.prefix', () => {
+    expect(konzepteVon('import logging\nlogging.warning("x")')).toContain('debugging');
+    expect(konzepteVon('import sys\nprint(sys.prefix != sys.base_prefix)')).toContain('venv');
   });
 });
