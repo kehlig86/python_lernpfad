@@ -49,7 +49,7 @@ robot --include smoke --exclude wip tests/       # smoke, aber nichts, was in Ar
 robot --include "smoke AND login" tests/         # beides muss passen
 ```
 
-Bewährte Tags: `smoke` für den schnellen Rauchtest nach jedem Deployment, `regression` für den großen Lauf, Fachgebiete wie `login` oder `bestellung`, die Nummer eines Tickets und `wip` für Tests, die noch nicht fertig sind.
+Bewährte Tags: `smoke` für den schnellen Rauchtest nach jedem Deployment und `regression` für den großen Lauf. Dazu Fachgebiete wie `login`, die Nummer eines Tickets und `wip` für Tests, die noch nicht fertig sind.
 
 ```markdown hintergrund
 Neben `AND` gibt es `OR` und `NOT`: `--include "smoke NOT wip"`. Schreib Operatoren groß und mit Leerzeichen drumherum, sonst warnt Robot Framework ab Version 7.
