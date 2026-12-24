@@ -542,6 +542,7 @@ print(status["PROD"])
 ```python check
 pruefe("unbekannt" in ausgabe.splitlines(), "Fehlt PROD, soll unbekannt erscheinen.")
 mit_prod = nochmal(status={"DEV": "gruen", "PROD": "rot"})
+pruefe(mit_prod.status.get("PROD") == "rot", "Dein Code ändert die Daten: Er schreibt PROD ins Dictionary und überschreibt so einen vorhandenen Status. Lies den Wert, ohne das Dictionary zu ändern.")
 pruefe("rot" in mit_prod.ausgabe.splitlines(), "Gibt es PROD, soll sein Status erscheinen, nicht fest unbekannt.")
 ```
 

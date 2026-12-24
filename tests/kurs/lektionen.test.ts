@@ -506,6 +506,17 @@ function aufgabenPruefen(lektion: Lektion) {
   }
 }
 
+describe('Funde in Prüfungen', () => {
+  it('F2: „Fehlender Schlüssel“ benennt den Denkfehler, die Daten passend zu machen', () => {
+    const dict = lektionen.find((l) => l.id === 's1-b02-l03')!;
+    const aufgabe = dict.einstufung.find((s) => s.slug === 'einstufung-fehlender-schluessel')!;
+    const ueberschreibt = 'status = {"DEV": "gruen", "INT": "gelb"}\nstatus["PROD"] = "unbekannt"\nprint(status["PROD"])\n';
+    const e = lauf(ueberschreibt, aufgabe.check);
+    expect(e.status).toBe('nicht_bestanden');
+    expect(e.meldung).toContain('Dein Code ändert die Daten');
+  });
+});
+
 describe('runner.py', () => {
   it('erkennt offene Lücken mit Zeilennummer', () => {
     const e = lauf('x = 1\ny = ___\n');

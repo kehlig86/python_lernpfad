@@ -192,6 +192,13 @@ describe('Auswertungsskript', () => {
     expect(aus).toContain('- Umgebung: Stand abc1234, Fenster 1440x900, Firefox');
   });
 
+  it('kürzt den Stand auf die sieben Zeichen, die Git zeigt (F1)', () => {
+    const lang = { ...ben, umgebung: { ...ben.umgebung, version: '9f578de78076338fbeb6e25a97f882c5bfe38af4' } };
+    const { aus } = aufruf({ 'ben.json': lang });
+    expect(aus).toContain('- Umgebung: Stand 9f578de, Fenster 390x844, Safari 19, iOS');
+    expect(aus).not.toContain('9f578de78076');
+  });
+
   it('zeigt, was laut Einstufung überspringbar ist, Mini-Projekte inklusive', () => {
     const { aus } = aufruf({ 'anna.json': anna });
     const zeile = aus.split('\n').find((z) => z.startsWith('- Überspringbar laut Einstufung:'))!;
