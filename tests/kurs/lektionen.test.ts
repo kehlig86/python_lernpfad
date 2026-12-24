@@ -359,6 +359,8 @@ function stufenRegeln(lektion: Lektion) {
       if (lektion.projekt) return;
       expect(lektion.einstufung.length).toBeGreaterThanOrEqual(1);
       expect(lektion.einstufung.length).toBeLessThanOrEqual(2);
+      // Manche Konzepte hinterlassen keine Spur im Code (etwa pip): Dann prüft ein Mensch, was die Aufgabe abfragt.
+      if (!lektion.fuehrtEin.some((k) => alleKonzeptNamen.includes(k))) return;
       for (const s of lektion.einstufung) {
         const genutzt = konzepteVon(s.loesung ?? s.code!);
         expect(
@@ -603,5 +605,36 @@ describe('Konzept-Analyse', () => {
     expect(konzepteVon('d = {"a": 1}\nprint(d["a"], d.get("b", 0))')).toEqual(
       expect.arrayContaining(['dict', 'index', 'get', 'print', 'variablen']),
     );
+  });
+});
+
+describe('Konzept-Analyse ab Block 4', () => {
+  it('erkennt Parameter an Standardwerten und Argumenten mit Namen, nicht an einfachen Parametern', () => {
+    expect(konzepteVon('def f(x):\n    return x')).not.toContain('parameter');
+    expect(konzepteVon('def f(x, n=3):\n    return x')).toContain('parameter');
+    expect(konzepteVon('f(1, n=2)')).toContain('parameter');
+  });
+
+  it('erkennt eigene Module, Schreiben in Dateien und JSON', () => {
+    expect(konzepteVon('if __name__ == "__main__":\n    print(1)')).toContain('eigene-module');
+    expect(konzepteVon('with open("a.txt", "w") as d:\n    d.write("x")')).toEqual(expect.arrayContaining(['dateien', 'dateien-schreiben', 'with']));
+    expect(konzepteVon('with open("a.txt") as d:\n    print(d.read())')).not.toContain('dateien-schreiben');
+    expect(konzepteVon('import json\nprint(json.loads("{}"))')).toEqual(expect.arrayContaining(['json', 'module']));
+  });
+
+  it('erkennt Methoden, Zustand und Datenklassen', () => {
+    const nurInit = 'class A:\n    def __init__(self, x):\n        self.x = x';
+    expect(konzepteVon(nurInit)).toContain('klassen');
+    expect(konzepteVon(nurInit).filter((k) => ['self', 'zustand'].includes(k))).toEqual([]);
+    const methode = 'class A:\n    def __init__(self):\n        self.n = 0\n    def zeige(self):\n        return self.n';
+    expect(konzepteVon(methode)).toContain('self');
+    expect(konzepteVon(methode)).not.toContain('zustand');
+    expect(konzepteVon(methode.replace('return self.n', 'self.n += 1'))).toContain('zustand');
+    expect(konzepteVon('from dataclasses import dataclass\n@dataclass\nclass A:\n    x: int')).toContain('klassen-design');
+  });
+
+  it('erkennt logging und sys.prefix', () => {
+    expect(konzepteVon('import logging\nlogging.warning("x")')).toContain('debugging');
+    expect(konzepteVon('import sys\nprint(sys.prefix != sys.base_prefix)')).toContain('venv');
   });
 });
