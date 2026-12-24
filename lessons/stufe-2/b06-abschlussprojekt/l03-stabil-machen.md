@@ -94,7 +94,7 @@ Tests dürfen sich nicht aufeinander verlassen. Jeder Test legt an, was er brauc
 
 ## Läufe auswerten {id=laeufe-auswerten typ=schreiben}
 
-Nach zehn Läufen willst du wissen, welcher Test wackelt. Jeder Lauf ist ein Dictionary mit Testname und Status, etwa aus deinem Skript für `output.xml` aus Block 1.
+Nach zehn Läufen willst du wissen, welcher Test wackelt. Jeder Lauf ist ein Dictionary mit Testname und Status. So eins liefert dein Skript für `output.xml` aus Block 1, wenn es statt der Zusammenfassung für jeden Test den Status zurückgibt.
 
 **Aufgabe:** Schreib `einordnen(laeufe)`. Die Funktion gibt für jeden Test einen Text zurück: `stabil`, wenn er nie rot war, `kaputt`, wenn er immer rot war, sonst `wackelig`, jeweils mit `(<rot> von <läufe> rot)`. Gezählt werden nur die Läufe, in denen der Test vorkommt. Die Ausgabe:
 
@@ -277,7 +277,7 @@ Ein Test ist erst fertig, wenn er zuverlässig grün ist. Wackler behebst du an 
 Prüf, wie stabil dein Test ist:
 
 1. Lass deinen Test zehnmal laufen, mit der Schleife aus der Erklärung und `--variablefile variablen/umgebungen.py:dev`.
-2. Lies die zehn `output.xml` mit deinem Skript aus Block 1 und werte sie mit `einordnen` aus.
+2. Bau dein Skript für `output.xml` aus Block 1 so um, dass es für jeden Test den Status liefert. Lies damit die zehn `output.xml` und werte sie mit `einordnen` aus.
 3. Ist ein Lauf rot, öffne dessen Log und Screenshot und such die Ursache in der Tabelle oben.
 
 ```markdown selbstcheck
