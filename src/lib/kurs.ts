@@ -1,5 +1,5 @@
 // Überblick über den ganzen Kurs für die Startseite: was jede Stufe bringt und wohin der Weg führt.
-// Stufe 1 kommt aus dem Lehrplan; Stufe 2 steht dort noch nicht, darum ihre Blöcke hier.
+// Die Blöcke beider Stufen kommen aus dem Lehrplan, hier steht nur der Text dazu.
 import { lehrplan } from './lehrplan';
 
 /** Ziel des Kurses, als Beispiel auf der Startseite: ein schlanker Robot-Test, wie er am Ende von Stufe 2 steht. */
@@ -34,7 +34,8 @@ export const STUFE_2 = {
     'eigene Keywords in Python schreiben',
   ],
   abschluss: 'Du schreibst einen echten Test für die Testsuite des Teams, von der ersten Zeile bis zum grünen Lauf.',
-  bloecke: ['Robot zum Laufen bringen', 'Grundlagen und Struktur', 'Selektoren', 'Testdesign', 'Eigene Python-Libraries', 'Abschlussprojekt'],
+  /** Was Lernende für Stufe 2 mitbringen, steht auf dem Lernpfad über den Blöcken. */
+  voraussetzung: 'Läuft auf deinem eigenen Rechner: Du brauchst Python 3.10 oder neuer und das Recht, Pakete zu installieren.',
 };
 
 /** Am Ziel des Wegs, als letzter Punkt von „Dein Weg“. */
@@ -42,3 +43,6 @@ export const ZIEL = 'Ein echter Test für die Testsuite des Teams, von der erste
 
 /** Blöcke von Stufe 1 aus dem Lehrplan. */
 export const STUFE_1_BLOECKE = lehrplan.bloecke.filter((b) => b.stufe === 1);
+
+/** Blöcke von Stufe 2 aus dem Lehrplan. */
+export const STUFE_2_BLOECKE = lehrplan.bloecke.filter((b) => b.stufe === 2);

@@ -117,6 +117,8 @@ In PRIMM-Reihenfolge (vorhersagen, ausführen, untersuchen, ändern, selbst schr
 | `bug` | `start`, `check`, `loesung` | Fehler finden und beheben |
 | `schreiben` | `start`, `check`, `loesung` | selbst schreiben |
 | `robot` | – | „Wofür in Robot Framework?“, immer der letzte Schritt |
+| `frage` | mindestens drei `wahl`/`wahl-richtig`, `erklaerung` | Antwort wählen (Stufe 2: Robot-Code lesen); die erste Antwort zählt |
+| `lokal` | `selbstcheck`, `merksatz` | Übung auf dem eigenen Rechner, mit Selbstcheck abhaken (Stufe 2) |
 
 ## Code-Blöcke
 
@@ -125,6 +127,45 @@ Neben den Pflicht-Blöcken aus der Tabelle braucht jede Aufgabe mindestens ein `
 ## Mini-Projekte
 
 Mini-Projekte am Blockende tragen `art: projekt` im Frontmatter (und im Lehrplan); der Titel beginnt mit „Mini-Projekt:“, entscheidend ist aber `art`.
+
+## Stufe 2
+
+Stufe 2 lehrt Robot Framework. Robot Framework läuft nicht im Browser, darum teilt sich eine Lektion auf: Robot-Code lesen und vorhersagen mit `frage`, die nötige Python-Logik in der Werkbank mit `schreiben`, den Rest auf dem eigenen Rechner mit `lokal`. Die Lektionen liegen unter `lessons/stufe-2/`.
+
+`frage`: je eine Antwort pro Block. Falsche Antworten (`wahl`) bekommen nach `---` die Erklärung, warum sie nicht stimmen; genau eine ist `wahl-richtig`, deren Erklärung steht in `erklaerung`.
+
+````markdown
+## Welcher Wert gewinnt? {id=welcher-wert-gewinnt typ=frage}
+
+Frage, oft mit einem ```robot-Beispiel.
+
+```text wahl-richtig
+`http://x`
+```
+
+```text wahl
+`http://localhost:8080`
+---
+Warum das nicht stimmt.
+```
+
+```markdown erklaerung
+Warum die richtige Antwort stimmt.
+```
+````
+
+`lokal`: Anleitung als Text, `selbstcheck` als Markdown-Liste mit zwei bis sechs Punkten, dazu `tipp` (erscheinen unter „Klappt etwas nicht?“) und `merksatz`. Eine lokale Übung sperrt die folgenden Schritte nicht, die Lektion ist aber erst mit ihr abgeschlossen. Die App kann nicht prüfen, was auf dem Rechner passiert ist, sie vertraut dem Selbstcheck.
+
+Regeln für Stufe 2 (prüft `npm test`):
+
+- kein `niveau`, keine Startcode-Varianten, keine Einstufungsaufgaben, kein `robot`-Schritt
+- 1 bis 3 Lernziele, 15 bis 40 Minuten
+- mindestens eine `lokal`-Übung, im Abschlussprojekt mindestens zwei
+- außerhalb des Abschlussprojekts mindestens eine `frage` oder `vorhersage`
+- Python-Aufgaben werden geprüft wie in Stufe 1, Karten sind freiwillig
+- das Abschlussprojekt ist der letzte Block, alle seine Lektionen tragen `art: projekt` und beginnen mit „Abschlussprojekt:“
+
+Jede Aussage über Robot Framework wird vor dem Schreiben mit einem echten Lauf geprüft: Fehlermeldungen, Exit-Codes, Reihenfolgen. Robot-Code in `frage`- und `info`-Schritten muss sich parsen lassen; Beispiele mit dem Browser lassen sich lokal gegen eine `file://`-Seite ausführen. Die Python-Lösungen nutzen nur, was Stufe 1 lehrt, also zum Beispiel keine bedingten Ausdrücke `a if b else c` und kein `any()`/`all()` ohne Erklärung.
 
 ## Einführung
 

@@ -2,9 +2,9 @@
 // für Wiederkehrende der Lernpfad mit Fortschritt.
 import { istUeberspringbar } from '../lib/einstufung';
 import type { Fortschritt } from '../lib/fortschritt';
-import { STUFE_1, STUFE_1_BLOECKE, STUFE_2, ZIEL } from '../lib/kurs';
+import { STUFE_1, STUFE_1_BLOECKE, STUFE_2, STUFE_2_BLOECKE, ZIEL } from '../lib/kurs';
 import { bereitText, bloeckeText, kursStand, lehrplan, type PlanBlock } from '../lib/lehrplan';
-import { einfuehrungsLektionen } from '../lib/lernweg';
+import { einfuehrungsLektionen, naechsteLektion } from '../lib/lernweg';
 import { sichtbareSchritte, type Lektion, type Niveau } from '../lib/lektion';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
 
@@ -75,13 +75,60 @@ export function einfuehrungsDauer(einfuehrung: Lektion[], form: 'mal' | 'je' = '
   return form === 'je' ? `je etwa ${dauer[0]} Minuten` : `${dauer.length} × ${dauer[0]} Minuten`;
 }
 
+/** Nummern der Blöcke einer Stufe, von denen es schon Lektionen gibt. */
+function bereiteNummern(lektionen: Lektion[], stufe: number): number[] {
+  const stand = kursStand(lektionen, lehrplan.bloecke, stufe);
+  return [...stand.fertig, ...stand.teilweise].sort((a, b) => a - b);
+}
+
+/** Die Blöcke einer Stufe als Kacheln, darunter aufklappbar die Lektionen der Blöcke, die es schon gibt. */
+function BlockUebersicht({ stufe, bloecke, verfuegbar, fortschritt, onOeffne, lektionen }: WegProps & {
+  stufe: number;
+  bloecke: PlanBlock[];
+  verfuegbar: Map<string, Lektion>;
+}) {
+  const bereit = new Set(bereiteNummern(lektionen, stufe));
+  const bereiteBloecke = bloecke.filter((b) => bereit.has(b.block));
+  return (
+    <>
+      <ul
+        className={bloecke.length === 6 ? 'weg-bloecke weg-bloecke-6' : 'weg-bloecke'}
+        aria-label={bereiteBloecke.length ? `Blöcke von Stufe ${stufe}` : `Blöcke von Stufe ${stufe}, folgen`}
+      >
+        {bloecke.map((b) => (
+          <li key={b.block} className={bereit.has(b.block) ? 'weg-block weg-block-bereit' : 'weg-block'}>
+            <strong>
+              Block {b.block}
+              {bereit.has(b.block) ? ', bereit' : ''}
+            </strong>
+            {b.titel}
+          </li>
+        ))}
+      </ul>
+      {bereiteBloecke.length > 0 && (
+        <details className="lektionen-liste">
+          <summary>Lektionen von {bloeckeText(bereiteBloecke.map((b) => b.block))} ansehen</summary>
+          {bereiteBloecke.map((b) => (
+            <div key={b.block} className="lektionen-block">
+              <h4>
+                Block {b.block}: {b.titel}
+              </h4>
+              <Lektionsliste block={b} verfuegbar={verfuegbar} fortschritt={fortschritt} onOeffne={onOeffne} />
+            </div>
+          ))}
+        </details>
+      )}
+    </>
+  );
+}
+
 /**
  * Für den ersten Besuch, neben „Wo fängst du an?“: der Weg als kurze Zeitleiste.
  * Was jede Stufe bringt, steht darunter in StufenDetails.
  */
 export function WegKurz({ lektionen, einstufungMinuten }: { lektionen: Lektion[]; einstufungMinuten: number | null }) {
-  const stand = kursStand(lektionen);
-  const bereit = STUFE_1_BLOECKE.filter((b) => stand.fertig.includes(b.block) || stand.teilweise.includes(b.block)).map((b) => b.block);
+  const bereit = bereiteNummern(lektionen, 1);
+  const bereit2 = bereiteNummern(lektionen, 2);
   const einfuehrung = einfuehrungsDauer(einfuehrungsLektionen(lektionen));
   return (
     <section className="start-abschnitt" aria-labelledby="weg-titel">
@@ -122,8 +169,16 @@ export function WegKurz({ lektionen, einstufungMinuten }: { lektionen: Lektion[]
             <div>
               <p className="zeitleiste-titel">{STUFE_2.titel}</p>
               <p>{STUFE_2.kurz}</p>
+              {bereit2.length > 0 && (
+                <span className="zeitleiste-bloecke" role="img" aria-label={bereitText(bereit2, STUFE_2_BLOECKE.length)}>
+                  {STUFE_2_BLOECKE.map((b) => (
+                    <span key={b.block} className={bereit2.includes(b.block) ? 'bereit' : undefined} />
+                  ))}
+                </span>
+              )}
               <p className="weg-meta">
-                {STUFE_2.bloecke.length} Blöcke, {STUFE_2.dauer}
+                {STUFE_2_BLOECKE.length} Blöcke, {STUFE_2.dauer}.
+                {bereit2.length > 0 && ` ${bereitText(bereit2, STUFE_2_BLOECKE.length)}.`}
               </p>
             </div>
           </li>
@@ -148,9 +203,6 @@ export function WegKurz({ lektionen, einstufungMinuten }: { lektionen: Lektion[]
 /** Für den ersten Besuch, unter Wahl und Weg: was jede Stufe bringt, mit den Blöcken und den Lektionen, die es schon gibt. */
 export function StufenDetails({ fortschritt, lektionen, onOeffne }: WegProps) {
   const verfuegbar = new Map(lektionen.map((l) => [l.id, l]));
-  const stand = kursStand(lektionen);
-  const bereit = new Set([...stand.fertig, ...stand.teilweise]);
-  const bereiteBloecke = STUFE_1_BLOECKE.filter((b) => bereit.has(b.block));
   return (
     <section id="stufen" className="start-abschnitt stufen" aria-labelledby="stufen-titel">
       <h2 id="stufen-titel">Was du in den Stufen lernst</h2>
@@ -174,36 +226,13 @@ export function StufenDetails({ fortschritt, lektionen, onOeffne }: WegProps) {
             <strong>Warum zuerst Python?</strong> {STUFE_1.warum}
           </p>
         </div>
-        <ul className="weg-bloecke" aria-label="Blöcke von Stufe 1">
-          {STUFE_1_BLOECKE.map((b) => (
-            <li key={b.block} className={bereit.has(b.block) ? 'weg-block weg-block-bereit' : 'weg-block'}>
-              <strong>
-                Block {b.block}
-                {bereit.has(b.block) ? ', bereit' : ''}
-              </strong>
-              {b.titel}
-            </li>
-          ))}
-        </ul>
-        {bereiteBloecke.length > 0 && (
-          <details className="lektionen-liste">
-            <summary>Lektionen von {bloeckeText(bereiteBloecke.map((b) => b.block))} ansehen</summary>
-            {bereiteBloecke.map((b) => (
-              <div key={b.block} className="lektionen-block">
-                <h4>
-                  Block {b.block}: {b.titel}
-                </h4>
-                <Lektionsliste block={b} verfuegbar={verfuegbar} fortschritt={fortschritt} onOeffne={onOeffne} />
-              </div>
-            ))}
-          </details>
-        )}
+        <BlockUebersicht stufe={1} bloecke={STUFE_1_BLOECKE} verfuegbar={verfuegbar} fortschritt={fortschritt} lektionen={lektionen} onOeffne={onOeffne} />
       </div>
       <div className="weg-karte">
         <div className="weg-karte-kopf">
           <h3>{STUFE_2.titel}</h3>
           <span className="weg-meta">
-            {STUFE_2.bloecke.length} Blöcke, {STUFE_2.dauer}
+            {STUFE_2_BLOECKE.length} Blöcke, {STUFE_2.dauer}
           </span>
         </div>
         <div className="weg-spalten">
@@ -220,14 +249,7 @@ export function StufenDetails({ fortschritt, lektionen, onOeffne }: WegProps) {
             <p>{STUFE_2.abschluss}</p>
           </div>
         </div>
-        <ul className="weg-bloecke weg-bloecke-6" aria-label="Blöcke von Stufe 2, folgen nach Stufe 1">
-          {STUFE_2.bloecke.map((titel, i) => (
-            <li key={titel} className="weg-block">
-              <strong>Block {i + 1}</strong>
-              {titel}
-            </li>
-          ))}
-        </ul>
+        <BlockUebersicht stufe={2} bloecke={STUFE_2_BLOECKE} verfuegbar={verfuegbar} fortschritt={fortschritt} lektionen={lektionen} onOeffne={onOeffne} />
       </div>
     </section>
   );
@@ -240,8 +262,8 @@ interface BlockProps {
   onOeffne: (id: string) => void;
 }
 
-/** Ein Block im Lernpfad: fertig eingeklappt, sonst mit allen Lektionen offen. */
-function BlockKarte({ titel, block, verfuegbar, fortschritt, onOeffne }: BlockProps & { titel: string }) {
+/** Ein Block im Lernpfad: fertig oder noch weit voraus eingeklappt, sonst mit allen Lektionen offen. */
+function BlockKarte({ titel, block, verfuegbar, fortschritt, onOeffne, spaeter = false }: BlockProps & { titel: string; spaeter?: boolean }) {
   const fertig = block.lektionen.filter((p) => fortschritt.lektionen[p.id]?.abgeschlossenAm).length;
   const alle = fertig === block.lektionen.length;
   const kopf = (
@@ -252,7 +274,7 @@ function BlockKarte({ titel, block, verfuegbar, fortschritt, onOeffne }: BlockPr
       </span>
     </>
   );
-  return alle ? (
+  return alle || spaeter ? (
     <details className="block-karte lektionen-liste block-fertig">
       <summary className="block-kopf">{kopf}</summary>
       <Lektionsliste block={block} verfuegbar={verfuegbar} fortschritt={fortschritt} onOeffne={onOeffne} />
@@ -300,6 +322,23 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
   const verfuegbar = new Map(lektionen.map((l) => [l.id, l]));
   const niveau: Niveau = fortschritt.niveau ?? 'einstieg';
   const offen = STUFE_1_BLOECKE.filter((b) => !b.lektionen.some((l) => verfuegbar.has(l.id)));
+  const vorhanden = (b: PlanBlock) => b.lektionen.some((l) => verfuegbar.has(l.id));
+  const weg = [...STUFE_1_BLOECKE, ...STUFE_2_BLOECKE].filter(vorhanden);
+  // Blöcke bis zur nächsten Lektion stehen offen, spätere eingeklappt: So bleibt der Lernpfad überschaubar.
+  const naechste = naechsteLektion(fortschritt, lektionen);
+  const aktuell = Math.max(0, weg.findIndex((b) => b.stufe === naechste?.stufe && b.block === naechste.block));
+  const karte = (b: PlanBlock) => (
+    <BlockKarte
+      key={`${b.stufe}-${b.block}`}
+      titel={`Stufe ${b.stufe}, Block ${b.block}: ${b.titel}`}
+      block={b}
+      verfuegbar={verfuegbar}
+      fortschritt={fortschritt}
+      onOeffne={onOeffne}
+      spaeter={weg.indexOf(b) > aktuell}
+    />
+  );
+  const stufe2 = STUFE_2_BLOECKE.filter(vorhanden);
   return (
     <section className="start-abschnitt" aria-labelledby="weg-titel">
       <div className="abschnitt-kopf abschnitt-kopf-zeile">
@@ -321,29 +360,31 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
         </p>
       </div>
       <EinfuehrungsKarte fortschritt={fortschritt} lektionen={lektionen} verfuegbar={verfuegbar} onOeffne={onOeffne} />
-      {STUFE_1_BLOECKE.filter((b) => !offen.includes(b)).map((b) => (
-        <BlockKarte
-          key={b.block}
-          titel={`Stufe 1, Block ${b.block}: ${b.titel}`}
-          block={b}
-          verfuegbar={verfuegbar}
-          fortschritt={fortschritt}
-          onOeffne={onOeffne}
-        />
-      ))}
+      {STUFE_1_BLOECKE.filter(vorhanden).map(karte)}
       {offen.length > 0 && (
         <details className="weg-folgt">
           <summary>In Stufe 1 folgen noch {bloeckeText(offen.map((b) => b.block))}</summary>
           <p>{offen.map((b) => b.titel).join(', ')}.</p>
         </details>
       )}
-      <div className="weg-stufe2">
-        <p>
-          <strong>{STUFE_2.titel}.</strong> Einrichten, Selektoren, Testdesign, eigene Keywords und ein Abschlussprojekt für die
-          Testsuite des Teams.
-        </p>
-        <span className="weg-meta">startet nach Stufe 1</span>
-      </div>
+      {stufe2.length > 0 ? (
+        <>
+          <div className="weg-stufe2">
+            <p>
+              <strong>{STUFE_2.titel}.</strong> {STUFE_2.voraussetzung}
+            </p>
+          </div>
+          {stufe2.map(karte)}
+        </>
+      ) : (
+        <div className="weg-stufe2">
+          <p>
+            <strong>{STUFE_2.titel}.</strong> Einrichten, Selektoren, Testdesign, eigene Keywords und ein Abschlussprojekt für die
+            Testsuite des Teams.
+          </p>
+          <span className="weg-meta">startet nach Stufe 1</span>
+        </div>
+      )}
     </section>
   );
 }

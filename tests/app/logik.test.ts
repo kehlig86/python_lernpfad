@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ABSCHLUSS, ablauf } from '../../src/lib/ablauf';
+import { ABSCHLUSS, ablauf, istHolprig } from '../../src/lib/ablauf';
 import {
   abbruchAnbieten,
   auswerten,
@@ -21,7 +21,7 @@ import { lektionen as alleLektionen } from '../../src/lib/lektionen';
 import { importiereFortschritt, leererFortschritt, type Fortschritt, type LektionStand } from '../../src/lib/fortschritt';
 import { fortschrittReducer } from '../../src/lib/fortschrittReducer';
 import { einfuehrungsLektionen, ersteLektion, naechsteLektion, offeneEinfuehrung } from '../../src/lib/lernweg';
-import { parseLektion, sichtbareSchritte } from '../../src/lib/lektion';
+import { mitNiveau, parseLektion, sichtbareSchritte } from '../../src/lib/lektion';
 import { lektionsNiveau, niveauVorschlag } from '../../src/lib/niveau';
 import { faelligeKarten, heute, kartenAnlegen, kartenBewerten, plusTage } from '../../src/lib/wiederholung';
 
@@ -350,5 +350,91 @@ describe('Vorwissen aus Lektionen in Arbeit', () => {
     const alle = lehrplan.bloecke.flatMap((b) => b.lektionen.map((l) => ({ ...l01, id: l.id })));
     expect(fehlendesVorwissen(dict, alle)).toEqual([]);
     expect(fehlendesVorwissen(l01, [l01])).toEqual([]);
+  });
+});
+
+describe('Stufe 2: Frage und Übung auf dem eigenen Rechner', () => {
+  const kopf = '---\nid: s2-test\ntitel: Test\nstufe: 2\nblock: 1\nblock_titel: B\nnummer: 1\ndauer_min: 20\nfuehrt_ein: [rf-testfall]\nziele:\n  - etwas\n---\n';
+  const quelle = (schritte: string) => kopf + schritte;
+  const frage = [
+    '## Was passiert? {id=was-passiert typ=frage}',
+    '',
+    '```robot',
+    '*** Test Cases ***',
+    'A',
+    '    Log    hallo',
+    '```',
+    '',
+    '```text wahl-richtig',
+    'Der Test ist grün.',
+    '```',
+    '',
+    '```text wahl',
+    'Der Test ist rot.',
+    '---',
+    '`Log` scheitert nicht.',
+    '```',
+    '',
+    '```markdown erklaerung',
+    '`Log` schreibt nur ins Log.',
+    '```',
+  ].join('\n');
+  const lokal = [
+    '## Selbst ausführen {id=selbst-ausfuehren typ=lokal}',
+    '',
+    'Führe `robot test.robot` aus.',
+    '',
+    '```markdown selbstcheck',
+    '- Die Konsole zeigt `1 test, 1 passed`',
+    '- `log.html` liegt im Ordner',
+    '```',
+    '',
+    '```text tipp',
+    'Ist die venv aktiv?',
+    '```',
+  ].join('\n');
+
+  it('liest Antworten, Erklärungen und Selbstcheck', () => {
+    const l = parseLektion(quelle(`${frage}\n\n${lokal}\n`), 't');
+    const [f, u] = l.schritte;
+    expect(f.wahlen).toEqual([
+      { text: 'Der Test ist grün.', richtig: true, erklaerung: '' },
+      { text: 'Der Test ist rot.', richtig: false, erklaerung: '`Log` scheitert nicht.' },
+    ]);
+    expect(f.text).toContain('*** Test Cases ***');
+    expect(f.erklaerung).toContain('schreibt nur ins Log');
+    expect(u.selbstcheck).toEqual(['Die Konsole zeigt `1 test, 1 passed`', '`log.html` liegt im Ordner']);
+    expect(u.tipps).toEqual(['Ist die venv aktiv?']);
+  });
+
+  it('lehnt Fragen ohne genau eine richtige Antwort und Übungen ohne Selbstcheck ab', () => {
+    expect(() => parseLektion(quelle(frage.replace('wahl-richtig\nDer Test ist grün.', 'wahl\nDer Test ist grün.\n---\nnein')), 't')).toThrow(
+      /genau eine "wahl-richtig"/,
+    );
+    expect(() => parseLektion(quelle(frage.replace(/```text wahl\n[\s\S]*?\n```/, '')), 't')).toThrow(/mindestens zwei Antworten/);
+    expect(() => parseLektion(quelle(frage.replace('---\n`Log` scheitert nicht.\n', '')), 't')).toThrow(/Warum sie nicht stimmt/);
+    expect(() => parseLektion(quelle(lokal.replace(/```markdown selbstcheck[\s\S]*?```/, '')), 't')).toThrow(/selbstcheck/);
+  });
+
+  it('eine offene Übung auf dem eigenen Rechner sperrt nichts, abgeschlossen ist die Lektion erst mit ihr', () => {
+    const l = parseLektion(quelle(`${lokal}\n\n${frage}\n`), 't');
+    const a = ablauf(l.schritte, undefined);
+    expect(a.gesperrt(1)).toBe(false);
+    const nurFrage = ablauf(l.schritte, { schritte: { 'was-passiert': { erledigt: true, versuche: 1 } }, aktiv: ABSCHLUSS });
+    expect(nurFrage.zeigeAbschluss).toBe(false);
+  });
+
+  it('eine daneben gegangene Frage zählt wie eine falsche Vorhersage', () => {
+    const l = parseLektion(quelle(`${frage}\n`), 't');
+    const stand: LektionStand = { schritte: { 'was-passiert': { erledigt: true, versuche: 1, vorhersageRichtig: false } } };
+    expect(istHolprig(l.schritte, stand)).toBe(true);
+  });
+
+  it('Stufe 2 hat keine Niveau-Wahl, folgt auf Stufe 1 im Lernweg', () => {
+    const s2 = alleLektionen.filter((l) => l.stufe === 2);
+    expect(s2.length).toBeGreaterThan(0);
+    expect(s2.every((l) => !mitNiveau(l))).toBe(true);
+    const letzteStufe1 = alleLektionen.filter((l) => l.stufe === 1).at(-1)!;
+    expect(alleLektionen.indexOf(s2[0])).toBe(alleLektionen.indexOf(letzteStufe1) + 1);
   });
 });

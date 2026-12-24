@@ -23,3 +23,4 @@ test-results/
 
 # Exportdateien aus dem Pilot: Code und Browser-Daten der Teilnehmenden, nie ins Repo
 pilot-daten/
+*.tsbuildinfo

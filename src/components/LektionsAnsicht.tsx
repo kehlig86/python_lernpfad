@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ABSCHLUSS, ablauf, schrittStand } from '../lib/ablauf';
 import type { Fortschritt } from '../lib/fortschritt';
 import type { Aktion, StandAenderung } from '../lib/fortschrittReducer';
-import { istAufgabe, NIVEAUS, sichtbareSchritte, startFuer, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
+import { istAufgabe, mitNiveau, NIVEAUS, sichtbareSchritte, startFuer, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
 import { fehlendesVorwissen } from '../lib/lehrplan';
 import { lektionen } from '../lib/lektionen';
 import { lektionsNiveau, NIVEAU_INFO, standardNiveau } from '../lib/niveau';
@@ -13,7 +13,7 @@ import { useAktiveZeit } from '../lib/zeit';
 import { beobachteSchmal, istSchmal, merkeSeiteEingeklappt, seiteEingeklapptGemerkt } from '../lib/ansicht';
 import { einfuehrungsLektionen, ersteLektion } from '../lib/lernweg';
 import { Abschluss, type EinfuehrungWeiter } from './Abschluss';
-import { AufgabeSchritt, InfoSchritt, VorhersageSchritt } from './Schritte';
+import { AufgabeSchritt, FrageSchritt, InfoSchritt, LokalSchritt, VorhersageSchritt } from './Schritte';
 
 const TYP_NAME: Record<SchrittTyp, string> = {
   info: 'Erklärung',
@@ -23,6 +23,8 @@ const TYP_NAME: Record<SchrittTyp, string> = {
   aendern: 'Code ändern',
   schreiben: 'Selbst schreiben',
   robot: 'Robot Framework',
+  frage: 'Frage',
+  lokal: 'Auf deinem Rechner',
 };
 
 /** Bezeichnung im Niveau: Hat der Startcode Lücken, ist es für dieses Niveau eine Lückenaufgabe. */
@@ -138,6 +140,7 @@ export default function LektionsAnsicht(props: Props) {
     weiterText: istLetzter ? 'Lektion abschließen' : `Weiter zu Schritt ${aktivIndex + 2}`,
     onStand: (aenderung: StandAenderung) => dispatch({ typ: 'schritt', lektion, slug: schritt.slug, aenderung }),
     onWeiter: weiter,
+    istLetzter,
     onFehlversuch: (e: Ergebnis, code: string) =>
       protokolliere({ art: 'fehlversuch', lektion: lektion.id, schritt: schritt.slug, niveau, status: e.status, meldung: e.meldung, code }),
   };
@@ -152,7 +155,7 @@ export default function LektionsAnsicht(props: Props) {
             className="seite-schalter"
             aria-expanded={!seite.eingeklappt}
             aria-controls="seite-inhalt"
-            aria-label={lektion.einfuehrung ? 'Schritte' : 'Schritte und Niveau'}
+            aria-label={mitNiveau(lektion) ? 'Schritte und Niveau' : 'Schritte'}
             title={seite.eingeklappt ? 'Seitenleiste ausklappen' : 'Seitenleiste einklappen'}
             onClick={seite.umschalten}
           >
@@ -173,7 +176,7 @@ export default function LektionsAnsicht(props: Props) {
             <span className="lektion-meta">ca. {lektion.dauerMin} Min</span>
           </div>
 
-          {!lektion.einfuehrung && (
+          {mitNiveau(lektion) && (
             <label className="niveau-wahl">
               <span>Niveau dieser Lektion</span>
               <select
@@ -286,6 +289,8 @@ export default function LektionsAnsicht(props: Props) {
             {(schritt.typ === 'info' || schritt.typ === 'robot') && <InfoSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
             {schritt.typ === 'vorhersage' && <VorhersageSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
             {istAufgabe(schritt.typ) && <AufgabeSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
+            {schritt.typ === 'frage' && <FrageSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
+            {schritt.typ === 'lokal' && <LokalSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
           </>
         )}
       </main>

@@ -2860,3 +2860,141 @@ h1[tabindex='-1']:focus {
   padding: 48px;
   color: var(--tinte-3);
 }
+
+/* ---------- Stufe 2: Fragen und Übungen auf dem eigenen Rechner ---------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.typ-frage {
+  background: var(--blau-hell);
+  color: var(--blau);
+}
+
+.typ-lokal {
+  background: #e3f1e9;
+  color: var(--pass);
+}
+
+.frage-wahlen {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+
+.frage-wahl {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--werkbank-linie);
+  border-radius: 8px;
+  background: var(--werkbank-2);
+  color: var(--werkbank-text);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.frage-wahl:hover {
+  border-color: var(--werkbank-text-2);
+}
+
+.frage-wahl[aria-pressed='true'] {
+  border-color: var(--gelb);
+}
+
+.frage-wahl-richtig,
+.frage-wahl-richtig[aria-pressed='true'] {
+  border-color: var(--pass-chip);
+}
+
+.frage-wahl-daneben,
+.frage-wahl-daneben[aria-pressed='true'] {
+  border-color: var(--fail-chip);
+  color: var(--werkbank-text-2);
+}
+
+.frage-marke {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--werkbank-linie);
+  font: 500 13px/1 var(--mono);
+}
+
+.frage-wahl-richtig .frage-marke {
+  background: var(--pass-chip);
+  color: #fff;
+}
+
+.frage-wahl-daneben .frage-marke {
+  background: var(--fail-chip);
+  color: #fff;
+}
+
+.prosa-zeile code,
+.selbstcheck code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #121a22;
+  font: 400 0.9em var(--mono);
+}
+
+.werkbank-frage .erklaerung,
+.werkbank-lokal .merksatz {
+  margin: 0 16px 14px;
+}
+
+.selbstcheck {
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.selbstcheck label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.selbstcheck input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  accent-color: var(--pass-chip);
+}
+
+.lokal-hilfe {
+  margin-top: 16px;
+}
+
+.lokal-hilfe summary {
+  cursor: pointer;
+  color: var(--blau);
+  font-weight: 500;
+}
+
+.lokal-hilfe .tipp {
+  margin-top: 8px;
+}

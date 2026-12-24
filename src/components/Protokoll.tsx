@@ -37,7 +37,7 @@ interface Props {
   merksatz?: string;
 }
 
-function Merksatz({ text }: { text?: string }) {
+export function Merksatz({ text }: { text?: string }) {
   if (!text) return null;
   return (
     <div className="merksatz">

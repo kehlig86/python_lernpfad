@@ -1,5 +1,5 @@
 import type { Fortschritt, LektionStand } from './fortschritt';
-import { NIVEAUS, type Lektion, type Niveau, type Schritt } from './lektion';
+import { ANTWORT_TYPEN, NIVEAUS, NUR_LESEN_TYPEN, type Lektion, type Niveau, type Schritt } from './lektion';
 
 export interface NiveauInfo {
   name: string;
@@ -58,11 +58,11 @@ export function standardNiveau(lektion: Lektion, fortschritt: Fortschritt): { ni
  * zwei oder mehr Musterlösungen -> eine Stufe tiefer.
  */
 export function niveauVorschlag(niveau: Niveau, schritte: Schritt[], stand: LektionStand | undefined): Niveau | null {
-  const aufgaben = schritte.filter((s) => s.typ !== 'info' && s.typ !== 'robot');
+  const aufgaben = schritte.filter((s) => !NUR_LESEN_TYPEN.includes(s.typ) && s.typ !== 'lokal');
   const st = aufgaben.map((s) => ({ s, st: stand?.schritte[s.slug] }));
   const mitLoesung = st.filter(({ st }) => st?.mitLoesung).length;
   const glatt = st.every(({ s, st }) =>
-    s.typ === 'vorhersage'
+    ANTWORT_TYPEN.includes(s.typ)
       ? st?.vorhersageRichtig
       : st?.erledigt && st.versuche <= (s.typ === 'bug' ? 2 : 1) && !st.tippsGezeigt && !st.mitLoesung,
   );

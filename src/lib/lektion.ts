@@ -9,6 +9,8 @@
 //                                       ein Schritt pro "## "-Überschrift
 //                                       id: feste ID (Fortschritt hängt daran, nie ändern)
 //                                       typ: info | vorhersage | luecke | bug | aendern | schreiben | robot
+//                                            | frage (Mehrfachauswahl, etwa Robot-Code lesen)
+//                                            | lokal (Übung auf dem eigenen Rechner mit Selbstcheck zum Abhaken)
 //                                       niveau (optional): Schritt nur für diese Niveaus zeigen
 //                                       alt (optional): frühere IDs, Fortschritt wird übernommen
 //                                       zweck=einstufung (optional): Aufgabe für den Einstufungstest,
@@ -18,12 +20,16 @@
 //
 // Code-Blöcke ohne Rolle bleiben normaler Text (Beispiele).
 
-export type SchrittTyp = 'info' | 'vorhersage' | 'luecke' | 'bug' | 'aendern' | 'schreiben' | 'robot';
+export type SchrittTyp = 'info' | 'vorhersage' | 'luecke' | 'bug' | 'aendern' | 'schreiben' | 'robot' | 'frage' | 'lokal';
 export type Niveau = 'einstieg' | 'basis' | 'sicher';
 
-const SCHRITT_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'luecke', 'bug', 'aendern', 'schreiben', 'robot'];
+const SCHRITT_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'luecke', 'bug', 'aendern', 'schreiben', 'robot', 'frage', 'lokal'];
 const AUFGABEN_TYPEN: readonly SchrittTyp[] = ['luecke', 'bug', 'aendern', 'schreiben'];
-export const LESE_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'robot'];
+export const LESE_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'robot', 'frage'];
+/** Schritte, deren erste Antwort gewertet wird (richtig oder daneben). */
+export const ANTWORT_TYPEN: readonly SchrittTyp[] = ['vorhersage', 'frage'];
+/** Schritte, die man nur liest und mit „Weiter“ abschließt. */
+export const NUR_LESEN_TYPEN: readonly SchrittTyp[] = ['info', 'robot'];
 export const NIVEAUS: readonly Niveau[] = ['einstieg', 'basis', 'sicher'];
 
 // start = Startcode für "basis" und Rückfall für die anderen Niveaus.
@@ -43,9 +49,19 @@ const ROLLEN = [
   'richtig',
   'merksatz',
   'karte',
+  'wahl',
+  'wahl-richtig',
+  'selbstcheck',
 ] as const;
 type Rolle = (typeof ROLLEN)[number];
-type Einzelrolle = Exclude<Rolle, 'tipp' | 'denkfehler' | 'falsch' | 'richtig' | 'karte'>;
+type Einzelrolle = Exclude<Rolle, 'tipp' | 'denkfehler' | 'falsch' | 'richtig' | 'karte' | 'wahl' | 'wahl-richtig'>;
+
+/** Antwortmöglichkeit einer Frage (typ=frage). Falsche Antworten erklären, warum sie nicht stimmen. */
+interface Wahl {
+  text: string;
+  richtig: boolean;
+  erklaerung: string;
+}
 
 /** Typische falsche Vorhersage und die Erklärung dazu. */
 export interface Denkfehler {
@@ -78,6 +94,10 @@ export interface Schritt {
   richtig: string[];
   /** Kurzer Merksatz, erscheint nach dem PASS. */
   merksatz?: string;
+  /** typ=frage: Antwortmöglichkeiten in der Reihenfolge der Datei, genau eine richtig. */
+  wahlen: Wahl[];
+  /** typ=lokal: Punkte zum Abhaken, bevor der Schritt erledigt ist. */
+  selbstcheck: string[];
 }
 
 export interface Lektion {
@@ -106,6 +126,11 @@ export interface Lektion {
 }
 
 class LektionsFehler extends Error {}
+
+/** Lektionen mit Niveau-Wahl: Stufe 1. Die Einführung und Stufe 2 haben keine Niveaus. */
+export function mitNiveau(lektion: Lektion): boolean {
+  return !lektion.einfuehrung && lektion.stufe === 1;
+}
 
 export function istAufgabe(typ: SchrittTyp): boolean {
   return AUFGABEN_TYPEN.includes(typ);
@@ -185,6 +210,8 @@ const ERLAUBT: Record<SchrittTyp | 'karten', readonly Rolle[]> = {
   bug: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz'],
   aendern: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz'],
   schreiben: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz'],
+  frage: ['wahl', 'wahl-richtig', 'erklaerung', 'hintergrund'],
+  lokal: ['selbstcheck', 'tipp', 'hintergrund', 'merksatz'],
   karten: ['karte'],
 };
 
@@ -251,6 +278,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     const falsch: string[] = [];
     const richtig: string[] = [];
     const denkfehler: Denkfehler[] = [];
+    const wahlen: Wahl[] = [];
     const rest = zeilen
       .join('\n')
       .replace(/^```[\w-]*[ \t]+([a-z-]+)[ \t]*\n([\s\S]*?)\n```[ \t]*$/gm, (_ganz, rolle: string, inhalt: string) => {
@@ -261,6 +289,12 @@ export function parseLektion(roh: string, quelle: string): Lektion {
         else if (rolle === 'falsch') falsch.push(inhalt);
         else if (rolle === 'richtig') richtig.push(inhalt);
         else if (rolle === 'karte') karten.push(inhalt);
+        else if (rolle === 'wahl' || rolle === 'wahl-richtig') {
+          const [antwort, ...erklaerung] = inhalt.split(/^---$/m);
+          if (!antwort.trim()) fehler(`${wo}: ${rolle} braucht einen Antworttext`);
+          if (rolle === 'wahl' && !erklaerung.join('').trim()) fehler(`${wo}: wahl braucht "Antwort\n---\nWarum sie nicht stimmt"`);
+          wahlen.push({ text: antwort.trim(), richtig: rolle === 'wahl-richtig', erklaerung: erklaerung.join('---').trim() });
+        }
         else if (rolle === 'denkfehler') {
           const [antwort, ...erklaerung] = inhalt.split(/^---$/m);
           if (!erklaerung.length || !antwort.trim()) fehler(`${wo}: denkfehler braucht "Antwort\\n---\\nErklärung"`);
@@ -281,6 +315,16 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     }
 
     if (typ === 'vorhersage' && !rollen.code) fehler(`${wo}: typ=vorhersage braucht einen "code"-Block`);
+    if (typ === 'frage') {
+      if (wahlen.length < 2) fehler(`${wo}: typ=frage braucht mindestens zwei Antworten (wahl, wahl-richtig)`);
+      if (wahlen.filter((w) => w.richtig).length !== 1) fehler(`${wo}: typ=frage braucht genau eine "wahl-richtig"`);
+      if (!rollen.erklaerung) fehler(`${wo}: typ=frage braucht eine "erklaerung" zur richtigen Antwort`);
+    }
+    const selbstcheck = (rollen.selbstcheck ?? '')
+      .split('\n')
+      .map((z) => /^\s*-\s+(.+)$/.exec(z)?.[1].trim())
+      .filter((z): z is string => !!z);
+    if (typ === 'lokal' && !selbstcheck.length) fehler(`${wo}: typ=lokal braucht einen "selbstcheck" mit Punkten "- …"`);
     if (istAufgabe(typ)) {
       for (const r of ['start', 'check', 'loesung'] as const) {
         if (!rollen[r]) fehler(`${wo}: typ=${typ} braucht einen "${r}"-Block`);
@@ -314,6 +358,8 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       falsch,
       richtig,
       merksatz: rollen.merksatz?.trim(),
+      wahlen,
+      selbstcheck,
     });
   });
 

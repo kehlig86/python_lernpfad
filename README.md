@@ -12,14 +12,15 @@ Die App läuft komplett im Browser. Python kommt per Pyodide (WebAssembly) mit, 
 | --- | --- | --- |
 | 0 | Einstufung: 18 Aufgaben, etwa 30 Minuten, freiwillig | über Block 1 und 2 |
 | 1 | Python lesen und schreiben, 7 Blöcke, 37 Lektionen | alle 7 Blöcke fertig, je mit Mini-Projekt; im Pilot getestet werden Block 1 und 2 |
-| 2 | Robot-Tests selbst schreiben, auf dem eigenen Rechner | geplant |
+| 2 | Robot-Tests selbst schreiben, auf dem eigenen Rechner: 6 Blöcke, 27 Lektionen bis zum Abschlussprojekt mit Pipeline | alle 6 Blöcke fertig; Fragen und Python-Aufgaben in der App, Übungen auf dem eigenen Rechner mit Selbstcheck |
 
 ## So lernt man damit
 
-- **Kleine Lektionen** von etwa 25 Minuten: Ausgabe vorhersagen, Code ändern, Fehler finden, selbst schreiben. Jede endet mit „Wofür in Robot Framework?“.
+- **Kleine Lektionen** von etwa 25 Minuten: Ausgabe vorhersagen, Code ändern, Fehler finden, selbst schreiben. In Stufe 1 endet jede mit „Wofür in Robot Framework?“.
 - **Drei Niveaus** (Einstieg, Basis, Sicher): Alle lernen dasselbe; das Niveau bestimmt, wie viel erklärt wird und wie viel man selbst schreibt.
 - **Einstufung** zu Beginn, freiwillig: Was schon sitzt, ist danach als überspringbar markiert, und jede Lektion startet auf dem passenden Niveau.
 - **Mini-Projekt** am Ende jedes Blocks: ein fremdes Skript lesen, reparieren und erweitern.
+- **Stufe 2** wechselt auf den eigenen Rechner: Robot-Code lesen und Fragen dazu beantworten, die nötige Python-Logik in der App schreiben, Robot Framework selbst ausführen und mit einem Selbstcheck abhaken. Am Ende steht ein eigener Test in der Pipeline des Teams.
 - **Wiederholungskarten** kommen in wachsenden Abständen wieder.
 - **Fortschritt sichern**: oben rechts „Fortschritt“, dann „Exportieren“. Mit der Datei geht es auf einem anderen Gerät weiter.
 

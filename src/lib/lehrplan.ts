@@ -25,7 +25,7 @@ interface PlanEinfuehrung {
 export const lehrplan = roh as { konzepte: Record<string, string>; einfuehrung: PlanEinfuehrung; bloecke: PlanBlock[] };
 
 export interface KursStand {
-  /** Blöcke von Stufe 1, deren Lektionen alle vorhanden sind. */
+  /** Blöcke der Stufe, deren Lektionen alle vorhanden sind. */
   fertig: number[];
   /** Blöcke mit einem Teil der Lektionen. */
   teilweise: number[];
@@ -33,11 +33,11 @@ export interface KursStand {
   offen: number[];
 }
 
-/** Was vom Kurs schon da ist, damit niemand den Stand für den ganzen Kurs hält. */
-export function kursStand(vorhanden: Lektion[], bloecke = lehrplan.bloecke): KursStand {
+/** Was von einer Stufe schon da ist, damit niemand den Stand für den ganzen Kurs hält. */
+export function kursStand(vorhanden: Lektion[], bloecke = lehrplan.bloecke, stufe = 1): KursStand {
   const da = new Set(vorhanden.map((l) => l.id));
   const stand: KursStand = { fertig: [], teilweise: [], offen: [] };
-  for (const b of bloecke.filter((b) => b.stufe === 1)) {
+  for (const b of bloecke.filter((b) => b.stufe === stufe)) {
     const anzahl = b.lektionen.filter((l) => da.has(l.id)).length;
     stand[anzahl === b.lektionen.length ? 'fertig' : anzahl > 0 ? 'teilweise' : 'offen'].push(b.block);
   }

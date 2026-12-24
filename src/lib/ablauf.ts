@@ -1,6 +1,6 @@
 // Ablauf einer Lektion: welcher Schritt aktiv ist, was gesperrt ist, ob sie abgeschlossen ist. Reine Funktionen.
 import type { LektionStand, SchrittStand } from './fortschritt';
-import type { Schritt } from './lektion';
+import { ANTWORT_TYPEN, type Schritt } from './lektion';
 
 export const ABSCHLUSS = '__abschluss';
 
@@ -14,7 +14,7 @@ export function schrittStand(stand: LektionStand | undefined, slug: string): Sch
 export function istHolprig(schritte: Schritt[], stand: LektionStand | undefined): boolean {
   return schritte.some((s) => {
     const st = schrittStand(stand, s.slug);
-    return !!st.mitLoesung || (s.typ === 'vorhersage' && st.erledigt && !st.vorhersageRichtig);
+    return !!st.mitLoesung || (ANTWORT_TYPEN.includes(s.typ) && st.erledigt && !st.vorhersageRichtig);
   });
 }
 
@@ -23,7 +23,10 @@ export interface Ablauf {
   erledigt: number;
   allesErledigt: boolean;
   zeigeAbschluss: boolean;
-  /** Gesperrt, solange ein früherer Pflichtschritt offen ist. Zusatzschritte (niveau=…) sperren nichts. */
+  /**
+   * Gesperrt, solange ein früherer Pflichtschritt offen ist. Zusatzschritte (niveau=…) sperren nichts, Übungen auf dem
+   * eigenen Rechner (typ=lokal) auch nicht: Man kann sie später abhaken. Abgeschlossen ist die Lektion erst danach.
+   */
   gesperrt: (index: number) => boolean;
 }
 
@@ -31,7 +34,7 @@ export function ablauf(schritte: Schritt[], stand: LektionStand | undefined): Ab
   const erledigt = schritte.map((s) => schrittStand(stand, s.slug).erledigt);
   const ersterOffener = erledigt.indexOf(false);
   const allesErledigt = ersterOffener === -1;
-  const gesperrt = (index: number) => schritte.slice(0, index).some((s, j) => !s.niveaus && !erledigt[j]);
+  const gesperrt = (index: number) => schritte.slice(0, index).some((s, j) => !s.niveaus && s.typ !== 'lokal' && !erledigt[j]);
   let aktivIndex = schritte.findIndex((s) => s.slug === stand?.aktiv);
   if (aktivIndex === -1 || gesperrt(aktivIndex)) aktivIndex = allesErledigt ? schritte.length - 1 : ersterOffener;
   return {
