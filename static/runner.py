@@ -402,6 +402,11 @@ _ROBOT_HINWEISE = [
      lambda m: "Der Test hat keinen Schritt. Die Schritte stehen eingerückt unter dem Testnamen."),
     (r"Timeouts are not supported on this platform",
      lambda m: "[Timeout] geht im Browser nicht. Lass es hier weg; auf deinem Rechner (Stufe 3) funktioniert es."),
+    (r"Processing variable file '(?:.*/)?([\w.-]+)'(?: with arguments \[(.*?)\])? failed: (\w+Error): (.*)",
+     lambda m: f"Die Variablendatei {m.group(1)} lässt sich nicht laden ({m.group(3)}: {m.group(4).strip()}). "
+               "Stimmt das Argument hinter dem Doppelpunkt, und gibt es dazu einen Eintrag?"),
+    (r"Resource file '(?:.*/)?([\w.-]+)' does not exist",
+     lambda m: f"Die Resource-Datei {m.group(1)} gibt es nicht. Stimmt der Name unter *** Settings ***?"),
     (r"Importing library '(?:robot\.libraries\.)?(Process|Telnet|Dialogs|Screenshot)' failed|emscripten does not support processes",
      lambda m: "Diese Library geht im Browser nicht. Hier laufen BuiltIn, Collections, String, DateTime, XML und "
                "OperatingSystem."),
@@ -507,7 +512,7 @@ def _log(ergebnis):
     return tests
 
 
-def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None):
+def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=None, datei="tests.robot"):
     """Führt den Inhalt einer .robot-Datei aus und prüft das Ergebnis. Liefert JSON wie fuehre_aus.
 
     nur_ausgabe: Konsole von Robot aus, die Ausgabe ist nur, was Log To Console schreibt (Vorhersage, Karten).
@@ -517,6 +522,8 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None):
     benutzt(t, keyword), meldungen(t) (Log-Meldungen mit stufe und text), ausgabe (Konsole), fehler (Meldungen beim Einlesen), rc, ergebnis
     (robot.api.ExecutionResult), befehl und optionen (Kommandozeile) und pruefe(bedingung, meldung).
     befehl: Kommandozeile wie `robot --include smoke tests.robot`; ohne befehl läuft robot tests.robot.
+    dateien: JSON {name: inhalt} weiterer Dateien neben `datei` (Resource, Variablendatei, Library, tests.robot);
+    `code` landet in `datei`. Gestartet wird immer tests.robot.
     """
     if LUECKE in code:
         zeile = next(i for i, z in enumerate(code.splitlines(), 1) if LUECKE in z)
@@ -532,9 +539,17 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None):
 
     shutil.rmtree(ROBOT_ARBEIT, ignore_errors=True)
     os.makedirs(ROBOT_ARBEIT)
+    weitere = json.loads(dateien) if dateien else {}
+    for name, inhalt in {**weitere, datei: code}.items():
+        if not re.fullmatch(r"[\w-]+\.(robot|resource|py|json)", name):
+            return _ergebnis("fehler", "", f"Ungültiger Dateiname: {name}")
+        with open(os.path.join(ROBOT_ARBEIT, name), "w", encoding="utf-8") as f:
+            f.write(inhalt)
+    # Libraries und Variablendateien neben den Tests importiert Python frisch: alte Module vergessen.
+    for name in weitere | {datei: code}:
+        if name.endswith(".py"):
+            sys.modules.pop(name[:-3], None)
     datei = os.path.join(ROBOT_ARBEIT, "tests.robot")
-    with open(datei, "w", encoding="utf-8") as f:
-        f.write(code)
     konsole = io.StringIO()
     ausgabe_xml = os.path.join(ROBOT_ARBEIT, "output.xml")
     # Log To Console schreibt nach sys.__stdout__, nicht nach stdout=: für die Dauer des Laufs umlenken.
@@ -546,6 +561,9 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None):
             return _ergebnis("fehler", "", optionen)
     sys.__stdout__ = sys.__stderr__ = konsole
     alt_stdout, alt_stderr = sys.stdout, sys.stderr
+    # Wie auf der Kommandozeile im Projektordner: relative Pfade (etwa --variablefile umgebung.py) gelten dort.
+    alt_ordner = os.getcwd()
+    os.chdir(ROBOT_ARBEIT)
     try:
         if befehl:
             # Wie auf der Kommandozeile: Robot liest die Optionen selbst, die Ausgabedateien legt die App fest.
@@ -562,6 +580,7 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None):
     finally:
         sys.__stdout__, sys.__stderr__ = echt
         sys.stdout, sys.stderr = alt_stdout, alt_stderr
+        os.chdir(alt_ordner)
     ausgabe = konsole.getvalue().replace(ROBOT_ARBEIT + "/", "")
     if not os.path.exists(ausgabe_xml):
         if "matching" in ausgabe and "contains no tests" in ausgabe:
@@ -587,7 +606,7 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None):
         rot = [t for t in tests if t["status"] == "FAIL"]
         if rot:
             meldung = f"{len(rot)} von {len(tests)} Tests rot. {rot[0]['name']}: {rot[0]['message']}"
-            hinweis = _robot_hinweis([rot[0]["message"], *fehler])
+            hinweis = _robot_hinweis([*fehler, rot[0]["message"]])
             return _ergebnis("fehler", ausgabe, f"{meldung} {hinweis}".strip(), "\n".join(fehler), log=log)
         return _ergebnis("ok", ausgabe, log=log)
 
@@ -618,7 +637,7 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None):
         exec(compile(check, DATEI_CHECK, "exec"), namensraum)
     except (PruefungFehlgeschlagen, AssertionError) as exc:
         meldung = str(exc) or "Das Ergebnis stimmt noch nicht."
-        hinweis = _robot_hinweis([t["message"] for t in tests if t["status"] == "FAIL"] + fehler)
+        hinweis = _robot_hinweis(fehler + [t["message"] for t in tests if t["status"] == "FAIL"])
         if hinweis and hinweis not in meldung:
             meldung = f"{meldung} {hinweis}"
         return _ergebnis("nicht_bestanden", ausgabe, meldung, "\n".join(fehler), log=log)

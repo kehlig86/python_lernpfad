@@ -3192,3 +3192,28 @@ h1[tabindex='-1']:focus {
   font-size: 11px;
   color: #9aa6b2;
 }
+
+/* Weitere Dateien einer Robot-Aufgabe unter dem Editor, nur zum Lesen. */
+.beilagen {
+  border-top: 1px solid var(--werkbank-linie);
+}
+
+.beilage {
+  padding: 0 16px 10px;
+}
+
+.beilage summary {
+  padding: 10px 0 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.beilage pre {
+  margin: 0;
+  max-height: 260px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #121a22;
+  font: 400 13.5px/1.55 var(--mono);
+}

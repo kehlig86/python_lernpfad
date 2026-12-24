@@ -57,9 +57,10 @@ const ROLLEN = [
   'selbstcheck',
   'befehl',
   'befehl-loesung',
+  'beilage',
 ] as const;
 type Rolle = (typeof ROLLEN)[number];
-type Einzelrolle = Exclude<Rolle, 'tipp' | 'denkfehler' | 'falsch' | 'richtig' | 'karte' | 'wahl' | 'wahl-richtig'>;
+type Einzelrolle = Exclude<Rolle, 'tipp' | 'denkfehler' | 'falsch' | 'richtig' | 'karte' | 'wahl' | 'wahl-richtig' | 'beilage'>;
 
 /** Antwortmöglichkeit einer Frage (typ=frage). Falsche Antworten erklären, warum sie nicht stimmen. */
 interface Wahl {
@@ -87,6 +88,10 @@ export interface Schritt {
   befehl?: string;
   /** Kommandozeile der Musterlösung, wenn die Aufgabe den Befehl ändert. */
   befehlLoesung?: string;
+  /** Robot-Schritte: Name der Datei im Editor (Attribut datei=…), sonst tests.robot. */
+  datei: string;
+  /** Weitere Dateien neben der Datei im Editor, nur zum Lesen (Rolle beilage mit Dateinamen). */
+  beilagen: Beilage[];
   /** Nur für diese Niveaus sichtbar; undefined = für alle. */
   niveaus?: Niveau[];
   text: string;
@@ -137,6 +142,25 @@ export interface Lektion {
 }
 
 class LektionsFehler extends Error {}
+
+/** Datei, die neben dem Code im Editor liegt: Resource-Datei, Variablendatei, Library oder die Testdatei selbst. */
+export interface Beilage {
+  name: string;
+  inhalt: string;
+}
+
+const DATEINAME = /^[\w-]+\.(robot|resource|py|json)$/;
+
+/** Was ein Robot-Lauf außer dem Code braucht: die Beilagen und den Namen der Datei im Editor. */
+export function laufDateien(schritt: Schritt): { dateien?: Record<string, string>; datei: string } {
+  const dateien = Object.fromEntries(schritt.beilagen.map((b) => [b.name, b.inhalt]));
+  return { datei: schritt.datei, ...(schritt.beilagen.length && { dateien }) };
+}
+
+/** Hervorhebung im Editor nach Dateiendung: .py ist Python, alles andere Robot Framework. */
+export function editorSprache(datei: string): 'python' | 'robotframework' {
+  return datei.endsWith('.py') ? 'python' : 'robotframework';
+}
 
 /** Wiederholungskarte: Python-Code mit print() oder Robot-Code mit Log To Console; vorhergesagt wird die Ausgabe. */
 interface Wiederholungskarte {
@@ -214,7 +238,7 @@ function parseKopf(kopf: string, fehler: (m: string) => never) {
     attribute[schluessel] = wert;
   }
   for (const schluessel of Object.keys(attribute)) {
-    if (!['id', 'typ', 'niveau', 'alt', 'zweck', 'sprache'].includes(schluessel)) fehler(`Unbekanntes Attribut "${schluessel}"`);
+    if (!['id', 'typ', 'niveau', 'alt', 'zweck', 'sprache', 'datei'].includes(schluessel)) fehler(`Unbekanntes Attribut "${schluessel}"`);
   }
   return { titel, attribute };
 }
@@ -222,11 +246,11 @@ function parseKopf(kopf: string, fehler: (m: string) => never) {
 const ERLAUBT: Record<SchrittTyp | 'karten', readonly Rolle[]> = {
   info: ['hintergrund'],
   robot: ['hintergrund'],
-  vorhersage: ['code', 'erklaerung', 'hintergrund', 'denkfehler'],
-  luecke: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung'],
-  bug: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung'],
-  aendern: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung'],
-  schreiben: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung'],
+  vorhersage: ['code', 'erklaerung', 'hintergrund', 'denkfehler', 'beilage'],
+  luecke: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung', 'beilage'],
+  bug: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung', 'beilage'],
+  aendern: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung', 'beilage'],
+  schreiben: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung', 'beilage'],
   frage: ['wahl', 'wahl-richtig', 'erklaerung', 'hintergrund'],
   lokal: ['selbstcheck', 'tipp', 'hintergrund', 'merksatz'],
   karten: ['karte'],
@@ -301,9 +325,11 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     const richtig: string[] = [];
     const denkfehler: Denkfehler[] = [];
     const wahlen: Wahl[] = [];
+    const beilagen: Beilage[] = [];
     const rest = zeilen
       .join('\n')
-      .replace(/^```([\w-]*)[ \t]+([a-z-]+)[ \t]*\n([\s\S]*?)\n```[ \t]*$/gm, (_ganz, wort: string, rolle: string, inhalt: string) => {
+      .replace(/^```([\w-]*)[ \t]+([a-z-]+)(?:[ \t]+([\w.-]+))?[ \t]*\n([\s\S]*?)\n```[ \t]*$/gm, (_ganz, wort: string, rolle: string, name: string | undefined, inhalt: string) => {
+        if (name !== undefined && rolle !== 'beilage') fehler(`${wo}: nur beilage trägt einen Dateinamen`);
         if (!(ROLLEN as readonly string[]).includes(rolle)) fehler(`${wo}: unbekannte Rolle "${rolle}"`);
         if (!ERLAUBT[typ].includes(rolle as Rolle)) fehler(`${wo}: Rolle "${rolle}" passt nicht zu typ=${typ}`);
         if (fuerEinstufung && rolle.startsWith('start-')) fehler(`${wo}: Einstufungsaufgaben haben nur einen "start"-Block`);
@@ -312,6 +338,10 @@ export function parseLektion(roh: string, quelle: string): Lektion {
         else if (rolle === 'richtig') richtig.push(inhalt);
         // Karten tragen ihre Sprache im Code-Block: ```robot karte läuft mit Robot Framework.
         else if (rolle === 'karte') karten.push({ code: inhalt, sprache: wort === 'robot' ? 'robot' : 'python' });
+        else if (rolle === 'beilage') {
+          if (!name || !DATEINAME.test(name)) fehler(`${wo}: beilage braucht einen Dateinamen wie tests.robot, keywords.resource oder umgebung.py`);
+          beilagen.push({ name: name!, inhalt });
+        }
         else if (rolle === 'wahl' || rolle === 'wahl-richtig') {
           const [antwort, ...erklaerung] = inhalt.split(/^---$/m);
           if (!antwort.trim()) fehler(`${wo}: ${rolle} braucht einen Antworttext`);
@@ -338,6 +368,13 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     }
 
     if (rollen.befehl !== undefined && sprache !== 'robot') fehler(`${wo}: befehl geht nur mit sprache=robot`);
+    if ((attribute.datei !== undefined || beilagen.length) && sprache !== 'robot') fehler(`${wo}: datei und beilage gehen nur mit sprache=robot`);
+    if (attribute.datei !== undefined && !DATEINAME.test(attribute.datei)) fehler(`${wo}: datei=${attribute.datei} ist kein gültiger Dateiname`);
+    const imEditor = attribute.datei ?? 'tests.robot';
+    if (beilagen.some((b) => b.name === imEditor)) fehler(`${wo}: beilage ${imEditor} ist schon die Datei im Editor`);
+    if (sprache === 'robot' && imEditor !== 'tests.robot' && !beilagen.some((b) => b.name === 'tests.robot')) {
+      fehler(`${wo}: mit datei=${imEditor} braucht es eine beilage tests.robot, die Robot Framework startet`);
+    }
     for (const r of ['befehl', 'befehl-loesung'] as const) {
       if (rollen[r] !== undefined && !/^robot (.+ )?tests\.robot$/.test(rollen[r]!.trim())) fehler(`${wo}: ${r} hat die Form "robot … tests.robot"`);
     }
@@ -374,6 +411,8 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       typ,
       sprache,
       befehl: rollen.befehl?.trim(),
+      datei: attribute.datei ?? 'tests.robot',
+      beilagen,
       befehlLoesung: rollen['befehl-loesung']?.trim(),
       niveaus,
       text: rest,

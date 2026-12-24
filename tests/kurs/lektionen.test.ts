@@ -21,6 +21,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   alleStarts,
   istAufgabe,
+  laufDateien,
   type Schritt,
   ANTWORT_TYPEN,
   LESE_TYPEN,
@@ -119,21 +120,31 @@ function zaehle(lektion: Lektion, niveau: Niveau) {
 }
 
 let fuehreAus: (code: string, check: string | null) => string;
-let fuehreRobotAus: (code: string, check: string | null, nurAusgabe: boolean, befehl?: string | null) => string;
+let fuehreRobotAus: (
+  code: string,
+  check: string | null,
+  nurAusgabe: boolean,
+  befehl?: string | null,
+  dateien?: string | null,
+  datei?: string,
+) => string;
 let konzepteVon: (code: string) => string[];
 let alleKonzeptNamen: string[];
 const lauf = (code: string, check?: string): Ergebnis => JSON.parse(fuehreAus(code, check ?? null));
 const laufRobot = (code: string, check?: string): Ergebnis => JSON.parse(fuehreRobotAus(code, check ?? null, false));
 /** Robot wie in Vorhersage und Karte: Ausgabe ist nur, was Log To Console schreibt. */
-const laufRobotAusgabe = (code: string): Ergebnis => JSON.parse(fuehreRobotAus(code, null, true));
+const laufRobotAusgabe = (code: string, dateien?: Record<string, string>): Ergebnis =>
+  JSON.parse(fuehreRobotAus(code, null, true, null, dateien ? JSON.stringify(dateien) : null));
 /** Robot-Aufgaben laufen mit echtem Robot Framework, wie im Browser. */
-const laufFuer = (schritt: Schritt, befehl = schritt.befehl) =>
-  schritt.sprache === 'robot'
-    ? (code: string, check?: string): Ergebnis => JSON.parse(fuehreRobotAus(code, check ?? null, false, befehl ?? null))
-    : lauf;
+const laufFuer = (schritt: Schritt, befehl = schritt.befehl) => {
+  if (schritt.sprache !== 'robot') return lauf;
+  const { dateien, datei } = laufDateien(schritt);
+  return (code: string, check?: string): Ergebnis =>
+    JSON.parse(fuehreRobotAus(code, check ?? null, false, befehl ?? null, dateien ? JSON.stringify(dateien) : null, datei));
+};
 const ROBOT_WHEEL = 'robotframework-7.5.1-py3-none-any.whl';
 /** Blöcke von Stufe 2, die schon im Browser-Format sind. Wächst mit jedem Umbau-Schritt; sind alle sechs umgebaut, entfällt die Liste. */
-const UMGEBAUT = new Set<number>([1]);
+const UMGEBAUT = new Set<number>([1, 2]);
 
 beforeAll(async () => {
   const pyodide = await loadPyodide();
@@ -546,7 +557,7 @@ function aufgabenPruefen(lektion: Lektion) {
   for (const [schritt, titel] of pruefbar) {
     const fuerEinstufung = lektion.einstufung.includes(schritt);
     if (schritt.typ === 'vorhersage') {
-      const ausfuehren = (code: string) => (schritt.sprache === 'robot' ? laufRobotAusgabe(code) : lauf(code));
+      const ausfuehren = (code: string) => (schritt.sprache === 'robot' ? laufRobotAusgabe(code, laufDateien(schritt).dateien) : lauf(code));
       it(`${titel}: Code läuft fehlerfrei`, () => {
         const e = ausfuehren(schritt.code!);
         expect(e.status, `${e.meldung}\n${e.traceback}`).toBe('ok');
@@ -639,6 +650,22 @@ describe('runner.py: Robot Framework im Browser', () => {
     expect(laufRobot('*** Test Cases ***\nT\n    Should Be Equal    1\n').meldung).toContain('„Should Be Equal“ erwartet 2 bis 10 Argumente, bekommt aber 1');
     expect(laufRobot('*** Test Cases ***\nT\n    [Timeout]    1 min\n    Log    x\n').meldung).toContain('[Timeout] geht im Browser nicht');
     expect(laufRobot('*** Settings ***\nLibrary    Process\n*** Test Cases ***\nT\n    Run Process    echo\n').meldung).toContain('Diese Library geht im Browser nicht');
+  });
+
+  it('mehrere Dateien: Resource-Datei, Variablendatei und Library liegen neben den Tests', () => {
+    const mit = (code: string, dateien: Record<string, string>, datei = 'tests.robot'): Ergebnis =>
+      JSON.parse(fuehreRobotAus(code, 'pruefe(all(t["status"] == "PASS" for t in tests), str([t["message"] for t in tests]))', false, null, JSON.stringify(dateien), datei));
+    const tests = '*** Settings ***\nResource    keywords.resource\nVariables    umgebung.py\nLibrary    werkzeuge.py\n\n*** Test Cases ***\nT\n    Begrüße    ${UMGEBUNG}\n    ${n}=    Verdopple    21\n    Should Be Equal As Integers    ${n}    42\n';
+    const dateien = {
+      'keywords.resource': '*** Keywords ***\nBegrüße\n    [Arguments]    ${wer}\n    Should Be Equal    ${wer}    QA\n',
+      'umgebung.py': 'UMGEBUNG = "QA"\n',
+      'werkzeuge.py': 'def verdopple(zahl):\n    return int(zahl) * 2\n',
+    };
+    expect(mit(tests, dateien).status).toBe('bestanden');
+    // Die Datei im Editor kann auch die Python-Datei sein; ein neuer Inhalt gilt sofort (kein altes Modul im Speicher).
+    const { 'umgebung.py': _alt, ...ohne } = dateien;
+    expect(mit('UMGEBUNG = "QA"\n', { ...ohne, 'tests.robot': tests }, 'umgebung.py').status).toBe('bestanden');
+    expect(mit('UMGEBUNG = "INT"\n', { ...ohne, 'tests.robot': tests }, 'umgebung.py').status).toBe('nicht_bestanden');
   });
 
   it('ohne Prüfung zählt ein roter Test als Fehler, grün als ok', () => {

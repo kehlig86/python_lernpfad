@@ -46,7 +46,7 @@ bereit.then(
 );
 
 onmessage = async (ereignis) => {
-  const { id, code, check, sprache, nurAusgabe, befehl } = ereignis.data;
+  const { id, code, check, sprache, nurAusgabe, befehl, dateien, datei } = ereignis.data;
   try {
     const py = await bereit;
     // Vorladen, solange Lernende noch lesen: keine Antwort nötig.
@@ -54,7 +54,7 @@ onmessage = async (ereignis) => {
     let json;
     if (sprache === 'robot') {
       await robotLaden(py);
-      json = py.runner.fuehre_robot_aus(code, check ?? null, !!nurAusgabe, befehl ?? null);
+      json = py.runner.fuehre_robot_aus(code, check ?? null, !!nurAusgabe, befehl ?? null, dateien ? JSON.stringify(dateien) : null, datei ?? 'tests.robot');
     } else {
       json = py.runner.fuehre_aus(code, check ?? null);
     }

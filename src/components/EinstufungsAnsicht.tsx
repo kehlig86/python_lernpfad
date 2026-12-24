@@ -23,12 +23,13 @@ import {
 import type { EinstufungsLauf, Fortschritt } from '../lib/fortschritt';
 import { lehrplan } from '../lib/lehrplan';
 import type { Lektion, Niveau } from '../lib/lektion';
-import { NIVEAUS } from '../lib/lektion';
+import { editorSprache, laufDateien, NIVEAUS } from '../lib/lektion';
 import { NIVEAU_INFO } from '../lib/niveau';
 import { protokolliere } from '../lib/protokoll';
 import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
 import { useAktiveZeit } from '../lib/zeit';
 import { BefehlZeile } from './BefehlZeile';
+import { Beilagen } from './Beilagen';
 import { CodeEditor } from './CodeEditor';
 import { Markdown } from './Markdown';
 import { Protokoll } from './Protokoll';
@@ -678,7 +679,7 @@ interface AufgabeProps {
 function VorhersageAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
   const { schritt } = aufgabe;
   const [vorhersage, setVorhersage] = useState('');
-  const { ergebnis, vergleich, laeuft, vergleichen } = useVorhersage(schritt.code!, schritt.denkfehler, schritt.sprache);
+  const { ergebnis, vergleich, laeuft, vergleichen } = useVorhersage(schritt.code!, schritt.denkfehler, schritt.sprache, laufDateien(schritt).dateien);
   const robot = schritt.sprache === 'robot';
   const leer = !vorhersage.trim();
 
@@ -696,6 +697,7 @@ function VorhersageAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps
       <section className="werkbank" aria-label="Werkbank">
         <WerkbankKopf datei={robot ? 'aufgabe.robot' : 'aufgabe.py'} hinweis="nur lesen" robot={robot} />
         <CodeEditor wert={schritt.code!} sprache={robot ? 'robotframework' : 'python'} label="Code der Aufgabe" nurLesen />
+        <Beilagen beilagen={schritt.beilagen} />
         <VorhersageEingabe wert={vorhersage} nurLesen={!!vergleich} robot={robot} onAenderung={setVorhersage} onAbschicken={() => void pruefen()} />
         {!vergleich && (
           <div className="werkbank-aktionen">
@@ -724,7 +726,7 @@ function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
     if (laeuft || pyZustand !== 'bereit' || fertig) return;
     setLaeuft(true);
     try {
-      const e = await pyRunner.ausfuehren(aktuell, schritt.check, schritt.sprache, { befehl }).catch(ladefehlerErgebnis);
+      const e = await pyRunner.ausfuehren(aktuell, schritt.check, schritt.sprache, { befehl, ...laufDateien(schritt) }).catch(ladefehlerErgebnis);
       setErgebnis(e);
       if (FEHLVERSUCH.includes(e.status)) {
         protokolliere({ art: 'fehlversuch', einstufung: true, lektion: aufgabe.lektion.id, schritt: schritt.slug, status: e.status, meldung: e.meldung, code: aktuell });
@@ -759,9 +761,9 @@ function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
         )}
       </section>
       <section className="werkbank" aria-label="Werkbank">
-        <WerkbankKopf datei={schritt.sprache === 'robot' ? 'tests.robot' : 'dein_code.py'} robot={schritt.sprache === 'robot'} />
+        <WerkbankKopf datei={schritt.sprache === 'robot' ? schritt.datei : 'dein_code.py'} robot={schritt.sprache === 'robot'} />
         <CodeEditor
-          sprache={schritt.sprache === 'robot' ? 'robotframework' : 'python'}
+          sprache={schritt.sprache === 'robot' ? editorSprache(schritt.datei) : 'python'}
           wert={code}
           label={schritt.sprache === 'robot' ? 'Dein Robot-Code' : 'Dein Python-Code'}
           nurLesen={!!fertig}
@@ -770,6 +772,7 @@ function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
           onAenderung={setCode}
           onAusfuehren={(aktuell) => void pruefen(aktuell)}
         />
+        <Beilagen beilagen={schritt.beilagen} />
         {befehl !== undefined && <BefehlZeile wert={befehl} nurLesen={!!fertig} onAenderung={setBefehl} onAusfuehren={() => void pruefen()} />}
         {!fertig && (
           <div className="werkbank-aktionen">

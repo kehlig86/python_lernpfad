@@ -21,7 +21,7 @@ export function ladefehlerErgebnis(fehler: unknown): Ergebnis {
  * Bei Robot-Code zählt nur, was Log To Console ausgibt, wie print() bei Python.
  * vergleichen() liefert das Ergebnis des Vergleichs, oder null, wenn Python nicht geladen werden konnte.
  */
-export function useVorhersage(code: string, denkfehler?: Denkfehler[], sprache: Sprache = 'python') {
+export function useVorhersage(code: string, denkfehler?: Denkfehler[], sprache: Sprache = 'python', dateien?: Record<string, string>) {
   const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
   const [vergleich, setVergleich] = useState<Vergleich | null>(null);
   const [laeuft, setLaeuft] = useState(false);
@@ -29,7 +29,7 @@ export function useVorhersage(code: string, denkfehler?: Denkfehler[], sprache: 
   const vergleichen = async (vorhersage: string): Promise<Vergleich | null> => {
     setLaeuft(true);
     try {
-      const e = await pyRunner.ausfuehren(code, undefined, sprache, { nurAusgabe: true });
+      const e = await pyRunner.ausfuehren(code, undefined, sprache, { nurAusgabe: true, dateien });
       const v = e.status === 'ok' ? vergleicheVorhersage(vorhersage, e.ausgabe, denkfehler) : { richtig: false };
       setErgebnis(e);
       setVergleich(v);

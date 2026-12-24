@@ -76,7 +76,9 @@
     "rf-library-meldungen": "Meldungen aus Libraries",
     "rf-library-klasse": "Library als Klasse",
     "rf-pytest": "Libraries mit pytest testen",
-    "rf-browser-einrichten": "Browser Library einrichten"
+    "rf-browser-einrichten": "Browser Library einrichten",
+    "rf-listen-dicts": "Listen und Dictionaries in Robot",
+    "rf-gueltigkeit": "VAR und Gültigkeit"
   },
   "einfuehrung": {
     "_hinweis": "Freiwillig vor Stufe 1, für alle, die noch nie programmiert haben. Führt keine Konzepte ein: Sie erklärt Grundbegriffe, die Werkbank und Fehlermeldungen und nutzt dafür nur, was Lektion 1 einführt.",
@@ -476,10 +478,30 @@
         },
         {
           "id": "s2-b02-l02",
+          "titel": "Listen und Dictionaries",
+          "fuehrt_ein": [
+            "rf-listen-dicts"
+          ]
+        },
+        {
+          "id": "s2-b02-l03",
+          "titel": "VAR und Gültigkeit",
+          "fuehrt_ein": [
+            "rf-gueltigkeit"
+          ]
+        },
+        {
+          "id": "s2-b02-l04",
           "titel": "Mehrere Umgebungen",
           "fuehrt_ein": [
             "rf-umgebungen"
           ]
+        },
+        {
+          "id": "s2-b02-l05",
+          "titel": "Mini-Projekt: Testdaten pro Umgebung",
+          "art": "projekt",
+          "fuehrt_ein": []
         }
       ]
     },

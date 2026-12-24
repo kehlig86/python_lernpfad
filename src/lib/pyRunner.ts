@@ -147,12 +147,13 @@ class PyRunner {
   /**
    * Führt Code aus und prüft ihn mit `check`. `nurAusgabe`: Robot liefert als Ausgabe nur, was Log To Console schreibt
    * (für Vorhersagen und Karten); Python ändert sich dadurch nicht. `befehl`: Robot-Kommandozeile, etwa mit --include.
+   * `dateien`: weitere Dateien neben `datei` (Name im Editor, sonst tests.robot), etwa eine Resource-Datei.
    */
   async ausfuehren(
     code: string,
     check?: string,
     sprache: Sprache = 'python',
-    { nurAusgabe = false, befehl }: { nurAusgabe?: boolean; befehl?: string } = {},
+    { nurAusgabe = false, befehl, dateien, datei }: { nurAusgabe?: boolean; befehl?: string; dateien?: Record<string, string>; datei?: string } = {},
   ): Promise<Ergebnis> {
     this.vorbereiten();
     await this.bereit;
@@ -179,7 +180,7 @@ class PyRunner {
         clearTimeout(timer);
         resolve({ ...ergebnis, dauerMs: Math.round(performance.now() - start) });
       });
-      worker.postMessage({ id, code, check: check ?? null, sprache, nurAusgabe, befehl: befehl ?? null });
+      worker.postMessage({ id, code, check: check ?? null, sprache, nurAusgabe, befehl: befehl ?? null, dateien: dateien ?? null, datei: datei ?? null });
     });
   }
 }

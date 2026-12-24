@@ -6,307 +6,520 @@ block: 2
 block_titel: Variablen und Daten
 nummer: 1
 dauer_min: 30
-version: 1
+version: 2
 fuehrt_ein: [rf-variablen]
 braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log]
 ziele:
-  - Skalare, Listen und Dictionaries in Robot anlegen und auf einzelne Einträge zugreifen
-  - Den Unterschied zwischen ${liste} und @{liste} beim Übergeben erklären
-  - Gültigkeitsbereiche von Variablen kennen und Werte von außen setzen
+  - Werte im Abschnitt *** Variables *** ablegen und in Tests einsetzen
+  - Zahlen und Text unterscheiden: ${30} ist eine Zahl, 30 ist Text
+  - Eine Variable beim Start mit --variable überschreiben
 ---
 
-## Drei Arten von Variablen {id=drei-arten-von-variablen typ=info}
+## Werte an einer Stelle {id=werte-an-einer-stelle typ=info}
 
-Robot Framework kennt drei Schreibweisen, je nachdem, was eine Variable enthält:
+Steht derselbe Wert in vielen Tests, gehört er in eine **Variable**. Für die ganze Datei legst du sie im Abschnitt `*** Variables ***` an:
 
 ```robot
 *** Variables ***
-${UMGEBUNG}       test
-${TIMEOUT}        ${30}
-@{BROWSER}        chromium    firefox
-&{BENUTZER}       name=anna    rolle=admin
+${UMGEBUNG}    QA
+${HOST}        qa.example.test
+${TIMEOUT}     ${30}
 
 *** Test Cases ***
-Variablen nutzen
-    Log    ${UMGEBUNG}
-    Log    ${BROWSER}[1]
-    Log    ${BENUTZER}[rolle]
-    Log Many    @{BROWSER}
+Adresse zusammensetzen
+    ${url}=    Set Variable    https://${HOST}/login
+    Should Be Equal    ${url}    https://qa.example.test/login
+    Should Be True    ${TIMEOUT} > 10
+    Log To Console    Teste ${UMGEBUNG}
 ```
 
-- `${…}` ist ein einzelner Wert. Werte sind Text, außer du schreibst die Zahl selbst als Variable: `${30}` ist die Zahl 30, `30` der Text „30“.
-- `@{…}` legt eine Liste an, `&{…}` ein Dictionary. Auf Einträge greifst du mit eckigen Klammern zu: `${BROWSER}[1]` ist `firefox`, `${BENUTZER}[rolle]` ist `admin`.
-- Beim **Übergeben** entscheidet das Zeichen: `${BROWSER}` gibt die Liste als **ein** Argument weiter, `@{BROWSER}` packt sie aus, jeder Eintrag wird ein eigenes Argument.
+- `${NAME}` steht für einen einzelnen Wert. Variablen der ganzen Datei schreibt man groß, damit man sie erkennt.
+- Mitten im Text setzt Robot Framework den Wert ein: `https://${HOST}/login` wird zu `https://qa.example.test/login`, wie ein f-String in Python.
+- Werte sind **Text**. `${30}` ist dagegen die **Zahl** 30. Das zählt beim Vergleichen: `30 (string) != 30 (integer)`.
 
-Im Test legst du Variablen mit `${name}=` als Rückgabewert an oder seit Robot Framework 7 mit `VAR`:
-
-```robot
-*** Test Cases ***
-Werte setzen
-    VAR    ${zaehler}    ${0}
-    VAR    ${token}    abc123    scope=SUITE
-```
-
-Eine Variable aus dem Test gilt nur in diesem Test. Mit `scope=SUITE` gilt sie für alle folgenden Tests der Suite, mit `scope=GLOBAL` überall.
+Von außen überschreibst du eine Variable beim Start: `robot --variable UMGEBUNG:INT tests.robot` setzt `${UMGEBUNG}` auf `INT`, egal was in der Datei steht.
 
 ```markdown hintergrund
-Variablen im Abschnitt `*** Variables ***` schreibt man üblicherweise groß. So sieht man, dass sie für die ganze Datei gelten.
+Im Test angelegte Variablen (`${url}=`) schreibt man klein. Sie gelten nur in diesem Test; mehr dazu in der Lektion „VAR und Gültigkeit“.
 
-Von außen setzt du sie mit `robot --variable UMGEBUNG:stage tests/`. Das überschreibt den Wert aus der Datei. Umgebungsvariablen des Systems liest du mit `%{NAME}`, etwa `%{HOME}`. Für Passwörter und Tokens ist das der richtige Weg: Sie gehören nie in eine Datei im Repository.
+`Should Be True` wertet seinen Ausdruck wie Python aus. Robot Framework setzt den Wert vorher ein: `${TIMEOUT} > 10` wird zu `30 > 10`.
+```
 
-Vor Robot Framework 7 hießen die Keywords dafür `Set Test Variable`, `Set Suite Variable` und `Set Global Variable`. Du triffst sie in älteren Tests noch oft.
+## Was zeigt die Konsole? {id=was-zeigt-die-konsole typ=vorhersage sprache=robot}
+
+```robot code
+*** Variables ***
+${UMGEBUNG}    QA
+${VERSION}     7.5
+
+*** Test Cases ***
+Kennung
+    Log To Console    ${UMGEBUNG}-${VERSION}
+    ${kennung}=    Set Variable    Suite ${UMGEBUNG}
+    Log To Console    ${kennung}
+```
+
+```text denkfehler
+${UMGEBUNG}-${VERSION}
+Suite ${UMGEBUNG}
+---
+Robot Framework setzt die Werte überall ein, wo `${…}` steht, auch mitten im Text.
+```
+
+```text denkfehler
+QA 7.5
+Suite QA
+---
+Zwischen den Variablen steht ein Bindestrich, und der bleibt stehen: `QA-7.5`.
+```
+
+```markdown erklaerung
+Aus `${UMGEBUNG}-${VERSION}` wird `QA-7.5`. `${kennung}` speichert `Suite QA`. Wie bei f-Strings in Python wird jede Variable durch ihren Wert ersetzt.
 ```
 
 ## Zahl oder Text? {id=zahl-oder-text typ=frage}
 
-Was meldet dieser Test?
+Welcher Test ist grün?
 
 ```robot
 *** Variables ***
-${TIMEOUT}    ${30}
+${MAX_TREFFER}    ${3}
 
 *** Test Cases ***
-Timeout prüfen
-    Should Be Equal    ${TIMEOUT}    30
+A
+    Should Be Equal    ${MAX_TREFFER}    3
+
+B
+    Should Be Equal    ${MAX_TREFFER}    ${3}
 ```
 
 ```text wahl-richtig
-`30 (integer) != 30 (string)`: Die Zahl 30 ist nicht gleich dem Text „30“.
+Nur `B`
 ```
 
 ```text wahl
-Nichts, der Test ist grün, weil beide 30 sind.
+Beide
 ---
-`${30}` ist eine Zahl, `30` ein Text. `Should Be Equal` vergleicht wie Python, und da gilt `30 != "30"`.
+`A` vergleicht die Zahl 3 mit dem Text „3“ und meldet `3 (integer) != 3 (string)`.
 ```
 
 ```text wahl
-`Variable '${30}' not found.`
+Nur `A`
 ---
-`${30}` ist eine besondere Schreibweise für die Zahl 30 und keine Variable, die man anlegen muss.
+`${3}` in `B` ist ebenfalls die Zahl 3. Zahl mit Zahl ist gleich.
 ```
 
 ```markdown erklaerung
-Robot Framework sagt sogar dazu, welche Typen es verglichen hat. Abhilfe: beide als Zahl (`${30}`) oder `Should Be Equal As Integers    ${TIMEOUT}    30`, das beide Seiten vorher in Zahlen umwandelt.
+`${3}` ist überall die Zahl 3, `3` ohne Klammern ist Text. `B` vergleicht zwei Zahlen und ist grün, `A` scheitert. Alternativ vergleicht `Should Be Equal As Integers` Zahl und Text, weil es beides vorher umwandelt.
 ```
 
-## Liste oder ausgepackt? {id=liste-oder-ausgepackt typ=frage}
+## Welcher Wert gewinnt? {id=welcher-wert-gewinnt typ=frage niveau=einstieg,basis}
 
-`Log Many` schreibt jedes Argument in eine eigene Log-Zeile. Was steht im Log?
+In der Datei steht `${UMGEBUNG}    DEV`. Gestartet wird mit `robot --variable UMGEBUNG:QA tests.robot`. Was schreibt `Log To Console    ${UMGEBUNG}`?
 
-```robot
+```text wahl-richtig
+`QA`
+```
+
+```text wahl
+`DEV`
+---
+`--variable` überschreibt den Wert aus der Datei. Genau dafür gibt es die Option.
+```
+
+```text wahl
+`DEV QA`
+---
+Eine Variable hat immer genau einen Wert. Der von der Kommandozeile gewinnt.
+```
+
+```markdown erklaerung
+Werte von der Kommandozeile gewinnen gegen den Abschnitt `*** Variables ***`. So laufen dieselben Tests mit anderen Werten, ohne dass jemand die Datei ändert.
+```
+
+## Den Benutzer ablegen {id=den-benutzer-ablegen typ=luecke sprache=robot}
+
+**Aufgabe:** Lege den Benutzer `admin` als Variable ab. Ersetze die Lücke.
+
+```robot start
 *** Variables ***
-@{BROWSER}    chromium    firefox
+${BENUTZER}    ___
 
 *** Test Cases ***
-Browser loggen
-    Log Many    @{BROWSER}
-    Log Many    ${BROWSER}
-```
-
-```text wahl-richtig
-`chromium`, `firefox`, dann `['chromium', 'firefox']`
-```
-
-```text wahl
-Zweimal `chromium` und `firefox`
----
-`${BROWSER}` gibt die ganze Liste als ein einziges Argument weiter. `Log Many` bekommt also eine Liste und loggt sie in einer Zeile.
-```
-
-```text wahl
-Der zweite Schritt scheitert, weil eine Liste mit `@` angesprochen werden muss.
----
-Eine Liste darf man mit `${…}` ansprechen. Dann ist sie ein einzelner Wert, eben die Liste.
-```
-
-```markdown erklaerung
-`@{BROWSER}` packt aus: `Log Many` bekommt zwei Argumente. `${BROWSER}` reicht die Liste als Ganzes weiter: ein Argument. Das ist wie in Python der Unterschied zwischen `f(*liste)` und `f(liste)`.
-```
-
-## Variablen einsetzen {id=variablen-einsetzen typ=schreiben}
-
-Robot Framework ersetzt `${name}` in einem Text durch den Wert der Variablen. Du baust das in Python nach.
-
-**Aufgabe:** Schreib `einsetzen(text, variablen)`. Sie ersetzt jedes `${name}` im Text durch `variablen[name]`, umgewandelt in Text. Gibt es eine Variable nicht, löst sie `ValueError("Variable '${name}' not found.")` aus. Prüfe damit die Texte in `TEXTE` und gib aus:
-
-```text
-https://test.example.com:8443/login
-Benutzer anna (admin)
-Fehler: Variable '${PASSWORT}' not found.
-```
-
-```python start
-VARIABLEN = {"UMGEBUNG": "test", "PORT": 8443, "NAME": "anna", "ROLLE": "admin"}
-TEXTE = [
-    "https://${UMGEBUNG}.example.com:${PORT}/login",
-    "Benutzer ${NAME} (${ROLLE})",
-    "Passwort ist ${PASSWORT}",
-]
-# Dein Code
+Benutzer prüfen
+    Should Be Equal    ${BENUTZER}    admin
+    Log To Console    Angemeldet als ${BENUTZER}
 ```
 
 ```text tipp
-`text.find("${")` liefert die Position des nächsten Anfangs oder -1. Von dort sucht `text.find("}", anfang)` das Ende.
-```
-
-```text tipp
-Arbeite in einer `while`-Schleife: Name herausschneiden, prüfen, Text neu zusammensetzen aus dem Teil davor, dem Wert und dem Rest. Weiter, bis `find` -1 liefert.
+Im Abschnitt `*** Variables ***` steht nach dem Namen der Wert, wieder mit mindestens zwei Leerzeichen dazwischen.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
-pruefe(zeilen == ["https://test.example.com:8443/login", "Benutzer anna (admin)", "Fehler: Variable '${PASSWORT}' not found."], f"Die Ausgabe passt noch nicht: {zeilen}")
-pruefe(einsetzen("ohne Variablen", {}) == "ohne Variablen", "Ein Text ohne ${...} bleibt, wie er ist.")
-pruefe(einsetzen("${A}${A}-${B}", {"A": 1, "B": True}) == "11-True", "Mehrere und direkt aufeinanderfolgende Variablen sollen gehen.")
+t = test("Benutzer prüfen")
+pruefe(t is not None, "Der Test soll weiter „Benutzer prüfen“ heißen.")
+pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}")
 ```
 
-```python loesung
-VARIABLEN = {"UMGEBUNG": "test", "PORT": 8443, "NAME": "anna", "ROLLE": "admin"}
-TEXTE = [
-    "https://${UMGEBUNG}.example.com:${PORT}/login",
-    "Benutzer ${NAME} (${ROLLE})",
-    "Passwort ist ${PASSWORT}",
-]
-
-def einsetzen(text, variablen):
-    anfang = text.find("${")
-    while anfang != -1:
-        ende = text.find("}", anfang)
-        name = text[anfang + 2:ende]
-        if name not in variablen:
-            raise ValueError(f"Variable '${{{name}}}' not found.")
-        wert = str(variablen[name])
-        text = text[:anfang] + wert + text[ende + 1:]
-        anfang = text.find("${", anfang + len(wert))
-    return text
-
-for text in TEXTE:
-    try:
-        print(einsetzen(text, VARIABLEN))
-    except ValueError as fehler:
-        print("Fehler:", fehler)
-```
-
-```python falsch
-VARIABLEN = {"UMGEBUNG": "test", "PORT": 8443, "NAME": "anna", "ROLLE": "admin"}
-TEXTE = [
-    "https://${UMGEBUNG}.example.com:${PORT}/login",
-    "Benutzer ${NAME} (${ROLLE})",
-    "Passwort ist ${PASSWORT}",
-]
-
-def einsetzen(text, variablen):
-    for name, wert in variablen.items():
-        text = text.replace("${" + name + "}", str(wert))
-    return text
-
-for text in TEXTE:
-    try:
-        print(einsetzen(text, VARIABLEN))
-    except ValueError as fehler:
-        print("Fehler:", fehler)
-```
-
-```python falsch
-VARIABLEN = {"UMGEBUNG": "test", "PORT": 8443, "NAME": "anna", "ROLLE": "admin"}
-TEXTE = [
-    "https://${UMGEBUNG}.example.com:${PORT}/login",
-    "Benutzer ${NAME} (${ROLLE})",
-    "Passwort ist ${PASSWORT}",
-]
-
-def einsetzen(text, variablen):
-    anfang = text.find("${")
-    if anfang != -1:
-        ende = text.find("}", anfang)
-        name = text[anfang + 2:ende]
-        if name not in variablen:
-            raise ValueError(f"Variable '${{{name}}}' not found.")
-        text = text[:anfang] + str(variablen[name]) + text[ende + 1:]
-    return text
-
-for text in TEXTE:
-    try:
-        print(einsetzen(text, VARIABLEN))
-    except ValueError as fehler:
-        print("Fehler:", fehler)
-```
-
-```python richtig
-VARIABLEN = {"UMGEBUNG": "test", "PORT": 8443, "NAME": "anna", "ROLLE": "admin"}
-TEXTE = [
-    "https://${UMGEBUNG}.example.com:${PORT}/login",
-    "Benutzer ${NAME} (${ROLLE})",
-    "Passwort ist ${PASSWORT}",
-]
-
-def einsetzen(text, variablen):
-    ergebnis = ""
-    rest = text
-    while "${" in rest:
-        davor, rest = rest.split("${", 1)
-        name, rest = rest.split("}", 1)
-        if name not in variablen:
-            raise ValueError("Variable '${" + name + "}' not found.")
-        ergebnis += davor + str(variablen[name])
-    return ergebnis + rest
-
-for text in TEXTE:
-    try:
-        print(einsetzen(text, VARIABLEN))
-    except ValueError as fehler:
-        print("Fehler:", fehler)
-```
-
-```markdown merksatz
-Robot Framework setzt Variablen in jedes Argument ein, bevor ein Keyword es bekommt. Fehlt eine, scheitert der Schritt mit `Variable '${name}' not found.`
-```
-
-## Variablen auf deinem Rechner {id=variablen-auf-deinem-rechner typ=lokal}
-
-Leg `tests/02__grundlagen/variablen.robot` an:
-
-```robot
+```robot loesung
 *** Variables ***
-${UMGEBUNG}       test
-@{BROWSER}        chromium    firefox
-&{BENUTZER}       name=anna    rolle=admin
+${BENUTZER}    admin
 
 *** Test Cases ***
-Werte anzeigen
-    Log    URL: https://${UMGEBUNG}.example.com
-    Log    Zweiter Browser: ${BROWSER}[1]
-    Log    Rolle: ${BENUTZER}[rolle]
-    VAR    ${geteilt}    aus dem ersten Test    scope=SUITE
-
-Wert aus dem ersten Test
-    Log    ${geteilt}
+Benutzer prüfen
+    Should Be Equal    ${BENUTZER}    admin
+    Log To Console    Angemeldet als ${BENUTZER}
 ```
 
-Starte die Datei zweimal und vergleiche im Log:
+```robot falsch
+*** Variables ***
+${BENUTZER}    Admin
 
-```text
-robot --outputdir ergebnisse tests/02__grundlagen/variablen.robot
-robot --outputdir ergebnisse --variable UMGEBUNG:stage tests/02__grundlagen/variablen.robot
-```
-
-Entferne zum Schluss `scope=SUITE` aus dem ersten Test und starte erneut.
-
-```markdown selbstcheck
-- Im ersten Lauf steht im Log `URL: https://test.example.com`, im zweiten `https://stage.example.com`
-- Das Log zeigt `Zweiter Browser: firefox` und `Rolle: admin`
-- Ohne `scope=SUITE` scheitert der zweite Test mit `Variable '${geteilt}' not found.`
-```
-
-```text tipp
-`VAR` kennt Robot Framework erst ab Version 7. Meldet es `No keyword with name 'VAR' found`, ist eine ältere Version installiert: `robot --version`.
-```
-
-```text tipp
-Hängt der zweite Test vom ersten ab, laufen beide nur zusammen und in dieser Reihenfolge. Das ist hier zur Übung so, für echte Tests ist es eine Falle. Block 4 zeigt, wie man gemeinsame Vorbereitung sauber löst.
+*** Test Cases ***
+Benutzer prüfen
+    Should Be Equal    ${BENUTZER}    admin
+    Log To Console    Angemeldet als ${BENUTZER}
 ```
 
 ```markdown merksatz
-Werte, die sich je Lauf ändern, wie die Umgebung, kommen von außen mit `--variable`. Geheimnisse kommen aus Umgebungsvariablen mit `%{NAME}`, nie aus dem Repository.
+Im Abschnitt `*** Variables ***` stehen Name und Wert, getrennt durch mindestens zwei Leerzeichen. In jedem Test der Datei ist der Wert dann da.
+```
+
+## Fehler finden: Variable nicht gefunden {id=fehler-finden-variable-nicht-gefunden typ=bug sprache=robot}
+
+Der Test scheitert mit `Variable '${BENUTZR}' not found.`
+
+**Aufgabe:** Mach den Test grün.
+
+```robot start
+*** Variables ***
+${BENUTZER}    admin
+${ROLLE}       Administrator
+
+*** Test Cases ***
+Rolle prüfen
+    Log To Console    ${BENUTZR} ist ${ROLLE}
+    Should Be Equal    ${ROLLE}    Administrator
+```
+
+```text tipp
+Vergleiche den Namen in der Meldung mit dem Namen im Abschnitt `*** Variables ***`, Buchstabe für Buchstabe.
+```
+
+```python check
+t = test("Rolle prüfen")
+pruefe(t is not None, "Der Test soll weiter „Rolle prüfen“ heißen.")
+pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}")
+pruefe("admin ist Administrator" in ausgabe, "In der Konsole soll „admin ist Administrator“ stehen.")
+```
+
+```robot loesung
+*** Variables ***
+${BENUTZER}    admin
+${ROLLE}       Administrator
+
+*** Test Cases ***
+Rolle prüfen
+    Log To Console    ${BENUTZER} ist ${ROLLE}
+    Should Be Equal    ${ROLLE}    Administrator
+```
+
+```robot richtig
+*** Variables ***
+${BENUTZER}    admin
+${ROLLE}       Administrator
+
+*** Test Cases ***
+Rolle prüfen
+    Log To Console    ${benutzer} ist ${ROLLE}
+    Should Be Equal    ${ROLLE}    Administrator
+```
+
+```robot falsch
+*** Variables ***
+${BENUTZER}    admin
+${ROLLE}       Administrator
+
+*** Test Cases ***
+Rolle prüfen
+    Log To Console    BENUTZER ist ${ROLLE}
+    Should Be Equal    ${ROLLE}    Administrator
+```
+
+```markdown merksatz
+`Variable '${…}' not found` heißt fast immer: Tippfehler im Namen. Groß- und Kleinschreibung zählt bei Variablen nicht, Buchstaben schon.
+```
+
+## Umgebung von außen setzen {id=umgebung-von-aussen-setzen typ=aendern sprache=robot}
+
+Der Test erwartet die Umgebung `QA`. In der Datei steht `DEV`, und die Datei soll so bleiben, denn andere Tests laufen damit.
+
+**Aufgabe:** Ändere den **Befehl** so, dass `${UMGEBUNG}` für diesen Lauf `QA` ist.
+
+```robot start
+*** Variables ***
+${UMGEBUNG}    DEV
+
+*** Test Cases ***
+Läuft gegen QA
+    Should Be Equal    ${UMGEBUNG}    QA
+    Log To Console    Umgebung: ${UMGEBUNG}
+```
+
+```text befehl
+robot tests.robot
+```
+
+```text befehl-loesung
+robot --variable UMGEBUNG:QA tests.robot
+```
+
+```text tipp
+`--variable NAME:Wert` steht zwischen `robot` und `tests.robot`. Den Namen schreibst du ohne `${}`.
+```
+
+```python check
+pruefe("${UMGEBUNG}    DEV" in code, "Lass die Datei, wie sie ist: In *** Variables *** bleibt DEV.")
+t = test("Läuft gegen QA")
+pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}. Setze die Umgebung im Befehl mit --variable.")
+```
+
+```robot loesung
+*** Variables ***
+${UMGEBUNG}    DEV
+
+*** Test Cases ***
+Läuft gegen QA
+    Should Be Equal    ${UMGEBUNG}    QA
+    Log To Console    Umgebung: ${UMGEBUNG}
+```
+
+```robot falsch
+*** Variables ***
+${UMGEBUNG}    QA
+
+*** Test Cases ***
+Läuft gegen QA
+    Should Be Equal    ${UMGEBUNG}    QA
+    Log To Console    Umgebung: ${UMGEBUNG}
+```
+
+```markdown merksatz
+`robot --variable NAME:Wert tests.robot` überschreibt eine Variable für einen Lauf. Die Datei bleibt, wie sie ist.
+```
+
+## Adresse aus Variablen {id=adresse-aus-variablen typ=schreiben sprache=robot}
+
+**Aufgabe:** Lege im Abschnitt `*** Variables ***` die Variablen `${HOST}` mit `stage.example.test` und `${PORT}` mit der **Zahl** 8443 an. Schreib dann den Test `Adresse stimmt`: Er setzt `${url}` auf `https://${HOST}:${PORT}`, prüft mit `Should Be Equal`, dass das `https://stage.example.test:8443` ergibt, und mit `Should Be True`, dass `${PORT}` größer als 1024 ist.
+
+```robot start-einstieg
+*** Variables ***
+${HOST}    ___
+${PORT}    ${8443}
+
+*** Test Cases ***
+Adresse stimmt
+    ${url}=    Set Variable    https://${HOST}:___
+    Should Be Equal    ${url}    https://stage.example.test:8443
+    Should Be True    ${PORT} > 1024
+```
+
+```robot start
+*** Variables ***
+${HOST}    stage.example.test
+
+*** Test Cases ***
+Adresse stimmt
+    # ${url} zusammensetzen, Should Be Equal, Should Be True
+```
+
+```robot start-sicher
+*** Test Cases ***
+# Variablen HOST und PORT, Test „Adresse stimmt“
+```
+
+```text tipp
+Die Zahl schreibst du in Klammern: `${PORT}    ${8443}`.
+```
+
+```text tipp
+`${url}=    Set Variable    https://${HOST}:${PORT}` setzt die Adresse zusammen.
+```
+
+```python check
+t = test("Adresse stimmt")
+pruefe(t is not None, "Der Test soll „Adresse stimmt“ heißen.")
+pruefe("*** Variables ***" in code, "Lege HOST und PORT im Abschnitt *** Variables *** an.")
+pruefe("${8443}" in code, "PORT soll die Zahl 8443 sein: ${PORT}    ${8443}.")
+pruefe(benutzt(t, "Should Be Equal") and benutzt(t, "Should Be True"), "Prüfe mit Should Be Equal und Should Be True.")
+pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
+pruefe("${HOST}" in code.split("*** Test Cases ***")[1], "Setze die Adresse aus ${HOST} und ${PORT} zusammen, nicht als festen Text.")
+```
+
+```robot loesung
+*** Variables ***
+${HOST}    stage.example.test
+${PORT}    ${8443}
+
+*** Test Cases ***
+Adresse stimmt
+    ${url}=    Set Variable    https://${HOST}:${PORT}
+    Should Be Equal    ${url}    https://stage.example.test:8443
+    Should Be True    ${PORT} > 1024
+```
+
+```robot richtig
+*** Variables ***
+${PORT}    ${8443}
+${HOST}    stage.example.test
+
+*** Test Cases ***
+Adresse stimmt
+    Should Be True    ${PORT} > 1024
+    ${url}    Set Variable    https://${HOST}:${PORT}
+    Should Be Equal    ${url}    https://stage.example.test:8443
+```
+
+```robot falsch
+*** Variables ***
+${HOST}    stage.example.test
+${PORT}    8443
+
+*** Test Cases ***
+Adresse stimmt
+    ${url}=    Set Variable    https://${HOST}:${PORT}
+    Should Be Equal    ${url}    https://stage.example.test:8443
+    Should Be True    ${PORT} > 1024
+```
+
+```robot falsch
+*** Variables ***
+${HOST}    stage.example.test
+${PORT}    ${8443}
+
+*** Test Cases ***
+Adresse stimmt
+    ${url}=    Set Variable    https://stage.example.test:8443
+    Should Be Equal    ${url}    https://stage.example.test:8443
+    Should Be True    ${PORT} > 1024
+```
+
+```markdown merksatz
+Werte, die sich ändern können, stehen als Variable oben in der Datei. Zahlen in Klammern (`${8443}`) bleiben Zahlen.
+```
+
+## Herausforderung: nächste Version berechnen {id=herausforderung-naechste-version typ=schreiben sprache=robot niveau=sicher}
+
+**Aufgabe:** Lege `${MAJOR}` mit der Zahl 7 und `${MINOR}` mit der Zahl 5 an. Schreib den Test `Nächste Version`: Er berechnet mit `Evaluate    ${MINOR} + 1` die nächste Unterversion, setzt daraus `${version}` als `7.6` zusammen (`${MAJOR}.${neu}`) und prüft mit `Should Be Equal`, dass es `7.6` ist.
+
+```robot start
+*** Test Cases ***
+# Variablen MAJOR und MINOR, Test „Nächste Version“
+```
+
+```text tipp
+`${neu}=    Evaluate    ${MINOR} + 1` rechnet wie Python und liefert die Zahl 6.
+```
+
+```python check
+t = test("Nächste Version")
+pruefe(t is not None, "Der Test soll „Nächste Version“ heißen.")
+pruefe(benutzt(t, "Evaluate"), "Berechne die nächste Unterversion mit Evaluate.")
+pruefe("${7}" in code and "${5}" in code, "MAJOR und MINOR sollen Zahlen sein: ${7} und ${5}.")
+pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
+```
+
+```robot loesung
+*** Variables ***
+${MAJOR}    ${7}
+${MINOR}    ${5}
+
+*** Test Cases ***
+Nächste Version
+    ${neu}=    Evaluate    ${MINOR} + 1
+    ${version}=    Set Variable    ${MAJOR}.${neu}
+    Should Be Equal    ${version}    7.6
+```
+
+```robot richtig
+*** Variables ***
+${MAJOR}    ${7}
+${MINOR}    ${5}
+
+*** Test Cases ***
+Nächste Version
+    ${neu}    Evaluate    ${MINOR} + 1
+    Should Be Equal    ${MAJOR}.${neu}    7.6
+```
+
+```robot falsch
+*** Variables ***
+${MAJOR}    ${7}
+${MINOR}    ${5}
+
+*** Test Cases ***
+Nächste Version
+    ${version}=    Set Variable    ${MAJOR}.6
+    Should Be Equal    ${version}    7.6
+```
+
+```markdown merksatz
+`Evaluate` rechnet einen Ausdruck wie Python. Mit Zahlen-Variablen wie `${5}` wird daraus echte Arithmetik statt Text.
+```
+
+## Wiederholung {typ=karten}
+
+```robot karte
+*** Variables ***
+${NAME}    Stage
+
+*** Test Cases ***
+Einsetzen
+    Log To Console    Hallo ${NAME}!
+```
+
+```robot karte
+*** Variables ***
+${A}    ${2}
+
+*** Test Cases ***
+Rechnen
+    ${b}=    Evaluate    ${A} * 3
+    Log To Console    ${b}
+```
+
+## Einstufung: Variable einsetzen {id=einstufung-variable-einsetzen typ=luecke sprache=robot zweck=einstufung}
+
+**Aufgabe:** Die Konsole soll `Version 8.0` zeigen. Ersetze die Lücke durch die Variable.
+
+```robot start
+*** Variables ***
+${VERSION}    8.0
+
+*** Test Cases ***
+Version zeigen
+    Log To Console    Version ___
+```
+
+```python check
+pruefe("Version 8.0" in ausgabe, "In der Konsole soll „Version 8.0“ stehen.")
+pruefe("${VERSION}" in code.split("*** Test Cases ***")[1], "Setze die Variable ${VERSION} ein.")
+```
+
+```robot loesung
+*** Variables ***
+${VERSION}    8.0
+
+*** Test Cases ***
+Version zeigen
+    Log To Console    Version ${VERSION}
+```
+
+```robot falsch
+*** Variables ***
+${VERSION}    8.0
+
+*** Test Cases ***
+Version zeigen
+    Log To Console    Version 8.0
 ```

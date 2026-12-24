@@ -368,7 +368,7 @@ test('Einstufung: Ergebnis übernehmen, Bekanntes ist überspringbar', async ({ 
   await expect(page.getByRole('button', { name: 'Einstufung wiederholen' })).toBeVisible();
   // Allgemeines Niveau ist Basis, die Einstufung legt Dictionaries auf Einstieg.
   await allesAufklappen(page);
-  await page.locator('button.pfad-zeile', { hasText: 'Dictionaries' }).click();
+  await page.locator('button.pfad-zeile', { hasText: 'Dictionaries' }).first().click();
   await expect(page.getByLabel('Niveau dieser Lektion').locator('option:checked')).toHaveText('Laut Einstufung: Einstieg');
   // Listen gibt es jetzt als Lektion: kein Hinweis auf Vorwissen aus Lektionen in Arbeit mehr.
   await expect(page.locator('.vorwissen')).toHaveCount(0);
@@ -858,7 +858,7 @@ test('Listen: Vorhersage in anderer Listen-Schreibweise zählt, Indexfehler auf 
   await expect(page.locator('.werkbank .protokoll')).toContainText('print() zeigt Listen so');
 
   await page.goto('./');
-  await page.locator('button.pfad-zeile').filter({ hasText: 'Listen' }).filter({ hasNotText: 'ändern' }).click();
+  await page.locator('button.pfad-zeile').filter({ hasText: 'Listen' }).filter({ hasNotText: 'ändern' }).first().click();
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: Index daneben');
   await pythonBereit(page);
   await expect(await ausfuehren(page)).toHaveText('FEHLER');
