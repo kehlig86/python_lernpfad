@@ -52,11 +52,13 @@ robot --include "smoke AND login" tests/         # beides muss passen
 Bewährte Tags: `smoke` für den schnellen Rauchtest nach jedem Deployment und `regression` für den großen Lauf. Dazu Fachgebiete wie `login`, die Nummer eines Tickets und `wip` für Tests, die noch nicht fertig sind.
 
 ```markdown hintergrund
-Neben `AND` gibt es `OR` und `NOT`: `--include "smoke NOT wip"`. Schreib Operatoren groß und mit Leerzeichen drumherum, sonst warnt Robot Framework ab Version 7.
+Neben `AND` gibt es `OR` und `NOT`: `--include "smoke NOT wip"`. Schreib Operatoren groß und mit Leerzeichen drumherum, sonst warnt das aktuelle Robot Framework.
+
+In Python gibt es für solche Prüfungen zwei Abkürzungen: `all(...)` ist wahr, wenn jede Bedingung wahr ist, `any(...)`, wenn mindestens eine wahr ist. Die zweite Musterlösung nutzt sie.
 
 Tags mit dem Präfix `robot:` haben feste Bedeutungen. `robot:skip` überspringt einen Test, er erscheint im Report gelb als übersprungen.
 
-Vor Robot Framework 6 hießen die Einstellungen `Force Tags` und `Default Tags`. In älteren Suiten triffst du sie noch.
+In älteren Suiten triffst du `Force Tags` und `Default Tags`. Sie laufen noch, neu schreibst du `Test Tags` und nimmst Ausnahmen mit `-tag` im einzelnen Test.
 ```
 
 ## Welche Tests laufen? {id=welche-tests-laufen typ=frage}
@@ -140,7 +142,7 @@ Schreib zuerst `normalisiere(tag)`: klein, ohne Leerzeichen und Unterstriche. Ei
 ```
 
 ```text tipp
-`passt(tags, muster)` ist wahr, wenn jeder Teil des Musters in den normalisierten Tags steht. Dann ist `laeuft` ein `any` über `include` und ein `not any` über `exclude`.
+`passt(tags, muster)` ist wahr, wenn jeder Teil des Musters in den normalisierten Tags steht. Fehlt ein Teil, gibst du sofort `False` zurück. In `laeuft` prüfst du zuerst `exclude`, dann `include`.
 ```
 
 ```python check
@@ -170,12 +172,21 @@ def normalisiere(tag):
 
 def passt(tags, muster):
     vorhanden = [normalisiere(t) for t in tags]
-    return all(normalisiere(teil) in vorhanden for teil in muster.split(" AND "))
+    for teil in muster.split(" AND "):
+        if normalisiere(teil) not in vorhanden:
+            return False
+    return True
 
 def laeuft(tags, include, exclude):
-    drin = not include or any(passt(tags, m) for m in include)
-    raus = any(passt(tags, m) for m in exclude)
-    return drin and not raus
+    for muster in exclude:
+        if passt(tags, muster):
+            return False
+    if not include:
+        return True
+    for muster in include:
+        if passt(tags, muster):
+            return True
+    return False
 
 for include, exclude in AUSWAHLEN:
     print([name for name, tags in TESTS.items() if laeuft(tags, include, exclude)])
@@ -195,9 +206,15 @@ AUSWAHLEN = [
 ]
 
 def laeuft(tags, include, exclude):
-    drin = not include or any(m in tags for m in include)
-    raus = any(m in tags for m in exclude)
-    return drin and not raus
+    for muster in exclude:
+        if muster in tags:
+            return False
+    if not include:
+        return True
+    for muster in include:
+        if muster in tags:
+            return True
+    return False
 
 for include, exclude in AUSWAHLEN:
     print([name for name, tags in TESTS.items() if laeuft(tags, include, exclude)])
@@ -221,12 +238,21 @@ def normalisiere(tag):
 
 def passt(tags, muster):
     vorhanden = [normalisiere(t) for t in tags]
-    return any(normalisiere(teil) in vorhanden for teil in muster.split(" AND "))
+    for teil in muster.split(" AND "):
+        if normalisiere(teil) in vorhanden:
+            return True
+    return False
 
 def laeuft(tags, include, exclude):
-    drin = not include or any(passt(tags, m) for m in include)
-    raus = any(passt(tags, m) for m in exclude)
-    return drin and not raus
+    for muster in exclude:
+        if passt(tags, muster):
+            return False
+    if not include:
+        return True
+    for muster in include:
+        if passt(tags, muster):
+            return True
+    return False
 
 for include, exclude in AUSWAHLEN:
     print([name for name, tags in TESTS.items() if laeuft(tags, include, exclude)])
@@ -249,20 +275,13 @@ def normalisiere(tag):
     return tag.lower().replace(" ", "").replace("_", "")
 
 def passt(tags, muster):
-    vorhanden = set(normalisiere(t) for t in tags)
-    noetig = set(normalisiere(teil) for teil in muster.split(" AND "))
-    return noetig <= vorhanden
+    vorhanden = [normalisiere(t) for t in tags]
+    return all(normalisiere(teil) in vorhanden for teil in muster.split(" AND "))
 
 def laeuft(tags, include, exclude):
-    for muster in exclude:
-        if passt(tags, muster):
-            return False
-    if not include:
-        return True
-    for muster in include:
-        if passt(tags, muster):
-            return True
-    return False
+    raus = any(passt(tags, m) for m in exclude)
+    drin = not include or any(passt(tags, m) for m in include)
+    return drin and not raus
 
 for include, exclude in AUSWAHLEN:
     print([name for name, tags in TESTS.items() if laeuft(tags, include, exclude)])

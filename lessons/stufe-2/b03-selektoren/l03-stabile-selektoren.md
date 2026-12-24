@@ -254,9 +254,11 @@ FRAGIL = ["nth-child", "nth-of-type"]
 def bewerte(selektor):
     if selektor[0] == "#":
         return "Kommentar! \\#… oder id=… schreiben"
-    absolut = selektor.startswith("/html") or selektor.startswith("xpath=/html")
-    if absolut or any(teil in selektor for teil in FRAGIL):
+    if selektor.startswith("/html") or selektor.startswith("xpath=/html"):
         return "fragil"
+    for teil in FRAGIL:
+        if teil in selektor:
+            return "fragil"
     if selektor.startswith("id=") or "data-testid" in selektor:
         return "stabil"
     return "prüfen"
