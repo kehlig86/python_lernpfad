@@ -1,6 +1,6 @@
 // „Dein Weg“ auf der Startseite: für Neue eine kurze Zeitleiste und darunter, was jede Stufe bringt,
 // für Wiederkehrende der Lernpfad mit Fortschritt.
-import { istUeberspringbar } from '../lib/einstufung';
+import { blockCheckAnbieten, einstufungsAufgaben, geschaetzteMinuten, istUeberspringbar } from '../lib/einstufung';
 import type { Fortschritt } from '../lib/fortschritt';
 import { STUFE_1, STUFE_1_BLOECKE, STUFE_2, STUFE_2_BLOECKE, ZIEL } from '../lib/kurs';
 import { bereitText, bloeckeText, kursStand, lehrplan, type PlanBlock } from '../lib/lehrplan';
@@ -262,8 +262,15 @@ interface BlockProps {
   onOeffne: (id: string) => void;
 }
 
+/** Angebot „Kennst du das schon?“ am Block, der an der Reihe ist. */
+interface BlockCheck {
+  aufgaben: number;
+  minuten: number;
+  onClick: () => void;
+}
+
 /** Ein Block im Lernpfad: fertig oder noch weit voraus eingeklappt, sonst mit allen Lektionen offen. */
-function BlockKarte({ titel, block, verfuegbar, fortschritt, onOeffne, spaeter = false }: BlockProps & { titel: string; spaeter?: boolean }) {
+function BlockKarte({ titel, block, verfuegbar, fortschritt, onOeffne, spaeter = false, check }: BlockProps & { titel: string; spaeter?: boolean; check?: BlockCheck }) {
   const fertig = block.lektionen.filter((p) => fortschritt.lektionen[p.id]?.abgeschlossenAm).length;
   const alle = fertig === block.lektionen.length;
   const kopf = (
@@ -282,6 +289,17 @@ function BlockKarte({ titel, block, verfuegbar, fortschritt, onOeffne, spaeter =
   ) : (
     <div className="block-karte">
       <h3 className="block-kopf">{kopf}</h3>
+      {check && (
+        <p className="block-check">
+          <span>
+            <strong>Kennst du das schon?</strong> Block-Check: {check.aufgaben} Aufgaben, etwa {check.minuten} Minuten. Was sitzt, ist danach
+            überspringbar.
+          </span>
+          <button type="button" className="knopf knopf-hell" onClick={check.onClick}>
+            Block-Check machen
+          </button>
+        </p>
+      )}
       <Lektionsliste block={block} verfuegbar={verfuegbar} fortschritt={fortschritt} onOeffne={onOeffne} />
     </div>
   );
@@ -315,9 +333,10 @@ function EinfuehrungsKarte({ fortschritt, lektionen, verfuegbar, onOeffne }: Omi
 }
 
 /** Für Wiederkehrende: fertige Blöcke eingeklappt, laufende mit allen Lektionen, der Rest als Ausblick. */
-export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onEinstufung }: WegProps & {
+export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onEinstufung, onBlockCheck }: WegProps & {
   onNiveau: () => void;
   onEinstufung: (() => void) | null;
+  onBlockCheck: ((block: number) => void) | null;
 }) {
   const verfuegbar = new Map(lektionen.map((l) => [l.id, l]));
   const niveau: Niveau = fortschritt.niveau ?? 'einstieg';
@@ -327,6 +346,12 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
   // Blöcke bis zur nächsten Lektion stehen offen, spätere eingeklappt: So bleibt der Lernpfad überschaubar.
   const naechste = naechsteLektion(fortschritt, lektionen);
   const aktuell = Math.max(0, weg.findIndex((b) => b.stufe === naechste?.stufe && b.block === naechste.block));
+  // Block-Check nur am Block, der an der Reihe ist, solange er weder geprüft noch angefangen ist.
+  const check = (b: PlanBlock): BlockCheck | undefined => {
+    if (!onBlockCheck || b.stufe !== 1 || weg.indexOf(b) !== aktuell || !blockCheckAnbieten(b.block, lektionen, fortschritt)) return undefined;
+    const aufgaben = einstufungsAufgaben(lektionen, [b.block]);
+    return { aufgaben: aufgaben.length, minuten: geschaetzteMinuten(aufgaben), onClick: () => onBlockCheck(b.block) };
+  };
   const karte = (b: PlanBlock) => (
     <BlockKarte
       key={`${b.stufe}-${b.block}`}
@@ -336,6 +361,7 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
       fortschritt={fortschritt}
       onOeffne={onOeffne}
       spaeter={weg.indexOf(b) > aktuell}
+      check={check(b)}
     />
   );
   const stufe2 = STUFE_2_BLOECKE.filter(vorhanden);

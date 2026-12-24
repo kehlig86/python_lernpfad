@@ -1,5 +1,5 @@
 // End-to-End: echte Oberfläche, echtes Python im Browser.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { parseLektion } from '../../src/lib/lektion';
@@ -111,6 +111,15 @@ async function ersetzeCode(page: Page, code: string) {
   await page.locator('.werkbank .monaco-editor').first().click();
   await page.keyboard.press('Control+A');
   await page.keyboard.insertText(code);
+}
+
+/** Eingerückten Code über die Zwischenablage einfügen: Beim Tippen würde der Editor jede neue Zeile selbst einrücken. */
+async function fuegeCodeEin(page: Page, code: string) {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.evaluate((text) => navigator.clipboard.writeText(text), code);
+  await page.locator('.werkbank .monaco-editor').first().click();
+  await page.keyboard.press('Control+A');
+  await page.keyboard.press('Control+V');
 }
 
 test('ausgeliefert ist der erwartete Stand', { tag: ['@live', '@iphone'] }, async ({ page }) => {
@@ -292,6 +301,8 @@ test('Einstufung: Ergebnis übernehmen, Bekanntes ist überspringbar', async ({ 
   await expect(page.locator('.einstufung-zeile', { hasText: 'Ausgabe und Kommentare' })).toContainText('Kannst du schon');
   await expect(page.locator('.einstufung-zeile', { hasText: 'Dictionaries' })).toContainText('Neu für dich');
   // Vorschlag fürs allgemeine Niveau: meist neu -> Einstieg. Hier abgewählt, Basis bleibt.
+  // Block 2 sitzt nicht: kein Angebot, weiterzuprüfen. So bleibt Teil 1 für alle ohne Python-Vorwissen, wie er ist.
+  await expect(page.locator('.einstufung-weiter')).toHaveCount(0);
   const vorschlag = page.getByRole('checkbox', { name: 'Allgemeines Niveau auf Einstieg setzen, bisher Basis.' });
   await expect(vorschlag).toBeChecked();
   await vorschlag.uncheck();
@@ -863,4 +874,83 @@ test('Stufe 2: Fragen beantworten, Übung auf dem eigenen Rechner abhaken, ohne 
   await expect(page.locator('.abschluss')).toContainText('Antwort daneben');
   await expect(page.locator('.abschluss')).toContainText('Antwort richtig');
   await expect(page.locator('.abschluss')).toContainText('abgehakt');
+});
+
+/** Lektionen eines Blocks von Stufe 1 aus den Dateien, ohne Mini-Projekt, in Reihenfolge. */
+function blockLektionen(block: number) {
+  const ordner = readdirSync(join(process.cwd(), 'lessons', 'stufe-1')).find((o) => o.startsWith(`b0${block}-`))!;
+  return readdirSync(join(process.cwd(), 'lessons', 'stufe-1', ordner))
+    .sort()
+    .map((datei) => parseLektion(readFileSync(join(process.cwd(), 'lessons', 'stufe-1', ordner, datei), 'utf8'), datei))
+    .filter((l) => !l.projekt);
+}
+
+/** Einstufung „kann ich sicher“ für alle Konzepte der Blöcke bis einschließlich `bis`. */
+function sicherBis(bis: number) {
+  const konzepte = Array.from({ length: bis }, (_, i) => blockLektionen(i + 1)).flatMap((ls) => ls.flatMap((l) => l.fuehrtEin));
+  return { einstufung: Object.fromEntries(konzepte.map((k) => [k, 'sicher'])), eingestuftAm: '2026-12-01T00:00:00Z', startweg: 'einstufung' };
+}
+
+test('Block-Check im Lernpfad: nach zwei unbekannten Themen aufhören, der Block ist der Start', async ({ page }) => {
+  await mitFortschritt(page, {}, sicherBis(2));
+  await page.goto('./');
+  // Block 1 und 2 sind überspringbar, also ist Block 3 an der Reihe und bietet den Block-Check an.
+  const block3 = page.locator('.block-karte', { hasText: 'Stufe 1, Block 3: Ablaufsteuerung' });
+  await expect(block3.locator('.block-check')).toContainText('Block-Check: 10 Aufgaben, etwa 20 Minuten');
+  await expect(page.locator('.block-check')).toHaveCount(1);
+  await block3.getByRole('button', { name: 'Block-Check machen' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Block-Check: Block 3 „Ablaufsteuerung“' })).toBeFocused();
+  await page.getByRole('button', { name: 'Block-Check starten' }).click();
+  await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
+  for (let nr = 1; nr <= 4; nr++) {
+    await expect(page.getByText(`Aufgabe ${nr} von 10`)).toBeVisible();
+    await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Block 3 ist neu für dich' })).toBeVisible();
+  await expect(page.locator('.abschluss-lead')).toContainText('Die übrigen 6 Aufgaben kannst du dir sparen.');
+  await page.getByRole('button', { name: 'Übernehmen und starten' }).click();
+  await expect(page.locator('.schritt-kopf h1')).toBeVisible();
+  await expect(page.locator('.seite-lektion, .lektion-kopf, aside').first()).toContainText('Entscheidungen mit if');
+  // Gespeichert: Block 3 als neu, Block 1 und 2 unverändert sicher.
+  const gespeichert = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).einstufung, SPEICHER);
+  expect(gespeichert[blockLektionen(3)[0].fuehrtEin[0]]).toBe('einstieg');
+  expect(gespeichert[blockLektionen(2)[0].fuehrtEin[0]]).toBe('sicher');
+  await nav(page, 'Lernpfad').click();
+  await expect(page.locator('.block-check')).toHaveCount(0);
+});
+
+test('Block-Check: Block 6 sitzt, dann direkt weiter mit Block 7', async ({ page }) => {
+  test.setTimeout(240_000);
+  await mitFortschritt(page, {}, sicherBis(5));
+  await page.goto('./');
+  const block6 = page.locator('.block-karte', { hasText: 'Stufe 1, Block 6: Klassen' });
+  await block6.getByRole('button', { name: 'Block-Check machen' }).click();
+  await page.getByRole('button', { name: 'Block-Check starten' }).click();
+  await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
+  // Vorhersagen offen lassen, Code-Aufgaben lösen: Jede Lektion ist damit teilweise bekannt, der Block sitzt.
+  const aufgaben = blockLektionen(6).flatMap((l) => l.einstufung);
+  for (const [i, aufgabe] of aufgaben.entries()) {
+    await expect(page.getByText(`Aufgabe ${i + 1} von ${aufgaben.length}`)).toBeVisible();
+    if (aufgabe.typ === 'vorhersage') {
+      await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
+      continue;
+    }
+    await fuegeCodeEin(page, aufgabe.loesung!);
+    await page.getByRole('button', { name: /^Prüfen/ }).click();
+    await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('PASS');
+    await page.getByRole('button', { name: i + 1 < aufgaben.length ? 'Nächste Aufgabe' : 'Zum Ergebnis' }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Ergebnis für Block 6' })).toBeVisible();
+  await expect(page.locator('.abschluss-lead')).toContainText('Hier lohnt sich der Block für dich.');
+  await expect(page.locator('.einstufung-zeile')).toHaveCount(3);
+  // Kein allgemeines Niveau im Block-Check: Es gilt für alles, was noch nicht geprüft ist.
+  await expect(page.locator('.einstufung-allgemein')).toHaveCount(0);
+  const weiter = page.locator('.einstufung-weiter');
+  await expect(weiter).toContainText('Block 6 sitzt. Mit Block 7 „Brücke zu Robot Framework“ wird dein Weg genauer: 6 Aufgaben');
+  await weiter.getByRole('button', { name: 'Übernehmen und Block 7 prüfen' }).click();
+  // Ohne Startseite direkt in die erste Aufgabe von Block 7; Block 6 ist schon gespeichert.
+  await expect(page.getByText('Aufgabe 1 von 6')).toBeVisible();
+  await expect(page.locator('.schritt-ort .typ-marke')).toHaveText(`Thema: ${blockLektionen(7)[0].titel}`);
+  const gespeichert = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).einstufung, SPEICHER);
+  expect(gespeichert[blockLektionen(6)[0].fuehrtEin[0]]).toBe('basis');
 });

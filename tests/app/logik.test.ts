@@ -6,14 +6,22 @@ import { ABSCHLUSS, ablauf, istHolprig } from '../../src/lib/ablauf';
 import {
   abbruchAnbieten,
   auswerten,
+  blockCheckAnbieten,
+  blockGeprueft,
+  blockSitzt,
+  dauerText,
   einfuehrungEmpfohlen,
   einstufungFreigeschaltet,
   einstufungsAufgaben,
   empfohlenerStart,
   geschaetzteMinuten,
   istUeberspringbar,
+  ersparnis,
+  naechsterBlockCheck,
   niveauAusAntworten,
   praxisproben,
+  THEMEN_OHNE_TREFFER_BLOCK,
+  weiterpruefenNach,
   type Antwort,
 } from '../../src/lib/einstufung';
 import { fehlendesVorwissen, lehrplan } from '../../src/lib/lehrplan';
@@ -436,5 +444,74 @@ describe('Stufe 2: Frage und Übung auf dem eigenen Rechner', () => {
     expect(s2.every((l) => !mitNiveau(l))).toBe(true);
     const letzteStufe1 = alleLektionen.filter((l) => l.stufe === 1).at(-1)!;
     expect(alleLektionen.indexOf(s2[0])).toBe(alleLektionen.indexOf(letzteStufe1) + 1);
+  });
+});
+
+describe('Einstufung blockweise: Teil 1, danach Block-Checks', () => {
+  /** Ergebnis pro Konzept für alle regulären Lektionen eines Blocks, wahlweise pro Lektion. */
+  const blockErgebnis = (block: number, niveau: (i: number) => 'sicher' | 'basis' | 'einstieg') =>
+    Object.fromEntries(
+      alleLektionen
+        .filter((l) => l.stufe === 1 && l.block === block && !l.projekt)
+        .flatMap((l, i) => l.fuehrtEin.map((k) => [k, niveau(i)])),
+    );
+
+  it('jeder Block von Stufe 1 hat Aufgaben für einen Block-Check, je zwei pro reguläre Lektion', () => {
+    for (let block = 3; block <= 7; block++) {
+      const regulaer = alleLektionen.filter((l) => l.stufe === 1 && l.block === block && !l.projekt);
+      expect(einstufungsAufgaben(alleLektionen, [block]).length, `Block ${block}`).toBe(regulaer.length * 2);
+    }
+  });
+
+  it('jeder Abschnitt bleibt bei höchstens 30 Minuten', () => {
+    expect(geschaetzteMinuten(einstufungsAufgaben(alleLektionen))).toBeLessThanOrEqual(30);
+    for (let block = 3; block <= 7; block++) expect(geschaetzteMinuten(einstufungsAufgaben(alleLektionen, [block]))).toBeLessThanOrEqual(30);
+  });
+
+  it('ein Block gilt als geprüft, wenn jede reguläre Lektion ein Ergebnis hat, und sitzt ab der Hälfte bekannter Lektionen', () => {
+    expect(blockGeprueft(3, alleLektionen, {})).toBe(false);
+    expect(blockGeprueft(3, alleLektionen, blockErgebnis(3, () => 'einstieg'))).toBe(true);
+    expect(blockSitzt(3, alleLektionen, blockErgebnis(3, () => 'einstieg'))).toBe(false);
+    // Block 3 hat fünf reguläre Lektionen: drei bekannt sitzt, zwei nicht.
+    expect(blockSitzt(3, alleLektionen, blockErgebnis(3, (i) => (i < 3 ? 'basis' : 'einstieg')))).toBe(true);
+    expect(blockSitzt(3, alleLektionen, blockErgebnis(3, (i) => (i < 2 ? 'sicher' : 'einstieg')))).toBe(false);
+  });
+
+  it('weiterprüfen nur, wenn der letzte Block sitzt; nach Block 7 ist Schluss', () => {
+    expect(naechsterBlockCheck(2, alleLektionen)).toBe(3);
+    expect(naechsterBlockCheck(7, alleLektionen)).toBeNull();
+    expect(weiterpruefenNach([1, 2], alleLektionen, blockErgebnis(2, () => 'einstieg'))).toBeNull();
+    expect(weiterpruefenNach([1, 2], alleLektionen, blockErgebnis(2, () => 'basis'))).toBe(3);
+    expect(weiterpruefenNach([6], alleLektionen, blockErgebnis(6, () => 'sicher'))).toBe(7);
+    expect(weiterpruefenNach([7], alleLektionen, blockErgebnis(7, () => 'sicher'))).toBeNull();
+  });
+
+  it('Block-Check im Lernpfad: nicht für Teil 1, nicht nach dem Prüfen, nicht wenn der Block schon angefangen ist', () => {
+    const f = leererFortschritt();
+    expect(blockCheckAnbieten(2, alleLektionen, f)).toBe(false);
+    expect(blockCheckAnbieten(3, alleLektionen, f)).toBe(true);
+    expect(blockCheckAnbieten(3, alleLektionen, { ...f, einstufung: blockErgebnis(3, () => 'einstieg') })).toBe(false);
+    const angefangen: Fortschritt = { ...f, lektionen: { 's1-b03-l01': { version: 1, schritte: {} } as LektionStand } };
+    expect(blockCheckAnbieten(3, alleLektionen, angefangen)).toBe(false);
+  });
+
+  it('im Block-Check endet nach zwei Themen ohne Treffer das Prüfen, in Teil 1 erst nach drei', () => {
+    const aufgaben = einstufungsAufgaben(alleLektionen, [4]);
+    const offen = Object.fromEntries(aufgaben.map((a) => [a.schluessel, 'offen' as Antwort]));
+    expect(THEMEN_OHNE_TREFFER_BLOCK).toBe(2);
+    expect(abbruchAnbieten(aufgaben, offen, 2, THEMEN_OHNE_TREFFER_BLOCK)).toBe(false);
+    expect(abbruchAnbieten(aufgaben, offen, 4, THEMEN_OHNE_TREFFER_BLOCK)).toBe(true);
+    expect(abbruchAnbieten(aufgaben, offen, 4)).toBe(false);
+    expect(abbruchAnbieten(aufgaben, { ...offen, [aufgaben[1].schluessel]: 'richtig' }, 4, THEMEN_OHNE_TREFFER_BLOCK)).toBe(false);
+  });
+
+  it('nennt, was ein Abschnitt spart: überspringbare Lektionen samt Mini-Projekt und ihre Dauer', () => {
+    const block6 = alleLektionen.filter((l) => l.stufe === 1 && l.block === 6);
+    const alle = ersparnis([6], alleLektionen, blockErgebnis(6, () => 'sicher'));
+    expect(alle).toEqual({ lektionen: block6.length, minuten: block6.reduce((m, l) => m + l.dauerMin, 0) });
+    expect(ersparnis([6], alleLektionen, blockErgebnis(6, () => 'basis'))).toEqual({ lektionen: 0, minuten: 0 });
+    expect(dauerText(45)).toBe('etwa 45 Minuten');
+    expect(dauerText(60)).toBe('etwa 1 Stunde');
+    expect(dauerText(138)).toBe('etwa 2 Stunden 20 Minuten');
   });
 });
