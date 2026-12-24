@@ -385,8 +385,49 @@ def _keywords_in(element):
     return namen
 
 
-def fuehre_robot_aus(code, check=None):
+_ROBOT_HINWEISE = [
+    (r"No keyword with name '(.+?)' found",
+     lambda m: f"Robot kennt kein Keyword „{m.group(1)}“. Tippfehler im Namen, fehlende Library oder nur ein Leerzeichen "
+               "zwischen Keyword und Argument? Robot trennt erst bei zwei Leerzeichen."),
+    (r"Variable '([$@&%]\{.+?\})' not found",
+     lambda m: f"Die Variable {m.group(1)} gibt es an dieser Stelle nicht. Ist sie vorher gesetzt, genauso geschrieben "
+               "und hier gültig?"),
+    (r"Keyword '(.+?)' expected (.+?) arguments?, got (\d+)",
+     lambda m: f"„{m.group(1).split('.')[-1]}“ erwartet {m.group(2).replace(' to ', ' bis ')} Argumente, bekommt aber {m.group(3)}. Stimmen die Abstände: zwei "
+               "Leerzeichen zwischen den Argumenten, keine zwei Leerzeichen innerhalb eines Werts?"),
+    (r"Test cannot be empty|Test case contains no keywords",
+     lambda m: "Der Test hat keinen Schritt. Die Schritte stehen eingerückt unter dem Testnamen."),
+    (r"Timeouts are not supported on this platform",
+     lambda m: "[Timeout] geht im Browser nicht. Lass es hier weg; auf deinem Rechner (Stufe 3) funktioniert es."),
+    (r"Importing library '(?:robot\.libraries\.)?(Process|Telnet|Dialogs|Screenshot)' failed|emscripten does not support processes",
+     lambda m: "Diese Library geht im Browser nicht. Hier laufen BuiltIn, Collections, String, DateTime, XML und "
+               "OperatingSystem."),
+    (r"Importing library '(.+?)' failed",
+     lambda m: f"Die Library {m.group(1)} lässt sich nicht laden. Stimmt der Name? Groß- und Kleinschreibung zählt."),
+    (r"Unrecognized section header '(.+?)'|Unrecognized section header",
+     lambda m: "Robot kennt diesen Abschnitt nicht. Erlaubt sind *** Settings ***, *** Variables ***, *** Test Cases ***, "
+               "*** Keywords *** und *** Comments ***."),
+    (r"Non-existing setting '(.+?)'",
+     lambda m: f"Die Einstellung [{m.group(1)}] gibt es nicht. Häufige: [Documentation], [Tags], [Setup], [Teardown], "
+               "[Arguments], [Template]."),
+]
+
+
+def _robot_hinweis(texte):
+    """Deutscher Hinweis zur ersten bekannten Robot-Meldung in `texte`, sonst leer."""
+    for text in texte:
+        for muster, hinweis in _ROBOT_HINWEISE:
+            treffer = re.search(muster, text or "")
+            if treffer:
+                return hinweis(treffer)
+    return ""
+
+
+def fuehre_robot_aus(code, check=None, nur_ausgabe=False):
     """Führt den Inhalt einer .robot-Datei aus und prüft das Ergebnis. Liefert JSON wie fuehre_aus.
+
+    nur_ausgabe: Konsole von Robot aus, die Ausgabe ist nur, was Log To Console schreibt (Vorhersage, Karten).
+    Ein roter Test ist dann ein Fehler, wie eine Exception bei Python.
 
     Im Prüf-Code verfügbar: tests (Liste mit name, status, message, tags, keywords), test(name),
     benutzt(t, keyword), ausgabe (Konsole), fehler (Meldungen beim Einlesen), rc, ergebnis
@@ -399,6 +440,7 @@ def fuehre_robot_aus(code, check=None):
     import io
     import os
     import shutil
+    import sys
     from robot import run as robot_run
     from robot.api import ExecutionResult
 
@@ -409,14 +451,22 @@ def fuehre_robot_aus(code, check=None):
         f.write(code)
     konsole = io.StringIO()
     ausgabe_xml = os.path.join(ROBOT_ARBEIT, "output.xml")
-    rc = robot_run(datei, outputdir=ROBOT_ARBEIT, output=ausgabe_xml, log="NONE", report="NONE",
-                   stdout=konsole, stderr=konsole, consolecolors="off", consolewidth=64)
+    # Log To Console schreibt nach sys.__stdout__, nicht nach stdout=: für die Dauer des Laufs umlenken.
+    echt = sys.__stdout__, sys.__stderr__
+    sys.__stdout__ = sys.__stderr__ = konsole
+    try:
+        rc = robot_run(datei, outputdir=ROBOT_ARBEIT, output=ausgabe_xml, log="NONE", report="NONE",
+                       stdout=konsole, stderr=konsole, consolecolors="off", consolewidth=64,
+                       console="none" if nur_ausgabe else "verbose")
+    finally:
+        sys.__stdout__, sys.__stderr__ = echt
     ausgabe = konsole.getvalue().replace(ROBOT_ARBEIT + "/", "")
     if not os.path.exists(ausgabe_xml):
         if "contains no tests" in ausgabe or "no tests" in ausgabe.lower():
             return _ergebnis("fehler", ausgabe, "Robot Framework findet keinen Test. Steht dein Test unter *** Test Cases *** "
                              "und der Name ganz links am Zeilenanfang?")
-        return _ergebnis("fehler", ausgabe, "Robot Framework konnte die Datei nicht ausführen.")
+        hinweis = _robot_hinweis([ausgabe])
+        return _ergebnis("fehler", ausgabe, " ".join(t for t in ["Robot Framework konnte die Datei nicht ausführen.", hinweis] if t))
 
     ergebnis = ExecutionResult(ausgabe_xml)
     fehler = [m.message for m in ergebnis.errors.messages]
@@ -430,7 +480,9 @@ def fuehre_robot_aus(code, check=None):
         # Ohne Prüfung zählt ein roter Test wie eine Exception in Python.
         rot = [t for t in tests if t["status"] == "FAIL"]
         if rot:
-            return _ergebnis("fehler", ausgabe, f"{len(rot)} von {len(tests)} Tests rot. {rot[0]['name']}: {rot[0]['message']}")
+            meldung = f"{len(rot)} von {len(tests)} Tests rot. {rot[0]['name']}: {rot[0]['message']}"
+            hinweis = _robot_hinweis([rot[0]["message"], *fehler])
+            return _ergebnis("fehler", ausgabe, f"{meldung} {hinweis}".strip(), "\n".join(fehler))
         return _ergebnis("ok", ausgabe)
 
     def test(name):
@@ -444,5 +496,9 @@ def fuehre_robot_aus(code, check=None):
     try:
         exec(compile(check, DATEI_CHECK, "exec"), namensraum)
     except (PruefungFehlgeschlagen, AssertionError) as exc:
-        return _ergebnis("nicht_bestanden", ausgabe, str(exc) or "Das Ergebnis stimmt noch nicht.", "\n".join(fehler))
+        meldung = str(exc) or "Das Ergebnis stimmt noch nicht."
+        hinweis = _robot_hinweis([t["message"] for t in tests if t["status"] == "FAIL"] + fehler)
+        if hinweis and hinweis not in meldung:
+            meldung = f"{meldung} {hinweis}"
+        return _ergebnis("nicht_bestanden", ausgabe, meldung, "\n".join(fehler))
     return _ergebnis("bestanden", ausgabe, "Alle Prüfungen bestanden.")

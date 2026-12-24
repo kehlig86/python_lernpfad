@@ -73,6 +73,8 @@ function bekanntVor(id: string): Set<string> {
 function gezeigterCode(lektion: Lektion): { wo: string; code: string }[] {
   return [...lektion.schritte, ...lektion.einstufung].flatMap((s) => {
     const beispiele = [...`${s.text}\n${s.hintergrund ?? ''}`.matchAll(/```python\n([\s\S]*?)\n```/g)].map((m) => m[1]);
+    // Robot-Code prüfen die Robot-Läufe; die Konzept-Analyse gilt für Python.
+    if (s.sprache === 'robot') return beispiele.map((code) => ({ wo: `${s.titel} (Beispiel)`, code }));
     const teile = [
       ...beispiele.map((code) => ({ wo: 'Beispiel', code })),
       ...(s.code ? [{ wo: 'code', code: s.code }] : []),
@@ -82,7 +84,7 @@ function gezeigterCode(lektion: Lektion): { wo: string; code: string }[] {
       ...s.richtig.map((code) => ({ wo: 'richtig', code })),
     ];
     return teile.map((t) => ({ wo: `${s.titel} (${t.wo})`, code: t.code }));
-  }).concat(lektion.karten.map((code, i) => ({ wo: `Wiederholungskarte ${i + 1}`, code })));
+  }).concat(lektion.karten.filter((k) => k.sprache === 'python').map(({ code }, i) => ({ wo: `Wiederholungskarte ${i + 1}`, code })));
 }
 
 /** Zeilen der Referenz, die in der Kopie fehlen oder geändert sind (über die längste gemeinsame Teilfolge). */
@@ -117,11 +119,13 @@ function zaehle(lektion: Lektion, niveau: Niveau) {
 }
 
 let fuehreAus: (code: string, check: string | null) => string;
-let fuehreRobotAus: (code: string, check: string | null) => string;
+let fuehreRobotAus: (code: string, check: string | null, nurAusgabe: boolean) => string;
 let konzepteVon: (code: string) => string[];
 let alleKonzeptNamen: string[];
 const lauf = (code: string, check?: string): Ergebnis => JSON.parse(fuehreAus(code, check ?? null));
-const laufRobot = (code: string, check?: string): Ergebnis => JSON.parse(fuehreRobotAus(code, check ?? null));
+const laufRobot = (code: string, check?: string): Ergebnis => JSON.parse(fuehreRobotAus(code, check ?? null, false));
+/** Robot wie in Vorhersage und Karte: Ausgabe ist nur, was Log To Console schreibt. */
+const laufRobotAusgabe = (code: string): Ergebnis => JSON.parse(fuehreRobotAus(code, null, true));
 /** Robot-Aufgaben laufen mit echtem Robot Framework, wie im Browser. */
 const laufFuer = (schritt: Schritt) => (schritt.sprache === 'robot' ? laufRobot : lauf);
 const ROBOT_WHEEL = 'robotframework-7.5.1-py3-none-any.whl';
@@ -216,7 +220,7 @@ function kartenLaufen(lektion: Lektion, mindestens = 2) {
   it(`hat mindestens ${mindestens} Wiederholungskarten, die fehlerfrei laufen`, () => {
     expect(lektion.karten.length).toBeGreaterThanOrEqual(mindestens);
     for (const karte of lektion.karten) {
-      const e = lauf(karte);
+      const e = karte.sprache === 'robot' ? laufRobotAusgabe(karte.code) : lauf(karte.code);
       expect(e.status, e.traceback).toBe('ok');
       expect(e.ausgabe.trim()).not.toBe('');
     }
@@ -352,26 +356,8 @@ function lokaleRegeln(lektion: Lektion) {
   });
 }
 
-/** Stufe 2 im Browser: Format wie Stufe 1, mit Robot-Code. */
-function browserRegeln(lektion: Lektion) {
-  planRegeln(lektion);
-}
-
-function stufenRegeln(lektion: Lektion) {
-  planRegeln(lektion);
-
-  describe('Kursregeln', () => {
-    it('hat 1 bis 3 Lernziele', () => {
-      expect(lektion.ziele.length).toBeGreaterThanOrEqual(1);
-      expect(lektion.ziele.length).toBeLessThanOrEqual(3);
-    });
-
-    it('endet mit genau einem Schritt "Wofür in Robot Framework?"', () => {
-      expect(lektion.schritte.filter((s) => s.typ === 'robot')).toHaveLength(1);
-      expect(lektion.schritte.at(-1)?.typ).toBe('robot');
-      expect(lektion.schritte.at(-1)?.niveaus).toBeUndefined();
-    });
-
+/** Niveaus wie in Stufe 1: Einstieg füllt Lücken, Basis und Sicher schreiben selbst, das Gerüst nimmt ab. */
+function niveauRegeln(lektion: Lektion) {
     for (const niveau of NIVEAUS) {
       it(`${niveau}: mindestens eine Aufgabe "Selbst schreiben"`, () => {
         expect(zaehle(lektion, niveau).schreiben).toBeGreaterThanOrEqual(1);
@@ -426,6 +412,73 @@ function stufenRegeln(lektion: Lektion) {
       expect(b.schreiben).toBeLessThanOrEqual(s.schreiben);
       expect(s.schreiben).toBeGreaterThan(e.schreiben);
     });
+
+}
+
+/** Stufe 2 im Browser: Format wie Stufe 1, mit Robot-Code statt Python. */
+function browserRegeln(lektion: Lektion) {
+  planRegeln(lektion);
+
+  describe('Kursregeln Stufe 2 (Browser)', () => {
+    it('hat 1 bis 3 Lernziele und dauert 15 bis 45 Minuten', () => {
+      expect(lektion.ziele.length).toBeGreaterThanOrEqual(1);
+      expect(lektion.ziele.length).toBeLessThanOrEqual(3);
+      expect(lektion.dauerMin).toBeGreaterThanOrEqual(15);
+      expect(lektion.dauerMin).toBeLessThanOrEqual(45);
+    });
+
+    it('läuft komplett im Browser: keine Übung auf dem eigenen Rechner, kein Schritt „Wofür in Robot Framework?“', () => {
+      expect(lektion.schritte.filter((s) => s.typ === 'lokal' || s.typ === 'robot').map((s) => s.titel)).toEqual([]);
+    });
+
+    for (const niveau of NIVEAUS) {
+      it(`${niveau}: mindestens eine Aufgabe mit Robot-Code`, () => {
+        expect(zaehle(lektion, niveau).schritte.filter((s) => istAufgabe(s.typ) && s.sprache === 'robot').length).toBeGreaterThanOrEqual(1);
+      });
+    }
+
+    it('prüft das Verständnis mit einer Frage oder Vorhersage', () => {
+      if (lektion.projekt) return;
+      expect(lektion.schritte.filter((s) => ANTWORT_TYPEN.includes(s.typ)).length).toBeGreaterThanOrEqual(1);
+    });
+
+    niveauRegeln(lektion);
+
+    it('Mini-Projekt: zeigt eine fremde Testsuite (mind. 20 Codezeilen), keine neuen Konzepte, keine Einstufung', () => {
+      if (!lektion.projekt) return;
+      const codeZeilen = (c = '') => c.split('\n').filter((z) => z.trim() && !z.trim().startsWith('#')).length;
+      const laengstes = Math.max(...lektion.schritte.map((s) => Math.max(codeZeilen(s.code), codeZeilen(s.start))));
+      expect(laengstes, 'längster gezeigter Code').toBeGreaterThanOrEqual(20);
+      expect(lektion.fuehrtEin).toEqual([]);
+      expect(lektion.einstufung).toEqual([]);
+    });
+
+    it('hat 1 bis 2 Einstufungsaufgaben mit Robot-Code für die Block-Checks', () => {
+      if (lektion.projekt) return;
+      expect(lektion.einstufung.length).toBeGreaterThanOrEqual(1);
+      expect(lektion.einstufung.length).toBeLessThanOrEqual(2);
+    });
+
+    kartenLaufen(lektion);
+  });
+}
+
+function stufenRegeln(lektion: Lektion) {
+  planRegeln(lektion);
+
+  describe('Kursregeln', () => {
+    it('hat 1 bis 3 Lernziele', () => {
+      expect(lektion.ziele.length).toBeGreaterThanOrEqual(1);
+      expect(lektion.ziele.length).toBeLessThanOrEqual(3);
+    });
+
+    it('endet mit genau einem Schritt "Wofür in Robot Framework?"', () => {
+      expect(lektion.schritte.filter((s) => s.typ === 'robot')).toHaveLength(1);
+      expect(lektion.schritte.at(-1)?.typ).toBe('robot');
+      expect(lektion.schritte.at(-1)?.niveaus).toBeUndefined();
+    });
+
+    niveauRegeln(lektion);
 
     it('Mini-Projekt: zeigt ein fremdes Skript (mind. 20 Codezeilen), keine neuen Konzepte, keine Einstufung', () => {
       if (!lektion.projekt) return;
@@ -490,14 +543,15 @@ function aufgabenPruefen(lektion: Lektion) {
   for (const [schritt, titel] of pruefbar) {
     const fuerEinstufung = lektion.einstufung.includes(schritt);
     if (schritt.typ === 'vorhersage') {
+      const ausfuehren = (code: string) => (schritt.sprache === 'robot' ? laufRobotAusgabe(code) : lauf(code));
       it(`${titel}: Code läuft fehlerfrei`, () => {
-        const e = lauf(schritt.code!);
-        expect(e.status, e.traceback).toBe('ok');
+        const e = ausfuehren(schritt.code!);
+        expect(e.status, `${e.meldung}\n${e.traceback}`).toBe('ok');
         expect(e.ausgabe.trim()).not.toBe('');
       });
       if (schritt.denkfehler.length) {
         it(`${titel}: Denkfehler weichen von der echten Ausgabe ab`, () => {
-          const echt = lauf(schritt.code!).ausgabe;
+          const echt = ausfuehren(schritt.code!).ausgabe;
           // Auch der lockere Vergleich (Anführungszeichen, Listen-Schreibweise) darf einen Denkfehler nicht als richtig werten.
           for (const d of schritt.denkfehler) expect(vergleicheVorhersage(d.antwort, echt).richtig, d.antwort).toBe(false);
         });
@@ -564,6 +618,22 @@ describe('runner.py: Robot Framework im Browser', () => {
     expect(laufRobot('*** Test Cases ***\nT\n    Log    ___\n', 'pruefe(True)')).toMatchObject({ status: 'luecke', zeile: 3 });
     expect(laufRobot('*** Variables ***\n${X}    1\n', 'pruefe(True)').status).toBe('fehler');
     expect(laufRobot(zwei, 'pruefe(test("Rot")["status"] == "PASS", "Rot ist rot")')).toMatchObject({ status: 'nicht_bestanden', meldung: 'Rot ist rot' });
+  });
+
+  it('Vorhersage und Karte: Ausgabe ist nur, was Log To Console schreibt; in der Konsole steht es mitten im Lauf', () => {
+    const code = '*** Test Cases ***\nT\n    ${x}=    Set Variable    QA\n    Log To Console    Umgebung: ${x}\n    Log    nur im Log\n';
+    expect(laufRobotAusgabe(code)).toMatchObject({ status: 'ok', ausgabe: 'Umgebung: QA\n' });
+    expect(laufRobot(code).ausgabe).toContain('Umgebung: QA');
+    expect(laufRobotAusgabe('*** Test Cases ***\nT\n    Log To Console    a\n    Fail    kaputt\n').status).toBe('fehler');
+  });
+
+  it('erklärt häufige Robot-Fehler auf Deutsch', () => {
+    const unbekannt = laufRobot('*** Test Cases ***\nT\n    Should Be Equal ${x} INT\n', 'pruefe(tests[0]["status"] == "PASS", "Noch rot.")');
+    expect(unbekannt.meldung).toMatch(/^Noch rot\. Robot kennt kein Keyword „Should Be Equal \$\{x\} INT“/);
+    expect(laufRobot('*** Test Cases ***\nT\n    Log    ${fehlt}\n').meldung).toContain('Die Variable ${fehlt} gibt es an dieser Stelle nicht');
+    expect(laufRobot('*** Test Cases ***\nT\n    Should Be Equal    1\n').meldung).toContain('„Should Be Equal“ erwartet 2 bis 10 Argumente, bekommt aber 1');
+    expect(laufRobot('*** Test Cases ***\nT\n    [Timeout]    1 min\n    Log    x\n').meldung).toContain('[Timeout] geht im Browser nicht');
+    expect(laufRobot('*** Settings ***\nLibrary    Process\n*** Test Cases ***\nT\n    Run Process    echo\n').meldung).toContain('Diese Library geht im Browser nicht');
   });
 
   it('ohne Prüfung zählt ein roter Test als Fehler, grün als ok', () => {

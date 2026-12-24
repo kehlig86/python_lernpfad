@@ -1,6 +1,6 @@
 // Wiederholung nach dem Leitner-Prinzip: richtig -> nächste Box, längerer Abstand; falsch -> zurück auf Box 0.
 import type { Fortschritt, KartenStand } from './fortschritt';
-import type { Lektion } from './lektion';
+import type { Lektion, Sprache } from './lektion';
 
 /** Tage bis zur nächsten Wiederholung je Box. */
 const ABSTAND_TAGE = [1, 3, 7, 14, 30];
@@ -9,6 +9,7 @@ export interface Karte {
   schluessel: string;
   lektion: Lektion;
   code: string;
+  sprache: Sprache;
 }
 
 export function heute(datum = new Date()): string {
@@ -22,7 +23,7 @@ export function plusTage(tag: string, tage: number): string {
 }
 
 function kartenVon(lektion: Lektion): Karte[] {
-  return lektion.karten.map((code, i) => ({ schluessel: `${lektion.id}#${i + 1}`, lektion, code }));
+  return lektion.karten.map(({ code, sprache }, i) => ({ schluessel: `${lektion.id}#${i + 1}`, lektion, code, sprache }));
 }
 
 /**

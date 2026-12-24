@@ -124,7 +124,11 @@ class PyRunner {
     void this.bereit.then(() => this.worker?.postMessage({ id: 0, sprache: 'robot-laden' })).catch(() => {});
   };
 
-  async ausfuehren(code: string, check?: string, sprache: Sprache = 'python'): Promise<Ergebnis> {
+  /**
+   * Führt Code aus und prüft ihn mit `check`. `nurAusgabe`: Robot liefert als Ausgabe nur, was Log To Console schreibt
+   * (für Vorhersagen und Karten); Python ändert sich dadurch nicht.
+   */
+  async ausfuehren(code: string, check?: string, sprache: Sprache = 'python', { nurAusgabe = false } = {}): Promise<Ergebnis> {
     this.vorbereiten();
     await this.bereit;
     const worker = this.worker!;
@@ -150,7 +154,7 @@ class PyRunner {
         clearTimeout(timer);
         resolve({ ...ergebnis, dauerMs: Math.round(performance.now() - start) });
       });
-      worker.postMessage({ id, code, check: check ?? null, sprache });
+      worker.postMessage({ id, code, check: check ?? null, sprache, nurAusgabe });
     });
   }
 }

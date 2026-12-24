@@ -677,7 +677,8 @@ interface AufgabeProps {
 function VorhersageAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
   const { schritt } = aufgabe;
   const [vorhersage, setVorhersage] = useState('');
-  const { ergebnis, vergleich, laeuft, vergleichen } = useVorhersage(schritt.code!, schritt.denkfehler);
+  const { ergebnis, vergleich, laeuft, vergleichen } = useVorhersage(schritt.code!, schritt.denkfehler, schritt.sprache);
+  const robot = schritt.sprache === 'robot';
   const leer = !vorhersage.trim();
 
   const pruefen = async () => {
@@ -692,8 +693,8 @@ function VorhersageAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps
         <Markdown text={schritt.text} />
       </section>
       <section className="werkbank" aria-label="Werkbank">
-        <WerkbankKopf datei="aufgabe.py" hinweis="nur lesen" />
-        <CodeEditor wert={schritt.code!} label="Code der Aufgabe" nurLesen />
+        <WerkbankKopf datei={robot ? 'aufgabe.robot' : 'aufgabe.py'} hinweis="nur lesen" robot={robot} />
+        <CodeEditor wert={schritt.code!} sprache={robot ? 'robotframework' : 'python'} label="Code der Aufgabe" nurLesen />
         <VorhersageEingabe wert={vorhersage} nurLesen={!!vergleich} onAenderung={setVorhersage} onAbschicken={() => void pruefen()} />
         {!vergleich && (
           <div className="werkbank-aktionen">
@@ -721,7 +722,7 @@ function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
     if (laeuft || pyZustand !== 'bereit' || fertig) return;
     setLaeuft(true);
     try {
-      const e = await pyRunner.ausfuehren(aktuell, schritt.check).catch(ladefehlerErgebnis);
+      const e = await pyRunner.ausfuehren(aktuell, schritt.check, schritt.sprache).catch(ladefehlerErgebnis);
       setErgebnis(e);
       if (FEHLVERSUCH.includes(e.status)) {
         protokolliere({ art: 'fehlversuch', einstufung: true, lektion: aufgabe.lektion.id, schritt: schritt.slug, status: e.status, meldung: e.meldung, code: aktuell });
@@ -756,8 +757,9 @@ function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
         )}
       </section>
       <section className="werkbank" aria-label="Werkbank">
-        <WerkbankKopf datei="dein_code.py" />
+        <WerkbankKopf datei={schritt.sprache === 'robot' ? 'tests.robot' : 'dein_code.py'} robot={schritt.sprache === 'robot'} />
         <CodeEditor
+          sprache={schritt.sprache === 'robot' ? 'robotframework' : 'python'}
           wert={code}
           label="Dein Python-Code"
           nurLesen={!!fertig}

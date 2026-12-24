@@ -124,7 +124,7 @@ export interface Lektion {
   einfuehrung: boolean;
   schritte: Schritt[];
   /** Wiederholungskarten: kurzer Code, Lernende sagen die Ausgabe voraus. */
-  karten: string[];
+  karten: Wiederholungskarte[];
   /** Aufgaben für den Einstufungstest (Stufe 0): prüfen die Konzepte aus fuehrtEin. */
   einstufung: Schritt[];
   quelle: string;
@@ -132,9 +132,15 @@ export interface Lektion {
 
 class LektionsFehler extends Error {}
 
-/** Lektionen mit Niveau-Wahl: Stufe 1. Die Einführung und Stufe 2 haben keine Niveaus. */
+/** Wiederholungskarte: Python-Code mit print() oder Robot-Code mit Log To Console; vorhergesagt wird die Ausgabe. */
+interface Wiederholungskarte {
+  code: string;
+  sprache: Sprache;
+}
+
+/** Lektionen mit Niveau-Wahl: alle, deren Schritte nach Niveau unterscheiden (Stufe 1, Stufe 2 im Browser). */
 export function mitNiveau(lektion: Lektion): boolean {
-  return !lektion.einfuehrung && lektion.stufe === 1;
+  return !lektion.einfuehrung && lektion.schritte.some((s) => s.niveaus || NIVEAUS.some((n) => s.startVarianten[n]));
 }
 
 export function istAufgabe(typ: SchrittTyp): boolean {
@@ -257,7 +263,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
 
   const slugs = new Set<string>();
   const schritte: Schritt[] = [];
-  const karten: string[] = [];
+  const karten: Wiederholungskarte[] = [];
   const einstufung: Schritt[] = [];
 
   abschnitte.forEach(({ kopf, zeilen }, index) => {
@@ -273,8 +279,9 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     if (fuerEinstufung && attribute.niveau) fehler(`${wo}: Einstufungsaufgaben haben kein niveau`);
     const sprache = (attribute.sprache ?? 'python') as Sprache;
     if (!SPRACHEN.includes(sprache)) fehler(`${wo}: unbekannte sprache "${sprache}" (python oder robot)`);
-    if (sprache === 'robot' && !AUFGABEN_TYPEN.includes(typ as SchrittTyp)) fehler(`${wo}: sprache=robot geht nur mit luecke, bug, aendern oder schreiben`);
-    if (sprache === 'robot' && fuerEinstufung) fehler(`${wo}: Einstufungsaufgaben sind noch Python`);
+    if (sprache === 'robot' && !['vorhersage', ...AUFGABEN_TYPEN].includes(typ as SchrittTyp)) {
+      fehler(`${wo}: sprache=robot geht nur mit vorhersage, luecke, bug, aendern oder schreiben`);
+    }
 
     let niveaus: Niveau[] | undefined;
     if (attribute.niveau) {
@@ -290,14 +297,15 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     const wahlen: Wahl[] = [];
     const rest = zeilen
       .join('\n')
-      .replace(/^```[\w-]*[ \t]+([a-z-]+)[ \t]*\n([\s\S]*?)\n```[ \t]*$/gm, (_ganz, rolle: string, inhalt: string) => {
+      .replace(/^```([\w-]*)[ \t]+([a-z-]+)[ \t]*\n([\s\S]*?)\n```[ \t]*$/gm, (_ganz, wort: string, rolle: string, inhalt: string) => {
         if (!(ROLLEN as readonly string[]).includes(rolle)) fehler(`${wo}: unbekannte Rolle "${rolle}"`);
         if (!ERLAUBT[typ].includes(rolle as Rolle)) fehler(`${wo}: Rolle "${rolle}" passt nicht zu typ=${typ}`);
         if (fuerEinstufung && rolle.startsWith('start-')) fehler(`${wo}: Einstufungsaufgaben haben nur einen "start"-Block`);
         if (rolle === 'tipp') tipps.push(inhalt.trim());
         else if (rolle === 'falsch') falsch.push(inhalt);
         else if (rolle === 'richtig') richtig.push(inhalt);
-        else if (rolle === 'karte') karten.push(inhalt);
+        // Karten tragen ihre Sprache im Code-Block: ```robot karte läuft mit Robot Framework.
+        else if (rolle === 'karte') karten.push({ code: inhalt, sprache: wort === 'robot' ? 'robot' : 'python' });
         else if (rolle === 'wahl' || rolle === 'wahl-richtig') {
           const [antwort, ...erklaerung] = inhalt.split(/^---$/m);
           if (!antwort.trim()) fehler(`${wo}: ${rolle} braucht einen Antworttext`);

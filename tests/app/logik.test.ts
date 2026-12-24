@@ -450,6 +450,38 @@ describe('Stufe 2: Frage und Übung auf dem eigenen Rechner', () => {
     expect(() => parseLektion(quelle(frage.replace('typ=frage}', 'typ=frage sprache=robot}')), 't')).toThrow(/sprache=robot geht nur mit/);
   });
 
+  it('Robot-Vorhersage und Robot-Karten: die Sprache steht am Schritt oder am Code-Block', () => {
+    const vorhersage = [
+      '## Was zeigt die Konsole? {id=konsole typ=vorhersage sprache=robot}',
+      '',
+      '```robot code',
+      '*** Test Cases ***',
+      'T',
+      '    Log To Console    hallo',
+      '```',
+      '',
+      '## Wiederholung {typ=karten}',
+      '',
+      '```robot karte',
+      '*** Test Cases ***',
+      'K',
+      '    Log To Console    eins',
+      '```',
+      '',
+      '```python karte',
+      'print(1)',
+      '```',
+    ].join('\n');
+    const l = parseLektion(quelle(`${vorhersage}\n`), 't');
+    expect(l.schritte[0].sprache).toBe('robot');
+    expect(l.karten.map((k) => k.sprache)).toEqual(['robot', 'python']);
+    // Ohne Niveau-Varianten keine Niveau-Wahl, mit ihnen schon, auch in Stufe 2.
+    expect(mitNiveau(l)).toBe(false);
+    const zusatz = vorhersage.split('\n## Wiederholung')[0].replace('id=konsole typ=vorhersage sprache=robot', 'id=nur-sicher typ=vorhersage sprache=robot niveau=sicher');
+    const mitVariante = parseLektion(quelle(`${vorhersage}\n\n${zusatz}\n`), 't');
+    expect(mitNiveau(mitVariante)).toBe(true);
+  });
+
   it('Stufe 2 hat keine Niveau-Wahl, folgt auf Stufe 1 im Lernweg', () => {
     const s2 = alleLektionen.filter((l) => l.stufe === 2);
     expect(s2.length).toBeGreaterThan(0);

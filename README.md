@@ -1,10 +1,10 @@
 # Python-Lernpfad
 
-Ein geführter Lernweg in die Testautomatisierung: erst Python lesen und schreiben, dann Robot-Tests selbst schreiben. Für Testerinnen und Tester im Team, die noch nicht programmieren oder erste Erfahrung mit Robot Framework haben.
+Ein geführter Lernweg in die Testautomatisierung: erst Python lesen und schreiben, dann Robot Framework im Browser, zuletzt auf dem eigenen Rechner. Für Testerinnen und Tester im Team, die noch nicht programmieren oder erste Erfahrung mit Robot Framework haben.
 
 **Zur App:** https://kehlig86.github.io/python_lernpfad/
 
-Die App läuft komplett im Browser. Python kommt per Pyodide (WebAssembly) mit, es gibt kein Backend und keinen Login. Der Fortschritt bleibt im Browser der Lernenden.
+Die App läuft komplett im Browser. Python und Robot Framework kommen per Pyodide (WebAssembly) mit, es gibt kein Backend und keinen Login. Der Fortschritt bleibt im Browser der Lernenden.
 
 ## Stand
 
@@ -12,7 +12,8 @@ Die App läuft komplett im Browser. Python kommt per Pyodide (WebAssembly) mit, 
 | --- | --- | --- |
 | 0 | Einstufung: Teil 1 mit 18 Aufgaben, etwa 30 Minuten, danach freiwillige Block-Checks | über ganz Stufe 1, ab Block 3 blockweise |
 | 1 | Python lesen und schreiben, 7 Blöcke, 37 Lektionen | alle 7 Blöcke fertig, je mit Mini-Projekt; im Pilot getestet werden Block 1 und 2 |
-| 2 | Robot-Tests selbst schreiben, auf dem eigenen Rechner: 6 Blöcke, 27 Lektionen bis zum Abschlussprojekt mit Pipeline | alle 6 Blöcke fertig; Fragen und Python-Aufgaben in der App, Übungen auf dem eigenen Rechner mit Selbstcheck |
+| 2 | Robot Framework im Browser: 6 Blöcke, echtes Robot Framework in der App | im Umbau (Branch `stufe-2-browser`): umgebaute Blöcke im Format von Stufe 1 |
+| 3 | Lokal und im Team: Installation, Browser Library, pytest, Abschlussprojekt mit Pipeline | 2 Blöcke, Übungen auf dem eigenen Rechner mit Selbstcheck |
 
 ## So lernt man damit
 
@@ -20,7 +21,8 @@ Die App läuft komplett im Browser. Python kommt per Pyodide (WebAssembly) mit, 
 - **Drei Niveaus** (Einstieg, Basis, Sicher): Alle lernen dasselbe; das Niveau bestimmt, wie viel erklärt wird und wie viel man selbst schreibt.
 - **Einstufung** zu Beginn, freiwillig: Was schon sitzt, ist danach als überspringbar markiert, und jede Lektion startet auf dem passenden Niveau.
 - **Mini-Projekt** am Ende jedes Blocks: ein fremdes Skript lesen, reparieren und erweitern.
-- **Stufe 2** wechselt auf den eigenen Rechner: Robot-Code lesen und Fragen dazu beantworten, die nötige Python-Logik in der App schreiben, Robot Framework selbst ausführen und mit einem Selbstcheck abhaken. Am Ende steht ein eigener Test in der Pipeline des Teams.
+- **Stufe 2** lehrt Robot Framework im Browser, im selben Format wie Stufe 1: echtes Robot Framework läuft in der App und prüft die Aufgaben.
+- **Stufe 3** wechselt auf den eigenen Rechner: einrichten, Browser Library, pytest, Pipeline; Übungen mit Selbstcheck. Am Ende steht ein eigener Test in der Pipeline des Teams.
 - **Wiederholungskarten** kommen in wachsenden Abständen wieder.
 - **Fortschritt sichern**: oben rechts „Fortschritt“, dann „Exportieren“. Mit der Datei geht es auf einem anderen Gerät weiter.
 

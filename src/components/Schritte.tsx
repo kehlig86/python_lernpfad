@@ -105,7 +105,8 @@ export function InfoSchritt({ schritt, niveau, weiterText, onWeiter }: SchrittPr
 }
 
 export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterText, onStand, onWeiter }: SchrittProps) {
-  const { ergebnis, vergleich: neuerVergleich, laeuft, vergleichen: pruefen } = useVorhersage(schritt.code!, schritt.denkfehler);
+  const { ergebnis, vergleich: neuerVergleich, laeuft, vergleichen: pruefen } = useVorhersage(schritt.code!, schritt.denkfehler, schritt.sprache);
+  const robot = schritt.sprache === 'robot';
   const vorhersage = stand.vorhersage ?? '';
   const leer = !vorhersage.trim();
 
@@ -126,8 +127,8 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
         <Hintergrund text={schritt.hintergrund} niveau={niveau} />
       </section>
       <section className="werkbank" aria-label="Werkbank">
-        <WerkbankKopf datei="beispiel.py" hinweis="nur lesen" />
-        <CodeEditor wert={schritt.code!} label="Beispielcode, nur lesen" nurLesen />
+        <WerkbankKopf datei={robot ? 'beispiel.robot' : 'beispiel.py'} hinweis="nur lesen" robot={robot} />
+        <CodeEditor wert={schritt.code!} sprache={robot ? 'robotframework' : 'python'} label="Beispielcode, nur lesen" nurLesen />
         <VorhersageEingabe
           wert={vorhersage}
           zeilen={4}

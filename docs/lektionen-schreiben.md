@@ -130,7 +130,7 @@ Mini-Projekte am Blockende tragen `art: projekt` im Frontmatter (und im Lehrplan
 
 ## Stufe 2
 
-Stufe 2 lehrt Robot Framework. Die Lektionen liegen unter `lessons/stufe-2/`. Robot-Code lesen und vorhersagen geht mit `frage`, Robot-Code schreiben in der Werkbank mit `sprache=robot` (siehe unten), die nötige Python-Logik mit `schreiben`, was nur auf dem eigenen Rechner geht mit `lokal`. Nach der Neuausrichtung (Plan-Dokument, 24.12.2026) wandert `lokal` nach Stufe 3.
+Stufe 2 lehrt Robot Framework von null, komplett im Browser. Die Lektionen liegen unter `lessons/stufe-2/`, sechs Blöcke: Erste Tests, Variablen und Daten, Eigene Keywords und Struktur, Ablauf und Organisation, Eigene Python-Libraries, Web-Tests verstehen. Das Format ist das von Stufe 1: drei Niveaus, Vorhersage, Lücke, Bug, Ändern, Schreiben, Karten, Einstufungsaufgaben, Mini-Projekt am Blockende. Nur der Code ist Robot-Code.
 
 `sprache=robot` in der Überschrift einer Aufgabe (`luecke`, `bug`, `aendern`, `schreiben`, nicht in Einstufungsaufgaben): Startcode, Lösung, `falsch` und `richtig` sind dann der Inhalt einer `.robot`-Datei und laufen mit echtem Robot Framework im Browser. Die Prüfung bleibt Python und sieht:
 
@@ -156,42 +156,33 @@ pruefe(t["status"] == "PASS", "Der Test ist noch rot.")
 ```
 ````
 
-Ohne Lauf im Browser geht nicht: `[Timeout]`, die Bibliotheken `Process`, `Telnet`, `Dialogs`, `Screenshot` sowie Browser Library und SeleniumLibrary. Was geht und was nicht, steht in `docs/architektur.md` unter „Robot Framework im Browser“.
+`vorhersage` mit `sprache=robot`: Vorhergesagt wird, was `Log To Console` ausgibt, wie `print()` in Python. Robots eigene Konsole zählt dabei nicht. Wiederholungskarten mit Robot-Code stehen als ```` ```robot karte ````, ebenfalls mit `Log To Console`.
+
+Regeln für Stufe 2 (prüft `npm test` für alle Blöcke in `UMGEBAUT`, `tests/kurs/lektionen.test.ts`):
+
+- 1 bis 3 Lernziele, 15 bis 45 Minuten, keine `lokal`- und keine `robot`-Schritte
+- jedes Niveau hat mindestens eine Aufgabe mit Robot-Code und eine Schreibaufgabe; Einstieg füllt Lücken in der Musterlösung, Basis und Sicher schreiben selbst, das Gerüst nimmt ab, Sicher hat mindestens zwei Schreibaufgaben (wie Stufe 1)
+- außerhalb des Mini-Projekts mindestens eine `frage` oder `vorhersage` und 1 bis 2 Einstufungsaufgaben
+- mindestens zwei Wiederholungskarten
+- jeder Block endet mit einem Mini-Projekt (`art: projekt`, Titel „Mini-Projekt:“, im letzten Block „Abschluss:“): eine fremde Testsuite mit mindestens 20 Codezeilen, keine neuen Konzepte
+
+Ohne Lauf im Browser geht nicht: `[Timeout]`, die Bibliotheken `Process`, `Telnet`, `Dialogs`, `Screenshot` sowie Browser Library und SeleniumLibrary. Was geht und was nicht, steht in `docs/architektur.md` unter „Robot Framework im Browser“. Web-Tests in Block 6 werden gelesen und vorhergesagt, Selektoren an einer Übungsseite geübt.
+
+Jede Aussage über Robot Framework wird vor dem Schreiben mit einem echten Lauf geprüft: Fehlermeldungen, Exit-Codes, Reihenfolgen. Aufgaben mit `sprache=robot` prüft `npm test` selbst mit echtem Robot Framework: Musterlösung und `richtig` müssen bestehen, `falsch` muss scheitern.
+
+## Stufe 3
+
+Stufe 3 „Lokal und im Team“ liegt unter `lessons/stufe-3/`: Robot Framework, VS Code und die Browser Library auf dem eigenen Rechner, pytest, Pipeline und das Abschlussprojekt gegen die Team-Anwendung. Hier gibt es `lokal`-Übungen mit Selbstcheck (Anleitung, `selbstcheck` mit zwei bis sechs Punkten, `tipp`, `merksatz`); die App kann nicht prüfen, was auf dem Rechner passiert, sie vertraut dem Selbstcheck.
 
 `frage`: je eine Antwort pro Block. Falsche Antworten (`wahl`) bekommen nach `---` die Erklärung, warum sie nicht stimmen; genau eine ist `wahl-richtig`, deren Erklärung steht in `erklaerung`.
 
-````markdown
-## Welcher Wert gewinnt? {id=welcher-wert-gewinnt typ=frage}
-
-Frage, oft mit einem ```robot-Beispiel.
-
-```text wahl-richtig
-`http://x`
-```
-
-```text wahl
-`http://localhost:8080`
----
-Warum das nicht stimmt.
-```
-
-```markdown erklaerung
-Warum die richtige Antwort stimmt.
-```
-````
-
-`lokal`: Anleitung als Text, `selbstcheck` als Markdown-Liste mit zwei bis sechs Punkten, dazu `tipp` (erscheinen unter „Klappt etwas nicht?“) und `merksatz`. Eine lokale Übung sperrt die folgenden Schritte nicht, die Lektion ist aber erst mit ihr abgeschlossen. Die App kann nicht prüfen, was auf dem Rechner passiert ist, sie vertraut dem Selbstcheck.
-
-Regeln für Stufe 2 (prüft `npm test`):
+Regeln für Stufe 3 (und Blöcke von Stufe 2, die noch nicht umgebaut sind):
 
 - kein `niveau`, keine Startcode-Varianten, keine Einstufungsaufgaben, kein `robot`-Schritt
 - 1 bis 3 Lernziele, 15 bis 40 Minuten
 - mindestens eine `lokal`-Übung, im Abschlussprojekt mindestens zwei
 - außerhalb des Abschlussprojekts mindestens eine `frage` oder `vorhersage`
-- Python-Aufgaben werden geprüft wie in Stufe 1, Karten sind freiwillig
 - das Abschlussprojekt ist der letzte Block, alle seine Lektionen tragen `art: projekt` und beginnen mit „Abschlussprojekt:“
-
-Jede Aussage über Robot Framework wird vor dem Schreiben mit einem echten Lauf geprüft: Fehlermeldungen, Exit-Codes, Reihenfolgen. Aufgaben mit `sprache=robot` prüft `npm test` selbst mit echtem Robot Framework: Musterlösung und `richtig` müssen bestehen, `falsch` muss scheitern. Robot-Code in `frage`- und `info`-Schritten muss sich parsen lassen; Beispiele mit dem Browser lassen sich lokal gegen eine `file://`-Seite ausführen. Die Python-Lösungen nutzen nur, was Stufe 1 lehrt, also zum Beispiel keine bedingten Ausdrücke `a if b else c` und kein `any()`/`all()` ohne Erklärung.
 
 ## Einführung
 
