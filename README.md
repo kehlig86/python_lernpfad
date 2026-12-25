@@ -70,7 +70,7 @@ Entstehen lokal und stehen in `.gitignore`: `dist/` (Build), `node_modules/`, `t
 
 - `input()` geht nicht; Aufgaben arbeiten mit festen Werten.
 - Der Fortschritt gilt pro Browser. Safari löscht Website-Daten nach sieben Tagen ohne Besuch; darum erinnert die App ans Sichern.
-- Nur ein Tab: Zwei offene Tabs überschreiben sich gegenseitig den Fortschritt.
+- Mehrere Tabs gleichen sich ab: Jeder übernimmt, was der andere speichert. Gleichzeitig in zwei Tabs an derselben Aufgabe zu tippen, bringt trotzdem nichts.
 - Die erste Übung lädt etwa 13 MB Pyodide, der erste Robot-Schritt zusätzlich knapp 1 MB Robot Framework; danach kommt beides aus dem Browser-Cache.
 - Robot Framework im Browser: Browser Library und SeleniumLibrary gehen nicht, ebenso `[Timeout]` und die Bibliotheken `Process`, `Telnet`, `Dialogs` und `Screenshot`. Web-Tests übt Stufe 2 mit dem Übungsbrowser, einer Nachbildung einiger Keywords der Browser Library für Übungsseiten.
 - Stufe 3 braucht lokales Python: Die echte Browser Library, Dateien auf dem Rechner und die Pipeline gehen nicht im Browser.

@@ -18,11 +18,11 @@ Für den Pilot sammelt die App Messwerte, nur im Browser. Verschickt wird nichts
 
 ## Hinweise für Teilnehmende
 
-Dieser Satz gehört in die Einladung zum Pilot:
+Für die Einladung braucht es keine Warnhinweise mehr zur Bedienung:
 
-- **Nur ein Tab:** Die App in einem einzigen Tab öffnen. Zwei offene Tabs überschreiben sich gegenseitig den Fortschritt.
-
-Browser-Zurück verlässt die App nicht mehr (seit dem Hash-Routing, 25.12.); dafür braucht es keinen Hinweis mehr.
+- Mehrere Tabs gleichen sich ab (seit 25.12.): Jeder Tab übernimmt, was der andere speichert, und meldet das einmal.
+- Browser-Zurück bleibt in der App (Hash-Routing, 25.12.).
+- Ein Import über einen vorhandenen Stand fragt erst nach und bietet an, vorher zu sichern.
 
 ## Auswertung
 
