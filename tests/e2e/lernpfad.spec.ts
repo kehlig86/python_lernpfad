@@ -1408,6 +1408,10 @@ test('Änderungsnotiz: Wiederkehrende sehen, was seit ihrem letzten Lernstand ne
   await page.goto('./');
   const notiz = page.getByRole('region', { name: 'Neu seit deinem letzten Besuch' });
   await expect(notiz).toContainText('Glossar oben rechts');
+  // Die Weiter-Karte bleibt so hoch wie ihr Inhalt, auch neben der langen Notiz (F73).
+  const karte = await page.locator('.weiter-karte').boundingBox();
+  const seite = await page.locator('.weiter-seite').boundingBox();
+  expect(karte!.height).toBeLessThan(seite!.height - 100);
   await notiz.getByRole('button', { name: 'Gelesen' }).click();
   await expect(notiz).toHaveCount(0);
   await page.reload();
