@@ -1,7 +1,7 @@
 // Startseite in zwei Zuständen: Beim ersten Besuch geht es um eine Entscheidung (Wo fängst du an?, drei Wege)
 // und daneben den Weg, danach um „Weiter, wo du warst“.
 import { ablauf } from '../lib/ablauf';
-import { geschaetzteMinuten, type EinstufungsAufgabe } from '../lib/einstufung';
+import { geschaetzteMinuten, type EinstufungsAufgabe, type EinstufungsStufe } from '../lib/einstufung';
 import { istNeu, sicherungFaellig, type Fortschritt } from '../lib/fortschritt';
 import { STUFE_1_BLOECKE, ZIELBILD } from '../lib/kurs';
 import { einfuehrungsLektionen, ersteLektion, naechsteLektion } from '../lib/lernweg';
@@ -21,7 +21,7 @@ interface Props {
   onLektion1: () => void;
   onEinstufung: () => void;
   /** Block-Check für einen Block ab 3 starten; null, solange die Einstufung nicht freigeschaltet ist. */
-  onBlockCheck: ((block: number) => void) | null;
+  onBlockCheck: ((block: number, stufe: EinstufungsStufe) => void) | null;
   onNiveau: () => void;
   onWiederholen: (alle: boolean) => void;
   onExport: () => void;

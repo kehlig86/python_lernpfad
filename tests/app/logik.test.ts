@@ -8,6 +8,7 @@ import {
   auswerten,
   blockCheckAnbieten,
   blockGeprueft,
+  blockName,
   blockSitzt,
   dauerText,
   einfuehrungEmpfohlen,
@@ -559,5 +560,66 @@ describe('Einstufung blockweise: Teil 1, danach Block-Checks', () => {
     expect(dauerText(45)).toBe('etwa 45 Minuten');
     expect(dauerText(60)).toBe('etwa 1 Stunde');
     expect(dauerText(138)).toBe('etwa 2 Stunden 20 Minuten');
+  });
+});
+
+describe('Einstufung blockweise in Stufe 2: jeder Block ist ein Block-Check', () => {
+  const blockErgebnis = (block: number, niveau: (i: number) => 'sicher' | 'basis' | 'einstieg') =>
+    Object.fromEntries(
+      alleLektionen
+        .filter((l) => l.stufe === 2 && l.block === block && !l.projekt)
+        .flatMap((l, i) => l.fuehrtEin.map((k) => [k, niveau(i)])),
+    );
+
+  it('jeder Block von Stufe 2 hat Aufgaben, 1 bis 2 pro reguläre Lektion, und bleibt unter 30 Minuten', () => {
+    for (let block = 1; block <= 6; block++) {
+      const regulaer = alleLektionen.filter((l) => l.stufe === 2 && l.block === block && !l.projekt);
+      const aufgaben = einstufungsAufgaben(alleLektionen, [block], 2);
+      expect(aufgaben.length, `Stufe 2, Block ${block}`).toBeGreaterThanOrEqual(regulaer.length);
+      expect(aufgaben.length).toBeLessThanOrEqual(regulaer.length * 2);
+      expect(aufgaben.every((a) => a.lektion.stufe === 2 && a.lektion.block === block)).toBe(true);
+      expect(geschaetzteMinuten(aufgaben), `Stufe 2, Block ${block}`).toBeLessThanOrEqual(30);
+    }
+  });
+
+  it('Stufe 1 und Stufe 2 mischen sich nicht: gleiche Blocknummer, andere Aufgaben und eigenes Ergebnis', () => {
+    const s1 = einstufungsAufgaben(alleLektionen, [3]);
+    const s2 = einstufungsAufgaben(alleLektionen, [3], 2);
+    expect(s1.some((a) => a.lektion.stufe !== 1)).toBe(false);
+    expect(s2.some((a) => s1.includes(a))).toBe(false);
+    expect(blockGeprueft(3, alleLektionen, blockErgebnis(3, () => 'einstieg'), 2)).toBe(true);
+    expect(blockGeprueft(3, alleLektionen, blockErgebnis(3, () => 'einstieg'))).toBe(false);
+  });
+
+  it('Block 1 und 2 sind in Stufe 2 eigene Block-Checks; nach Block 6 ist Schluss', () => {
+    const f = leererFortschritt();
+    expect(blockCheckAnbieten(1, alleLektionen, f, 2)).toBe(true);
+    expect(blockCheckAnbieten(2, alleLektionen, f, 2)).toBe(true);
+    expect(blockCheckAnbieten(1, alleLektionen, f)).toBe(false);
+    const angefangen: Fortschritt = { ...f, lektionen: { 's2-b01-l01': { version: 2, schritte: {} } as LektionStand } };
+    expect(blockCheckAnbieten(1, alleLektionen, angefangen, 2)).toBe(false);
+    expect(naechsterBlockCheck(1, alleLektionen, 2)).toBe(2);
+    expect(naechsterBlockCheck(6, alleLektionen, 2)).toBeNull();
+    expect(weiterpruefenNach([2], alleLektionen, blockErgebnis(2, () => 'basis'), 2)).toBe(3);
+    expect(weiterpruefenNach([2], alleLektionen, blockErgebnis(2, () => 'einstieg'), 2)).toBeNull();
+  });
+
+  it('empfohlener Start nach einem Block-Check in Stufe 2: erst ab dem geprüften Block', () => {
+    const ergebnis = blockErgebnis(1, () => 'einstieg');
+    expect(empfohlenerStart(alleLektionen, ergebnis)?.stufe).toBe(1);
+    expect(empfohlenerStart(alleLektionen, ergebnis, { stufe: 2, block: 1 })?.id).toBe('s2-b01-l01');
+    const block1Sicher = blockErgebnis(1, () => 'sicher');
+    expect(empfohlenerStart(alleLektionen, block1Sicher, { stufe: 2, block: 1 })?.id).toBe('s2-b02-l01');
+  });
+
+  it('Ersparnis und Name des Blocks', () => {
+    const block4 = alleLektionen.filter((l) => l.stufe === 2 && l.block === 4);
+    expect(ersparnis([4], alleLektionen, blockErgebnis(4, () => 'sicher'), 2)).toEqual({
+      lektionen: block4.length,
+      minuten: block4.reduce((m, l) => m + l.dauerMin, 0),
+    });
+    expect(ersparnis([4], alleLektionen, blockErgebnis(4, () => 'sicher'))).toEqual({ lektionen: 0, minuten: 0 });
+    expect(blockName(3)).toBe('Block 3');
+    expect(blockName(3, 2)).toBe('Stufe 2, Block 3');
   });
 });
