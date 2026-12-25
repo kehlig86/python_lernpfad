@@ -135,6 +135,15 @@ Beim Lesen eines Eintrags steht immer `$` davor, auch bei Listen und Dictionarie
 Einträge liest du immer mit `${NAME}[…]`: in Listen mit einer Position, in Dictionaries mit dem Schlüssel.
 ```
 
+```robot probe
+*** Variables ***
+&{ZUGANG}    benutzer=qa-bot    rolle=tester
+
+*** Test Cases ***
+Probe
+    Should Be Equal    {wahl}    tester
+```
+
 ## Den zweiten Browser lesen {id=den-zweiten-browser-lesen typ=luecke sprache=robot}
 
 **Aufgabe:** Der Test soll prüfen, dass der zweite Browser der Liste `firefox` ist. Ersetze die Lücke durch den richtigen Index.

@@ -62,6 +62,7 @@ const ROLLEN = [
   'beilage',
   'seite',
   'seite-neu',
+  'probe',
 ] as const;
 type Rolle = (typeof ROLLEN)[number];
 type Einzelrolle = Exclude<Rolle, 'tipp' | 'denkfehler' | 'falsch' | 'richtig' | 'karte' | 'wahl' | 'wahl-richtig' | 'beilage'>;
@@ -116,6 +117,8 @@ export interface Schritt {
   merksatz?: string;
   /** typ=frage: Antwortmöglichkeiten in der Reihenfolge der Datei, genau eine richtig. */
   wahlen: Wahl[];
+  /** Nur für Tests (F83): Robot-Datei mit {wahl}; mit jeder Antwort eingesetzt besteht nur die richtige. */
+  probe?: string;
   /** typ=lokal: Punkte zum Abhaken, bevor der Schritt erledigt ist. */
   selbstcheck: string[];
   /** typ=selektor: HTML der Übungsseite; data-ziel markiert die gesuchten Elemente. */
@@ -265,7 +268,7 @@ const ERLAUBT: Record<SchrittTyp | 'karten', readonly Rolle[]> = {
   bug: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung', 'beilage'],
   aendern: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung', 'beilage'],
   schreiben: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung', 'beilage'],
-  frage: ['wahl', 'wahl-richtig', 'erklaerung', 'hintergrund'],
+  frage: ['wahl', 'wahl-richtig', 'erklaerung', 'hintergrund', 'probe', 'beilage'],
   lokal: ['selbstcheck', 'tipp', 'hintergrund', 'merksatz'],
   selektor: ['seite', 'seite-neu', 'start', 'loesung', 'richtig', 'falsch', 'tipp', 'hintergrund', 'merksatz'],
   karten: ['karte'],
@@ -383,7 +386,8 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     }
 
     if (rollen.befehl !== undefined && sprache !== 'robot') fehler(`${wo}: befehl geht nur mit sprache=robot`);
-    if ((attribute.datei !== undefined || beilagen.length) && sprache !== 'robot') fehler(`${wo}: datei und beilage gehen nur mit sprache=robot`);
+    const fuerProbe = typ === 'frage' && rollen.probe !== undefined;
+    if ((attribute.datei !== undefined || beilagen.length) && sprache !== 'robot' && !fuerProbe) fehler(`${wo}: datei und beilage gehen nur mit sprache=robot oder einer probe`);
     if (attribute.datei !== undefined && (!DATEINAME.test(attribute.datei) || attribute.datei.endsWith('.html'))) {
       fehler(`${wo}: datei=${attribute.datei} ist kein gültiger Dateiname`);
     }
@@ -401,6 +405,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       if (wahlen.length < 2) fehler(`${wo}: typ=frage braucht mindestens zwei Antworten (wahl, wahl-richtig)`);
       if (wahlen.filter((w) => w.richtig).length !== 1) fehler(`${wo}: typ=frage braucht genau eine "wahl-richtig"`);
       if (!rollen.erklaerung) fehler(`${wo}: typ=frage braucht eine "erklaerung" zur richtigen Antwort`);
+      if (rollen.probe !== undefined && rollen.probe.split('{wahl}').length !== 2) fehler(`${wo}: probe braucht genau einmal {wahl}`);
     }
     const selbstcheck = (rollen.selbstcheck ?? '')
       .split('\n')
@@ -453,6 +458,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       richtig,
       merksatz: rollen.merksatz?.trim(),
       wahlen,
+      probe: rollen.probe,
       selbstcheck,
       seite: rollen.seite,
       seiteNeu: rollen['seite-neu'],

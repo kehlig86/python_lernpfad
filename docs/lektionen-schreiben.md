@@ -229,6 +229,15 @@ Im `check`-Block verfügbar: alle Namen aus dem Code der Lernenden, `ausgabe` (s
 
 `npm test` prüft ab Lektion 2 jede Python-Aufgabe (`schreiben`, `aendern`, `bug`) auch mit einer Lösung, die nur die erwartete Ausgabe druckt: Sie darf nicht bestehen. Abhilfe ist `nochmal()` mit anderen Daten oder `aufrufe()` für das, was die Aufgabe verlangt.
 
+Fragen, deren Antworten ganze Robot-Zeilen sind (in Backticks, mit Trennung durch vier Leerzeichen), brauchen eine `probe`: eine Robot-Datei mit genau einmal `{wahl}`. `npm test` setzt jede Antwort ohne Backticks ein und führt die Datei mit Robot Framework aus; nur die richtige Antwort darf grün sein (F83). Weitere Dateien für die Probe stehen als `beilage` im selben Schritt; in Fragen zeigt die App sie nicht. Mit `datei=` im Kopf bekommt die Probe einen anderen Namen, etwa `datei=tests/login.resource` für Pfade aus einem Unterordner; gestartet wird immer eine `tests.robot`.
+
+```robot probe
+*** Test Cases ***
+Probe
+    {wahl}
+    Should Be Equal    ${umgebung}    QA
+```
+
 Robot-Code im Fließtext (etwa in „Wofür in Robot Framework?“ oder im Hintergrund) läuft nicht, weil er Keywords des Teams nutzt oder absichtlich Fehler zeigt. `npm test` liest ihn aber mit Robot Framework ein: Abschnitte, Settings und Tests müssen fehlerfrei sein.
 
 `nochmal()` führt den Code der Lernenden erneut aus und ersetzt dabei die erste Zuweisung auf oberster Ebene an jeden genannten Namen durch den neuen Wert. Spätere Zuweisungen wie `name = name.upper()` bleiben und rechnen mit dem neuen Wert weiter. Ergebnis: alle Variablen plus `ausgabe`. So prüft man das Verhalten, statt Code-Text zu durchsuchen:

@@ -127,6 +127,13 @@ Auch bei `VAR` steht der Name in `${…}`. Das Zeichen davor legt die Art fest.
 `VAR    ${umgebung}    QA` legt die Variable an, ohne ein Keyword aufzurufen. Beide Zeilen gelten nur im aktuellen Test. Ein `=` am Namen ist bei `VAR` erlaubt (`VAR    ${umgebung}=    QA`), aber nicht nötig.
 ```
 
+```robot probe
+*** Test Cases ***
+Probe
+    {wahl}
+    Should Be Equal    ${umgebung}    QA
+```
+
 ## Die Sitzung weitergeben {id=die-sitzung-weitergeben typ=luecke sprache=robot}
 
 Der erste Test legt eine Sitzung an, der zweite braucht sie.
