@@ -134,13 +134,13 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
         <section className="start-abschnitt" aria-labelledby="wahl-titel">
           <div className="abschnitt-kopf">
             <h2 id="wahl-titel">Wo fängst du an?</h2>
-            <p>Welcher Satz passt am besten zu dir?</p>
+            <p>Welcher Satz passt am besten zu dir? Bist du unsicher, nimm den ersten.</p>
           </div>
           <ul className="wahl-liste">
             <WahlZeile
               haupt
               satz="Code habe ich noch nie geschrieben."
-              text="Drei kurze Lektionen: was ein Programm ist, wie du hier Code ausführst und wie du Fehlermeldungen liest."
+              text="Drei kurze Lektionen: was ein Programm ist, wie du hier Code ausführst und wie du Fehlermeldungen liest. Kommt dir alles bekannt vor, springst du jederzeit zu Lektion 1."
               fuss={`${einfuehrung.length} Lektionen, ${einfuehrungsDauer(einfuehrung, 'je')}`}
               knopf="Mit der Einführung starten"
               onClick={onEinfuehrung}
@@ -170,7 +170,6 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
               />
             )}
           </ul>
-          <p className="wahl-hinweis">Unsicher? Nimm den ersten Satz. Kommt dir in der Einführung alles bekannt vor, springst du jederzeit zu Lektion 1.</p>
         </section>
         <WegKurz lektionen={lektionen} einstufungMinuten={einstufung ? geschaetzteMinuten(einstufung) : null} />
       </div>

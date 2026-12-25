@@ -1562,13 +1562,6 @@ kbd {
   color: var(--tinte-3);
 }
 
-.wahl-hinweis {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--tinte-2);
-}
-
 /* Dein Weg, kurz: vier Punkte auf einer Linie. */
 .weg-kurz {
   padding: 22px 22px 20px;
