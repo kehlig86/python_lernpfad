@@ -73,20 +73,27 @@ export function FortschrittSeite({ fortschritt, lektionen, onExport, onExportAus
       <p className="seite-lead">Er liegt nur in diesem Browser. Mit einer Sicherung als Datei geht nichts verloren, und du kannst auf einem anderen Gerät weitermachen.</p>
 
       <section className="fortschritt-box" aria-labelledby="sichern-titel">
-        <h2 id="sichern-titel">Sichern und laden</h2>
-        <p className={faellig ? 'sicherung sicherung-faellig' : 'sicherung'}>
-          {neu
-            ? 'Noch nichts zu sichern. Hast du schon auf einem anderen Gerät gelernt? Dann lade die Datei mit „Importieren“.'
-            : fortschritt.gesichertAm
-            ? `Zuletzt gesichert am ${new Date(fortschritt.gesichertAm).toLocaleDateString('de-DE')}.${faellig ? ' Seitdem ist Neues dazugekommen.' : ''}`
-            : 'Noch nicht gesichert.'}
-          {faellig && ' Exportiere ihn, damit nichts verloren geht.'}
-        </p>
-        {speicherSchutz === 'dauerhaft' && <p className="start-hinweis speicher-hinweis">Dieser Browser hält den Speicher dauerhaft und löscht ihn nicht von selbst.</p>}
-        {speicherSchutz === 'fluechtig' && (
-          <p className="start-hinweis speicher-hinweis">
-            Dieser Browser darf den Speicher von selbst löschen, Safari etwa nach sieben Tagen ohne Besuch. Sichere darum regelmäßig.
+        <div className="box-kopf">
+          <h2 id="sichern-titel">Sichern und laden</h2>
+          {!neu && (
+            <span className={faellig || !fortschritt.gesichertAm ? 'stand-marke stand-marke-offen' : 'stand-marke stand-marke-ok'}>
+              {fortschritt.gesichertAm
+                ? faellig
+                  ? 'Neues seit der letzten Sicherung'
+                  : `Gesichert am ${new Date(fortschritt.gesichertAm).toLocaleDateString('de-DE')}`
+                : 'Noch nicht gesichert'}
+            </span>
+          )}
+        </div>
+        {/* Stand als Marke, darunter je ein kurzer Satz (F102). */}
+        {(neu || faellig) && (
+          <p className="sicherung">
+            {neu ? 'Noch nichts zu sichern. Schon auf einem anderen Gerät gelernt? Dann lade die Datei mit „Importieren“.' : 'Exportiere ihn, damit nichts verloren geht.'}
           </p>
+        )}
+        {speicherSchutz === 'dauerhaft' && <p className="start-hinweis speicher-hinweis">Dieser Browser hält den Speicher dauerhaft.</p>}
+        {speicherSchutz === 'fluechtig' && (
+          <p className="start-hinweis speicher-hinweis">Dieser Browser darf den Speicher löschen, Safari etwa nach sieben Tagen ohne Besuch.</p>
         )}
         <div className="abschluss-knoepfe">
           {!neu && (
@@ -98,19 +105,16 @@ export function FortschrittSeite({ fortschritt, lektionen, onExport, onExportAus
             Importieren
           </ImportKnopf>
         </div>
-        <p className="start-hinweis">
-          Die Sicherung enthält deinen Lernstand mit der Zeit pro Schritt. Verschickt wird nichts, nur die Datei, die du selbst
-          weitergibst.
-        </p>
+        <p className="start-hinweis">Die Datei enthält deinen Lernstand mit der Zeit pro Schritt. Verschickt wird nichts.</p>
       </section>
 
       <section className="fortschritt-box" aria-labelledby="auswertung-titel">
         <h2 id="auswertung-titel">Für die Auswertung</h2>
-        <p className="start-hinweis">
-          Für den Pilot oder eine Fehlermeldung: Diese Datei enthält zusätzlich deinen Browser mit Fenstergröße und das
-          Fehlerprotokoll, also Fehlermeldungen und deinen Code bei Fehlversuchen. Das hilft, Probleme im Kurs zu finden.
-          Importieren lässt sie sich genauso.
-        </p>
+        <p>Für den Pilot oder eine Fehlermeldung. Die Datei enthält zusätzlich zur Sicherung:</p>
+        <ul className="box-liste">
+          <li>Browser und Fenstergröße</li>
+          <li>Fehlermeldungen und deinen Code bei Fehlversuchen</li>
+        </ul>
         {!neu && (
           <div className="abschluss-knoepfe">
             <button type="button" className="knopf knopf-hell" onClick={onExportAuswertung}>

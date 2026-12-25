@@ -336,7 +336,12 @@ Fertig ist ein Test, wenn das Team ihn lesen, starten und reparieren kann. Roboc
 Bereite das Review vor:
 
 1. Geh die Liste aus der Erklärung Punkt für Punkt durch.
-2. Lass `robocop check tests/ resources/` und dein Skript aus der Aufgabe laufen und behebe, was dir sinnvoll erscheint.
+2. Lass Robocop und dein Skript aus der Aufgabe laufen und behebe, was dir sinnvoll erscheint:
+
+```text
+robocop check tests/ resources/
+```
+
 3. Bitte jemanden aus dem Team um ein Review, so wie ihr es im Team macht. Schreib dazu, welcher Testfall abgedeckt ist und wie man den Test startet.
 4. Arbeite die Anmerkungen ein.
 

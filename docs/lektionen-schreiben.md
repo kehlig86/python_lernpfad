@@ -193,7 +193,7 @@ Jede Aussage über Robot Framework wird vor dem Schreiben mit einem echten Lauf 
 
 ## Stufe 3
 
-Stufe 3 „Lokal und im Team“ liegt unter `lessons/stufe-3/`: Robot Framework und VS Code auf dem eigenen Rechner, der erste lokale Lauf, die echte Browser Library, pytest, Pipeline und das Abschlussprojekt gegen die Team-Anwendung. Hier gibt es `lokal`-Übungen mit Selbstcheck (Anleitung, `selbstcheck` mit zwei bis sechs Punkten, `tipp`, `merksatz`); die App kann nicht prüfen, was auf dem Rechner passiert, sie vertraut dem Selbstcheck.
+Stufe 3 „Lokal und im Team“ liegt unter `lessons/stufe-3/`: Robot Framework und VS Code auf dem eigenen Rechner, der erste lokale Lauf, die echte Browser Library, pytest, Pipeline und das Abschlussprojekt gegen die Team-Anwendung. Hier gibt es `lokal`-Übungen mit Selbstcheck (Anleitung, `selbstcheck` mit zwei bis sechs Punkten, `tipp`, `merksatz`); die App kann nicht prüfen, was auf dem Rechner passiert, sie vertraut dem Selbstcheck. Befehle, die man eintippt, stehen als eigener Codeblock: Die App zeigt daneben „Kopieren“, und `npm test` lehnt Befehle ab, die nur im Satz stehen (F98). Die Ansicht hat eine Spalte, der Selbstcheck steht unter der Anleitung.
 
 `frage`: je eine Antwort pro Block. Falsche Antworten (`wahl`) bekommen nach `---` die Erklärung, warum sie nicht stimmen; genau eine ist `wahl-richtig`, deren Erklärung steht in `erklaerung`.
 

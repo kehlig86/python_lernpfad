@@ -122,7 +122,12 @@ Ein Kontext hat eigene Cookies und eigenen Speicher, wie ein privates Fenster. S
 
 ## Browser-Test auf deinem Rechner {id=browser-test-auf-deinem-rechner typ=lokal}
 
-1. Prüf, ob Node.js da ist: `node --version` sollte eine aktuelle LTS-Version melden. Fehlt es, installiere es aus dem Software-Katalog oder von nodejs.org.
+1. Prüf, ob Node.js da ist. Die Antwort sollte eine aktuelle LTS-Version sein; fehlt Node.js, installiere es aus dem Software-Katalog oder von nodejs.org.
+
+```text
+node --version
+```
+
 2. Installiere die Library in deine venv und richte sie ein:
 
 ```text
@@ -130,8 +135,18 @@ python -m pip install robotframework-browser
 rfbrowser init
 ```
 
-3. Ergänze `requirements.txt` um `robotframework-browser==` mit der installierten Version (`python -m pip show robotframework-browser`).
-4. Leg `tests/erster_browsertest.robot` mit dem Test aus der Erklärung an und starte ihn mit `robot -d ergebnisse tests/`. Du siehst den Browser kurz aufgehen.
+3. Ergänze `requirements.txt` um `robotframework-browser==` mit der installierten Version. Die zeigt dir:
+
+```text
+python -m pip show robotframework-browser
+```
+
+4. Leg `tests/erster_browsertest.robot` mit dem Test aus der Erklärung an und starte ihn. Du siehst den Browser kurz aufgehen.
+
+```text
+robot -d ergebnisse tests/
+```
+
 5. Ergänze am Ende `Take Screenshot` und starte erneut. Im Übungsbrowser war das nur ein Eintrag im Log, jetzt ist es ein Bild.
 
 ```markdown selbstcheck

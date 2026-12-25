@@ -256,7 +256,12 @@ Die Pipeline braucht alles aus dem Repository: feste Versionen, Variablendatei, 
 
 Bereite dein Projekt vor:
 
-1. Lies mit `pip freeze` die installierten Versionen und leg in `requirements.txt` feste Versionen für Robot Framework, die Browser Library und pytest fest.
+1. Lies die installierten Versionen und leg in `requirements.txt` feste Versionen für Robot Framework, die Browser Library und pytest fest:
+
+```text
+pip freeze
+```
+
 2. Lass dein Skript aus der Aufgabe über `requirements.txt` laufen.
 3. Starte lokal genau den Befehl, den die Pipeline nutzen wird:
 

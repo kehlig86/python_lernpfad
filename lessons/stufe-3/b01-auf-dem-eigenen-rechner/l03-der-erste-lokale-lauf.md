@@ -118,8 +118,18 @@ Rauchtest
     Length Should Be    ${umgebungen}    2
 ```
 
-2. Starte `robot -d ergebnisse tests/` und öffne `ergebnisse/log.html` im Browser. Klapp einen Test auf.
-3. Starte nur die Smoke-Tests: `robot -d ergebnisse --include smoke tests/`.
+2. Starte die Tests, öffne danach `ergebnisse/log.html` im Browser und klapp einen Test auf:
+
+```text
+robot -d ergebnisse tests/
+```
+
+3. Starte nur die Smoke-Tests:
+
+```text
+robot -d ergebnisse --include smoke tests/
+```
+
 4. Mach `Erster lokaler Test` absichtlich rot (`INT    QA`), starte erneut und schau dir in `ergebnisse/report.html` den roten Test an. Mach ihn danach wieder grün.
 5. Leg die `.gitignore` mit `.venv/` und `ergebnisse/` an.
 
