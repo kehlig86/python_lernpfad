@@ -42,9 +42,11 @@ const Haken = () => (
 );
 
 /** Eine Zeile in „Wo fängst du an?“: ein Satz, den man über sich sagen würde, und der passende Einstieg. */
-function WahlZeile({ satz, text, fuss, knopf, onClick, haupt = false }: {
+function WahlZeile({ satz, text, hinweis, fuss, knopf, onClick, haupt = false }: {
   satz: string;
   text: string;
+  /** Eigene Zeile unter dem Text, damit sie nicht im Fließtext verschwindet. */
+  hinweis?: string;
   fuss: string;
   knopf: string;
   onClick: () => void;
@@ -54,6 +56,15 @@ function WahlZeile({ satz, text, fuss, knopf, onClick, haupt = false }: {
     <li className={haupt ? 'wahl-zeile wahl-zeile-haupt' : 'wahl-zeile'}>
       <h3>„{satz}“</h3>
       <p>{text}</p>
+      {hinweis && (
+        <p className="wahl-zeile-hinweis">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 5l9 7-9 7z" />
+            <path d="M19 5v14" />
+          </svg>
+          {hinweis}
+        </p>
+      )}
       <div className="wahl-zeile-fuss">
         <span>{fuss}</span>
         <button type="button" className={haupt ? 'knopf knopf-weiter' : 'knopf knopf-hell'} onClick={onClick}>
@@ -140,7 +151,8 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
             <WahlZeile
               haupt
               satz="Code habe ich noch nie geschrieben."
-              text="Drei kurze Lektionen: was ein Programm ist, wie du hier Code ausführst und wie du Fehlermeldungen liest. Kommt dir alles bekannt vor, springst du jederzeit zu Lektion 1."
+              text="Drei kurze Lektionen: was ein Programm ist, wie du hier Code ausführst und wie du Fehlermeldungen liest."
+              hinweis="Kennst du das schon? Du springst jederzeit zu Lektion 1."
               fuss={`${einfuehrung.length} Lektionen, ${einfuehrungsDauer(einfuehrung, 'je')}`}
               knopf="Mit der Einführung starten"
               onClick={onEinfuehrung}

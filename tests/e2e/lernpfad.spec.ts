@@ -160,7 +160,7 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg, drei Stuf
   await expect(page.locator('.wahl-zeile-haupt')).toContainText('3 Lektionen, je etwa 15 Minuten');
   // Der Rat steht dort, wo man sich entscheidet: unter der Frage und beim empfohlenen Weg.
   await expect(page.locator('.start-wahl-weg .abschnitt-kopf').first()).toContainText('Bist du unsicher, nimm den ersten.');
-  await expect(page.locator('.wahl-zeile-haupt')).toContainText('springst du jederzeit zu Lektion 1');
+  await expect(page.locator('.wahl-zeile-haupt .wahl-zeile-hinweis')).toHaveText('Kennst du das schon? Du springst jederzeit zu Lektion 1.');
   await expect(page.getByRole('button', { name: 'Mit der Einführung starten' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Mit Lektion 1 starten' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Meinen Stand prüfen' })).toBeVisible();

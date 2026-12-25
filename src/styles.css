@@ -1551,6 +1551,26 @@ kbd {
   color: var(--tinte-2);
 }
 
+/* Rat im empfohlenen Weg: eigene Zeile mit Rahmen, damit er nicht im Fließtext verschwindet. */
+.wahl-zeile .wahl-zeile-hinweis {
+  margin-top: 6px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid #b9d9c6;
+  border-radius: 8px;
+  background: var(--flaeche);
+  color: var(--tinte);
+  font-weight: 500;
+}
+
+.wahl-zeile-hinweis svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--pass);
+}
+
 .wahl-zeile-fuss {
   margin-top: 8px;
   display: flex;
