@@ -37,7 +37,7 @@ Profil öffnen
 - Mit `scope=SUITE` gilt sie für alle folgenden Tests der Datei, mit `scope=GLOBAL` überall. Variablen mit großer Gültigkeit schreibt man groß.
 
 ```markdown hintergrund
-Vor Robot Framework 7 gab es dafür `Set Test Variable`, `Set Suite Variable` und `Set Global Variable`. In älteren Tests triffst du sie oft: `Set Suite Variable    ${SITZUNG}    abc-123` entspricht `VAR    ${SITZUNG}    abc-123    scope=SUITE`.
+`VAR` gibt es seit Robot Framework 7. Davor schrieb man `Set Test Variable`, `Set Suite Variable` und `Set Global Variable`; die Keywords gibt es weiterhin, und in älteren Tests triffst du sie oft: `Set Suite Variable    ${SITZUNG}    abc-123` entspricht `VAR    ${SITZUNG}    abc-123    scope=SUITE`.
 
 Tests, die voneinander abhängen, sind heikel: Läuft „Profil öffnen“ allein (`robot --test "Profil öffnen" tests.robot`), fehlt die Sitzung. Für Vorbereitungen gibt es Setups, mehr dazu in Block 4.
 ```

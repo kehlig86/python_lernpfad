@@ -291,7 +291,7 @@ Bring den Test in die Pipeline. Arbeite dabei mit der Vorlage und den Regeln dei
 2. Lass dir die geschützte Variable `TESTPASS` einrichten, falls du das nicht selbst darfst.
 3. Push deinen Stand und beobachte den Job.
 4. Lade das Artefakt herunter und öffne `log.html`.
-5. Mach einmal absichtlich einen Test rot, push, sieh dir den roten Job und sein Artefakt an, und mach die Änderung wieder rückgängig.
+5. Mach auf deinem eigenen Branch einmal absichtlich einen Test rot, push, sieh dir den roten Job und sein Artefakt an, und mach die Änderung wieder rückgängig. Nie auf `main`: Dort würde der rote Lauf alle im Team treffen.
 
 ```markdown selbstcheck
 - Der Job ist grün und zeigt in der Ausgabe die Zusammenfassung von `robot`
