@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { FortschrittSeite } from './components/FortschrittSeite';
+import { Glossar } from './components/Glossar';
 import { Kopf } from './components/Kopf';
 import { Startseite } from './components/Startseite';
 import { einstufungFreigeschaltet, einstufungsAufgaben, geschaetzteMinuten, TEIL_1, type EinstufungsStufe } from './lib/einstufung';
@@ -78,6 +79,7 @@ export function App() {
   // Erst nach dem Laden lesen: ladeFortschritt() legt die Kopie eines unlesbaren Stands an.
   const [defekt, setDefekt] = useState<string | null>(() => defekterStand());
   const [verlassen, setVerlassen] = useState<{ ziel: () => void } | null>(null);
+  const [glossarOffen, setGlossarOffen] = useState(false);
   const pyZustand = useSyncExternalStore(pyRunner.abonnieren, () => pyRunner.aktuellerZustand);
 
   useEffect(() => {
@@ -356,7 +358,22 @@ export function App() {
         ungesichert={sicherungFaellig(fortschritt)}
         onLernpfad={() => wegnavigieren(zumStart)}
         onFortschritt={() => wegnavigieren(() => setAnsicht({ art: 'fortschritt' }))}
+        glossarOffen={glossarOffen}
+        onGlossar={() => setGlossarOffen((offen) => !offen)}
       />
+      {glossarOffen && (
+        <Glossar
+          lektionen={lektionen}
+          onSchliessen={() => {
+            setGlossarOffen(false);
+            document.getElementById('glossar-knopf')?.focus();
+          }}
+          onLektion={(id) => {
+            setGlossarOffen(false);
+            wegnavigieren(() => oeffneLektion(id));
+          }}
+        />
+      )}
       {!speicherOk && (
         <div className="banner banner-warn">
           <p>Der Browser blockiert den lokalen Speicher. Dein Fortschritt geht beim Schließen verloren. Sichere ihn als Datei.</p>

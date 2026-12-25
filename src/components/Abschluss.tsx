@@ -120,7 +120,7 @@ function EinfuehrungGeschafft({ lektion, schritte, stand, sicherungFaellig, onEx
               <h3>Kam dir vieles bekannt vor?</h3>
               <p>Dann zeigt dir die Einstufung, welche Lektionen du überspringen kannst.</p>
               <button type="button" className="knopf knopf-hell" onClick={zurEinstufung.onClick}>
-                Zur Einstufung
+                Meinen Stand prüfen
               </button>
               <p className="wahl-fuss">
                 {zurEinstufung.aufgaben} kurze Aufgaben, etwa {zurEinstufung.minuten} Minuten

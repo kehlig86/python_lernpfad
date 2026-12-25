@@ -28,6 +28,7 @@ Offen ist der Fachreview: Stufe 1 Block 4 bis 7 vor dem Start im Team, Stufe 2 v
 - **Stufe 2** lehrt Robot Framework im Browser, im selben Format wie Stufe 1: echtes Robot Framework läuft in der App und prüft die Aufgaben. Web-Tests übt Block 6 mit einem Übungsbrowser und Selektor-Schritten an Übungsseiten.
 - **Stufe 3** wechselt auf den eigenen Rechner: einrichten, VS Code, der erste lokale Lauf, echte Browser Library, pytest, Pipeline; Übungen mit Selbstcheck. Am Ende steht ein eigener Test in der Pipeline des Teams.
 - **Wiederholungskarten** kommen in wachsenden Abständen wieder.
+- **Glossar** in der Kopfleiste jeder Ansicht: Fachbegriffe kurz nachschlagen, mit Sprung in die Lektion, die sie einführt.
 - **Eigene Adressen:** Jede Ansicht hat einen Link (etwa `#/lektion/s2-b01-l01`). Browser-Zurück bleibt in der App, Neuladen öffnet dieselbe Ansicht.
 - **Fortschritt sichern**: oben rechts „Fortschritt“, dann „Sicherung exportieren“. Mit der Datei geht es auf einem anderen Gerät weiter. Für den Pilot oder eine Fehlermeldung gibt es dort „Für die Auswertung exportieren“ (mit Fehlerprotokoll und Browserangaben).
 

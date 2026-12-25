@@ -1,6 +1,6 @@
 ---
 id: s2-b04-l04
-titel: Datengetriebene Tests
+titel: Datengetriebene Tests – ein Ablauf, viele Datensätze
 stufe: 2
 block: 4
 block_titel: Ablauf und Organisation

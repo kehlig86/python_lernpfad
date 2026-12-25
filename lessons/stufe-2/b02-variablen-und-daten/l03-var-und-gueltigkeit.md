@@ -1,6 +1,6 @@
 ---
 id: s2-b02-l03
-titel: VAR und Gültigkeit
+titel: VAR und Gültigkeit – wo eine Variable gilt
 stufe: 2
 block: 2
 block_titel: Variablen und Daten

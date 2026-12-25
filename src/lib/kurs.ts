@@ -53,6 +53,9 @@ export const STUFE_3 = {
 };
 
 /** Am Ziel des Wegs, als letzter Punkt von „Dein Weg“. */
+/** Gesamtdauer der drei Stufen, Summe der Angaben oben bei drei Lektionen pro Woche. */
+export const GESAMT_DAUER = 'etwa 26 Wochen bei drei Lektionen pro Woche';
+
 export const ZIEL = 'Ein echter Test für die Testsuite des Teams, von der ersten Zeile bis zum grünen Lauf.';
 
 /** Blöcke von Stufe 1 aus dem Lehrplan. */

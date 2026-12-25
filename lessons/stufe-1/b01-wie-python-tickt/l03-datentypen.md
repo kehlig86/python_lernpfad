@@ -1,6 +1,6 @@
 ---
 id: s1-b01-l03
-titel: Datentypen: alles ist ein Objekt
+titel: Datentypen – alles ist ein Objekt
 stufe: 1
 block: 1
 block_titel: Wie Python tickt

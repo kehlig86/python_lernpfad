@@ -1,6 +1,6 @@
 ---
 id: s1-b07-l03
-titel: Pakete mit pip
+titel: Pakete mit pip – fremden Code installieren
 stufe: 1
 block: 7
 block_titel: Brücke zu Robot Framework

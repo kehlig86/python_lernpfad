@@ -160,16 +160,19 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg, drei Stuf
   await expect(page.locator('.wahl-zeile-haupt')).toContainText('3 Lektionen, je etwa 15 Minuten');
   await expect(page.getByRole('button', { name: 'Mit der Einführung starten' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Mit Lektion 1 starten' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Zur Einstufung' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Meinen Stand prüfen' })).toBeVisible();
   // Breit stehen Wahl und Weg nebeneinander, schmal untereinander.
   const weg = page.getByRole('heading', { name: 'Dein Weg' });
   const [w, d] = [(await wahl.boundingBox())!, (await weg.boundingBox())!];
   if (page.viewportSize()!.width > 820) expect([d.x > w.x, Math.abs(d.y - w.y) < 4]).toEqual([true, true]);
   else expect(d.y).toBeGreaterThan(w.y);
-  // Zeitleiste: alle Blöcke der drei Stufen sind bereit.
-  await expect(page.locator('.zeitleiste-bloecke').nth(0).locator('.bereit')).toHaveCount(7);
-  await expect(page.locator('.zeitleiste-bloecke').nth(1).locator('.bereit')).toHaveCount(6);
-  await expect(page.locator('.zeitleiste-bloecke').nth(2).locator('.bereit')).toHaveCount(2);
+  // Zeitleiste: Alle Blöcke sind fertig, also kein Autorenstatus „bereit“ (F68); dafür die Gesamtdauer (F69).
+  await expect(page.locator('.zeitleiste-bloecke')).toHaveCount(0);
+  await expect(page.locator('.start')).not.toContainText(/\bbereit\b/);
+  await expect(page.locator('.start-wahl-weg')).toContainText('zusammen etwa 26 Wochen bei drei Lektionen pro Woche');
+  await expect(page.locator('.start-fakten')).toContainText('Stufe 1 und 2 komplett im Browser');
+  await expect(page.locator('.zielbild figcaption')).toContainText('PASS heißt bestanden');
+  await expect(page).toHaveTitle('Lernpfad Testautomatisierung: Python und Robot Framework');
   await page.getByRole('link', { name: 'Was du in jeder Stufe lernst' }).click();
   await expect(page.getByRole('heading', { name: 'Was du in den Stufen lernst' })).toBeInViewport();
   // Der Sprung ändert die Adresse nicht: Sie gehört der Ansicht (F61).
@@ -183,7 +186,8 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg, drei Stuf
   expect((await stufe3.boundingBox())!.y).toBeGreaterThan((await stufe2.boundingBox())!.y);
   await expect(page.getByText('Das bringt dir Stufe 2')).toBeVisible();
   await expect(page.getByText('Das bringt dir Stufe 3')).toBeVisible();
-  // Alle Blöcke sind bereit; die Lektionen jeder Stufe lassen sich aufklappen.
+  // Alle Blöcke sind da (keiner „folgt“); die Lektionen jeder Stufe lassen sich aufklappen.
+  await expect(page.locator('.weg-block', { hasText: 'folgt' })).toHaveCount(0);
   await expect(page.locator('.weg-block-bereit')).toHaveCount(STUFE_LEKTIONEN.bloecke);
   for (const bloecke of ['1 bis 7', '1 bis 6', '1 und 2']) await page.getByText(`Lektionen von Block ${bloecke} ansehen`).click();
   await expect(page.locator('details[open] button.pfad-zeile')).toHaveCount(STUFE_LEKTIONEN.lektionen);
@@ -304,7 +308,7 @@ test('Content Security Policy ist gesetzt', { tag: ['@live'] }, async ({ page })
 test('Einstufung: Einstieg mit Ablauf, Hinweis auf die Einführung und den drei Niveaus', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('.wahl-zeile', { hasText: 'Ich kenne Python schon etwas' })).toContainText('18 Aufgaben, etwa 30 Minuten');
-  await page.getByRole('button', { name: 'Zur Einstufung' }).click();
+  await page.getByRole('button', { name: 'Meinen Stand prüfen' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Einstufung: Was kannst du schon?' })).toBeFocused();
   await expect(page.getByText('18 kurze Aufgaben, etwa 30 Minuten.')).toBeVisible();
   await expect(page.getByRole('complementary', { name: 'Programmieren ist neu für dich?' })).toContainText('Weiß ich nicht');
@@ -322,7 +326,7 @@ test('Einstufung: Einstieg mit Ablauf, Hinweis auf die Einführung und den drei 
 test('Einstufung: Ergebnis übernehmen, Bekanntes ist überspringbar', async ({ page }) => {
   await mitFortschritt(page, {}, { niveau: 'basis' });
   await page.goto('./');
-  await page.getByRole('button', { name: 'Zur Einstufung' }).click();
+  await page.getByRole('button', { name: 'Meinen Stand prüfen' }).click();
   await page.getByRole('button', { name: 'Einstufung starten' }).click();
   await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
 
@@ -379,7 +383,7 @@ test('Einstufung: Ergebnis übernehmen, Bekanntes ist überspringbar', async ({ 
 
 test('Einstufung: nach drei Themen ohne Treffer Angebot, mit der Einführung zu starten', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: 'Zur Einstufung' }).click();
+  await page.getByRole('button', { name: 'Meinen Stand prüfen' }).click();
   await page.getByRole('button', { name: 'Einstufung starten' }).click();
   await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
   for (let nr = 1; nr <= 6; nr++) {
@@ -413,11 +417,11 @@ test('Einstufung: nach drei Themen ohne Treffer Angebot, mit der Einführung zu 
 
 test('Einstufung verlassen: Rückfrage, solange Antworten nicht übernommen sind (SE4)', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: 'Zur Einstufung' }).click();
+  await page.getByRole('button', { name: 'Meinen Stand prüfen' }).click();
   // Ohne Antworten geht es ohne Rückfrage zurück.
   await nav(page, 'Lernpfad').click();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Zur Einstufung' }).click();
+  await page.getByRole('button', { name: 'Meinen Stand prüfen' }).click();
   await page.getByRole('button', { name: 'Einstufung starten' }).click();
   for (let nr = 1; nr <= 2; nr++) {
     await expect(page.getByText(`Aufgabe ${nr} von 18`)).toBeVisible();
@@ -445,7 +449,7 @@ test('Einstufung verlassen: Rückfrage, solange Antworten nicht übernommen sind
 
 test('Einstufung: Ausstieg nach sechs unbekannten Aufgaben führt direkt in die Einführung und übernimmt das Ergebnis', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: 'Zur Einstufung' }).click();
+  await page.getByRole('button', { name: 'Meinen Stand prüfen' }).click();
   await page.getByRole('button', { name: 'Einstufung starten' }).click();
   for (let nr = 1; nr <= 6; nr++) {
     await expect(page.getByText(`Aufgabe ${nr} von 18`)).toBeVisible();
@@ -507,7 +511,7 @@ test('Einführung: am Ende geht es mit Lektion 1 oder der Einstufung weiter', as
   await page.locator('details.block-karte > summary', { hasText: 'Einführung' }).click();
   await page.locator('button.pfad-zeile', { hasText: 'Fehler sind normal' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Einführung geschafft' })).toBeFocused();
-  await expect(page.getByRole('button', { name: 'Zur Einstufung' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Meinen Stand prüfen' })).toBeVisible();
   await page.getByRole('button', { name: 'Mit Lektion 1 starten' }).click();
   await expect(page.locator('.lektion-titel')).toHaveText('Ausgabe und Kommentare');
   await expect(page.getByLabel('Niveau dieser Lektion').locator('option:checked')).toHaveText('Allgemeines Niveau: Einstieg');
@@ -515,7 +519,7 @@ test('Einführung: am Ende geht es mit Lektion 1 oder der Einstufung weiter', as
 
 test('Einstufung: Weiter-Knöpfe breit neben dem Text, schmal unter der Werkbank', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: 'Zur Einstufung' }).click();
+  await page.getByRole('button', { name: 'Meinen Stand prüfen' }).click();
   await page.getByRole('button', { name: 'Einstufung starten' }).click();
   const fuss = page.locator('.einstufung-fuss');
   const werkbank = page.locator('.einstufung .werkbank');
@@ -669,7 +673,7 @@ test('Endlosschleife wird abgebrochen, danach läuft Python wieder', async ({ pa
 
 test('Niveau selbst wählen: Sicher zeigt die Herausforderung', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: 'Zur Einstufung' }).click();
+  await page.getByRole('button', { name: 'Meinen Stand prüfen' }).click();
   await page.locator('.niveau-karte', { hasText: 'Sicher' }).click();
   await page.getByRole('button', { name: 'Ohne Einstufung mit diesem Niveau starten' }).click();
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Text und Notizen');
@@ -1123,7 +1127,7 @@ test('Stufe 2: Selektor finden – Treffer leuchten auf, mehrdeutig und unpassen
       schritte: { 'die-seite-von-innen': schrittErledigt, 'wie-viele-treffer': schrittErledigt, 'welches-merkmal-taugt': schrittErledigt },
     },
   });
-  await oeffneLektion(page, 'Elemente untersuchen mit den DevTools');
+  await oeffneLektion(page, 'DevTools – Elemente einer Seite untersuchen');
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Das Passwortfeld');
   await expect(page.locator('.schritt-kopf .typ-marke')).toHaveText('Selektor finden');
   const zeile = page.getByRole('textbox', { name: 'Selektor' });
@@ -1343,6 +1347,44 @@ test('Adresse: Zurück in der Einstufung mit offenen Antworten fragt erst nach (
   await expect(page).toHaveURL(/#\/$/);
 });
 
+test('Glossar: aus jeder Ansicht als Flyout, Suche, Sprung in die Lektion, Esc schließt (F71)', async ({ page }) => {
+  await mitFortschritt(page, bisQa);
+  await page.goto('./');
+  const knopf = page.getByRole('button', { name: 'Glossar' });
+  await knopf.click();
+  const glossar = page.getByRole('dialog', { name: 'Glossar' });
+  await expect(glossar).toBeVisible();
+  await expect(knopf).toHaveAttribute('aria-expanded', 'true');
+  // Die Suche hat den Fokus und filtert über Begriff, Suchwort und Erklärung.
+  await expect(glossar.getByRole('searchbox', { name: 'Begriff suchen' })).toBeFocused();
+  await page.keyboard.type('venv');
+  await expect(glossar.locator('dt')).toHaveText(['Virtuelle Umgebung']);
+  await glossar.getByRole('searchbox').fill('Tupel');
+  await glossar.getByRole('button', { name: /^Lektion: Tupel und Sets/ }).click();
+  await expect(glossar).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/lektion\/s1-b02-l04$/);
+  await expect(page.locator('.schritt-kopf h1')).toBeVisible();
+  // In der Lektion: öffnen, Esc schließt, der Fokus kehrt zum Knopf zurück.
+  await knopf.click();
+  await expect(glossar).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(glossar).toHaveCount(0);
+  await expect(knopf).toBeFocused();
+});
+
+test('Werkbank: Beim ersten Laden sagt ein Hinweis, dass Python einmalig etwa 13 MB lädt (F69)', async ({ page }) => {
+  // Python künstlich verzögern, damit der Ladezustand sichtbar bleibt.
+  await page.route('**/runner.py', async (route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  });
+  await mitFortschritt(page, bisQa);
+  await page.goto(`./#/lektion/${LEKTION}`);
+  await expect(page.locator('.werkbank-ladehinweis')).toContainText('Beim ersten Mal lädt Python etwa 13 MB');
+  await expect(page.locator('.werkbank .py-status')).toHaveText('Python bereit', { timeout: 60_000 });
+  await expect(page.locator('.werkbank-ladehinweis')).toHaveCount(0);
+});
+
 test('Blockierter Speicher: Das Banner bietet den Export direkt an (F66)', async ({ page }) => {
   await page.addInitScript(() => {
     Storage.prototype.setItem = () => {
@@ -1405,7 +1447,7 @@ test('Barrierefreiheit: axe findet keine Verstöße gegen WCAG 2.1 AA in den wic
   await page.goto('./');
   await page.locator('.start').waitFor();
   await pruefe('Startseite neu');
-  await page.getByRole('button', { name: 'Zur Einstufung' }).click();
+  await page.getByRole('button', { name: 'Meinen Stand prüfen' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Einstufung: Was kannst du schon?' })).toBeVisible();
   await pruefe('Einstufung Start');
   await nav(page, 'Fortschritt').click();
@@ -1430,11 +1472,17 @@ test('Barrierefreiheit: axe findet keine Verstöße gegen WCAG 2.1 AA in den wic
   await page.locator('.knopf-weiter').click();
   await expect(page.locator('.schritt-kopf .typ-marke')).toHaveText('Auf deinem Rechner');
   await pruefe('Stufe 3 Lokal');
+  await page.getByRole('button', { name: 'Glossar' }).click();
+  await expect(page.getByRole('dialog', { name: 'Glossar' })).toBeVisible();
+  await pruefe('Glossar');
+  await page.keyboard.press('Escape');
 
   // Handy.
   await page.setViewportSize({ width: 390, height: 844 });
   await nav(page, 'Lernpfad').click();
   await pruefe('Startseite Handy');
+  await page.getByRole('button', { name: 'Glossar' }).click();
+  await pruefe('Glossar Handy');
 
   expect(verstoesse).toEqual([]);
 });

@@ -1,6 +1,6 @@
 ---
 id: s1-b07-l02
-titel: Virtuelle Umgebungen
+titel: Virtuelle Umgebungen – Pakete pro Projekt trennen
 stufe: 1
 block: 7
 block_titel: Brücke zu Robot Framework

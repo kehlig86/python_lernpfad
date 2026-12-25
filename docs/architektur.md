@@ -27,7 +27,8 @@ Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in e
 | Kursinhalt | `src/lib/kurs.ts` | Zielbild, Nutzen und Blöcke von Stufe 1 und 2 für die Startseite |
 | Startseite | `src/components/Startseite.tsx`, `Weg.tsx` | erster Besuch und Rückkehr, „Dein Weg“ |
 | Dein Fortschritt | `src/components/FortschrittSeite.tsx` | Sicherung und Export für die Auswertung, importieren, Fehlerprotokoll, zurücksetzen |
-| Kopf | `src/components/Kopf.tsx` | Marke und Navigation (Lernpfad, Fortschritt) als Knopfgruppe |
+| Kopf | `src/components/Kopf.tsx` | Marke, Glossar-Knopf und Navigation (Lernpfad, Fortschritt) als Knopfgruppe |
+| Glossar | `src/lib/glossar.ts`, `src/components/Glossar.tsx` | Fachbegriffe mit Erklärung und Lektion, Suche; Flyout rechts, aus jeder Ansicht |
 | Werkbank-Kopf | `src/components/WerkbankKopf.tsx` | Dateiname, Hinweis und Status von Python oder Robot Framework über dem Code |
 | Vorhersage | `src/components/Vorhersage.tsx` | Ausgabe vorhersagen und vergleichen, gemeinsam für Lektion, Wiederholung, Einstufung |
 | Fehlerseite | `src/components/Fehlergrenze.tsx` | statt weißer Seite: Fortschritt mit Fehlerprotokoll exportieren, neu laden, zurücksetzen |

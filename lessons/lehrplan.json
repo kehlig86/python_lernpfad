@@ -127,7 +127,7 @@
         },
         {
           "id": "s1-b01-l03",
-          "titel": "Datentypen: alles ist ein Objekt",
+          "titel": "Datentypen",
           "fuehrt_ein": [
             "bool",
             "type",
@@ -137,7 +137,7 @@
         },
         {
           "id": "s1-b01-l04",
-          "titel": "Strings bearbeiten",
+          "titel": "Strings",
           "fuehrt_ein": [
             "methoden",
             "f-strings"
@@ -238,7 +238,7 @@
         },
         {
           "id": "s1-b03-l04",
-          "titel": "Zählen und Sammeln: Logzeilen auswerten",
+          "titel": "Zählen und Sammeln",
           "fuehrt_ein": [
             "zaehlmuster",
             "assert"
@@ -344,7 +344,7 @@
         },
         {
           "id": "s1-b05-l05",
-          "titel": "JSON verarbeiten",
+          "titel": "JSON",
           "fuehrt_ein": [
             "json"
           ]
@@ -556,7 +556,7 @@
       "lektionen": [
         {
           "id": "s2-b04-l01",
-          "titel": "IF, FOR und TRY in Robot",
+          "titel": "IF, FOR und TRY",
           "fuehrt_ein": [
             "rf-kontrollfluss"
           ]
@@ -638,7 +638,7 @@
         },
         {
           "id": "s2-b06-l02",
-          "titel": "Elemente untersuchen mit den DevTools",
+          "titel": "DevTools",
           "fuehrt_ein": [
             "rf-devtools"
           ]

@@ -1,6 +1,6 @@
 ---
 id: s1-b03-l03
-titel: while und break
+titel: while und break – wiederholen, solange etwas gilt
 stufe: 1
 block: 3
 block_titel: Ablaufsteuerung

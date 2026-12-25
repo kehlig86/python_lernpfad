@@ -1,6 +1,6 @@
 ---
 id: s1-b01-l04
-titel: Strings bearbeiten
+titel: Strings – Text bearbeiten
 stufe: 1
 block: 1
 block_titel: Wie Python tickt
