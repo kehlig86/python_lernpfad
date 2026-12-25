@@ -16,7 +16,7 @@ Die App läuft komplett im Browser. Python und Robot Framework kommen per Pyodid
 | 2 | Robot Framework im Browser: 6 Blöcke, 29 Lektionen, echtes Robot Framework 7.5.1 in der App | fertig, jeder Block mit Mini-Projekt; das von Block 6 ist der Abschluss, ein Web-Test für den Übungsshop |
 | 3 | Lokal und im Team: 2 Blöcke, 10 Lektionen. Installation, VS Code mit RobotCode, erster lokaler Lauf, Browser Library, pytest; Abschlussprojekt bis in die Pipeline | fertig, Übungen auf dem eigenen Rechner mit Selbstcheck |
 
-Offen ist der Fachreview: Stufe 1 Block 4 bis 7 vor dem Start im Team, Stufe 2 vor Tor 3.
+Fachreview: Stufe 1 Block 4 bis 7 ist bestanden (25.12.2026), die Befunde sind umgesetzt. Offen ist die Freigabe von Stufe 2 vor Tor 3.
 
 ## So lernt man damit
 
