@@ -140,13 +140,18 @@ Stufe 2 lehrt Robot Framework von null, komplett im Browser. Die Lektionen liege
 | `tests` | Liste aller Tests, je ein Dictionary mit `name`, `status` (`PASS`, `FAIL`, `SKIP`), `message`, `tags`, `keywords` (aufgerufene Keywords in Reihenfolge, auch in FOR, IF, TRY) |
 | `test(name)` | den Test mit diesem Namen oder `None`; Groß- und Kleinschreibung, Leerzeichen und Unterstriche zählen nicht |
 | `benutzt(t, keyword)` | ob Test `t` das Keyword aufruft, verglichen wie in Robot Framework |
+| `fest_gewartet(t=None)` | ob Test `t` (ohne `t`: irgendein Test) fest gewartet hat: ausgeführtes `Sleep`, auch über `Run Keyword`, oder `Evaluate` mit `sleep` |
 | `meldungen(t)` | alle Log-Meldungen von Test `t` in Reihenfolge, je `{"stufe": "INFO", "text": …}` |
 | `befehl`, `optionen` | Kommandozeile des Laufs und die Optionen zwischen `robot` und `tests.robot` (siehe `befehl` unten) |
 | `ausgabe` | Konsolenausgabe von `robot` |
 | `fehler` | Meldungen beim Einlesen der Datei (etwa ein unbekannter Abschnitt) |
 | `rc` | Rückgabewert von `robot`: Zahl der roten Tests |
 | `ergebnis` | das `robot.api.ExecutionResult` für alles Weitere |
-| `code`, `pruefe` | wie bei Python-Aufgaben |
+| `code` | Inhalt der Editor-Datei; in `.robot` und `.resource` ohne Kommentare (`#` am Zeilenanfang oder als neue Zelle) |
+| `code_roh` | Inhalt der Editor-Datei mit Kommentaren |
+| `pruefe` | wie bei Python-Aufgaben |
+
+Prüf, was ausgeführt wurde, nicht was im Text steht: `benutzt()` und `fest_gewartet()` statt `"Sleep" not in code`. Eine Textsuche lässt sich umgehen (`Evaluate    time.sleep(2)    modules=time`, `Sl${EMPTY}eep`) und lehnt richtige Lösungen ab, wenn ein Kommentar das Wort nennt. Bekannte Umgehungen gehören als `falsch`-Block in die Aufgabe, gerade bei Einstufungsaufgaben: Dort führt eine bestandene Umgehung zu einer falschen Empfehlung zum Überspringen.
 
 ````markdown
 ## Dein erster Test im Browser {id=erster-test-im-browser typ=schreiben sprache=robot}

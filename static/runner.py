@@ -382,6 +382,29 @@ def _normiert(name):
     return re.sub(r"[\s_]", "", str(name)).lower()
 
 
+_KOMMENTAR = re.compile(r"(?:^|(?<=  )|(?<=\t))#.*$", re.M)
+
+
+def _ohne_kommentare(code):
+    """Robot-Code ohne Kommentare: Ein Kommentar beginnt mit # am Zeilenanfang oder in einer neuen Zelle
+    (nach zwei Leerzeichen oder Tab). So stolpern Text-Prüfungen nicht über „# statt Sleep“."""
+    return _KOMMENTAR.sub("", code)
+
+
+def _feste_pausen(element):
+    """Ausgeführte feste Pausen eines Tests: Sleep (auch über Run Keyword) und Evaluate mit time.sleep."""
+    gefunden = []
+    for teil in getattr(element, "body", []):
+        if getattr(teil, "type", "") == "KEYWORD":
+            name = _normiert(teil.name)
+            if name == "sleep" or name.endswith(".sleep"):
+                gefunden.append(teil.name)
+            elif name in ("evaluate", "builtin.evaluate") and any("sleep" in str(a).lower() for a in teil.args):
+                gefunden.append(f"{teil.name}    {teil.args[0]}")
+        gefunden.extend(_feste_pausen(teil))
+    return gefunden
+
+
 def _keywords_in(element):
     """Namen aller aufgerufenen Keywords eines Tests, auch in FOR, IF und TRY, in Aufrufreihenfolge."""
     namen = []
@@ -564,7 +587,8 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
     Ein roter Test ist dann ein Fehler, wie eine Exception bei Python.
 
     Im Prüf-Code verfügbar: tests (Liste mit name, status, message, tags, keywords), test(name),
-    benutzt(t, keyword), meldungen(t) (Log-Meldungen mit stufe und text), ausgabe (Konsole), fehler (Meldungen beim Einlesen), rc, ergebnis
+    benutzt(t, keyword), fest_gewartet(t=None) (Sleep oder Evaluate mit sleep wurde ausgeführt),
+    code (in .robot/.resource ohne Kommentare), code_roh, meldungen(t) (Log-Meldungen mit stufe und text), ausgabe (Konsole), fehler (Meldungen beim Einlesen), rc, ergebnis
     (robot.api.ExecutionResult), befehl und optionen (Kommandozeile) und pruefe(bedingung, meldung).
     befehl: Kommandozeile wie `robot --include smoke tests.robot`; ohne befehl läuft robot tests.robot.
     dateien: JSON {name: inhalt} weiterer Dateien neben `datei` (Resource, Variablendatei, Library, tests.robot);
@@ -664,6 +688,11 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
     def benutzt(t, keyword):
         return t is not None and _normiert(keyword) in {_normiert(k) for k in t["keywords"]}
 
+    def fest_gewartet(t=None):
+        """Hat der Test (ohne t: irgendein Test) mit einer festen Pause gewartet? Zählt ausgeführte Keywords, nicht Text."""
+        auswahl = [x for x in ergebnis.suite.all_tests if t is None or _normiert(x.name) == _normiert(t["name"] if isinstance(t, dict) else t)]
+        return any(_feste_pausen(x) for x in auswahl)
+
     def meldungen(t):
         """Alle Log-Meldungen eines Tests in Reihenfolge, je {"stufe": "INFO", "text": "…"}."""
         name = t["name"] if isinstance(t, dict) else t
@@ -678,8 +707,10 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
             sammle(eintrag["schritte"])
         return gesammelt
 
-    namensraum = {"tests": tests, "test": test, "benutzt": benutzt, "meldungen": meldungen, "ausgabe": ausgabe, "fehler": fehler,
-                  "rc": rc, "ergebnis": ergebnis, "code": code, "pruefe": pruefe, "befehl": befehl or "robot tests.robot",
+    robot_datei = datei.endswith((".robot", ".resource"))
+    namensraum = {"tests": tests, "test": test, "benutzt": benutzt, "fest_gewartet": fest_gewartet, "meldungen": meldungen,
+                  "ausgabe": ausgabe, "fehler": fehler, "rc": rc, "ergebnis": ergebnis,
+                  "code": _ohne_kommentare(code) if robot_datei else code, "code_roh": code, "pruefe": pruefe, "befehl": befehl or "robot tests.robot",
                   "optionen": optionen}
     try:
         exec(compile(check, DATEI_CHECK, "exec"), namensraum)

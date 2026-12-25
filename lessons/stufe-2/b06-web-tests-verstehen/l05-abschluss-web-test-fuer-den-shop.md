@@ -640,7 +640,7 @@ pruefe(len(tests) == 4 and not rot, f"Noch rot: {rot}")
 t = test("Offene Bestellung")
 pruefe("regression" in t["tags"], "Gib dem Test den Tag regression.")
 pruefe(benutzt(t, "Bestellungen Laden") and benutzt(t, "Get Text"), "Lade die Bestellungen und prüf den Text mit Get Text.")
-pruefe("Sleep" not in code, "Ohne Sleep: Bestellungen Laden wartet schon.")
+pruefe(not fest_gewartet(), "Ohne Sleep: Bestellungen Laden wartet schon.")
 ```
 
 ```robot loesung

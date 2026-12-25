@@ -54,6 +54,14 @@ describe('migriere', () => {
 describe('Import bereinigt fremde oder kaputte Werte', () => {
   const datei = (extra: object) => JSON.stringify({ version: 2, geaendertAm: '2026-12-01T00:00:00Z', lektionen: {}, ...extra });
 
+  it('lehnt Arrays statt Objekten ab, statt den Fortschritt durch einen leeren zu ersetzen (F60)', () => {
+    const fehler = 'Die Datei ist kein Export aus dem Python-Lernpfad.';
+    expect(() => importiereFortschritt(datei({ lektionen: [] }))).toThrow(fehler);
+    expect(() => importiereFortschritt(datei({ lektionen: [{ schritte: {} }] }))).toThrow(fehler);
+    expect(() => importiereFortschritt(JSON.stringify([{ version: 2, lektionen: {} }]))).toThrow(fehler);
+    expect(importiereFortschritt(datei({})).lektionen).toEqual({});
+  });
+
   it('verwirft unbekannte Niveaus statt die App lahmzulegen', () => {
     const f = importiereFortschritt(
       datei({
@@ -171,6 +179,14 @@ describe('ladeFortschritt', () => {
     expect(defekterStand()).toBe('{"lektionen": kaputt');
     verwirfDefektenStand();
     expect(defekterStand()).toBeNull();
+  });
+
+  it('sichert auch einen Stand mit Array als lektionen als unlesbar (F60)', () => {
+    const roh = JSON.stringify({ version: 2, geaendertAm: '2026-12-01T00:00:00Z', lektionen: [] });
+    speicher({ [SCHLUESSEL]: roh });
+    expect(ladeFortschritt().lektionen).toEqual({});
+    expect(defekterStand()).toBe(roh);
+    verwirfDefektenStand();
   });
 
   it('legt bei leerem oder gültigem Speicher keine Kopie an', () => {

@@ -36,6 +36,8 @@ interface Props {
   /** Einstufung: Fehlschläge neutral darstellen. */
   sanft?: boolean;
   merksatz?: string;
+  /** Traceback nach einem Absturz aufgeklappt zeigen. Im Niveau Einstieg zu: Der deutsche Hinweis steht darüber. */
+  tracebackOffen?: boolean;
 }
 
 export function Merksatz({ text }: { text?: string }) {
@@ -48,7 +50,7 @@ export function Merksatz({ text }: { text?: string }) {
   );
 }
 
-export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft = false }: Props) {
+export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft = false, tracebackOffen = true }: Props) {
   if (laeuft) {
     return (
       <section className="protokoll" aria-live="polite" aria-busy="true">
@@ -98,7 +100,7 @@ export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft 
       {ergebnis.log && <RobotLog tests={ergebnis.log} />}
       {ergebnis.status === 'bestanden' && <Merksatz text={merksatz} />}
       {ergebnis.traceback && (
-        <details className="protokoll-block traceback" open={ergebnis.status === 'fehler'}>
+        <details className="protokoll-block traceback" open={tracebackOffen && ergebnis.status === 'fehler'}>
           <summary>Traceback</summary>
           <pre>{ergebnis.traceback}</pre>
         </details>

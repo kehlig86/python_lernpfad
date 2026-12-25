@@ -1239,6 +1239,32 @@ test('Block-Check in Stufe 2: Block 5 mit .py-Datei und Beilagen lösen, dann we
   expect(gespeichert[blockLektionen(5, 2)[0].fuehrtEin[0]]).not.toBeUndefined();
 });
 
+test('Blockierter Speicher: Das Banner bietet den Export direkt an (F66)', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException('blockiert', 'SecurityError');
+    };
+  });
+  await page.goto('./');
+  const banner = page.locator('.banner-warn', { hasText: 'blockiert den lokalen Speicher' });
+  await expect(banner).toBeVisible();
+  const download = page.waitForEvent('download');
+  await banner.getByRole('button', { name: 'Fortschritt exportieren' }).click();
+  expect((await download).suggestedFilename()).toMatch(/^python-lernpfad-fortschritt-\d{4}-\d{2}-\d{2}\.json$/);
+});
+
+test('Absturz: Traceback im Niveau Einstieg zugeklappt, der deutsche Hinweis steht darüber (F66)', async ({ page }) => {
+  await mitFortschritt(page, bisQa, { niveau: 'einstieg' });
+  await oeffneLektion(page);
+  await ersetzeCode(page, 'print(1 / 0)\n');
+  await expect(await ausfuehren(page)).toHaveText('FEHLER');
+  await expect(page.locator('.protokoll-meldung')).not.toBeEmpty();
+  const traceback = page.locator('details.traceback');
+  await expect(traceback).not.toHaveAttribute('open', '');
+  await traceback.locator('summary').click();
+  await expect(traceback.locator('pre')).toContainText('ZeroDivisionError');
+});
+
 test('Unlesbarer Fortschritt: Die App sichert eine Kopie und bietet sie zum Herunterladen an (D1)', async ({ page }) => {
   await page.addInitScript((k) => {
     if (!sessionStorage.getItem('vorbelegt')) {
