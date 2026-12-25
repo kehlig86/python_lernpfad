@@ -43,3 +43,36 @@ export function naechsteLektion(f: Fortschritt, lektionen: Lektion[]): Lektion |
   const weg = einfuehrungLaeuft(f, lektionen) ? lektionen : kursLektionen(lektionen);
   return weg.find((l) => istOffen(l) && !istUeberspringbar(l, f.einstufung, lektionen)) ?? weg.find(istOffen);
 }
+
+export interface LernpfadStand {
+  gesamt: number;
+  fertig: number;
+  ueberspringbar: number;
+  proStufe: { stufe: number; gesamt: number; fertig: number }[];
+}
+
+/** Gesamtfortschritt über Stufe 1 bis 3, ohne Einführung (F53): abgeschlossen, überspringbar und pro Stufe. */
+export function lernpfadStand(f: Fortschritt, lektionen: Lektion[]): LernpfadStand {
+  const kurs = kursLektionen(lektionen);
+  const fertig = (l: Lektion) => !!f.lektionen[l.id]?.abgeschlossenAm;
+  const stufen = [...new Set(kurs.map((l) => l.stufe))].sort((a, b) => a - b);
+  return {
+    gesamt: kurs.length,
+    fertig: kurs.filter(fertig).length,
+    ueberspringbar: kurs.filter((l) => !fertig(l) && istUeberspringbar(l, f.einstufung, lektionen)).length,
+    proStufe: stufen.map((stufe) => {
+      const in_stufe = kurs.filter((l) => l.stufe === stufe);
+      return { stufe, gesamt: in_stufe.length, fertig: in_stufe.filter(fertig).length };
+    }),
+  };
+}
+
+/**
+ * „Wiederholung empfohlen“ (O8): eine abgeschlossene Lektion, deren Wiederholungskarten fällig sind
+ * oder in der ein Schritt nur mit der Musterlösung bestanden wurde.
+ */
+export function wiederholungEmpfohlen(l: Lektion, f: Fortschritt, mitFaelligenKarten: Set<string>): boolean {
+  const stand = f.lektionen[l.id];
+  if (!stand?.abgeschlossenAm) return false;
+  return mitFaelligenKarten.has(l.id) || Object.values(stand.schritte).some((s) => s.mitLoesung);
+}
