@@ -13,6 +13,7 @@ Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in e
 | Python-Worker | `static/py-worker.mjs` | lädt Pyodide im Web Worker, Robot Framework erst mit dem ersten Robot-Schritt |
 | Robot Framework | `static/robot/*.whl` | Wheel von PyPI, wird im Worker entpackt (siehe unten) |
 | Übungsbrowser | `static/robot/Uebungsbrowser.py` | eigene Nachbildung einiger Keywords der Browser Library für Übungsseiten (Block 6) |
+| Übungsseiten | `vite.config.ts` (`uebungsseiten()`), `static/uebung/verhalten.js` | die `.html`-Beilagen der Lektionen als Seiten unter `uebung/`, für die echte Browser Library im Abschlussprojekt; `verhalten.js` spielt die `data-`-Attribute des Übungsbrowsers nach (F92) |
 | Runner | `static/runner.py` | führt Python- und Robot-Code aus, wertet Prüfungen aus, kürzt Tracebacks, deutsche Fehlerhinweise |
 | Timeout | `src/lib/pyRunner.ts` | beendet den Worker nach 5 s (Robot: 20 s) und startet ihn neu |
 | Fortschritt | `src/lib/fortschritt.ts` | localStorage, Export/Import als JSON, Bereinigung, Migration, Erinnerung zum Sichern, Abgleich zwischen Tabs, dauerhafter Speicher |

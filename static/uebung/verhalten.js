@@ -1,4 +1,5 @@
-// Spielt die data-Attribute des Übungsbrowsers im echten Browser nach.
+// Spielt die data-Attribute des Übungsbrowsers im echten Browser nach: auf den Übungsseiten unter uebung/ (F92)
+// und in der Gegenprobe mit der echten Browser Library (scripts/browser-gegenprobe/).
 (() => {
   const css = (sel) => { const m = /^(css|id)=(.*)$/.exec(sel.trim()); if (!m) return sel; return m[1] === 'id' ? `#${m[2]}` : m[2]; };
   const verborgen = [];

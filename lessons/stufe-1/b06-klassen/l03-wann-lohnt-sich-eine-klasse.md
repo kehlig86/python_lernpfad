@@ -12,7 +12,7 @@ braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, ty
 ziele:
   - Zwischen Dictionary, Funktion, Klasse und dataclass begründet wählen
   - Eine dataclass mit Standardwerten schreiben und ihre fertigen Fähigkeiten nutzen
-  - Veränderliche Standardwerte und unveränderliche Objekte richtig anlegen
+  - Eine Liste als Standardwert einer dataclass richtig anlegen
 ---
 
 ## Nicht alles braucht eine Klasse {id=nicht-alles-braucht-klasse typ=info niveau=einstieg}
@@ -43,25 +43,25 @@ print(Umgebung("dev", "https://dev.example.com"))
 
 ## Was eine dataclass mitbringt {id=was-dataclass-mitbringt typ=info}
 
-`@dataclass` über der Klasse ist ein **Decorator**: Er nimmt die Klasse und baut sie um. Jedes Feld steht als `name: typ` in der Klasse, auf Wunsch mit Standardwert. Daraus entstehen:
+Jedes Feld steht als `name: typ` in der Klasse, auf Wunsch mit Standardwert. `@dataclass` darüber baut daraus drei Dinge:
 
-- `__init__` mit genau diesen Parametern in dieser Reihenfolge,
-- eine lesbare Ausgabe mit `print`, statt `<... object at 0x...>`,
-- `==`, das die Inhalte vergleicht. Bei einer normalen Klasse sind zwei Objekte nur gleich, wenn es dasselbe Objekt ist.
+| Du bekommst | statt |
+| --- | --- |
+| `__init__` mit genau diesen Feldern | `__init__` selbst schreiben |
+| eine lesbare Ausgabe mit `print` | `<... object at 0x...>` |
+| `==`, das die Inhalte vergleicht | gleich nur, wenn es dasselbe Objekt ist |
 
-Methoden schreibst du wie gewohnt dazu. Zwei Regeln brauchst du:
+Methoden schreibst du wie gewohnt dazu. Zwei Regeln:
 
 1. Felder mit Standardwert stehen **hinter** den Feldern ohne.
-2. Eine Liste oder ein Dictionary als Standardwert geht nicht direkt. Statt `tags: list = []` schreibst du `tags: list = field(default_factory=list)`. Dann bekommt jedes Objekt seine eigene, neue Liste.
-
-Mit `@dataclass(frozen=True)` wird das Objekt **unveränderlich**: Jede Zuweisung an ein Feld löst einen Fehler aus. Das passt für Konfigurationen, die während eines Laufs niemand ändern soll.
+2. Eine Liste als Standardwert schreibst du als `tags: list = field(default_factory=list)`, nicht als `tags: list = []`. Dann bekommt jedes Objekt seine eigene Liste.
 
 ```markdown hintergrund
-Die Typangaben wie `name: str` sind für die dataclass Pflicht, Python prüft sie zur Laufzeit aber nicht. `Umgebung(42, None)` geht durch. Werkzeuge wie mypy und dein Editor nutzen sie, um Fehler vorher anzuzeigen.
+`@dataclass` ist ein **Decorator**: Er nimmt die Klasse und baut sie um.
 
-`dataclasses.asdict(objekt)` macht aus einer dataclass ein Dictionary, das sich direkt mit `json.dumps` speichern lässt.
+Warum keine Liste als Standardwert? Er wird einmal erzeugt, wenn Python die Klasse liest. Alle Objekte bekämen dieselbe Liste, und ein `append` bei einem Objekt stünde bei allen. Die dataclass verbietet das darum gleich.
 
-Warum keine Liste als Standardwert? Der Standardwert wird einmal erzeugt, wenn Python die Klasse liest. Alle Objekte bekämen dieselbe Liste, und ein `append` bei einem Objekt stünde bei allen. Die dataclass verbietet das darum gleich.
+Die Typangaben wie `name: str` prüft Python zur Laufzeit nicht; Editor und Werkzeuge wie mypy nutzen sie, um Fehler vorher anzuzeigen.
 ```
 
 ## Was gibt der Code aus? {id=was-gibt-der-code-aus typ=vorhersage}
@@ -313,7 +313,12 @@ Eine Klasse, die nur Werte speichert, ist als dataclass kürzer, lesbarer in der
 
 Testergebnisse kommen als Dictionaries aus einer API. Im Skript sollen sie als Objekte mit festen Feldern weiterlaufen.
 
-**Aufgabe:** Schreib die dataclass `Ergebnis` mit den Feldern `name`, `status` und `dauer` (Standardwert `0.0`). Dazu die Methode `ist_fehler()`, die `True` liefert, wenn der Status `"FAIL"` ist. Das Skript darunter soll ausgeben:
+**Aufgabe:** Schreib die dataclass `Ergebnis`.
+
+- Felder `name`, `status` und `dauer`, mit Standardwert `0.0` für `dauer`.
+- Methode `ist_fehler()`: `True`, wenn der Status `"FAIL"` ist.
+
+Das Skript darunter soll ausgeben:
 
 ```text
 Ergebnis(name='suche', status='FAIL', dauer=3.4)
@@ -494,6 +499,8 @@ Eine dataclass ist eine echte Klasse: Felder oben, Methoden darunter. Sie spart 
 
 Eine Testkonfiguration wird einmal aus JSON gelesen und soll danach von niemandem mehr geändert werden können.
 
+Unveränderlich wird eine dataclass mit `@dataclass(frozen=True)`: Jede Zuweisung an ein Feld löst dann einen Fehler aus.
+
 **Aufgabe:** Schreib:
 
 - die unveränderliche dataclass `Konfig` mit den Feldern `umgebung`, `url` und `timeout` (Standardwert 30),
@@ -523,7 +530,7 @@ except AttributeError:
 ```
 
 ```text tipp
-`@dataclass(frozen=True)` macht die Objekte unveränderlich. Der Fehler bei einer Zuweisung ist eine Art `AttributeError`.
+Der Fehler bei einer Zuweisung an ein Feld eines `frozen`-Objekts ist eine Art `AttributeError`.
 ```
 
 ```text tipp

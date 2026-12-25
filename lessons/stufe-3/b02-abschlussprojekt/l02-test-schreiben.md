@@ -31,9 +31,9 @@ So sieht das für die Anmeldung auf der Übungsseite aus:
 Library    Browser
 
 *** Variables ***
-${FELD_BENUTZER}     css=[data-test="username"]
-${FELD_PASSWORT}     css=[data-test="password"]
-${KNOPF_ANMELDEN}    css=[data-test="login-button"]
+${FELD_BENUTZER}     css=[data-testid="benutzername"]
+${FELD_PASSWORT}     css=[data-testid="passwort"]
+${KNOPF_ANMELDEN}    css=[data-testid="login-absenden"]
 
 *** Keywords ***
 Öffne Anmeldeseite
@@ -47,7 +47,7 @@ Melde An
     Click          ${KNOPF_ANMELDEN}
 ```
 
-Die Seite im Beispiel nennt ihr Testattribut `data-test`, die Übungsseiten in Stufe 2 `data-testid`. Welcher Name gilt, legt das Entwicklungsteam fest; der Selektor ist gleich gebaut.
+Die Übungsseite nennt ihr Testattribut `data-testid`. In der Anwendung deines Teams kann es anders heißen, etwa `data-test` oder `data-qa`: Das legt das Entwicklungsteam fest, der Selektor ist gleich gebaut.
 
 Das Gerüst verschiebst du Keyword für Keyword aus der Testdatei in die Resource-Datei. Aus `${wert1}` werden dabei sprechende Namen wie `${benutzer}`. Nach jedem Keyword startest du den Test:
 

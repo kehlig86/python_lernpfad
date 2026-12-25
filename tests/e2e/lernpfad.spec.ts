@@ -1629,3 +1629,24 @@ test('Barrierefreiheit: axe findet keine Verstöße gegen WCAG 2.1 AA in den wic
 
   expect(verstoesse).toEqual([]);
 });
+
+test('Übungsseiten zum Testen mit der echten Browser Library: dieselben Seiten wie im Übungsbrowser, mit Verhalten (F92)', async ({ page }) => {
+  await page.goto('./uebung/');
+  await expect(page.getByRole('heading', { name: 'Übungsseiten' })).toBeVisible();
+  for (const name of ['anmeldung.html', 'warenkorb.html', 'bestellungen.html']) await expect(page.getByRole('link', { name })).toBeVisible();
+  // Anmelden: Der Gruß kommt erst nach dem Klick, das Formular lädt die Seite nicht neu.
+  await page.getByRole('link', { name: 'anmeldung.html' }).click();
+  await expect(page.locator('#gruss')).toHaveCount(0);
+  await page.locator('[data-testid="benutzername"]').fill('anna');
+  await page.locator('[data-testid="login-absenden"]').click();
+  await expect(page.locator('#gruss')).toHaveText('Willkommen im Shop');
+  await expect(page.locator('[data-testid="benutzername"]')).toHaveValue('anna');
+  // Bestellungen: Ladeanzeige sofort, Liste und Status nach 1,5 s, dann ist die Ladeanzeige weg.
+  await page.goto('./uebung/bestellungen.html');
+  await page.locator('#laden').click();
+  await expect(page.locator('[data-testid="ladeanzeige"]')).toBeVisible();
+  await expect(page.locator('.bestellung')).toHaveCount(0);
+  await expect(page.locator('.bestellung')).toHaveCount(2, { timeout: 5_000 });
+  await expect(page.locator('#status')).toHaveText('2 Bestellungen geladen');
+  await expect(page.locator('[data-testid="ladeanzeige"]')).toHaveCount(0);
+});

@@ -6,7 +6,8 @@ mit derselben Prüfung wie in der App. Erwartet: Musterlösung und richtig beste
 Vorhersagen werden mit ihrer Ausgabe aufgelistet.
 
 Die Übungsseiten kommen aus den .html-Beilagen der Lektionen. verhalten.js spielt ihre data-Attribute im echten
-Browser nach (data-erscheint-nach, data-verschwindet-nach, data-verzoegerung, …).
+Browser nach (data-erscheint-nach, data-verschwindet-nach, data-verzoegerung, …). Sie liegt in static/uebung/ und läuft
+auch auf den Übungsseiten, die die App unter uebung/ ausliefert.
 
 Aufruf (eigene venv, nicht im CI):
     python3 -m venv .venv && . .venv/bin/activate
@@ -44,7 +45,8 @@ def aufraeumen():
 
 def main():
     ordner = Path(tempfile.mkdtemp(prefix="gegenprobe-"))
-    shutil.copy(Path(__file__).with_name("verhalten.js"), ordner / "verhalten.js")
+    # Dieselbe Datei, die die App unter uebung/ ausliefert (F92).
+    shutil.copy(WURZEL / "static/uebung/verhalten.js", ordner / "verhalten.js")
     lektionen = sorted(BLOCK.glob("*.md"))
     for datei in lektionen:
         for _, _, bloecke in abschnitte(datei.read_text()):
