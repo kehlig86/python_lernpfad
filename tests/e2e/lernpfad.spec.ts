@@ -765,7 +765,7 @@ test('Lektion abschließen legt Wiederholungskarten an', async ({ page }) => {
   await expect(sichern).toContainText('etwa Safari, löschen ihn');
   const download = page.waitForEvent('download');
   await sichern.getByRole('button', { name: 'Fortschritt exportieren' }).click();
-  expect((await download).suggestedFilename()).toMatch(/^python-lernpfad-fortschritt-\d{4}-\d{2}-\d{2}\.json$/);
+  expect((await download).suggestedFilename()).toMatch(/^python-lernpfad-sicherung-\d{4}-\d{2}-\d{2}\.json$/);
   await expect(sichern.getByRole('status')).toContainText('Export gestartet. Schau kurz nach, ob die Datei angekommen ist');
 
   await page.locator('.abschluss').getByRole('button', { name: 'Zum Lernpfad' }).click();
@@ -885,7 +885,16 @@ test('Pilot: Fehlversuch im Fehlerprotokoll, Export mit Protokoll und Zeit pro S
   await expect(page.locator('.protokoll-einblick summary')).toHaveText('Fehlerprotokoll ansehen (1 Eintrag)');
   await expect(page.locator('.protokoll-einblick li')).toContainText('Fehlversuch in „Dictionaries – nachschlagen statt zählen“, Schritt „Neue Umgebung QA“');
 
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('.fortschritt-box').getByRole('button', { name: 'Exportieren' }).click()]);
+  // Sicherung: nur der Lernstand (F62).
+  const [sicherung] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Sicherung exportieren' }).click()]);
+  expect(sicherung.suggestedFilename()).toMatch(/^python-lernpfad-sicherung-\d{4}-\d{2}-\d{2}\.json$/);
+  const nurStand = JSON.parse(readFileSync((await sicherung.path())!, 'utf8'));
+  expect(nurStand.protokoll).toBeUndefined();
+  expect(nurStand.umgebung).toBeUndefined();
+  expect(nurStand.lektionen[LEKTION].schritte['neue-umgebung-qa'].erledigt).toBe(true);
+  // Für die Auswertung: dazu Protokoll und Umgebung, Dateiname wie bisher.
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Für die Auswertung exportieren' }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^python-lernpfad-fortschritt-\d{4}-\d{2}-\d{2}\.json$/);
   const daten = JSON.parse(readFileSync((await download.path())!, 'utf8'));
   expect(daten.umgebung.version).toBe(ERWARTETE_VERSION);
   expect(daten.protokoll).toHaveLength(1);
@@ -1295,7 +1304,7 @@ test('Blockierter Speicher: Das Banner bietet den Export direkt an (F66)', async
   await expect(banner).toBeVisible();
   const download = page.waitForEvent('download');
   await banner.getByRole('button', { name: 'Fortschritt exportieren' }).click();
-  expect((await download).suggestedFilename()).toMatch(/^python-lernpfad-fortschritt-\d{4}-\d{2}-\d{2}\.json$/);
+  expect((await download).suggestedFilename()).toMatch(/^python-lernpfad-sicherung-\d{4}-\d{2}-\d{2}\.json$/);
 });
 
 test('Absturz: Traceback im Niveau Einstieg zugeklappt, der deutsche Hinweis steht darüber (F66)', async ({ page }) => {

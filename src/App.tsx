@@ -6,7 +6,8 @@ import { einstufungFreigeschaltet, einstufungsAufgaben, geschaetzteMinuten, TEIL
 import {
   defekterStand,
   exportiereDefektenStand,
-  exportiereFortschritt,
+  exportiereFuerAuswertung,
+  exportiereSicherung,
   importiereFortschritt,
   istNeu,
   ladeFortschritt,
@@ -155,12 +156,14 @@ export function App() {
   };
 
   // Export merkt sich den Zeitpunkt: Danach schweigt die Erinnerung zum Sichern eine Woche lang.
-  const exportieren = () => {
+  // Beide Exporte enthalten den ganzen Lernstand und zählen als Sicherung.
+  const sichern = (exportiere: (f: typeof fortschritt) => void) => {
     const am = new Date().toISOString();
-    exportiereFortschritt({ ...fortschritt, gesichertAm: am });
+    exportiere({ ...fortschritt, gesichertAm: am });
     dispatch({ typ: 'gesichert', am });
     setHinweis({ text: 'Export gestartet. Die Datei landet meist im Ordner Downloads.', art: 'ok' });
   };
+  const exportieren = () => sichern(exportiereSicherung);
 
   const zumStart = () => setAnsicht({ art: 'start' });
 
@@ -307,6 +310,7 @@ export function App() {
           fortschritt={fortschritt}
           lektionen={lektionen}
           onExport={exportieren}
+          onExportAuswertung={() => sichern(exportiereFuerAuswertung)}
           onImport={(datei) => void importieren(datei)}
           onZuruecksetzen={() => {
             leereProtokoll();

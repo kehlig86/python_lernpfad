@@ -282,7 +282,16 @@ function aktuelleUmgebung(): Umgebung {
   };
 }
 
-export function exportiereFortschritt(fortschritt: Fortschritt): void {
+/** Sicherung: nur der Lernstand, zum Wiederherstellen oder für ein anderes Gerät. */
+export function exportiereSicherung(fortschritt: Fortschritt): void {
+  herunterladen(JSON.stringify(fortschritt, null, 2), 'sicherung');
+}
+
+/**
+ * Für die Auswertung: Lernstand plus Fehlerprotokoll (mit Code aus Fehlversuchen) und Browserangaben.
+ * Lässt sich ebenso importieren; der Dateiname bleibt der bisherige, die Pilot-Auswertung erkennt ihn.
+ */
+export function exportiereFuerAuswertung(fortschritt: Fortschritt): void {
   const daten = exportDaten(fortschritt, ladeProtokoll(), aktuelleUmgebung());
   herunterladen(JSON.stringify(daten, null, 2), 'fortschritt');
 }

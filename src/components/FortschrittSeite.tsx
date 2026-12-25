@@ -54,11 +54,12 @@ interface Props {
   fortschritt: Fortschritt;
   lektionen: Lektion[];
   onExport: () => void;
+  onExportAuswertung: () => void;
   onImport: (datei: File) => void;
   onZuruecksetzen: () => void;
 }
 
-export function FortschrittSeite({ fortschritt, lektionen, onExport, onImport, onZuruecksetzen }: Props) {
+export function FortschrittSeite({ fortschritt, lektionen, onExport, onExportAuswertung, onImport, onZuruecksetzen }: Props) {
   const [bestaetigen, setBestaetigen] = useState(false);
   const faellig = sicherungFaellig(fortschritt);
   // Erster Besuch: nichts zu sichern, aber vielleicht ein Stand von einem anderen Gerät.
@@ -82,7 +83,7 @@ export function FortschrittSeite({ fortschritt, lektionen, onExport, onImport, o
         <div className="abschluss-knoepfe">
           {!neu && (
             <button type="button" className={faellig ? 'knopf knopf-weiter' : 'knopf knopf-hell'} onClick={onExport}>
-              Exportieren
+              Sicherung exportieren
             </button>
           )}
           <ImportKnopf className="knopf knopf-hell" onImport={onImport}>
@@ -90,10 +91,25 @@ export function FortschrittSeite({ fortschritt, lektionen, onExport, onImport, o
           </ImportKnopf>
         </div>
         <p className="start-hinweis">
-          Die Exportdatei enthält auch die Zeit pro Schritt, deinen Browser mit Fenstergröße und ein Fehlerprotokoll:
-          Fehlermeldungen und deinen Code bei Fehlversuchen. Das hilft, Probleme im Kurs zu finden. Verschickt wird nichts,
-          nur die Datei, die du selbst weitergibst.
+          Die Sicherung enthält deinen Lernstand mit der Zeit pro Schritt. Verschickt wird nichts, nur die Datei, die du selbst
+          weitergibst.
         </p>
+      </section>
+
+      <section className="fortschritt-box" aria-labelledby="auswertung-titel">
+        <h2 id="auswertung-titel">Für die Auswertung</h2>
+        <p className="start-hinweis">
+          Für den Pilot oder eine Fehlermeldung: Diese Datei enthält zusätzlich deinen Browser mit Fenstergröße und das
+          Fehlerprotokoll, also Fehlermeldungen und deinen Code bei Fehlversuchen. Das hilft, Probleme im Kurs zu finden.
+          Importieren lässt sie sich genauso.
+        </p>
+        {!neu && (
+          <div className="abschluss-knoepfe">
+            <button type="button" className="knopf knopf-hell" onClick={onExportAuswertung}>
+              Für die Auswertung exportieren
+            </button>
+          </div>
+        )}
         <ProtokollEinblick eintraege={protokoll} lektionen={lektionen} />
       </section>
 

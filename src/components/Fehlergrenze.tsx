@@ -1,7 +1,7 @@
 // Fängt Fehler beim Anzeigen ab: statt einer weißen Seite gibt es einen Weg hinaus,
 // ohne dass der gespeicherte Fortschritt verloren geht.
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { exportiereFortschritt, ladeFortschritt, loescheFortschritt } from '../lib/fortschritt';
+import { exportiereFuerAuswertung, ladeFortschritt, loescheFortschritt } from '../lib/fortschritt';
 import { protokolliere } from '../lib/protokoll';
 
 interface Zustand {
@@ -33,7 +33,7 @@ export class Fehlergrenze extends Component<{ children: ReactNode }, Zustand> {
             dann lade die Seite neu.
           </p>
           <div className="abschluss-knoepfe">
-            <button type="button" className="knopf knopf-weiter" onClick={() => exportiereFortschritt(ladeFortschritt())}>
+            <button type="button" className="knopf knopf-weiter" onClick={() => exportiereFuerAuswertung(ladeFortschritt())}>
               Fortschritt exportieren
             </button>
             <button type="button" className="knopf knopf-hell" onClick={() => window.location.reload()}>
