@@ -10,7 +10,7 @@ Die App läuft komplett im Browser. Python und Robot Framework kommen per Pyodid
 
 | Stufe | Inhalt | Stand |
 | --- | --- | --- |
-| 0 | Einstufung: Teil 1 mit 18 Aufgaben, etwa 30 Minuten, danach freiwillige Block-Checks | über ganz Stufe 1, ab Block 3 blockweise |
+| 0 | Einstufung: Teil 1 mit 18 Aufgaben, etwa 30 Minuten, danach freiwillige Block-Checks | über Stufe 1 und 2, ab Stufe 1 Block 3 blockweise |
 | 1 | Python lesen und schreiben, 7 Blöcke, 37 Lektionen | alle 7 Blöcke fertig, je mit Mini-Projekt; im Pilot getestet werden Block 1 und 2 |
 | 2 | Robot Framework im Browser: 6 Blöcke, echtes Robot Framework in der App | im Umbau (Branch `stufe-2-browser`): umgebaute Blöcke im Format von Stufe 1 |
 | 3 | Lokal und im Team: Installation, Browser Library, pytest, Abschlussprojekt mit Pipeline | 2 Blöcke, Übungen auf dem eigenen Rechner mit Selbstcheck |

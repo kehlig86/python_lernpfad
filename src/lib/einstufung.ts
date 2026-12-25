@@ -7,9 +7,18 @@ import { NIVEAUS, type Lektion, type Niveau, type Schritt } from './lektion';
 /**
  * Teil 1 der Einstufung: Block 1 und 2 am Stück, etwa 30 Minuten. Danach geht es blockweise weiter:
  * jeder weitere Block von Stufe 1 ist ein eigener kurzer Abschnitt (Block-Check), freiwillig und einzeln speicherbar.
+ * In Stufe 2 ist jeder Block ein Block-Check, auch Block 1 und 2.
  */
 export const TEIL_1 = [1, 2];
 const EINSTUFUNG_BLOECKE = TEIL_1;
+
+/** Stufen mit Einstufung. Stufe 3 läuft auf dem eigenen Rechner und hat keine. */
+export type EinstufungsStufe = 1 | 2;
+
+/** „Block 3“ in Stufe 1 (so im Pilot getestet), „Stufe 2, Block 3“ in Stufe 2. */
+export function blockName(block: number, stufe: EinstufungsStufe = 1): string {
+  return stufe === 1 ? `Block ${block}` : `Stufe ${stufe}, Block ${block}`;
+}
 
 export interface EinstufungsAufgabe {
   schluessel: string;
@@ -31,9 +40,9 @@ const THEMEN_OHNE_TREFFER = 3;
 export const THEMEN_OHNE_TREFFER_BLOCK = 2;
 
 /** Aufgaben in Lernreihenfolge aus allen vorhandenen Lektionen der abgedeckten Blöcke. */
-export function einstufungsAufgaben(lektionen: Lektion[], bloecke = EINSTUFUNG_BLOECKE): EinstufungsAufgabe[] {
+export function einstufungsAufgaben(lektionen: Lektion[], bloecke = EINSTUFUNG_BLOECKE, stufe: EinstufungsStufe = 1): EinstufungsAufgabe[] {
   return lektionen
-    .filter((l) => l.stufe === 1 && bloecke.includes(l.block))
+    .filter((l) => l.stufe === stufe && !l.einfuehrung && bloecke.includes(l.block))
     .flatMap((lektion) => lektion.einstufung.map((schritt) => ({ schluessel: `${lektion.id}#${schritt.slug}`, lektion, schritt })));
 }
 
@@ -107,9 +116,17 @@ export function istUeberspringbar(lektion: Lektion, einstufung: Fortschritt['ein
   return block.length > 0 && block.every((l) => istUeberspringbar(l, einstufung, lektionen));
 }
 
-/** Erste Lektion ab Stufe 1, die laut Einstufung nicht überspringbar ist. Die Einführung empfiehlt einfuehrungEmpfohlen(). */
-export function empfohlenerStart(lektionen: Lektion[], einstufung: Fortschritt['einstufung']): Lektion | undefined {
-  return lektionen.find((l) => !l.einfuehrung && !istUeberspringbar(l, einstufung, lektionen));
+/**
+ * Erste Lektion ab Stufe 1, die laut Einstufung nicht überspringbar ist. Die Einführung empfiehlt einfuehrungEmpfohlen().
+ * Mit `ab` erst ab diesem Block: Ein Block-Check in Stufe 2 empfiehlt keine Lektion aus Stufe 1, die er gar nicht geprüft hat.
+ */
+export function empfohlenerStart(
+  lektionen: Lektion[],
+  einstufung: Fortschritt['einstufung'],
+  ab?: { stufe: number; block: number },
+): Lektion | undefined {
+  const vorher = (l: Lektion) => !!ab && (l.stufe < ab.stufe || (l.stufe === ab.stufe && l.block < ab.block));
+  return lektionen.find((l) => !l.einfuehrung && !vorher(l) && !istUeberspringbar(l, einstufung, lektionen));
 }
 
 /**
@@ -150,12 +167,13 @@ export function geschaetzteMinuten(aufgaben: EinstufungsAufgabe[]): number {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Blockweise Einstufung: Block-Checks für Block 3 bis 7. Ob ein Block geprüft ist, steht schon im
-// gespeicherten Ergebnis pro Konzept; ein eigenes Feld im Fortschritt braucht es nicht.
+// Blockweise Einstufung: Block-Checks für Block 3 bis 7 von Stufe 1 und alle Blöcke von Stufe 2. Ob ein Block
+// geprüft ist, steht schon im gespeicherten Ergebnis pro Konzept; ein eigenes Feld im Fortschritt braucht es nicht.
+// Konzepte sind über die Stufen hinweg eindeutig (Stufe 2 beginnt mit rf-), darum reicht ein gemeinsames Ergebnis.
 
-/** Reguläre Lektionen (ohne Mini-Projekt) eines Blocks von Stufe 1. */
-function regulaereLektionen(block: number, lektionen: Lektion[]): Lektion[] {
-  return lektionen.filter((l) => l.stufe === 1 && l.block === block && !l.projekt && !l.einfuehrung);
+/** Reguläre Lektionen (ohne Mini-Projekt) eines Blocks. */
+function regulaereLektionen(block: number, lektionen: Lektion[], stufe: EinstufungsStufe): Lektion[] {
+  return lektionen.filter((l) => l.stufe === stufe && l.block === block && !l.projekt && !l.einfuehrung);
 }
 
 /** Niveau einer Lektion laut Einstufung; undefined, wenn sie nicht geprüft ist. */
@@ -165,52 +183,62 @@ function lektionsNiveau(lektion: Lektion, einstufung: Fortschritt['einstufung'])
 }
 
 /** Geprüft: Für jede reguläre Lektion des Blocks gibt es ein Ergebnis (auch „neu für dich“). */
-export function blockGeprueft(block: number, lektionen: Lektion[], einstufung: Fortschritt['einstufung']): boolean {
-  const regulaer = regulaereLektionen(block, lektionen);
+export function blockGeprueft(block: number, lektionen: Lektion[], einstufung: Fortschritt['einstufung'], stufe: EinstufungsStufe = 1): boolean {
+  const regulaer = regulaereLektionen(block, lektionen, stufe);
   return regulaer.length > 0 && regulaer.every((l) => l.fuehrtEin.every((k) => einstufung?.[k] !== undefined));
 }
 
 /** Sitzt: geprüft, und mindestens die Hälfte der Lektionen ist teilweise bekannt oder sicher. */
-export function blockSitzt(block: number, lektionen: Lektion[], einstufung: Fortschritt['einstufung']): boolean {
-  if (!blockGeprueft(block, lektionen, einstufung)) return false;
-  const regulaer = regulaereLektionen(block, lektionen);
+export function blockSitzt(block: number, lektionen: Lektion[], einstufung: Fortschritt['einstufung'], stufe: EinstufungsStufe = 1): boolean {
+  if (!blockGeprueft(block, lektionen, einstufung, stufe)) return false;
+  const regulaer = regulaereLektionen(block, lektionen, stufe);
   const bekannt = regulaer.filter((l) => lektionsNiveau(l, einstufung) !== 'einstieg').length;
   return bekannt * 2 >= regulaer.length;
 }
 
-/** Ein Block-Check ist möglich für Blöcke von Stufe 1 nach Teil 1, die Einstufungsaufgaben haben. */
-function blockCheckMoeglich(block: number, lektionen: Lektion[]): boolean {
-  return !TEIL_1.includes(block) && einstufungsAufgaben(lektionen, [block]).length > 0;
+/** Ein Block-Check ist möglich für Blöcke mit Einstufungsaufgaben: in Stufe 1 nach Teil 1, in Stufe 2 jeder. */
+function blockCheckMoeglich(block: number, lektionen: Lektion[], stufe: EinstufungsStufe): boolean {
+  return !(stufe === 1 && TEIL_1.includes(block)) && einstufungsAufgaben(lektionen, [block], stufe).length > 0;
 }
 
-/** Nächster Block nach `block`, für den es einen Block-Check gibt; null nach dem letzten. */
-export function naechsterBlockCheck(block: number, lektionen: Lektion[]): number | null {
-  const bloecke = [...new Set(lektionen.filter((l) => l.stufe === 1 && !l.einfuehrung).map((l) => l.block))].sort((a, b) => a - b);
-  return bloecke.find((b) => b > block && blockCheckMoeglich(b, lektionen)) ?? null;
+/** Nächster Block nach `block` in derselben Stufe, für den es einen Block-Check gibt; null nach dem letzten. */
+export function naechsterBlockCheck(block: number, lektionen: Lektion[], stufe: EinstufungsStufe = 1): number | null {
+  const bloecke = [...new Set(lektionen.filter((l) => l.stufe === stufe && !l.einfuehrung).map((l) => l.block))].sort((a, b) => a - b);
+  return bloecke.find((b) => b > block && blockCheckMoeglich(b, lektionen, stufe)) ?? null;
 }
 
 /**
  * Weiterprüfen anbieten nach einem Abschnitt: nur wenn sein letzter Block sitzt und danach noch ein Block-Check kommt.
  * Wer hier schon Lücken hat, startet in diesem Block; weitere Aufgaben würden nur Zeit kosten.
  */
-export function weiterpruefenNach(bloecke: number[], lektionen: Lektion[], einstufung: Fortschritt['einstufung']): number | null {
+export function weiterpruefenNach(
+  bloecke: number[],
+  lektionen: Lektion[],
+  einstufung: Fortschritt['einstufung'],
+  stufe: EinstufungsStufe = 1,
+): number | null {
   const letzter = Math.max(...bloecke);
-  if (!blockSitzt(letzter, lektionen, einstufung)) return null;
-  return naechsterBlockCheck(letzter, lektionen);
+  if (!blockSitzt(letzter, lektionen, einstufung, stufe)) return null;
+  return naechsterBlockCheck(letzter, lektionen, stufe);
 }
 
 /**
  * Block-Check im Lernpfad anbieten: Der Block ist an der Reihe, noch nicht geprüft und noch nicht angefangen.
  * So kommt die Frage „Kennst du das schon?“ dann, wenn sie zählt, statt alles vorab zu prüfen.
  */
-export function blockCheckAnbieten(block: number, lektionen: Lektion[], fortschritt: Fortschritt): boolean {
-  if (!blockCheckMoeglich(block, lektionen) || blockGeprueft(block, lektionen, fortschritt.einstufung)) return false;
-  return !lektionen.some((l) => l.stufe === 1 && l.block === block && fortschritt.lektionen[l.id]);
+export function blockCheckAnbieten(block: number, lektionen: Lektion[], fortschritt: Fortschritt, stufe: EinstufungsStufe = 1): boolean {
+  if (!blockCheckMoeglich(block, lektionen, stufe) || blockGeprueft(block, lektionen, fortschritt.einstufung, stufe)) return false;
+  return !lektionen.some((l) => l.stufe === stufe && l.block === block && fortschritt.lektionen[l.id]);
 }
 
 /** Was ein Abschnitt spart: überspringbare Lektionen seiner Blöcke (mit Mini-Projekt) und ihre Dauer in Minuten. */
-export function ersparnis(bloecke: number[], lektionen: Lektion[], einstufung: Fortschritt['einstufung']): { lektionen: number; minuten: number } {
-  const frei = lektionen.filter((l) => l.stufe === 1 && bloecke.includes(l.block) && !l.einfuehrung && istUeberspringbar(l, einstufung, lektionen));
+export function ersparnis(
+  bloecke: number[],
+  lektionen: Lektion[],
+  einstufung: Fortschritt['einstufung'],
+  stufe: EinstufungsStufe = 1,
+): { lektionen: number; minuten: number } {
+  const frei = lektionen.filter((l) => l.stufe === stufe && bloecke.includes(l.block) && !l.einfuehrung && istUeberspringbar(l, einstufung, lektionen));
   return { lektionen: frei.length, minuten: frei.reduce((m, l) => m + l.dauerMin, 0) };
 }
 

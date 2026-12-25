@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useReducer, useState, useSyncExternalStore }
 import { FortschrittSeite } from './components/FortschrittSeite';
 import { Kopf } from './components/Kopf';
 import { Startseite } from './components/Startseite';
-import { einstufungFreigeschaltet, einstufungsAufgaben, geschaetzteMinuten, TEIL_1 } from './lib/einstufung';
+import { einstufungFreigeschaltet, einstufungsAufgaben, geschaetzteMinuten, TEIL_1, type EinstufungsStufe } from './lib/einstufung';
 import {
   defekterStand,
   exportiereDefektenStand,
@@ -35,8 +35,8 @@ type Ansicht =
   | { art: 'start' }
   | { art: 'lektion'; id: string }
   | { art: 'wiederholung'; karten: Karte[] }
-  /** Ohne bloecke: Teil 1 (Block 1 und 2). Mit bloecke: Block-Check; direkt = ohne Startseite, aus einem vorigen Abschnitt heraus. */
-  | { art: 'einstufung'; fokusNiveau?: boolean; bloecke?: number[]; direkt?: boolean }
+  /** Ohne bloecke: Teil 1 (Block 1 und 2). Mit bloecke: Block-Check in `stufe` (Standard 1); direkt = ohne Startseite, aus einem vorigen Abschnitt heraus. */
+  | { art: 'einstufung'; fokusNiveau?: boolean; bloecke?: number[]; stufe?: EinstufungsStufe; direkt?: boolean }
   | { art: 'fortschritt' };
 
 const einstufung = einstufungsAufgaben(lektionen);
@@ -198,9 +198,10 @@ export function App() {
         )}
         <Suspense fallback={laden}>
           <EinstufungsAnsicht
-            key={ansicht.fokusNiveau ? 'niveau' : `einstufung-${(ansicht.bloecke ?? TEIL_1).join('-')}`}
-            aufgaben={ansicht.bloecke ? einstufungsAufgaben(lektionen, ansicht.bloecke) : einstufung}
+            key={ansicht.fokusNiveau ? 'niveau' : `einstufung-${ansicht.stufe ?? 1}-${(ansicht.bloecke ?? TEIL_1).join('-')}`}
+            aufgaben={ansicht.bloecke ? einstufungsAufgaben(lektionen, ansicht.bloecke, ansicht.stufe) : einstufung}
             bloecke={ansicht.bloecke ?? TEIL_1}
+            stufe={ansicht.stufe ?? 1}
             direkt={!!ansicht.direkt}
             gespeichert={fortschritt.einstufung}
             lektionen={lektionen}
@@ -217,7 +218,7 @@ export function App() {
             onUebernehmen={({ konzepte, niveau, startId, weiterMit }) => {
               dispatch({ typ: 'einstufung', konzepte, niveau });
               setHinweis({ text: 'Einstufung übernommen.', art: 'ok' });
-              if (weiterMit) setAnsicht({ art: 'einstufung', bloecke: [weiterMit], direkt: true });
+              if (weiterMit) setAnsicht({ art: 'einstufung', bloecke: [weiterMit], stufe: ansicht.stufe, direkt: true });
               else if (startId) oeffneLektion(startId);
               else zumStart();
             }}
@@ -269,7 +270,7 @@ export function App() {
           onEinfuehrung={starteEinfuehrung}
           onLektion1={starteLektion1}
           onEinstufung={() => setAnsicht({ art: 'einstufung' })}
-          onBlockCheck={einstufungAktiv ? (block) => setAnsicht({ art: 'einstufung', bloecke: [block] }) : null}
+          onBlockCheck={einstufungAktiv ? (block, stufe) => setAnsicht({ art: 'einstufung', bloecke: [block], stufe }) : null}
           onNiveau={() => setAnsicht({ art: 'einstufung', fokusNiveau: true })}
           onWiederholen={starteWiederholung}
           onExport={exportieren}

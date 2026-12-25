@@ -5,6 +5,7 @@ import {
   abbruchAnbieten,
   allgemeinesNiveau,
   auswerten,
+  blockName,
   dauerText,
   einfuehrungEmpfohlen,
   einstufungsAufgaben,
@@ -19,6 +20,7 @@ import {
   type Antwort,
   type Auswertung,
   type EinstufungsAufgabe,
+  type EinstufungsStufe,
 } from '../lib/einstufung';
 import type { EinstufungsLauf, Fortschritt } from '../lib/fortschritt';
 import { lehrplan } from '../lib/lehrplan';
@@ -52,6 +54,8 @@ interface Props {
   aufgaben: EinstufungsAufgabe[];
   /** Abgedeckte Blöcke: Teil 1 (Block 1 und 2) oder ein einzelner Block-Check. */
   bloecke: number[];
+  /** Stufe der Blöcke; Teil 1 gibt es nur in Stufe 1. */
+  stufe: EinstufungsStufe;
   /** Aus einem vorigen Abschnitt heraus: gleich mit der ersten Aufgabe beginnen. */
   direkt: boolean;
   /** Bisher gespeichertes Ergebnis pro Konzept, für Empfehlung und Weiterprüfen nach einem Block-Check. */
@@ -88,24 +92,30 @@ const ERGEBNIS_TEXT: Record<Niveau, string> = {
 
 const STARTEN_OHNE_NACHTEIL = 'Auf dem Niveau Einstieg zu starten ist kein Nachteil: Du lernst dasselbe, nur mit mehr Erklärung und früheren Tipps.';
 
-/** Titel eines Blocks von Stufe 1 laut Lehrplan. */
-function blockTitel(block: number): string {
-  return lehrplan.bloecke.find((b) => b.stufe === 1 && b.block === block)?.titel ?? '';
+/** Titel eines Blocks laut Lehrplan. */
+function blockTitel(block: number, stufe: EinstufungsStufe): string {
+  return lehrplan.bloecke.find((b) => b.stufe === stufe && b.block === block)?.titel ?? '';
 }
 
 /** Angebot, mit dem nächsten Block weiterzuprüfen: freiwillig, mit Zeitangabe, auch später im Lernpfad möglich. */
-function Weiterpruefen({ nach, block, lektionen, onWeiter }: { nach: number; block: number; lektionen: Lektion[]; onWeiter: () => void }) {
-  const aufgaben = einstufungsAufgaben(lektionen, [block]);
+function Weiterpruefen({ nach, block, stufe, lektionen, onWeiter }: {
+  nach: number;
+  block: number;
+  stufe: EinstufungsStufe;
+  lektionen: Lektion[];
+  onWeiter: () => void;
+}) {
+  const aufgaben = einstufungsAufgaben(lektionen, [block], stufe);
   return (
     <section className="einstufung-weiter" aria-labelledby="weiterpruefen-titel">
       <h2 id="weiterpruefen-titel">Willst du mehr prüfen?</h2>
       <p>
-        Block {nach} sitzt. Mit Block {block} „{blockTitel(block)}“ wird dein Weg genauer: {aufgaben.length} Aufgaben, etwa{' '}
-        {geschaetzteMinuten(aufgaben)} Minuten. Du kannst auch später weitermachen, im Lernpfad bei Block {block}.
+        {blockName(nach, stufe)} sitzt. Mit {blockName(block, stufe)} „{blockTitel(block, stufe)}“ wird dein Weg genauer: {aufgaben.length}{' '}
+        Aufgaben, etwa {geschaetzteMinuten(aufgaben)} Minuten. Du kannst auch später weitermachen, im Lernpfad bei {blockName(block, stufe)}.
       </p>
       <div>
         <button type="button" className="knopf knopf-hell" onClick={onWeiter}>
-          Übernehmen und Block {block} prüfen
+          Übernehmen und {blockName(block, stufe)} prüfen
         </button>
       </div>
     </section>
@@ -118,11 +128,14 @@ function aufzaehlung(teile: string[]): string {
 }
 
 export default function EinstufungsAnsicht(props: Props) {
-  const { aufgaben, bloecke, direkt, gespeichert, lektionen, pyZustand, allgemein, neu, nurNiveau, fokusNiveau, einfuehrung, onUebernehmen, onAbbrechen, onLauf } =
+  const { aufgaben, bloecke, stufe, direkt, gespeichert, lektionen, pyZustand, allgemein, neu, nurNiveau, fokusNiveau, einfuehrung, onUebernehmen, onAbbrechen, onLauf } =
     props;
   // Teil 1 bleibt, wie er im Pilot getestet wird. Ein Block-Check ist ein eigener kurzer Abschnitt mit eigenen Texten.
-  const teil1 = bloecke.some((b) => TEIL_1.includes(b));
+  const teil1 = stufe === 1 && bloecke.some((b) => TEIL_1.includes(b));
   const block = Math.max(...bloecke);
+  const name = blockName(block, stufe);
+  // Ein Block-Check in Stufe 2 empfiehlt nur Lektionen ab dem geprüften Block.
+  const startAb = stufe === 1 ? undefined : { stufe, block: Math.min(...bloecke) };
   const [phase, setPhase] = useState<'start' | 'test' | 'angebot' | 'ergebnis'>(direkt ? 'test' : 'start');
   const [angebotGezeigt, setAngebotGezeigt] = useState(false);
   const [index, setIndex] = useState(0);
@@ -147,6 +160,11 @@ export default function EinstufungsAnsicht(props: Props) {
   onLaufRef.current = onLauf;
 
   useEffect(() => pyRunner.vorbereiten(), []);
+  // Robot Framework lädt erst auf Anfrage; mit Robot-Aufgaben im Check gleich zu Beginn, wie in einer Lektion.
+  const mitRobot = aufgaben.some((a) => a.schritt.sprache === 'robot');
+  useEffect(() => {
+    if (mitRobot) pyRunner.robotVorbereiten();
+  }, [mitRobot]);
   // Nach jedem Wechsel steht der Fokus auf der Überschrift: Tastatur und Screenreader starten oben.
   // Kommt man über „Niveau ändern“, steht er auf der Niveau-Wahl.
   useEffect(() => {
@@ -204,15 +222,15 @@ export default function EinstufungsAnsicht(props: Props) {
     return (
       <div className="abschluss einstufung-start einstufung-blockstart">
         <h1 ref={kopf} tabIndex={-1}>
-          Block-Check: Block {block} „{blockTitel(block)}“
+          Block-Check: {name} „{blockTitel(block, stufe)}“
         </h1>
         <p className="abschluss-lead">
-          {aufgaben.length} kurze Aufgaben, etwa {geschaetzteMinuten(aufgaben)} Minuten. Danach weißt du, welche Lektionen von Block {block} du
+          {aufgaben.length} kurze Aufgaben, etwa {geschaetzteMinuten(aufgaben)} Minuten. Danach weißt du, welche Lektionen von {name} du
           überspringen kannst.
         </p>
         <p className="abschluss-hinweis">
           Wie in Teil 1: ohne Tipps, mit {VERSUCHE_PRO_AUFGABE} Versuchen pro Code-Aufgabe, und „Weiß ich nicht“ ist völlig in Ordnung.
-          Gibt es in den ersten zwei Themen keinen Treffer, kannst du aufhören: Dann startest du mit Block {block}.
+          Gibt es in den ersten zwei Themen keinen Treffer, kannst du aufhören: Dann startest du mit {name}.
         </p>
         <div className="abschluss-knoepfe">
           <button type="button" className="knopf knopf-weiter knopf-gross" onClick={starten}>
@@ -349,11 +367,11 @@ export default function EinstufungsAnsicht(props: Props) {
   if (phase === 'angebot' && !teil1) {
     const rest = aufgaben.length - index;
     const auswertung = auswerten(aufgaben, antworten);
-    const start = empfohlenerStart(lektionen, gesamt(auswertung));
+    const start = empfohlenerStart(lektionen, gesamt(auswertung), startAb);
     return (
       <div className="abschluss einstufung-start">
         <h1 ref={kopf} tabIndex={-1}>
-          Block {block} ist neu für dich
+          {name} ist neu für dich
         </h1>
         <p className="abschluss-lead">
           Das ist kein Problem: Genau hier fängst du an. Die übrigen {rest} Aufgaben kannst du dir sparen.
@@ -423,14 +441,14 @@ export default function EinstufungsAnsicht(props: Props) {
   if (phase === 'ergebnis' && !teil1) {
     const auswertung = auswerten(aufgaben, antworten);
     const alle = gesamt(auswertung);
-    const start = empfohlenerStart(lektionen, alle);
-    const gespart = ersparnis(bloecke, lektionen, alle);
-    const weiterMit = weiterpruefenNach(bloecke, lektionen, alle);
+    const start = empfohlenerStart(lektionen, alle, startAb);
+    const gespart = ersparnis(bloecke, lektionen, alle, stufe);
+    const weiterMit = weiterpruefenNach(bloecke, lektionen, alle, stufe);
     const startTitel = start?.titel ?? '';
     return (
       <div className="abschluss einstufung-ergebnis">
         <h1 ref={kopf} tabIndex={-1}>
-          Ergebnis für Block {block}
+          Ergebnis für {name}
         </h1>
         <p className="abschluss-lead">
           {gespart.lektionen > 0 ? (
@@ -467,7 +485,7 @@ export default function EinstufungsAnsicht(props: Props) {
             </li>
           ))}
         </ul>
-        {weiterMit && <Weiterpruefen nach={block} block={weiterMit} lektionen={lektionen} onWeiter={() => uebernehmen(auswertung, undefined, weiterMit)} />}
+        {weiterMit && <Weiterpruefen nach={block} block={weiterMit} stufe={stufe} lektionen={lektionen} onWeiter={() => uebernehmen(auswertung, undefined, weiterMit)} />}
         <div className="abschluss-knoepfe">
           {start ? (
             <>
@@ -576,7 +594,7 @@ export default function EinstufungsAnsicht(props: Props) {
             Niveau jederzeit selbst ändern.
           </p>
         </div>
-        {weiterMit && <Weiterpruefen nach={block} block={weiterMit} lektionen={lektionen} onWeiter={() => uebernehmen(auswertung, undefined, weiterMit)} />}
+        {weiterMit && <Weiterpruefen nach={block} block={weiterMit} stufe={stufe} lektionen={lektionen} onWeiter={() => uebernehmen(auswertung, undefined, weiterMit)} />}
         <div className="abschluss-knoepfe">
           {start ? (
             <>

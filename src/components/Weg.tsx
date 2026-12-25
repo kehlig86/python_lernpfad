@@ -1,7 +1,7 @@
 // „Dein Weg“ auf der Startseite: für Neue eine kurze Zeitleiste und darunter, was jede Stufe bringt,
 // für Wiederkehrende der Lernpfad mit Fortschritt.
 import { Fragment } from 'react';
-import { blockCheckAnbieten, einstufungsAufgaben, geschaetzteMinuten, istUeberspringbar } from '../lib/einstufung';
+import { blockCheckAnbieten, einstufungsAufgaben, geschaetzteMinuten, istUeberspringbar, type EinstufungsStufe } from '../lib/einstufung';
 import type { Fortschritt } from '../lib/fortschritt';
 import { STUFE_1, STUFE_1_BLOECKE, STUFE_2, STUFE_2_BLOECKE, STUFE_3, STUFE_3_BLOECKE, ZIEL } from '../lib/kurs';
 import { bereitText, bloeckeText, kursStand, lehrplan, type PlanBlock } from '../lib/lehrplan';
@@ -355,7 +355,7 @@ function EinfuehrungsKarte({ fortschritt, lektionen, verfuegbar, onOeffne }: Omi
 export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onEinstufung, onBlockCheck }: WegProps & {
   onNiveau: () => void;
   onEinstufung: (() => void) | null;
-  onBlockCheck: ((block: number) => void) | null;
+  onBlockCheck: ((block: number, stufe: EinstufungsStufe) => void) | null;
 }) {
   const verfuegbar = new Map(lektionen.map((l) => [l.id, l]));
   const niveau: Niveau = fortschritt.niveau ?? 'einstieg';
@@ -365,11 +365,13 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
   // Blöcke bis zur nächsten Lektion stehen offen, spätere eingeklappt: So bleibt der Lernpfad überschaubar.
   const naechste = naechsteLektion(fortschritt, lektionen);
   const aktuell = Math.max(0, weg.findIndex((b) => b.stufe === naechste?.stufe && b.block === naechste.block));
-  // Block-Check nur am Block, der an der Reihe ist, solange er weder geprüft noch angefangen ist.
+  // Block-Check nur am Block, der an der Reihe ist, solange er weder geprüft noch angefangen ist (Stufe 1 und 2).
   const check = (b: PlanBlock): BlockCheck | undefined => {
-    if (!onBlockCheck || b.stufe !== 1 || weg.indexOf(b) !== aktuell || !blockCheckAnbieten(b.block, lektionen, fortschritt)) return undefined;
-    const aufgaben = einstufungsAufgaben(lektionen, [b.block]);
-    return { aufgaben: aufgaben.length, minuten: geschaetzteMinuten(aufgaben), onClick: () => onBlockCheck(b.block) };
+    if (!onBlockCheck || (b.stufe !== 1 && b.stufe !== 2) || weg.indexOf(b) !== aktuell) return undefined;
+    const stufe: EinstufungsStufe = b.stufe;
+    if (!blockCheckAnbieten(b.block, lektionen, fortschritt, stufe)) return undefined;
+    const aufgaben = einstufungsAufgaben(lektionen, [b.block], stufe);
+    return { aufgaben: aufgaben.length, minuten: geschaetzteMinuten(aufgaben), onClick: () => onBlockCheck(b.block, stufe) };
   };
   const karte = (b: PlanBlock) => (
     <BlockKarte

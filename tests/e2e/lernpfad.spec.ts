@@ -961,17 +961,20 @@ test('Stufe 3: Fragen beantworten, Übung auf dem eigenen Rechner abhaken, ohne 
 });
 
 /** Lektionen eines Blocks von Stufe 1 aus den Dateien, ohne Mini-Projekt, in Reihenfolge. */
-function blockLektionen(block: number) {
-  const ordner = readdirSync(join(process.cwd(), 'lessons', 'stufe-1')).find((o) => o.startsWith(`b0${block}-`))!;
-  return readdirSync(join(process.cwd(), 'lessons', 'stufe-1', ordner))
+function blockLektionen(block: number, stufe = 1) {
+  const ordner = readdirSync(join(process.cwd(), 'lessons', `stufe-${stufe}`)).find((o) => o.startsWith(`b0${block}-`))!;
+  return readdirSync(join(process.cwd(), 'lessons', `stufe-${stufe}`, ordner))
     .sort()
-    .map((datei) => parseLektion(readFileSync(join(process.cwd(), 'lessons', 'stufe-1', ordner, datei), 'utf8'), datei))
+    .map((datei) => parseLektion(readFileSync(join(process.cwd(), 'lessons', `stufe-${stufe}`, ordner, datei), 'utf8'), datei))
     .filter((l) => !l.projekt);
 }
 
-/** Einstufung „kann ich sicher“ für alle Konzepte der Blöcke bis einschließlich `bis`. */
-function sicherBis(bis: number) {
-  const konzepte = Array.from({ length: bis }, (_, i) => blockLektionen(i + 1)).flatMap((ls) => ls.flatMap((l) => l.fuehrtEin));
+/** Einstufung „kann ich sicher“ für alle Konzepte der Blöcke bis einschließlich `bis`, dazu Blöcke von Stufe 2 bis `bisStufe2`. */
+function sicherBis(bis: number, bisStufe2 = 0) {
+  const konzepte = [
+    ...Array.from({ length: bis }, (_, i) => blockLektionen(i + 1)),
+    ...Array.from({ length: bisStufe2 }, (_, i) => blockLektionen(i + 1, 2)),
+  ].flatMap((ls) => ls.flatMap((l) => l.fuehrtEin));
   return { einstufung: Object.fromEntries(konzepte.map((k) => [k, 'sicher'])), eingestuftAm: '2026-12-01T00:00:00Z', startweg: 'einstufung' };
 }
 
@@ -1172,6 +1175,68 @@ test('Block-Check: Block 6 sitzt, dann direkt weiter mit Block 7', async ({ page
   await expect(page.locator('.schritt-ort .typ-marke')).toHaveText(`Thema: ${blockLektionen(7)[0].titel}`);
   const gespeichert = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).einstufung, SPEICHER);
   expect(gespeichert[blockLektionen(6)[0].fuehrtEin[0]]).toBe('basis');
+});
+
+test('Block-Check in Stufe 2: am ersten Block angeboten, „neu für dich“ startet in Stufe 2, nicht in Stufe 1', async ({ page }) => {
+  await mitFortschritt(page, {}, sicherBis(7));
+  await page.goto('./');
+  const block1 = page.locator('.block-karte', { hasText: 'Stufe 2, Block 1: Erste Tests' });
+  const anzahl = blockLektionen(1, 2).flatMap((l) => l.einstufung).length;
+  await expect(block1.locator('.block-check')).toContainText(`Block-Check: ${anzahl} Aufgaben`);
+  await expect(page.locator('.block-check')).toHaveCount(1);
+  await block1.getByRole('button', { name: 'Block-Check machen' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Block-Check: Stufe 2, Block 1 „Erste Tests“' })).toBeFocused();
+  await page.getByRole('button', { name: 'Block-Check starten' }).click();
+  await expect(page.getByText('Robot Framework bereit')).toBeVisible({ timeout: 60_000 });
+  // Zwei Themen ohne Treffer: Angebot aufzuhören.
+  const aufgaben = blockLektionen(1, 2).flatMap((l) => l.einstufung.map(() => l.id));
+  const bisDrittesThema = aufgaben.findIndex((id) => id === blockLektionen(1, 2)[2].id);
+  for (let nr = 1; nr <= bisDrittesThema; nr++) {
+    await expect(page.getByText(`Aufgabe ${nr} von ${anzahl}`)).toBeVisible();
+    await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Stufe 2, Block 1 ist neu für dich' })).toBeVisible();
+  await page.getByRole('button', { name: 'Übernehmen und starten' }).click();
+  await expect(page.locator('aside').first()).toContainText('Stufe 2, Block 1: Erste Tests');
+  await expect(page.locator('aside').first()).toContainText('Der erste Test');
+  const gespeichert = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).einstufung, SPEICHER);
+  expect(gespeichert[blockLektionen(1, 2)[0].fuehrtEin[0]]).toBe('einstieg');
+  expect(gespeichert[blockLektionen(7)[0].fuehrtEin[0]]).toBe('sicher');
+});
+
+test('Block-Check in Stufe 2: Block 5 mit .py-Datei und Beilagen lösen, dann weiter mit Block 6', async ({ page }) => {
+  test.setTimeout(300_000);
+  await mitFortschritt(page, {}, sicherBis(7, 4));
+  await page.goto('./');
+  const block5 = page.locator('.block-karte', { hasText: 'Stufe 2, Block 5: Eigene Python-Libraries' });
+  await block5.getByRole('button', { name: 'Block-Check machen' }).click();
+  await page.getByRole('button', { name: 'Block-Check starten' }).click();
+  await expect(page.getByText('Robot Framework bereit')).toBeVisible({ timeout: 60_000 });
+  const aufgaben = blockLektionen(5, 2).flatMap((l) => l.einstufung);
+  for (const [i, aufgabe] of aufgaben.entries()) {
+    await expect(page.getByText(`Aufgabe ${i + 1} von ${aufgaben.length}`)).toBeVisible();
+    if (aufgabe.typ === 'vorhersage') {
+      await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
+      continue;
+    }
+    // Der Editor zeigt die Datei der Aufgabe, die übrigen liegen daneben.
+    await expect(page.locator('.werkbank-kopf .datei, .werkbank .datei').first()).toHaveText(aufgabe.datei);
+    if (aufgabe.beilagen.length) await expect(page.locator('.beilage summary').first()).toContainText(aufgabe.beilagen[0].name);
+    await fuegeCodeEin(page, aufgabe.loesung!);
+    await page.getByRole('button', { name: /^Prüfen/ }).click();
+    await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('PASS', { timeout: 30_000 });
+    await page.getByRole('button', { name: i + 1 < aufgaben.length ? 'Nächste Aufgabe' : 'Zum Ergebnis' }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Ergebnis für Stufe 2, Block 5' })).toBeVisible();
+  await expect(page.locator('.einstufung-allgemein')).toHaveCount(0);
+  const weiter = page.locator('.einstufung-weiter');
+  await expect(weiter).toContainText('Stufe 2, Block 5 sitzt. Mit Stufe 2, Block 6 „Web-Tests verstehen“ wird dein Weg genauer');
+  await weiter.getByRole('button', { name: 'Übernehmen und Stufe 2, Block 6 prüfen' }).click();
+  const block6 = blockLektionen(6, 2).flatMap((l) => l.einstufung);
+  await expect(page.getByText(`Aufgabe 1 von ${block6.length}`)).toBeVisible();
+  await expect(page.locator('.schritt-ort .typ-marke')).toHaveText(`Thema: ${blockLektionen(6, 2)[0].titel}`);
+  const gespeichert = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).einstufung, SPEICHER);
+  expect(gespeichert[blockLektionen(5, 2)[0].fuehrtEin[0]]).not.toBeUndefined();
 });
 
 test('Unlesbarer Fortschritt: Die App sichert eine Kopie und bietet sie zum Herunterladen an (D1)', async ({ page }) => {
