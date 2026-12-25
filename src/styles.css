@@ -1920,12 +1920,13 @@ kbd {
   color: var(--tinte-3);
 }
 
-/* Zurück nach einer Pause: Weiter-Karte groß, daneben Wiederholung und Sichern. */
+/* Zurück nach einer Pause: Weiter-Karte groß, daneben Wiederholung und Sichern.
+   Beide Spalten so hoch wie ihr Inhalt: Eine lange Seitenspalte (Änderungsnotiz) zieht die Karte nicht leer in die Länge (F73). */
 .start-weiter {
   display: flex;
   flex-wrap: wrap;
   gap: 24px;
-  align-items: stretch;
+  align-items: flex-start;
 }
 
 .weiter-karte {
