@@ -172,6 +172,8 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg, drei Stuf
   await expect(page.locator('.zeitleiste-bloecke').nth(2).locator('.bereit')).toHaveCount(2);
   await page.getByRole('link', { name: 'Was du in jeder Stufe lernst' }).click();
   await expect(page.getByRole('heading', { name: 'Was du in den Stufen lernst' })).toBeInViewport();
+  // Der Sprung ändert die Adresse nicht: Sie gehört der Ansicht (F61).
+  await expect(page).toHaveURL(/#\/$/);
   // Drei Stufen mit ihrem Nutzen, untereinander.
   const stufe1 = page.getByRole('heading', { name: 'Stufe 1: Python lesen und schreiben' });
   const stufe2 = page.getByRole('heading', { name: 'Stufe 2: Robot Framework im Browser' });

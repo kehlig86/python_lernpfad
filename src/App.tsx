@@ -192,7 +192,12 @@ export function App() {
   ansichtRef.current = ansicht;
   useEffect(() => {
     const folgen = () => {
-      const ziel = ausRoute(hashZuRoute(window.location.hash, routenPruefung), fortschrittRef.current);
+      // Nur Routen (#/…) steuern die Ansicht; ein Sprung zu einem Anker auf der Seite nicht.
+      const hash = window.location.hash;
+      if (hash && !hash.startsWith('#/')) return;
+      const route = hashZuRoute(hash, routenPruefung);
+      if (routeZuHash(route) === routeZuHash(alsRoute(ansichtRef.current))) return;
+      const ziel = ausRoute(route, fortschrittRef.current);
       if (antwortenOffenRef.current) {
         window.history.pushState(null, '', routeZuHash(alsRoute(ansichtRef.current)));
         setVerlassen({ ziel: () => setAnsicht(ziel) });
