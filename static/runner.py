@@ -386,6 +386,10 @@ def _keywords_in(element):
 
 
 _ROBOT_HINWEISE = [
+    (r"Expected error '(.*?)' but got '(.*)'\.",
+     lambda m: f"Das Keyword scheitert, aber mit einer anderen Meldung. Erwartet: „{m.group(1)}“, bekommen: „{m.group(2)}“."),
+    (r"Expected error '(.*?)' did not occur",
+     lambda m: f"Das Keyword ist nicht gescheitert. Erwartet war ein Fehler mit „{m.group(1)}“."),
     (r"No keyword with name '(.+?)' found",
      lambda m: f"Robot kennt kein Keyword „{m.group(1)}“. Tippfehler im Namen, fehlende Library oder nur ein Leerzeichen "
                "zwischen Keyword und Argument? Robot trennt erst bei zwei Leerzeichen."),
@@ -422,6 +426,13 @@ _ROBOT_HINWEISE = [
     (r"Importing library '(?:robot\.libraries\.)?(Process|Telnet|Dialogs|Screenshot)' failed|emscripten does not support processes",
      lambda m: "Diese Library geht im Browser nicht. Hier laufen BuiltIn, Collections, String, DateTime, XML und "
                "OperatingSystem."),
+    (r"Importing library '(.+?\.py)' failed: (?!ModuleNotFoundError|ImportError: No module)(\w+(?:Error|Exception)): ([^\n]*)",
+     lambda m: f"Die Library {m.group(1)} hat einen Python-Fehler beim Laden: {m.group(2)}: {m.group(3).strip()}"),
+    (r"Library '(.+?)' does not exist",
+     lambda m: f"Die Library-Datei {m.group(1)} gibt es nicht. Stimmt der Name? Groß- und Kleinschreibung zählt."),
+    (r"Imported library '(.+?)' contains no keywords",
+     lambda m: f"{m.group(1)} enthält keine Keywords. Funktionen mit _ vorne bleiben privat, und eine Klasse zählt nur, "
+               "wenn sie genauso heißt wie die Datei."),
     (r"Importing library '(.+?)' failed",
      lambda m: f"Die Library {m.group(1)} lässt sich nicht laden. Stimmt der Name? Groß- und Kleinschreibung zählt."),
     (r"option (-{1,2}[\w-]+) not recognized",
@@ -607,7 +618,8 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
         return _ergebnis("fehler", ausgabe, " ".join(t for t in ["Robot Framework konnte die Datei nicht ausführen.", hinweis] if t))
 
     ergebnis = ExecutionResult(ausgabe_xml)
-    fehler = [m.message.replace(ROBOT_ARBEIT + "/", "") for m in ergebnis.errors.messages]
+    fehler = [m.message.replace(ROBOT_ARBEIT + "/", "").split("\nTraceback (most recent call last):")[0]
+              for m in ergebnis.errors.messages]
     log = _log(ergebnis)
     tests = [
         {"name": t.name, "status": t.status, "message": t.message, "tags": list(t.tags), "keywords": _keywords_in(t)}

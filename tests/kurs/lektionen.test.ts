@@ -144,7 +144,7 @@ const laufFuer = (schritt: Schritt, befehl = schritt.befehl) => {
 };
 const ROBOT_WHEEL = 'robotframework-7.5.1-py3-none-any.whl';
 /** Blöcke von Stufe 2, die schon im Browser-Format sind. Wächst mit jedem Umbau-Schritt; sind alle sechs umgebaut, entfällt die Liste. */
-const UMGEBAUT = new Set<number>([1, 2, 3, 4]);
+const UMGEBAUT = new Set<number>([1, 2, 3, 4, 5]);
 
 beforeAll(async () => {
   const pyodide = await loadPyodide();

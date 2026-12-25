@@ -613,6 +613,12 @@
           "fuehrt_ein": [
             "rf-library-klasse"
           ]
+        },
+        {
+          "id": "s2-b05-l04",
+          "titel": "Mini-Projekt: Eine Library für den Warenkorb",
+          "art": "projekt",
+          "fuehrt_ein": []
         }
       ]
     },
