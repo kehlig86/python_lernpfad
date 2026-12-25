@@ -29,7 +29,7 @@ import { fehlendesVorwissen, lehrplan } from '../../src/lib/lehrplan';
 import { lektionen as alleLektionen } from '../../src/lib/lektionen';
 import { importiereFortschritt, leererFortschritt, type Fortschritt, type LektionStand } from '../../src/lib/fortschritt';
 import { fortschrittReducer } from '../../src/lib/fortschrittReducer';
-import { einfuehrungsLektionen, ersteLektion, naechsteLektion, offeneEinfuehrung } from '../../src/lib/lernweg';
+import { einfuehrungsLektionen, ersteLektion, lernpfadStand, naechsteLektion, offeneEinfuehrung, wiederholungEmpfohlen } from '../../src/lib/lernweg';
 import { mitNiveau, parseLektion, sichtbareSchritte } from '../../src/lib/lektion';
 import { lektionsNiveau, niveauVorschlag } from '../../src/lib/niveau';
 import { faelligeKarten, heute, kartenAnlegen, kartenBewerten, plusTage } from '../../src/lib/wiederholung';
@@ -621,5 +621,34 @@ describe('Einstufung blockweise in Stufe 2: jeder Block ist ein Block-Check', ()
     expect(ersparnis([4], alleLektionen, blockErgebnis(4, () => 'sicher'))).toEqual({ lektionen: 0, minuten: 0 });
     expect(blockName(3)).toBe('Block 3');
     expect(blockName(3, 2)).toBe('Stufe 2, Block 3');
+  });
+});
+
+describe('Lernpfad: Gesamtfortschritt und Wiederholung empfohlen (F53, O8)', () => {
+  const fertig = (id: string, extra: Partial<LektionStand> = {}): [string, LektionStand] => [
+    id,
+    { schritte: {}, version: 1, abgeschlossenAm: '2026-12-20T10:00:00Z', ...extra } as LektionStand,
+  ];
+
+  it('zählt abgeschlossene Lektionen über alle Stufen ohne Einführung, dazu pro Stufe', () => {
+    const f: Fortschritt = { ...leererFortschritt(), lektionen: Object.fromEntries([fertig('e-l01'), fertig('s1-b01-l01'), fertig('s2-b01-l01')]) };
+    const stand = lernpfadStand(f, alleLektionen);
+    const kurs = alleLektionen.filter((l) => !l.einfuehrung);
+    expect(stand.gesamt).toBe(kurs.length);
+    expect(stand.fertig).toBe(2);
+    expect(stand.proStufe.map((s) => [s.stufe, s.fertig])).toEqual([[1, 1], [2, 1], [3, 0]]);
+    expect(stand.proStufe.reduce((n, s) => n + s.gesamt, 0)).toBe(kurs.length);
+    expect(stand.ueberspringbar).toBe(0);
+  });
+
+  it('empfiehlt eine Wiederholung bei fälligen Karten oder Musterlösung, nur für abgeschlossene Lektionen', () => {
+    const l = alleLektionen.find((x) => x.id === 's1-b01-l02')!;
+    const ohne: Fortschritt = { ...leererFortschritt(), lektionen: Object.fromEntries([fertig(l.id)]) };
+    expect(wiederholungEmpfohlen(l, ohne, new Set())).toBe(false);
+    expect(wiederholungEmpfohlen(l, ohne, new Set([l.id]))).toBe(true);
+    const mitLoesung: Fortschritt = { ...leererFortschritt(), lektionen: Object.fromEntries([fertig(l.id, { schritte: { a: { erledigt: true, versuche: 2, mitLoesung: true } } })]) };
+    expect(wiederholungEmpfohlen(l, mitLoesung, new Set())).toBe(true);
+    const offen: Fortschritt = { ...leererFortschritt(), lektionen: { [l.id]: { schritte: { a: { erledigt: true, versuche: 2, mitLoesung: true } }, version: 1 } as LektionStand } };
+    expect(wiederholungEmpfohlen(l, offen, new Set([l.id]))).toBe(false);
   });
 });

@@ -5,15 +5,20 @@ import { blockCheckAnbieten, einstufungsAufgaben, geschaetzteMinuten, istUebersp
 import type { Fortschritt } from '../lib/fortschritt';
 import { GESAMT_DAUER, STUFE_1, STUFE_1_BLOECKE, STUFE_2, STUFE_2_BLOECKE, STUFE_3, STUFE_3_BLOECKE, ZIEL } from '../lib/kurs';
 import { bereitText, bloeckeText, kursStand, lehrplan, type PlanBlock } from '../lib/lehrplan';
-import { einfuehrungsLektionen, naechsteLektion } from '../lib/lernweg';
+import { einfuehrungsLektionen, lernpfadStand, naechsteLektion, wiederholungEmpfohlen } from '../lib/lernweg';
+import { faelligeKarten } from '../lib/wiederholung';
 import { sichtbareSchritte, type Lektion, type Niveau } from '../lib/lektion';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
 
-function status(l: Lektion, f: Fortschritt, alle: Lektion[]) {
+function status(l: Lektion, f: Fortschritt, alle: Lektion[], faellig: Set<string>) {
   const stand = f.lektionen[l.id];
   const schritte = sichtbareSchritte(l, lektionsNiveau(l, f));
   const erledigt = schritte.filter((s) => stand?.schritte[s.slug]?.erledigt).length;
-  if (stand?.abgeschlossenAm) return { text: 'abgeschlossen', art: 'fertig', anteil: 1 };
+  if (stand?.abgeschlossenAm) {
+    return wiederholungEmpfohlen(l, f, faellig)
+      ? { text: 'Wiederholung empfohlen', art: 'wiederholen', anteil: 1 }
+      : { text: 'abgeschlossen', art: 'fertig', anteil: 1 };
+  }
   if (erledigt) return { text: `${erledigt} von ${schritte.length} Schritten`, art: 'laeuft', anteil: erledigt / schritte.length };
   if (istUeberspringbar(l, f.einstufung, alle)) return { text: 'überspringbar', art: 'ueberspringbar', anteil: 0 };
   return { text: `ca. ${l.dauerMin} Min`, art: 'offen', anteil: 0 };
@@ -26,6 +31,8 @@ function Lektionsliste({ block, verfuegbar, fortschritt, onOeffne }: {
   fortschritt: Fortschritt;
   onOeffne: (id: string) => void;
 }) {
+  const alle = [...verfuegbar.values()];
+  const faellig = new Set(faelligeKarten(fortschritt, alle).map((k) => k.lektion.id));
   return (
     <ol className="pfad-liste">
       {block.lektionen.map((plan, i) => {
@@ -39,11 +46,11 @@ function Lektionsliste({ block, verfuegbar, fortschritt, onOeffne }: {
             </li>
           );
         }
-        const st = status(l, fortschritt, [...verfuegbar.values()]);
+        const st = status(l, fortschritt, alle, faellig);
         return (
           <li key={plan.id}>
             <button type="button" className={`pfad-zeile pfad-${st.art}`} onClick={() => onOeffne(l.id)}>
-              <span className="pfad-nr">{st.art === 'fertig' ? '✓' : i + 1}</span>
+              <span className="pfad-nr">{st.art === 'fertig' || st.art === 'wiederholen' ? '✓' : i + 1}</span>
               <span className="pfad-titel">{l.titel}</span>
               <span className="pfad-status">{st.text}</span>
               <span className="pfad-balken" aria-hidden="true">
@@ -368,6 +375,33 @@ function EinfuehrungsKarte({ fortschritt, lektionen, verfuegbar, onOeffne }: Omi
   );
 }
 
+/** Gesamtfortschritt über alle Stufen (F53): Balken, Zahl und pro Stufe. */
+function Gesamtfortschritt({ fortschritt, lektionen }: { fortschritt: Fortschritt; lektionen: Lektion[] }) {
+  const stand = lernpfadStand(fortschritt, lektionen);
+  if (!stand.gesamt) return null;
+  return (
+    <div className="weg-gesamt">
+      <p className="weg-gesamt-text">
+        <strong>
+          {stand.fertig} von {stand.gesamt} Lektionen abgeschlossen
+        </strong>
+        {stand.ueberspringbar > 0 && `, ${stand.ueberspringbar} laut Einstufung überspringbar`}.
+      </p>
+      <div
+        className="weg-gesamt-balken"
+        role="progressbar"
+        aria-label="Lektionen abgeschlossen"
+        aria-valuemin={0}
+        aria-valuemax={stand.gesamt}
+        aria-valuenow={stand.fertig}
+      >
+        <span style={{ width: `${(stand.fertig / stand.gesamt) * 100}%` }} />
+      </div>
+      <p className="weg-meta">{stand.proStufe.map((s) => `Stufe ${s.stufe}: ${s.fertig} von ${s.gesamt}`).join('; ')}</p>
+    </div>
+  );
+}
+
 /** Für Wiederkehrende: fertige Blöcke eingeklappt, laufende mit allen Lektionen, der Rest als Ausblick. */
 export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onEinstufung, onBlockCheck }: WegProps & {
   onNiveau: () => void;
@@ -426,6 +460,7 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
           )}
         </p>
       </div>
+      <Gesamtfortschritt fortschritt={fortschritt} lektionen={lektionen} />
       <EinfuehrungsKarte fortschritt={fortschritt} lektionen={lektionen} verfuegbar={verfuegbar} onOeffne={onOeffne} />
       {STUFE_1_BLOECKE.filter(vorhanden).map(karte)}
       {offen.length > 0 && (

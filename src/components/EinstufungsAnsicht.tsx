@@ -573,7 +573,7 @@ export default function EinstufungsAnsicht(props: Props) {
             <strong>Praxisprobe:</strong> {proben.length === 1 ? 'Das Mini-Projekt' : 'Die Mini-Projekte'}{' '}
             {aufzaehlung(proben.map((l) => `„${l.titel.replace(/^Mini-Projekt: /, '')}“`))} kannst du überspringen.{' '}
             {proben.length === 1 ? 'Es ist' : 'Jedes ist'} ein fremdes Skript mit allem aus dem Block: gut, um freiwillig zu prüfen,
-            ob es auch im Zusammenhang sitzt.
+            ob es auch im Zusammenhang sitzt. Am meisten sagt es, wenn du es ohne Tipps und Musterlösung schaffst.
           </p>
         )}
         <div className="einstufung-allgemein">

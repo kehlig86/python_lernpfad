@@ -253,6 +253,35 @@ describe('Auswertungsskript auf der Auswertungsseite', () => {
     ]);
   });
 
+  it('vergleicht ersten und letzten Einstufungs-Durchgang pro Thema und zeigt Mini-Projekte mit der Hilfe dafür (PR F)', () => {
+    const durchgang = (antworten: Record<string, string>) => ({
+      begonnenAm: '2027-01-11T09:00:00.000Z',
+      aktivSek: 600,
+      ende: 'uebernommen',
+      aufgaben: Object.fromEntries(Object.entries(antworten).map(([k, a]) => [k, { antwort: a, sek: 30 }])),
+    });
+    const cem = {
+      version: 2,
+      startweg: 'einstufung',
+      einstufungsLaeufe: [
+        durchgang({ 's1-b01-l01#a': 'falsch', 's1-b01-l01#b': 'offen', 's1-b02-l01#a': 'richtig' }),
+        durchgang({ 's1-b01-l01#a': 'richtig', 's1-b01-l01#b': 'richtig', 's1-b02-l01#a': 'richtig', 's1-b02-l03#a': 'richtig' }),
+      ],
+      lektionen: {
+        's1-b01-l05': { abgeschlossenAm: '2027-01-12T10:00:00.000Z', schritte: { a: { erledigt: true, versuche: 1, aktivSek: 600 } } },
+        's1-b02-l06': { abgeschlossenAm: '2027-01-13T10:00:00.000Z', schritte: { a: { erledigt: true, versuche: 2, aktivSek: 900, tippsGezeigt: 2 } } },
+      },
+    };
+    const { aus } = aufruf({ 'cem.json': cem });
+    expect(aus).toContain('Einstufung, erster gegen letzter Durchgang');
+    // Nur Aufgaben aus beiden Durchgängen; s1-b02-l03 kam erst im zweiten dazu.
+    expect(aus).toMatch(/\| Ausgabe und Kommentare \| 2 \| 0 \| 2 \|/);
+    expect(aus).toMatch(/\| Listen \| 1 \| 1 \| 1 \|/);
+    expect(aus).not.toMatch(/\| Dictionaries[^|]*\| 1 \|/);
+    expect(aus).toContain('- Mini-Projekte: Mini-Projekt: Konfig-Skript lesen und erweitern: ohne Hilfe; Mini-Projekt: Testdaten pro Umgebung: mit 2 Tipps');
+    expect(aus).toContain('- Mini-Projekte abgeschlossen: 2, davon ohne Tipps und Musterlösung: 1');
+  });
+
   it('zeigt Code von Fehlversuchen nur auf Wunsch', () => {
     const dateien = [{ name: 'anna', text: JSON.stringify(anna) }];
     expect(seite(dateien).bericht).not.toContain('login = sorted(nutzbar)[0]');

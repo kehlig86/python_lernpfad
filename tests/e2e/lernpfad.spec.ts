@@ -1387,6 +1387,28 @@ test('Werkbank: Beim ersten Laden sagt ein Hinweis, dass Python einmalig etwa 13
   await expect(page.locator('.werkbank-ladehinweis')).toHaveCount(0);
 });
 
+test('Lernpfad: Gesamtfortschritt, Zeichen zum Aufklappen, Wiederholung empfohlen (F53, O8)', async ({ page }) => {
+  await mitFortschritt(page, {
+    's1-b01-l01': { schritte: {}, version: 1, abgeschlossenAm: '2026-12-18T10:00:00Z' },
+    's1-b01-l02': { schritte: { a: { erledigt: true, versuche: 3, mitLoesung: true } }, version: 1, abgeschlossenAm: '2026-12-18T11:00:00Z' },
+  }, { zuletzt: 's1-b01-l03', startweg: 'lektion-1' });
+  await page.goto('./');
+  await expect(page.locator('.weg-gesamt-text')).toContainText(`2 von ${STUFE_LEKTIONEN.lektionen} Lektionen abgeschlossen`);
+  const balken = page.getByRole('progressbar', { name: 'Lektionen abgeschlossen' });
+  await expect(balken).toHaveAttribute('aria-valuenow', '2');
+  await expect(page.locator('.weg-gesamt .weg-meta')).toContainText('Stufe 1: 2 von 37');
+  // Mit Musterlösung bestanden: Wiederholung empfohlen; ohne: abgeschlossen.
+  await expect(page.locator('button.pfad-zeile', { hasText: 'Variablen und Zahlen' }).locator('.pfad-status')).toHaveText('Wiederholung empfohlen');
+  await expect(page.locator('button.pfad-zeile', { hasText: 'Ausgabe und Kommentare' }).locator('.pfad-status')).toHaveText('abgeschlossen');
+  // Eingeklappte Blöcke tragen ein Zeichen, das sich beim Aufklappen dreht.
+  const block3 = page.locator('details.block-fertig', { hasText: 'Stufe 1, Block 3' });
+  const zeichen = () => block3.locator('summary .block-titel').evaluate((e) => getComputedStyle(e, '::before').transform);
+  const zu = await zeichen();
+  expect(zu).not.toBe('none');
+  await block3.locator('summary').click();
+  await expect.poll(zeichen).not.toBe(zu);
+});
+
 test('Zwei Tabs: Jeder übernimmt den Stand des anderen, keiner überschreibt ihn (F36)', async ({ context }) => {
   const a = await context.newPage();
   const b = await context.newPage();
