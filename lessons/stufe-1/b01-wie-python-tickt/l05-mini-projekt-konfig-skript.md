@@ -1,6 +1,6 @@
 ---
 id: s1-b01-l05
-titel: Mini-Projekt: Konfig-Skript lesen und erweitern
+titel: "Mini-Projekt: Konfig-Skript lesen und erweitern"
 art: projekt
 stufe: 1
 block: 1

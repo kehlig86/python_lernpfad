@@ -225,7 +225,7 @@ Ein Abschnitt mit `zweck=einstufung` in der Überschrift erscheint nicht im Lekt
 
 ## Prüfungen
 
-Im `check`-Block verfügbar: alle Namen aus dem Code der Lernenden, `ausgabe` (stdout als String), `code` (Quelltext), `pruefe(bedingung, meldung)`, `nochmal(**variablen)` und `aufrufe(name)`. `aufrufe("print")` zählt Aufrufe einer Funktion oder Methode über den Syntaxbaum; `print (` mit Leerzeichen und Kommentare zählen richtig. Nicht `code.count("print(")` verwenden.
+Im `check`-Block verfügbar: alle Namen aus dem Code der Lernenden, `ausgabe` (stdout als String), `code` (Quelltext), `pruefe(bedingung, meldung)`, `nochmal(**variablen)`, `aufrufe(name)` und `argumente(name)`. `aufrufe("print")` zählt Aufrufe einer Funktion oder Methode über den Syntaxbaum; `print (` mit Leerzeichen und Kommentare zählen richtig. Nicht `code.count("print(")` verwenden. `argumente("warte_auf")` liefert je Aufruf `(positionale Werte, Schlüsselwort-Werte)`, feste Werte wie `30` gelesen, alles andere als `None`; so erkennt eine Prüfung `warte_auf("x", 30)` und `warte_auf("x", sekunden=30)` gleich.
 
 `npm test` prüft ab Lektion 2 jede Python-Aufgabe (`schreiben`, `aendern`, `bug`) auch mit einer Lösung, die nur die erwartete Ausgabe druckt: Sie darf nicht bestehen. Abhilfe ist `nochmal()` mit anderen Daten oder `aufrufe()` für das, was die Aufgabe verlangt.
 
@@ -283,7 +283,7 @@ Eine Lektion ist fertig, wenn alle Punkte stimmen. „Test“ heißt: `npm test`
 | Titel nach der Konvention oben: Fachwort mit kurzem Zusatz | Mensch |
 | Fachlich richtig: Aussagen zu Python und Robot Framework stimmen, Beispiele passen zum Teamalltag | Mensch (Fachreview) |
 | Verständlich auf Einstieg: einmal ganz durchgearbeitet, die Tipps führen der Reihe nach zur Lösung | Mensch |
-| Prüfungen messen das Lernziel, nicht den Text: `nochmal()`, `aufrufe()`, `benutzt()` statt Suche im Code | Mensch, teils Test |
+| Prüfungen messen das Lernziel, nicht den Text: `nochmal()`, `aufrufe()`, `argumente()`, `benutzt()` statt Suche im Code | Mensch, teils Test |
 | Hinweise bei typischen Fehlern sind deutsch und helfen weiter | Test (Runner-Hinweise), Mensch (Stichprobe) |
 | `version` erhöht, wenn gespeicherter Code offener Schritte nicht mehr passt | Mensch |
 | Spürbare Änderung für Teilnehmende steht in der Änderungsnotiz (`src/lib/aenderungen.ts`) | Mensch |

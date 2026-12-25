@@ -26,7 +26,7 @@ print("Anmeldung prüfen")
 print("Testlauf fertig")
 ```
 
-Liegt ein Programm in einer eigenen Datei, sagt man auch **Skript**. Python-Skripte enden auf `.py`. In dieser App heißt die Datei `dein_code.py`.
+Liegt ein Programm in einer eigenen Datei, sagt man auch **Skript**. Python-Skripte enden auf `.py`. In dieser App heißt die Datei `dein_code.py`, so steht es über dem Editor. Fehlermeldungen nennen sie kurz `<dein_code>`.
 
 ```markdown hintergrund
 Python ist eine **Programmiersprache**: eine Schreibweise, die Menschen lesen und der Computer ausführen kann. Robot Framework, mit dem Tests geschrieben werden, ist selbst in Python gebaut. Darum lernst du zuerst Python.
@@ -186,6 +186,12 @@ Auch ein Robot-Test ist eine Liste von Anweisungen, die von oben nach unten abla
 - `Log To Console` zeigt Text in der **Konsole** an, dem Fenster, in dem der Testlauf seine Meldungen zeigt. Es tut also dasselbe wie `print()`.
 - `Log` schreibt Text ins **Testprotokoll**, die Seite `log.html`, die du nach dem Lauf im Browser öffnest.
 - Keywords wie `Melde Benutzer An` baut sich das Team selbst, oft in Python. Genau dahin führt dieser Weg.
+
+**Was nimmt dir so ein Test ab?** Von Hand heißt der Test oben: Stage Client starten, Benutzer eintippen, nachsehen, ob die Anmeldung klappt. Das dauert ein paar Minuten, und zwar nach jedem Release und auf jeder Umgebung.
+
+Als Robot-Test stehen dieselben Schritte einmal aufgeschrieben da. Ein Rechner führt sie automatisch aus, etwa jede Nacht, ohne dass jemand zusieht. Das Testprotokoll zeigt danach, was passiert ist; scheitert ein Schritt, steht dort, welcher.
+
+Ein Test prüft nur, was in ihm steht. Neues und Unerwartetes findet weiterhin ein Mensch, der sich die Anwendung ansieht.
 
 ## Wiederholung {typ=karten}
 

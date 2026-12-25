@@ -1,6 +1,6 @@
 ---
 id: s2-b05-l04
-titel: Mini-Projekt: Eine Library für den Warenkorb
+titel: "Mini-Projekt: Eine Library für den Warenkorb"
 art: projekt
 stufe: 2
 block: 5

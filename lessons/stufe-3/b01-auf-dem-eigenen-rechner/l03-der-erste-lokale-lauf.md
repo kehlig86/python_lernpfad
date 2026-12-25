@@ -29,7 +29,7 @@ Robot Framework schreibt dann drei Dateien in den Ordner, in dem du gerade stehs
 | --- | --- |
 | `output.xml` | alle Ergebnisse für Werkzeuge, etwa die Pipeline |
 | `log.html` | jeder Schritt mit Argumenten und Meldungen, wie die Log-Ansicht der App |
-| `report.html` | Übersicht: grüne und rote Tests, Statistik pro Tag |
+| `report.html` | Übersicht: grüne und rote Tests, Statistik nach Tags |
 
 Damit sie nicht zwischen den Tests landen, gibt es einen eigenen Ordner:
 

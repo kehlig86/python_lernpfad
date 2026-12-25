@@ -211,7 +211,7 @@ Danach heißen die ersten beiden Aufrufe nur noch `warte_auf("login")` und `wart
 pruefe(warte_auf("x") == "warte bis zu 30 s auf x", "warte_auf(\"x\") soll ohne Angabe 30 Sekunden nehmen.")
 zeilen = [z.strip() for z in ausgabe.splitlines()]
 pruefe(zeilen == ["warte bis zu 30 s auf login", "warte bis zu 30 s auf suche", "warte bis zu 120 s auf export"], "Die Ausgabe soll gleich bleiben.")
-pruefe(", 30)" not in code, "Lass die 30 in den Aufrufen weg, jetzt, wo es der Standardwert ist.")
+pruefe(not any(30 in pos[1:] or wort.get("sekunden") == 30 for pos, wort in argumente("warte_auf")), "Lass die 30 in den Aufrufen weg, jetzt, wo es der Standardwert ist.")
 ```
 
 ```python loesung
@@ -238,6 +238,15 @@ def warte_auf(dienst, sekunden=30):
 
 print(warte_auf("login", 30))
 print(warte_auf("suche", 30))
+print(warte_auf("export", 120))
+```
+
+```python falsch
+def warte_auf(dienst, sekunden=30):
+    return f"warte bis zu {sekunden} s auf {dienst}"
+
+print(warte_auf("login", sekunden=30))
+print(warte_auf("suche", sekunden=30))
 print(warte_auf("export", 120))
 ```
 

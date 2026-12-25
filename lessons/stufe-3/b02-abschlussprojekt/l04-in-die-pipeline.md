@@ -1,6 +1,6 @@
 ---
 id: s3-b02-l04
-titel: Abschlussprojekt: In die Pipeline
+titel: "Abschlussprojekt: In die Pipeline"
 stufe: 3
 block: 2
 block_titel: Abschlussprojekt
@@ -49,8 +49,8 @@ robot-tests:
 ```
 
 - `$ROBOT_IMAGE` steht für das Image, das euer Team für Browser-Tests nutzt. Die Browser Library nennt in ihrer Dokumentation fertige Images.
-- `pytest` läuft vor `robot`: Ist die Library kaputt, ist der Job nach Sekunden rot (Block 5).
-- `robot` endet mit der Anzahl roter Tests als Exit-Code. Alles außer 0 macht den Job rot (Block 1).
+- `pytest` läuft vor `robot`: Ist die Library kaputt, ist der Job nach Sekunden rot (Stufe 3, Block 1).
+- `robot` endet mit der Anzahl roter Tests als Exit-Code. Alles außer 0 macht den Job rot.
 - `--xunit xunit.xml` schreibt zusätzlich eine Datei, aus der GitLab eine Testübersicht im Merge Request baut.
 - `artifacts` hebt den Ordner `ergebnisse/` mit Log und Report auf.
 
@@ -105,7 +105,7 @@ Ein falsches Passwort lässt die Anmeldung scheitern, nicht den Import einer Lib
 ```
 
 ```markdown erklaerung
-Ohne feste Version installiert `pip` immer die neueste. Mit `robotframework-browser==19.15.1` bekommt jeder Lauf dieselbe Version, und ein Update ist eine bewusste Änderung im Repository, die man testen kann.
+Ohne feste Version installiert `pip` immer die neueste. Mit `robotframework-browser==21.1.0` bekommt jeder Lauf dieselbe Version, und ein Update ist eine bewusste Änderung im Repository, die man testen kann.
 ```
 
 ## Versionen prüfen {id=versionen-pruefen typ=schreiben}
@@ -121,7 +121,7 @@ Ohne feste Version: robotframework-browser, pytest
 ```python start
 REQUIREMENTS = """# Testwerkzeuge
 robotframework==7.5.1
-robotframework-browser>=19
+robotframework-browser>=21
 pytest
 
 requests==2.32.3  # für API-Tests
@@ -151,7 +151,7 @@ pruefe(ungepinnt("") == [], "Eine leere Datei hat keine Pakete.")
 ```python loesung
 REQUIREMENTS = """# Testwerkzeuge
 robotframework==7.5.1
-robotframework-browser>=19
+robotframework-browser>=21
 pytest
 
 requests==2.32.3  # für API-Tests
@@ -175,7 +175,7 @@ print("Ohne feste Version: " + ", ".join(ungepinnt(REQUIREMENTS)))
 ```python falsch
 REQUIREMENTS = """# Testwerkzeuge
 robotframework==7.5.1
-robotframework-browser>=19
+robotframework-browser>=21
 pytest
 
 requests==2.32.3  # für API-Tests
@@ -199,7 +199,7 @@ print("Ohne feste Version: " + ", ".join(ungepinnt(REQUIREMENTS)))
 ```python falsch
 REQUIREMENTS = """# Testwerkzeuge
 robotframework==7.5.1
-robotframework-browser>=19
+robotframework-browser>=21
 pytest
 
 requests==2.32.3  # für API-Tests
@@ -223,7 +223,7 @@ print("Ohne feste Version: " + ", ".join(ungepinnt(REQUIREMENTS)))
 ```python richtig
 REQUIREMENTS = """# Testwerkzeuge
 robotframework==7.5.1
-robotframework-browser>=19
+robotframework-browser>=21
 pytest
 
 requests==2.32.3  # für API-Tests

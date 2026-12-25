@@ -1,6 +1,6 @@
 ---
 id: s1-b03-l06
-titel: Mini-Projekt: Log-Einträge nach Level filtern
+titel: "Mini-Projekt: Log-Einträge nach Level filtern"
 art: projekt
 stufe: 1
 block: 3

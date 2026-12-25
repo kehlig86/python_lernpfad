@@ -39,6 +39,8 @@ In den Schritten „Selektor finden“ zeigt die App manchmal zwei Fassungen ein
 `#` beginnt in Robot Framework einen Kommentar, wenn es am Anfang eines Werts steht. Der CSS-Selektor `#summe` muss darum als `css=#summe` oder `\#summe` geschrieben werden, oder du nimmst gleich `id=summe`.
 
 Der Übungsbrowser der App kennt kein XPath; in den Schritten „Selektor finden“ und mit der echten Browser Library geht es. Texte ändern sich bei Übersetzungen und Umformulierungen: Für Tests in mehreren Sprachen sind sie keine gute Wahl.
+
+Die Browser Library und Playwright nennen als erste Wahl `role=`: die Rolle eines Elements und sein sichtbarer Name, etwa `role=button[name="Anmelden"]`. So sieht auch ein Screenreader die Seite. Der Kurs übt `data-testid`, weil es nur für Tests da ist und sich weder mit Texten noch mit dem Layout ändert; der Übungsbrowser kennt `role=` nicht. Fehlt einer Seite `data-testid`, ist `role=` mit Name der nächste Griff.
 ```
 
 ## Ein verschwundener Selektor {id=ein-verschwundener-selektor typ=frage}

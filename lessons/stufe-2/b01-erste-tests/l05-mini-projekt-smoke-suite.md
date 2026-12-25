@@ -1,6 +1,6 @@
 ---
 id: s2-b01-l05
-titel: Mini-Projekt: Smoke-Suite lesen und reparieren
+titel: "Mini-Projekt: Smoke-Suite lesen und reparieren"
 art: projekt
 stufe: 2
 block: 1

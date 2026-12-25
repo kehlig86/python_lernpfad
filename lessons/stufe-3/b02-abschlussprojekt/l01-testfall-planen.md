@@ -1,6 +1,6 @@
 ---
 id: s3-b02-l01
-titel: Abschlussprojekt: Testfall planen
+titel: "Abschlussprojekt: Testfall planen"
 stufe: 3
 block: 2
 block_titel: Abschlussprojekt
@@ -26,7 +26,7 @@ In diesem Block baust du einen echten Test für die Suite deines Teams, Schritt 
 4. **In die Pipeline**: Der Test läuft automatisch
 5. **Review und Übergabe**: Jemand anderes kann den Test lesen, starten und pflegen
 
-Ohne Zugang zur Anwendung des Teams nimmst du die Übungsseite aus Block 3. Alles andere bleibt gleich.
+Ohne Zugang zur Anwendung des Teams nimmst du die Übungsseite aus Stufe 2, Block 6. Alles andere bleibt gleich.
 
 Für den ersten automatisierten Test eignet sich ein Testfall, der
 
@@ -333,7 +333,7 @@ Zum Schreiben der Datei: `with open(pfad, "w", encoding="utf-8") as datei:` und 
 ```
 
 ```text tipp
-Der Lauf hält beim ersten roten Keyword an. Meldet er später `Variable '${PASSWORT}' not found.`, leg die Variable wie in Block 4 mit `${PASSWORT: Secret}    %{TESTPASS}` an.
+Der Lauf hält beim ersten roten Keyword an. Meldet er später `Variable '${PASSWORT}' not found.`, leg die Variable wie in Stufe 2, Block 2 mit `${PASSWORT: Secret}    %{TESTPASS}` an.
 ```
 
 ```markdown merksatz

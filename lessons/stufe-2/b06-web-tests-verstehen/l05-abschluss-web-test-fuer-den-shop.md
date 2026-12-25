@@ -1,6 +1,6 @@
 ---
 id: s2-b06-l05
-titel: Abschluss: Ein Web-Test für den Shop
+titel: "Abschluss: Ein Web-Test für den Shop"
 art: projekt
 stufe: 2
 block: 6

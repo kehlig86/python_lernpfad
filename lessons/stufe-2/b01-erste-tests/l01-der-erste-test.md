@@ -40,7 +40,7 @@ Keyword-Namen sind unabhängig von Groß- und Kleinschreibung und Leerzeichen: `
 
 Ein einzelnes Leerzeichen gehört zum Text. Darum ist `Hallo Welt` **ein** Argument. Robot Framework trennt nur bei zwei oder mehr Leerzeichen oder einem Tabulator.
 
-Seit Robot Framework 7 darf man `${text}=` auch ohne `=` schreiben. Mit `=` ist sofort klar, dass hier etwas gespeichert wird.
+Das `=` hinter `${text}` ist freiwillig, auch `${text}    Set Variable    …` speichert den Wert. Mit `=` ist sofort klar, dass hier etwas gespeichert wird.
 ```
 
 ## Was zeigt die Konsole? {id=was-zeigt-die-konsole typ=vorhersage sprache=robot}

@@ -266,6 +266,29 @@ def _aufrufe_fuer(code):
     return aufrufe
 
 
+def _argumente_fuer(code):
+    """argumente("warte_auf") liefert für jeden Aufruf (positionale Werte, Schlüsselwort-Werte) als Liste.
+    Nur feste Werte wie 30 oder "login" werden gelesen, alles andere steht als None da (F78)."""
+    def wert(knoten):
+        try:
+            return ast.literal_eval(knoten)
+        except (ValueError, TypeError, SyntaxError, MemoryError, RecursionError):
+            return None
+
+    def argumente(name):
+        try:
+            baum = ast.parse(code)
+        except SyntaxError:
+            return []
+        return [
+            ([wert(a) for a in k.args], {w.arg: wert(w.value) for w in k.keywords if w.arg})
+            for k in ast.walk(baum)
+            if isinstance(k, ast.Call)
+            and ((isinstance(k.func, ast.Name) and k.func.id == name) or (isinstance(k.func, ast.Attribute) and k.func.attr == name))
+        ]
+    return argumente
+
+
 def _mit_ersetzungen(code, ersetzungen):
     """Kompiliert den Code so, dass die erste Zuweisung auf oberster Ebene an die genannten Namen ersetzt wird.
 
@@ -350,7 +373,7 @@ def fuehre_aus(code, check=None):
         return _ergebnis("ok", ausgabe)
 
     # Prüf-Code sieht alle Namen aus dem Code der Lernenden plus ausgabe, code und pruefe().
-    namensraum.update(ausgabe=ausgabe, code=code, pruefe=pruefe, nochmal=_nochmal_fuer(code), aufrufe=_aufrufe_fuer(code))
+    namensraum.update(ausgabe=ausgabe, code=code, pruefe=pruefe, nochmal=_nochmal_fuer(code), aufrufe=_aufrufe_fuer(code), argumente=_argumente_fuer(code))
     try:
         with redirect_stdout(_Puffer()), redirect_stderr(_Puffer()):
             exec(compile(check, DATEI_CHECK, "exec"), namensraum)

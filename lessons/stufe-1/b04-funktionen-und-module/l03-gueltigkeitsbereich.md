@@ -494,6 +494,10 @@ def konfig_fuer(umgebung, basis, anpassungen):
 print(konfig_fuer("PROD", basis, anpassungen))
 ```
 
+```markdown hintergrund
+`basis.copy()` kopiert **flach**: Die Kopie ist ein neues Dictionary, aber Werte, die selbst Listen oder Dictionaries sind, teilen sich Original und Kopie weiter. Ändert man so einen inneren Wert, ändert er sich in beiden. Für verschachtelte Testdaten gibt es `copy.deepcopy(basis)` aus dem Modul `copy`: Das kopiert auch alles darin.
+```
+
 ```markdown merksatz
 Listen und Dictionaries kommen nicht als Kopie in die Funktion, sondern als dasselbe Objekt. Wer sie nur lesen will, ändert sie nicht; wer ein verändertes Ergebnis braucht, arbeitet auf einer Kopie.
 ```

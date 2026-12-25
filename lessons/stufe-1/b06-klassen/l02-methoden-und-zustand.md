@@ -784,6 +784,8 @@ Auswertung
 
 `ROBOT_LIBRARY_SCOPE` legt fest, wie lange ein Objekt lebt. Ohne Angabe gilt `TEST`: Jeder Test bekommt ein neues Objekt, und der Zustand ist danach weg. Mit `SUITE` teilen sich alle Tests einer Suite ein Objekt. Nur so sieht die `Auswertung`, was `Login prüfen` erfasst hat.
 
+Das Beispiel zeigt nur, wie lange das Objekt lebt. In echten Suiten sollte kein Test vom vorigen abhängen: Läuft `Auswertung` allein oder in anderer Reihenfolge, fehlt ihr der Stand. Stufe 2 zeigt, wie Setup und Teardown das sauber lösen.
+
 ## Wiederholung {typ=karten}
 
 ```python karte
