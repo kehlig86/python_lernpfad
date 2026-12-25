@@ -89,13 +89,14 @@ export function leererFortschritt(): Fortschritt {
   return { version: 2, lektionen: {}, geaendertAm: new Date().toISOString() };
 }
 
-function istFortschritt(wert: unknown): wert is Fortschritt {
-  if (!wert || typeof wert !== 'object') return false;
-  const f = wert as Partial<Fortschritt>;
-  return (f.version === 1 || f.version === 2) && !!f.lektionen && typeof f.lektionen === 'object';
-}
-
 const istObjekt = (w: unknown): w is Record<string, unknown> => !!w && typeof w === 'object' && !Array.isArray(w);
+
+function istFortschritt(wert: unknown): wert is Fortschritt {
+  if (!istObjekt(wert)) return false;
+  const f = wert as Partial<Fortschritt>;
+  // Ein Array als lektionen ist kein Export dieser App: Angenommen würde es den Fortschritt durch einen leeren ersetzen.
+  return (f.version === 1 || f.version === 2) && istObjekt(f.lektionen);
+}
 const istNiveau = (w: unknown): w is Niveau => NIVEAUS.includes(w as Niveau);
 const alsText = (w: unknown): string | undefined => (typeof w === 'string' ? w : undefined);
 const alsDatum = (w: unknown): string | undefined => (typeof w === 'string' && !Number.isNaN(Date.parse(w)) ? w : undefined);

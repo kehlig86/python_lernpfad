@@ -291,10 +291,14 @@ export function App() {
         onFortschritt={() => wegnavigieren(() => setAnsicht({ art: 'fortschritt' }))}
       />
       {!speicherOk && (
-        <p className="banner banner-warn">
-          Der Browser blockiert den lokalen Speicher. Dein Fortschritt geht beim Schließen verloren. Sichere ihn mit
-          „Fortschritt exportieren“.
-        </p>
+        <div className="banner banner-warn">
+          <p>Der Browser blockiert den lokalen Speicher. Dein Fortschritt geht beim Schließen verloren. Sichere ihn als Datei.</p>
+          <div className="banner-knoepfe">
+            <button type="button" className="knopf knopf-hell" onClick={exportieren}>
+              Fortschritt exportieren
+            </button>
+          </div>
+        </div>
       )}
       {defekt && (
         <div className="banner banner-warn" role="alert">

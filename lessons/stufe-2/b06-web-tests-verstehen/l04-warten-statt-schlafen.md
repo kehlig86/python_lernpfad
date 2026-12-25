@@ -280,7 +280,7 @@ Solange die Ladeanzeige da ist, fehlen die Bestellungen: `Wait For Elements Stat
 ```python check
 rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
-pruefe("Sleep" not in code, "Ohne Sleep: Warte auf einen Zustand.")
+pruefe(not fest_gewartet(), "Ohne Sleep: Warte auf einen Zustand.")
 pruefe("Wait For Elements State" in code, "Warte mit Wait For Elements State, bis die Ladeanzeige weg ist.")
 ```
 
@@ -393,7 +393,7 @@ Danach `Get Text    id=status    ==    2 Bestellungen geladen` und `Get Element 
 ```python check
 t = test("Bestellungen laden")
 pruefe(t is not None and t["status"] == "PASS", f"Der Test fehlt oder ist rot: {t['message'] if t else [x['name'] for x in tests]}")
-pruefe("Sleep" not in code, "Ohne Sleep: Warte auf einen Zustand.")
+pruefe(not fest_gewartet(), "Ohne Sleep: Warte auf einen Zustand.")
 for kw in ["Click", "Get Text", "Get Element Count"]:
     pruefe(benutzt(t, kw), f"Im Test fehlt {kw}.")
 ```
@@ -457,7 +457,7 @@ Erst handeln, dann auf den Zustand warten, dann prüfen. Das Warten steht genau 
 
 Manche Teams verzichten auf Warte-Keywords und lassen stattdessen jede Prüfung länger wiederholen.
 
-**Aufgabe:** Schreib den Test `Status ohne Warte-Keyword`: auf `id=laden` klicken und prüfen, dass `id=status` den Text `2 Bestellungen geladen` bekommt, ohne `Wait For Elements State` und ohne `Sleep`. Stell dafür beim Einbinden ein, dass Prüfungen drei Sekunden lang wiederholt werden.
+**Aufgabe:** Schreib den Test `Status ohne Warte-Keyword`: auf `id=laden` klicken und prüfen, dass `id=status` den Text `2 Bestellungen geladen` bekommt, ohne `Wait For Elements State` und ohne `Sleep`. Stell dafür beim Einbinden ein, dass Prüfungen mindestens drei Sekunden lang wiederholt werden.
 
 ```robot start
 *** Settings ***
@@ -484,8 +484,8 @@ Library    Uebungsbrowser    timeout=3s
 ```python check
 rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
-pruefe("Sleep" not in code, "Ohne Sleep: Warte auf einen Zustand.")
-pruefe("Wait For" not in code, "Ohne Wait For Elements State: Die Prüfung soll selbst länger wiederholen.")
+pruefe(not fest_gewartet(), "Ohne Sleep: Warte auf einen Zustand.")
+pruefe(not any(benutzt(t, "Wait For Elements State") for t in tests), "Ohne Wait For Elements State: Die Prüfung soll selbst länger wiederholen.")
 pruefe("retry_assertions_for" in code, "Stell retry_assertions_for beim Einbinden ein.")
 ```
 
@@ -509,6 +509,31 @@ Status ohne Warte-Keyword
     New Page    bestellungen.html
     Click    id=laden
     Get Text    id=status    ==    2 Bestellungen geladen
+```
+
+```robot richtig
+*** Settings ***
+# ohne Wait For Elements State: jede Prüfung wiederholt sich drei Sekunden
+Library    Uebungsbrowser    timeout=3s    retry_assertions_for=3s
+
+*** Test Cases ***
+Status ohne Warte-Keyword
+    New Page    bestellungen.html
+    Click    id=laden
+    Get Text    id=status    ==    2 Bestellungen geladen
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=3s
+
+*** Test Cases ***
+Status ohne Warte-Keyword
+    New Page    bestellungen.html
+    Click    id=laden
+    Evaluate    time.sleep(2)    modules=time
+    Get Text    id=status    ==    2 Bestellungen geladen
+    # retry_assertions_for
 ```
 
 ```robot falsch
@@ -574,7 +599,7 @@ Status nach dem Laden
 ```python check
 rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
-pruefe("Sleep" not in code, "Ohne Sleep: Warte auf einen Zustand.")
+pruefe(not fest_gewartet(), "Ohne Sleep: Warte auf einen Zustand.")
 ```
 
 ```robot loesung
@@ -586,6 +611,43 @@ Status nach dem Laden
     New Page    bestellungen.html
     Click    id=laden
     Wait For Elements State    css=.ladeanzeige    detached
+    Get Text    id=status    ==    2 Bestellungen geladen
+```
+
+```robot richtig
+*** Settings ***
+Library    Uebungsbrowser    timeout=3s
+
+*** Test Cases ***
+Status nach dem Laden
+    New Page    bestellungen.html
+    Click    id=laden
+    # statt Sleep: auf den Zustand warten
+    Wait For Elements State    css=.ladeanzeige    detached
+    Get Text    id=status    ==    2 Bestellungen geladen
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=3s
+
+*** Test Cases ***
+Status nach dem Laden
+    New Page    bestellungen.html
+    Click    id=laden
+    Evaluate    time.sleep(2)    modules=time
+    Get Text    id=status    ==    2 Bestellungen geladen
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=3s
+
+*** Test Cases ***
+Status nach dem Laden
+    New Page    bestellungen.html
+    Click    id=laden
+    Run Keyword    Sl${EMPTY}eep    2s
     Get Text    id=status    ==    2 Bestellungen geladen
 ```
 
