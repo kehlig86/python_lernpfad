@@ -41,32 +41,36 @@ const Haken = () => (
   </svg>
 );
 
-/** Eine Zeile in „Wo fängst du an?“: ein Satz, den man über sich sagen würde, und der passende Einstieg. */
-function WahlZeile({ satz, text, hinweis, fuss, knopf, onClick, haupt = false }: {
+/** Eine Zeile in „Wo fängst du an?“: links der Satz, den man über sich sagen würde, und kurz, was kommt;
+ *  rechts Dauer und Knopf. So bleibt jede Zeile in wenigen Blicken lesbar. */
+function WahlZeile({ satz, text, fuss, knopf, onClick, marke, uhr = true, haupt = false }: {
   satz: string;
   text: string;
-  /** Eigene Zeile unter dem Text, damit sie nicht im Fließtext verschwindet. */
-  hinweis?: string;
   fuss: string;
   knopf: string;
   onClick: () => void;
+  /** Kurze Empfehlung über dem Satz, nur beim ersten Weg. */
+  marke?: string;
+  uhr?: boolean;
   haupt?: boolean;
 }) {
   return (
     <li className={haupt ? 'wahl-zeile wahl-zeile-haupt' : 'wahl-zeile'}>
-      <h3>„{satz}“</h3>
-      <p>{text}</p>
-      {hinweis && (
-        <p className="wahl-zeile-hinweis">
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5 5l9 7-9 7z" />
-            <path d="M19 5v14" />
-          </svg>
-          {hinweis}
-        </p>
-      )}
-      <div className="wahl-zeile-fuss">
-        <span>{fuss}</span>
+      <div className="wahl-zeile-inhalt">
+        {marke && <span className="wahl-marke">{marke}</span>}
+        <h3>„{satz}“</h3>
+        <p>{text}</p>
+      </div>
+      <div className="wahl-zeile-aktion">
+        <span className="wahl-dauer">
+          {uhr && (
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+          )}
+          {fuss}
+        </span>
         <button type="button" className={haupt ? 'knopf knopf-weiter' : 'knopf knopf-hell'} onClick={onClick}>
           {knopf}
         </button>
@@ -145,29 +149,29 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
         <section className="start-abschnitt" aria-labelledby="wahl-titel">
           <div className="abschnitt-kopf">
             <h2 id="wahl-titel">Wo fängst du an?</h2>
-            <p>Welcher Satz passt am besten zu dir? Bist du unsicher, nimm den ersten.</p>
+            <p>Welcher Satz passt am besten zu dir?</p>
           </div>
           <ul className="wahl-liste">
             <WahlZeile
               haupt
+              marke="Im Zweifel hier starten"
               satz="Code habe ich noch nie geschrieben."
-              text="Drei kurze Lektionen: was ein Programm ist, wie du hier Code ausführst und wie du Fehlermeldungen liest."
-              hinweis="Kennst du das schon? Du springst jederzeit zu Lektion 1."
-              fuss={`${einfuehrung.length} Lektionen, ${einfuehrungsDauer(einfuehrung, 'je')}`}
+              text="Was ein Programm ist, wie du Code ausführst und Fehlermeldungen liest."
+              fuss={`${einfuehrungsDauer(einfuehrung)}, überspringbar`}
               knopf="Mit der Einführung starten"
               onClick={onEinfuehrung}
             />
             <WahlZeile
               satz="Ich habe schon Code gesehen, aber Python ist neu."
-              text="Zum Beispiel in Robot-Tests oder in Skripten im Team. Lektion 1 erklärt alles ausführlich und zeigt Tipps sofort."
-              fuss={`Lektion 1, etwa ${erste.dauerMin} Minuten`}
+              text="Lektion 1 erklärt alles ausführlich und zeigt Tipps sofort."
+              fuss={`etwa ${erste.dauerMin} Minuten`}
               knopf="Mit Lektion 1 starten"
               onClick={onLektion1}
             />
             {einstufung ? (
               <WahlZeile
                 satz="Ich kenne Python schon etwas."
-                text="Die Einstufung zeigt dir, was du überspringen kannst, und stellt jede Lektion auf dein Niveau."
+                text="Die Einstufung zeigt, was du überspringen kannst."
                 fuss={`${einstufung.length} Aufgaben, etwa ${geschaetzteMinuten(einstufung)} Minuten`}
                 knopf="Meinen Stand prüfen"
                 onClick={onEinstufung}
@@ -175,8 +179,9 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
             ) : (
               <WahlZeile
                 satz="Ich kenne Python schon etwas."
-                text="Wähle selbst, auf welchem Niveau du startest. Pro Lektion kannst du es jederzeit ändern."
+                text="Du wählst dein Niveau selbst und änderst es jederzeit."
                 fuss="Einstieg, Basis oder Sicher"
+                uhr={false}
                 knopf="Niveau wählen"
                 onClick={onEinstufung}
               />
