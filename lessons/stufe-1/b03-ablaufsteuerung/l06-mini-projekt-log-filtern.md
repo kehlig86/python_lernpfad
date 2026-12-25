@@ -434,6 +434,8 @@ zeilen = [z.strip() for z in ausgabe.splitlines()]
 pruefe("Einträge: 7 davon angezeigt: 3" in zeilen, "Die Übersicht soll Einträge: 7 davon angezeigt: 3 lauten. Die Zahl der Einträge bleibt 7: Ändere nicht die Logdaten.")
 pruefe("suche: 1" in zeilen and "login: 2" in zeilen, "Bei den Zählern soll login: 2 und suche: 1 stehen.")
 pruefe(not any("[WARN]" in z for z in zeilen), "Es erscheint noch eine WARN-Zeile.")
+fall = nochmal(log=["09:00:00 WARN suche langsam", "09:00:01 ERROR export HTTP 503", "09:00:02 INFO login ok"])
+pruefe("Einträge: 3 davon angezeigt: 1" in [z.strip() for z in fall.ausgabe.splitlines()], "Mit anderen Logdaten passt die Übersicht nicht: Ändere die Filterliste anzeigen, nicht die Ausgabe.")
 ```
 
 ```python loesung
