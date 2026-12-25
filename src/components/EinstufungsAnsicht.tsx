@@ -405,19 +405,18 @@ export default function EinstufungsAnsicht(props: Props) {
             </div>
             {neu && einfuehrung && (
               <aside className="einsteiger-kasten" aria-labelledby="einsteiger-titel">
-                <h2 id="einsteiger-titel">Programmieren ist neu für dich?</h2>
-                <p>
-                  Dann ist die Einführung der bessere Start: drei kurze Lektionen, bevor es mit Python losgeht. Hier musst du nichts
-                  beweisen.
-                </p>
-                <p>
-                  Du kennst Code, aber kein Python? Dann klick bei allem, was du nicht kennst, auf „Weiß ich nicht“. Nach drei
-                  unbekannten Themen kannst du aufhören.
-                </p>
-                <div>
+                {/* Zwei Zielgruppen, je eine kurze Zeile; nur die erste braucht einen Knopf (F103). */}
+                <h2 id="einsteiger-titel">Unsicher, ob das passt?</h2>
+                <div className="einsteiger-zeile">
+                  <h3>Programmieren ist neu für dich?</h3>
+                  <p>Starte mit der Einführung: drei kurze Lektionen, nichts zu beweisen.</p>
                   <button type="button" className="knopf knopf-hell" onClick={props.onEinfuehrung}>
                     Zur Einführung
                   </button>
+                </div>
+                <div className="einsteiger-zeile">
+                  <h3>Code ja, Python nein?</h3>
+                  <p>Klick bei Unbekanntem auf „Weiß ich nicht“. Nach drei unbekannten Themen kannst du aufhören.</p>
                 </div>
               </aside>
             )}

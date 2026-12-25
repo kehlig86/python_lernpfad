@@ -5,9 +5,10 @@ import { aenderungenAlsGelesen, aenderungenGesehen, neueAenderungen } from '../l
 import { ablauf } from '../lib/ablauf';
 import { geschaetzteMinuten, type EinstufungsAufgabe, type EinstufungsStufe } from '../lib/einstufung';
 import { istNeu, sicherungFaellig, type Fortschritt } from '../lib/fortschritt';
-import { STUFE_1_BLOECKE, ZIELBILD } from '../lib/kurs';
+import { ZIELBILD } from '../lib/kurs';
+import { lehrplan } from '../lib/lehrplan';
 import { einfuehrungsLektionen, ersteLektion, naechsteLektion } from '../lib/lernweg';
-import { sichtbareSchritte, type Lektion } from '../lib/lektion';
+import { mitNiveau, sichtbareSchritte, type Lektion } from '../lib/lektion';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
 import { angelegteKarten, faelligeKarten } from '../lib/wiederholung';
 import { ImportKnopf } from './ImportKnopf';
@@ -187,6 +188,13 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
               />
             )}
           </ul>
+          {/* Gerätewechsel als eigene Zeile, nicht als Link im Fußtext (F94). */}
+          <div className="wahl-laden">
+            <span>Schon angefangen, auf einem anderen Gerät?</span>
+            <ImportKnopf className="knopf knopf-hell" onImport={onImport}>
+              Fortschritt laden
+            </ImportKnopf>
+          </div>
         </section>
         <WegKurz lektionen={lektionen} einstufungMinuten={einstufung ? geschaetzteMinuten(einstufung) : null} />
       </div>
@@ -194,10 +202,7 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
       <StufenDetails fortschritt={fortschritt} lektionen={lektionen} onOeffne={onOeffne} />
 
       <p className="start-fuss">
-        Dein Fortschritt liegt nur in diesem Browser. Sichere ihn unter „Fortschritt“, bevor du das Gerät wechselst.{' '}
-        <ImportKnopf className="knopf-link" onImport={onImport}>
-          Fortschritt von einem anderen Gerät laden
-        </ImportKnopf>
+        Dein Fortschritt liegt nur in diesem Browser. Sichere ihn unter „Fortschritt“, bevor du das Gerät wechselst.
       </p>
     </div>
   );
@@ -220,11 +225,12 @@ function WeiterKarte({ fortschritt, lektionen, onOeffne }: Pick<Props, 'fortschr
   const niveau = lektionsNiveau(lektion, fortschritt);
   const schritte = sichtbareSchritte(lektion, niveau);
   const { aktivIndex, erledigt } = ablauf(schritte, stand);
-  const block = STUFE_1_BLOECKE.find((b) => b.block === lektion.block);
+  // Ort mit Stufe (F104): Block 1 gibt es in jeder Stufe.
+  const block = lehrplan.bloecke.find((b) => b.stufe === lektion.stufe && b.block === lektion.block);
   const nr = (block?.lektionen.findIndex((p) => p.id === lektion.id) ?? -1) + 1;
   const ort = lektion.einfuehrung
-    ? `Einführung, Lektion ${lektion.nummer} von ${einfuehrungsLektionen(lektionen).length}.`
-    : `Block ${lektion.block}, Lektion ${nr}, Niveau ${NIVEAU_INFO[niveau].name}.`;
+    ? `Einführung, Lektion ${lektion.nummer} von ${einfuehrungsLektionen(lektionen).length}`
+    : `Stufe ${lektion.stufe}, Block ${lektion.block}, Lektion ${nr}`;
   const begonnen = !!stand;
   return (
     <div className="weiter-karte">
@@ -232,10 +238,22 @@ function WeiterKarte({ fortschritt, lektionen, onOeffne }: Pick<Props, 'fortschr
         {begonnen ? 'Weiter, wo du warst' : 'Als Nächstes'}
       </p>
       <h1>{lektion.titel}</h1>
-      <p className="weiter-meta">
-        {ort}
-        {begonnen && ` Schritt ${aktivIndex + 1} von ${schritte.length}: ${schritte[aktivIndex].titel}`}
+      <p className="weiter-fakten">
+        <span>{ort}</span>
+        <span className="weiter-dauer">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          etwa {lektion.dauerMin} Minuten
+        </span>
+        {mitNiveau(lektion) && <span className="weiter-niveau">Niveau {NIVEAU_INFO[niveau].name}</span>}
       </p>
+      {begonnen && (
+        <p className="weiter-meta">
+          Schritt {aktivIndex + 1} von {schritte.length}: {schritte[aktivIndex].titel}
+        </p>
+      )}
       {begonnen && (
         <div
           className="balken weiter-balken"

@@ -1,6 +1,5 @@
 // „Dein Weg“ auf der Startseite: für Neue eine kurze Zeitleiste und darunter, was jede Stufe bringt,
 // für Wiederkehrende der Lernpfad mit Fortschritt.
-import { Fragment } from 'react';
 import { blockCheckAnbieten, einstufungsAufgaben, geschaetzteMinuten, istUeberspringbar, type EinstufungsStufe } from '../lib/einstufung';
 import type { Fortschritt } from '../lib/fortschritt';
 import { GESAMT_DAUER, STUFE_1, STUFE_1_BLOECKE, STUFE_2, STUFE_2_BLOECKE, STUFE_3, STUFE_3_BLOECKE, ZIEL } from '../lib/kurs';
@@ -134,10 +133,10 @@ function BlockUebersicht({ stufe, bloecke, verfuegbar, fortschritt, onOeffne, le
   );
 }
 
-/** Eine spätere Stufe in der Zeitleiste: Titel, Kurztext, bereite Blöcke. */
+/** Eine spätere Stufe in der Zeitleiste: Titel und Umfang. Was sie bringt, steht nur unten in StufenDetails (F93). */
 function ZeitleisteStufe({ nummer, info, bloecke, bereit }: {
   nummer: number;
-  info: { titel: string; kurz: string; dauer: string };
+  info: { titel: string; dauer: string };
   bloecke: PlanBlock[];
   bereit: number[];
 }) {
@@ -146,7 +145,6 @@ function ZeitleisteStufe({ nummer, info, bloecke, bereit }: {
       <span className="zeitleiste-marke zeitleiste-marke-rand" aria-hidden="true">{nummer}</span>
       <div>
         <p className="zeitleiste-titel">{info.titel}</p>
-        <p>{info.kurz}</p>
         {teilweise(bereit, bloecke.length) && (
           <span className="zeitleiste-bloecke" role="img" aria-label={bereitText(bereit, bloecke.length)}>
             {bloecke.map((b) => (
@@ -191,7 +189,6 @@ export function WegKurz({ lektionen, einstufungMinuten }: { lektionen: Lektion[]
             <span className="zeitleiste-marke zeitleiste-marke-voll" aria-hidden="true">1</span>
             <div>
               <p className="zeitleiste-titel">{STUFE_1.titel}</p>
-              <p>{STUFE_1.kurz}</p>
               {teilweise(bereit, STUFE_1_BLOECKE.length) && (
                 <span className="zeitleiste-bloecke" role="img" aria-label={bereitText(bereit, STUFE_1_BLOECKE.length)}>
                   {STUFE_1_BLOECKE.map((b) => (
@@ -313,7 +310,14 @@ interface BlockCheck {
 }
 
 /** Ein Block im Lernpfad: fertig oder noch weit voraus eingeklappt, sonst mit allen Lektionen offen. */
-function BlockKarte({ titel, block, verfuegbar, fortschritt, onOeffne, spaeter = false, check }: BlockProps & { titel: string; spaeter?: boolean; check?: BlockCheck }) {
+function BlockKarte({ titel, block, verfuegbar, fortschritt, onOeffne, spaeter = false, check, ebene = 'h4' }: BlockProps & {
+  titel: string;
+  spaeter?: boolean;
+  check?: BlockCheck;
+  /** h4 in einer Stufe, h3 direkt unter „Dein Weg“ (Einführung). */
+  ebene?: 'h3' | 'h4';
+}) {
+  const Kopf = ebene;
   const fertig = block.lektionen.filter((p) => fortschritt.lektionen[p.id]?.abgeschlossenAm).length;
   const alle = fertig === block.lektionen.length;
   const kopf = (
@@ -331,7 +335,7 @@ function BlockKarte({ titel, block, verfuegbar, fortschritt, onOeffne, spaeter =
     </details>
   ) : (
     <div className="block-karte">
-      <h3 className="block-kopf">{kopf}</h3>
+      <Kopf className="block-kopf">{kopf}</Kopf>
       {check && (
         <p className="block-check">
           <span>
@@ -360,7 +364,7 @@ function EinfuehrungsKarte({ fortschritt, lektionen, verfuegbar, onOeffne }: Omi
   const begonnen = einfuehrung.some((l) => fortschritt.lektionen[l.id]);
   if (!einfuehrung.length) return null;
   if (begonnen) {
-    return <BlockKarte titel={block.titel} block={block} verfuegbar={verfuegbar} fortschritt={fortschritt} onOeffne={onOeffne} />;
+    return <BlockKarte titel={block.titel} block={block} verfuegbar={verfuegbar} fortschritt={fortschritt} onOeffne={onOeffne} ebene="h3" />;
   }
   return (
     <details className="block-karte lektionen-liste block-fertig">
@@ -397,7 +401,6 @@ function Gesamtfortschritt({ fortschritt, lektionen }: { fortschritt: Fortschrit
       >
         <span style={{ width: `${(stand.fertig / stand.gesamt) * 100}%` }} />
       </div>
-      <p className="weg-meta">{stand.proStufe.map((s) => `Stufe ${s.stufe}: ${s.fertig} von ${s.gesamt}`).join('; ')}</p>
     </div>
   );
 }
@@ -427,7 +430,7 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
   const karte = (b: PlanBlock) => (
     <BlockKarte
       key={`${b.stufe}-${b.block}`}
-      titel={`Stufe ${b.stufe}, Block ${b.block}: ${b.titel}`}
+      titel={`Block ${b.block}: ${b.titel}`}
       block={b}
       verfuegbar={verfuegbar}
       fortschritt={fortschritt}
@@ -436,9 +439,14 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
       check={check(b)}
     />
   );
-  const spaetere = [
-    { info: STUFE_2, bloecke: STUFE_2_BLOECKE.filter(vorhanden) },
-    { info: STUFE_3, bloecke: STUFE_3_BLOECKE.filter(vorhanden) },
+  // Nach Stufen gruppiert (F100): jede Stufe mit Überschrift und eigenem Balken, offen ist nur die Stufe,
+  // in der die nächste Lektion liegt. Die Blöcke darin brauchen dann kein „Stufe 1, …“ mehr.
+  const stand = lernpfadStand(fortschritt, lektionen);
+  const aktuelleStufe = weg[aktuell]?.stufe ?? 1;
+  const stufen = [
+    { info: STUFE_1, nummer: 1, bloecke: STUFE_1_BLOECKE.filter(vorhanden), hinweis: null as string | null },
+    { info: STUFE_2, nummer: 2, bloecke: STUFE_2_BLOECKE.filter(vorhanden), hinweis: STUFE_2.voraussetzung },
+    { info: STUFE_3, nummer: 3, bloecke: STUFE_3_BLOECKE.filter(vorhanden), hinweis: STUFE_3.voraussetzung },
   ];
   return (
     <section className="start-abschnitt" aria-labelledby="weg-titel">
@@ -462,31 +470,36 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
       </div>
       <Gesamtfortschritt fortschritt={fortschritt} lektionen={lektionen} />
       <EinfuehrungsKarte fortschritt={fortschritt} lektionen={lektionen} verfuegbar={verfuegbar} onOeffne={onOeffne} />
-      {STUFE_1_BLOECKE.filter(vorhanden).map(karte)}
-      {offen.length > 0 && (
-        <details className="weg-folgt">
-          <summary>In Stufe 1 folgen noch {bloeckeText(offen.map((b) => b.block))}</summary>
-          <p>{offen.map((b) => b.titel).join(', ')}.</p>
-        </details>
-      )}
-      {spaetere.map(({ info, bloecke }) =>
-        bloecke.length > 0 ? (
-          <Fragment key={info.titel}>
-            <div className="weg-stufe2">
-              <p>
-                <strong>{info.titel}.</strong> {info.voraussetzung}
-              </p>
+      {stufen.map(({ info, nummer, bloecke, hinweis }) => {
+        const zahl = stand.proStufe.find((x) => x.stufe === nummer);
+        return (
+          <details key={nummer} className="weg-stufe" open={nummer === aktuelleStufe}>
+            <summary className="weg-stufe-kopf">
+              <h3 className="weg-stufe-titel">{info.titel}</h3>
+              {zahl && (
+                <span className="weg-stufe-stand">
+                  {zahl.fertig} von {zahl.gesamt}
+                </span>
+              )}
+              {zahl && zahl.gesamt > 0 && (
+                <span className="weg-stufe-balken" aria-hidden="true">
+                  <span style={{ width: `${(zahl.fertig / zahl.gesamt) * 100}%` }} />
+                </span>
+              )}
+            </summary>
+            <div className="weg-stufe-inhalt">
+              {hinweis && <p className="weg-stufe-hinweis">{hinweis}</p>}
+              {bloecke.length ? bloecke.map(karte) : <p className="weg-stufe-hinweis">{info.kurz}</p>}
+              {nummer === 1 && offen.length > 0 && (
+                <details className="weg-folgt">
+                  <summary>In Stufe 1 folgen noch {bloeckeText(offen.map((b) => b.block))}</summary>
+                  <p>{offen.map((b) => b.titel).join(', ')}.</p>
+                </details>
+              )}
             </div>
-            {bloecke.map(karte)}
-          </Fragment>
-        ) : (
-          <div className="weg-stufe2" key={info.titel}>
-            <p>
-              <strong>{info.titel}.</strong> {info.kurz}
-            </p>
-          </div>
-        ),
-      )}
+          </details>
+        );
+      })}
     </section>
   );
 }

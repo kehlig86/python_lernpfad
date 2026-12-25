@@ -5,7 +5,7 @@ import { monaco } from '../lib/monaco';
 
 // Lektionstexte kommen per Merge Request ins Repo. DOMPurify entfernt trotzdem Skripte und Event-Handler,
 // bevor das HTML auf der öffentlichen Seite landet.
-export function Markdown({ text, className = '' }: { text: string; className?: string }) {
+export function Markdown({ text, className = '', kopieren = false }: { text: string; className?: string; kopieren?: boolean }) {
   // Codeblöcke können seitlich scrollen: Mit tabindex erreicht man sie auch per Tastatur (Pfeiltasten scrollen).
   const html = useMemo(
     () => DOMPurify.sanitize(marked.parse(text, { async: false, gfm: true }) as string).replaceAll('<pre>', '<pre tabindex="0">'),
@@ -26,6 +26,29 @@ export function Markdown({ text, className = '' }: { text: string; className?: s
       });
     });
   }, [html]);
+
+  // Codeblöcke mit Befehlen bekommen einen Knopf zum Kopieren (F98), etwa in Schritten auf dem eigenen Rechner.
+  useEffect(() => {
+    if (!kopieren) return;
+    ref.current?.querySelectorAll<HTMLPreElement>('pre:not([data-kopieren])').forEach((pre) => {
+      pre.dataset.kopieren = 'ja';
+      const knopf = document.createElement('button');
+      knopf.type = 'button';
+      knopf.className = 'kopieren-knopf';
+      knopf.textContent = 'Kopieren';
+      knopf.addEventListener('click', () => {
+        const text = (pre.querySelector('code')?.textContent ?? pre.textContent ?? '').replace(/\n+$/, '');
+        navigator.clipboard.writeText(text).then(
+          () => (knopf.textContent = 'Kopiert'),
+          () => (knopf.textContent = 'Bitte markieren und kopieren'),
+        );
+      });
+      const huelle = document.createElement('div');
+      huelle.className = 'code-mit-kopieren';
+      pre.replaceWith(huelle);
+      huelle.append(pre, knopf);
+    });
+  }, [html, kopieren]);
 
   return <div ref={ref} className={`prosa ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
 }

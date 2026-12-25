@@ -354,17 +354,18 @@ export function LokalSchritt({ schritt, stand, niveau, weiterText, onStand, onWe
   const [haken, setHaken] = useState<boolean[]>(() => schritt.selbstcheck.map(() => stand.erledigt));
   const offen = haken.filter((h) => !h).length;
 
+  // Anleitung in voller Breite, Selbstcheck darunter (F98): Befehle brechen sonst in der schmalen Spalte um.
   return (
-    <div className="aufgabe">
+    <div className="aufgabe aufgabe-lokal">
       <section className="lesen">
-        <Markdown text={schritt.text} />
+        <Markdown text={schritt.text} kopieren />
         <Hintergrund text={schritt.hintergrund} niveau={niveau} />
         {schritt.tipps.length > 0 && (
           <details className="lokal-hilfe">
             <summary>Klappt etwas nicht?</summary>
             {schritt.tipps.map((tipp, i) => (
               <div key={i} className="tipp">
-                <Markdown text={tipp} />
+                <Markdown text={tipp} kopieren />
               </div>
             ))}
           </details>

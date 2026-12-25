@@ -416,7 +416,11 @@ pip install pytest
 2. Leg `pyproject.toml` mit `pythonpath = ["libraries"]` an, wie in der Erklärung.
 3. Leg `unittests/test_bestellung.py` mit deinen vier Tests an. Die Ausnahme prüfst du jetzt mit `pytest.raises`.
 4. Schreib `unittests/test_testdaten.py` mit zwei Tests für die Klasse `Testdaten` aus Stufe 2, Block 5.
-5. Starte `pytest unittests/`. Bau dann absichtlich einen Fehler in `bestellung.py` ein, starte erneut und mach ihn wieder rückgängig.
+5. Starte die Tests. Bau dann absichtlich einen Fehler in `bestellung.py` ein, starte erneut und mach ihn wieder rückgängig.
+
+```text
+pytest unittests/
+```
 
 ```markdown selbstcheck
 - `pytest unittests/` meldet alle Tests als `passed`

@@ -740,6 +740,47 @@ kbd {
   max-width: 62ch;
 }
 
+/* Schritte auf dem eigenen Rechner (F98): eine Spalte, Anleitung breit, Selbstcheck darunter. */
+.aufgabe-lokal {
+  grid-template-columns: minmax(0, 76ch);
+  gap: 28px;
+}
+
+.aufgabe-lokal > .lesen {
+  max-width: none;
+}
+
+.code-mit-kopieren {
+  position: relative;
+}
+
+.code-mit-kopieren > pre {
+  padding-right: 96px;
+}
+
+.kopieren-knopf {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--werkbank-linie);
+  border-radius: 6px;
+  background: var(--werkbank-2);
+  color: var(--werkbank-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.kopieren-knopf:hover {
+  border-color: var(--werkbank-text-2);
+}
+
+.kopieren-knopf:focus-visible {
+  outline: 2px solid var(--gelb);
+  outline-offset: 2px;
+}
+
 /* ---------- Fließtext aus Markdown ---------- */
 
 .prosa > :first-child {
@@ -1594,6 +1635,26 @@ kbd {
   flex: none;
 }
 
+/* „Schon angefangen?“ unter den Wegen (F94). */
+.wahl-laden {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 14px 24px;
+  border: 1px dashed #b8c2cc;
+  border-radius: 12px;
+  font-size: 15px;
+  color: var(--tinte-2);
+}
+
+.wahl-laden .knopf {
+  min-width: 15.5rem;
+  margin-left: auto;
+  justify-content: center;
+}
+
 /* Dein Weg, kurz: vier Punkte auf einer Linie. */
 .weg-kurz {
   padding: 22px 22px 20px;
@@ -1987,6 +2048,32 @@ kbd {
   color: var(--tinte-2);
 }
 
+/* Ort, Dauer und Niveau als eine Zeile statt eines Satzes (F104). */
+.weiter-fakten {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--tinte-2);
+}
+
+.weiter-dauer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.weiter-niveau {
+  padding: 1px 9px;
+  border: 1px solid var(--linie);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tinte-2);
+}
+
 .weiter-balken {
   align-self: stretch;
 }
@@ -2171,28 +2258,88 @@ kbd {
   margin: 10px 0 0;
 }
 
-.weg-stufe2 {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 6px 24px;
-  padding: 18px 24px;
-  border: 1px dashed #b8c2cc;
-  border-radius: 12px;
+/* Lernpfad nach Stufen (F100): Kopf mit Titel, Zahl und schmalem Balken; die Blöcke stehen darunter eingerückt. */
+.weg-stufe {
+  border-top: 2px solid var(--linie);
+  padding-top: 4px;
 }
 
-.weg-stufe2 p {
+.weg-stufe-kopf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px 16px;
+  padding: 12px 0 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.weg-stufe-kopf::-webkit-details-marker {
+  display: none;
+}
+
+.weg-stufe-titel {
+  display: inline-flex;
+  align-items: baseline;
   margin: 0;
-  font-size: 16px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+/* Zeichen zum Aufklappen wie bei den Blöcken. */
+.weg-stufe-titel::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 14px 3px 2px;
+  border-right: 2px solid var(--tinte-2);
+  border-bottom: 2px solid var(--tinte-2);
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+
+.weg-stufe[open] > .weg-stufe-kopf .weg-stufe-titel::before {
+  transform: rotate(45deg);
+}
+
+.weg-stufe-stand {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--tinte-2);
+  white-space: nowrap;
+}
+
+.weg-stufe-balken {
+  grid-column: 1 / -1;
+  display: block;
+  height: 6px;
+  margin-left: 26px;
+  border-radius: 3px;
+  background: var(--linie);
+  overflow: hidden;
+}
+
+.weg-stufe-balken span {
+  display: block;
+  height: 100%;
+  background: var(--pass);
+}
+
+.weg-stufe-inhalt {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 0 16px 26px;
+}
+
+.weg-stufe-hinweis {
+  margin: 0;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--tinte-2);
 }
 
-.weg-stufe2 strong {
-  font-weight: 600;
-  color: var(--tinte);
-}
 
 /* Seite „Dein Fortschritt“ und Einstieg in die Einstufung. */
 .fortschritt-seite,
@@ -2309,6 +2456,30 @@ kbd {
   margin: 0;
   font-size: 16px;
   line-height: 1.55;
+}
+
+.einsteiger-zeile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid #ecd9a6;
+}
+
+.einsteiger-zeile h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #3d2c00;
+}
+
+.einsteiger-zeile p {
+  font-size: 15px;
+}
+
+.einsteiger-zeile .knopf {
+  margin-top: 4px;
 }
 
 .niveau-abschnitt {
@@ -2673,9 +2844,45 @@ button.pfad-zeile:hover {
   font-size: 14px;
 }
 
-.fortschritt-box > p.sicherung-faellig {
+/* Kopf einer Karte mit Stand als Marke (F102). */
+.box-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 10px;
+}
+
+.box-kopf h2 {
+  margin: 0;
+}
+
+.stand-marke {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.stand-marke-offen {
+  border: 1px solid #e4c77a;
+  background: #fdf3d8;
   color: var(--warn);
-  font-weight: 500;
+}
+
+.stand-marke-ok {
+  border: 1px solid #b9d9c6;
+  background: #eaf4ee;
+  color: var(--pass);
+}
+
+.box-liste {
+  margin: -6px 0 14px;
+  padding-left: 22px;
+  color: var(--tinte-2);
+  font-size: 15px;
+  line-height: 1.6;
 }
 
 .protokoll-einblick {
@@ -3073,6 +3280,14 @@ h1[tabindex='-1']:focus {
 }
 
 @media (max-width: 820px) {
+  .weg-stufe-inhalt {
+    padding-left: 0;
+  }
+
+  .weg-stufe-balken {
+    margin-left: 0;
+  }
+
   /* Schmal: Stand des Blocks unter den Titel, bündig mit dem Text (F101). */
   .block-fertig > summary.block-kopf {
     flex-direction: column;
@@ -3105,8 +3320,14 @@ h1[tabindex='-1']:focus {
     align-items: stretch;
   }
 
-  .wahl-zeile-aktion .knopf {
+  .wahl-zeile-aktion .knopf,
+  .wahl-laden .knopf {
     min-width: 0;
+    width: 100%;
+  }
+
+  .wahl-laden {
+    padding: 14px 18px;
   }
 
   .weg-bloecke,

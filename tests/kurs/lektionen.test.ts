@@ -236,6 +236,18 @@ describe('Lehrplan', () => {
     expect(zuLang).toEqual([]);
   });
 
+  it('Schritte auf dem eigenen Rechner: Befehle stehen als Codezeile zum Kopieren, nicht nur im Satz (F98)', () => {
+    const befehl = /`((?:robot|pytest|pip|python -m|node|robocop|rfbrowser) [^`]*)`/g;
+    const ohneBlock = lektionen
+      .flatMap((l) => l.schritte.filter((s) => s.typ === 'lokal').map((s) => ({ l, s })))
+      .flatMap(({ l, s }) => {
+        const bloecke = [...s.text.matchAll(/^```[^\n]*\n([\s\S]*?)\n```/gm)].map((m) => m[1]).join('\n');
+        const prosa = s.text.replace(/^```[^\n]*\n[\s\S]*?\n```/gm, '');
+        return [...prosa.matchAll(befehl)].filter((m) => !bloecke.includes(m[1])).map((m) => `${l.id}/${s.slug}: ${m[1]}`);
+      });
+    expect(ohneBlock).toEqual([]);
+  });
+
   it('Stufe 3 verweist auf Blöcke mit Stufe („Stufe 2, Block 4“): Stufe 3 hat nur zwei Blöcke (F87)', () => {
     for (const pfad of markdownDateien(join(WURZEL, 'lessons/stufe-3'))) {
       const ohneStufe = readFileSync(pfad, 'utf8')
