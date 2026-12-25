@@ -207,7 +207,18 @@ export function WegKurz({ lektionen, einstufungMinuten }: { lektionen: Lektion[]
           </li>
         </ol>
         <p className="weg-kurz-link">
-          <a href="#stufen">Was du in jeder Stufe lernst</a>
+          <a
+            href="#stufen"
+            onClick={(e) => {
+              // Die Adresse gehört der Ansicht (#/…): springen, ohne den Hash zu ändern.
+              e.preventDefault();
+              const ziel = document.getElementById('stufen-titel');
+              ziel?.scrollIntoView({ block: 'start' });
+              ziel?.focus({ preventScroll: true });
+            }}
+          >
+            Was du in jeder Stufe lernst
+          </a>
         </p>
       </div>
     </section>
@@ -219,7 +230,9 @@ export function StufenDetails({ fortschritt, lektionen, onOeffne }: WegProps) {
   const verfuegbar = new Map(lektionen.map((l) => [l.id, l]));
   return (
     <section id="stufen" className="start-abschnitt stufen" aria-labelledby="stufen-titel">
-      <h2 id="stufen-titel">Was du in den Stufen lernst</h2>
+      <h2 id="stufen-titel" tabIndex={-1}>
+        Was du in den Stufen lernst
+      </h2>
       <div className="weg-karte">
         <div className="weg-karte-kopf">
           <h3>{STUFE_1.titel}</h3>

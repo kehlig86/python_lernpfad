@@ -24,7 +24,7 @@ Die App läuft komplett im Browser. Python und Robot Framework kommen per Pyodid
 - **Stufe 2** lehrt Robot Framework im Browser, im selben Format wie Stufe 1: echtes Robot Framework läuft in der App und prüft die Aufgaben. Web-Tests übt Block 6 mit einem Übungsbrowser und Selektor-Schritten an Übungsseiten.
 - **Stufe 3** wechselt auf den eigenen Rechner: einrichten, VS Code, der erste lokale Lauf, echte Browser Library, pytest, Pipeline; Übungen mit Selbstcheck. Am Ende steht ein eigener Test in der Pipeline des Teams.
 - **Wiederholungskarten** kommen in wachsenden Abständen wieder.
-- **Fortschritt sichern**: oben rechts „Fortschritt“, dann „Exportieren“. Mit der Datei geht es auf einem anderen Gerät weiter.
+- **Fortschritt sichern**: oben rechts „Fortschritt“, dann „Sicherung exportieren“. Mit der Datei geht es auf einem anderen Gerät weiter. Für den Pilot oder eine Fehlermeldung gibt es dort „Für die Auswertung exportieren“ (mit Fehlerprotokoll und Browserangaben).
 
 ## Pilot
 

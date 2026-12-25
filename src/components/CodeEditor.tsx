@@ -14,6 +14,16 @@ interface Props {
 }
 
 const ZEILENHOEHE = 21;
+const FOKUSSIERBAR = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+
+/** Fokus auf das nächste Bedienelement hinter dem Editor. Tab rückt im Editor ein, Esc führt heraus. */
+function fokusDanach(element: HTMLElement): void {
+  const kandidaten = [...document.querySelectorAll<HTMLElement>(FOKUSSIERBAR)].filter(
+    (e) => !element.contains(e) && element.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING && e.getClientRects().length > 0,
+  );
+  kandidaten[0]?.focus();
+}
+
 const POLSTER = 24;
 
 export function CodeEditor({ wert, label, sprache = 'python', nurLesen, fehlerZeile, fehlerText, onAenderung, onAusfuehren }: Props) {
@@ -34,7 +44,7 @@ export function CodeEditor({ wert, label, sprache = 'python', nurLesen, fehlerZe
       theme: THEMA,
       readOnly: nurLesen,
       domReadOnly: nurLesen,
-      ariaLabel: label,
+      ariaLabel: `${label}. Tab rückt ein, Escape verlässt den Editor.`,
       fontFamily: SCHRIFT,
       fontSize: 14,
       lineHeight: ZEILENHOEHE,
@@ -88,6 +98,10 @@ export function CodeEditor({ wert, label, sprache = 'python', nurLesen, fehlerZe
       keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, monaco.KeyMod.WinCtrl | monaco.KeyCode.Enter],
       run: () => rueckrufe.current.onAusfuehren?.(editor.getValue()),
     });
+
+    // Ohne offenes Widget (Suche, Vorschläge, Fehlerhinweis) führt Esc aus dem Editor heraus, wie Tab sonst.
+    editor.addCommand(monaco.KeyCode.Escape, () => fokusDanach(element),
+      '!suggestWidgetVisible && !findWidgetVisible && !markersNavigationVisible && !parameterHintsVisible');
 
     return () => {
       aenderung.dispose();

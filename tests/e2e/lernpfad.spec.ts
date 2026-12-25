@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 import { parseLektion } from '../../src/lib/lektion';
 import { aufErwartetenStandWarten, ERWARTETE_VERSION, ohneCspVerstoesse } from './hilfen';
 
@@ -172,6 +172,8 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg, drei Stuf
   await expect(page.locator('.zeitleiste-bloecke').nth(2).locator('.bereit')).toHaveCount(2);
   await page.getByRole('link', { name: 'Was du in jeder Stufe lernst' }).click();
   await expect(page.getByRole('heading', { name: 'Was du in den Stufen lernst' })).toBeInViewport();
+  // Der Sprung ändert die Adresse nicht: Sie gehört der Ansicht (F61).
+  await expect(page).toHaveURL(/#\/$/);
   // Drei Stufen mit ihrem Nutzen, untereinander.
   const stufe1 = page.getByRole('heading', { name: 'Stufe 1: Python lesen und schreiben' });
   const stufe2 = page.getByRole('heading', { name: 'Stufe 2: Robot Framework im Browser' });
@@ -765,7 +767,7 @@ test('Lektion abschließen legt Wiederholungskarten an', async ({ page }) => {
   await expect(sichern).toContainText('etwa Safari, löschen ihn');
   const download = page.waitForEvent('download');
   await sichern.getByRole('button', { name: 'Fortschritt exportieren' }).click();
-  expect((await download).suggestedFilename()).toMatch(/^python-lernpfad-fortschritt-\d{4}-\d{2}-\d{2}\.json$/);
+  expect((await download).suggestedFilename()).toMatch(/^python-lernpfad-sicherung-\d{4}-\d{2}-\d{2}\.json$/);
   await expect(sichern.getByRole('status')).toContainText('Export gestartet. Schau kurz nach, ob die Datei angekommen ist');
 
   await page.locator('.abschluss').getByRole('button', { name: 'Zum Lernpfad' }).click();
@@ -885,7 +887,16 @@ test('Pilot: Fehlversuch im Fehlerprotokoll, Export mit Protokoll und Zeit pro S
   await expect(page.locator('.protokoll-einblick summary')).toHaveText('Fehlerprotokoll ansehen (1 Eintrag)');
   await expect(page.locator('.protokoll-einblick li')).toContainText('Fehlversuch in „Dictionaries – nachschlagen statt zählen“, Schritt „Neue Umgebung QA“');
 
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('.fortschritt-box').getByRole('button', { name: 'Exportieren' }).click()]);
+  // Sicherung: nur der Lernstand (F62).
+  const [sicherung] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Sicherung exportieren' }).click()]);
+  expect(sicherung.suggestedFilename()).toMatch(/^python-lernpfad-sicherung-\d{4}-\d{2}-\d{2}\.json$/);
+  const nurStand = JSON.parse(readFileSync((await sicherung.path())!, 'utf8'));
+  expect(nurStand.protokoll).toBeUndefined();
+  expect(nurStand.umgebung).toBeUndefined();
+  expect(nurStand.lektionen[LEKTION].schritte['neue-umgebung-qa'].erledigt).toBe(true);
+  // Für die Auswertung: dazu Protokoll und Umgebung, Dateiname wie bisher.
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Für die Auswertung exportieren' }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^python-lernpfad-fortschritt-\d{4}-\d{2}-\d{2}\.json$/);
   const daten = JSON.parse(readFileSync((await download.path())!, 'utf8'));
   expect(daten.umgebung.version).toBe(ERWARTETE_VERSION);
   expect(daten.protokoll).toHaveLength(1);
@@ -1028,6 +1039,54 @@ test('Stufe 2 im Browser: echtes Robot Framework, Prüfung über das Ergebnis, e
   console.log(`Zweiter Robot-Lauf: ${Date.now() - zweiter} ms`);
   await expect(page.locator('.werkbank .protokoll')).toContainText('1 test, 1 passed, 0 failed');
   await expect(page.locator('.merksatz')).toContainText('mindestens zwei Leerzeichen');
+});
+
+test('Stufe 2: Robot-Lauf endlos, nach 20 Sekunden abgebrochen; Entwurf bleibt, Robot Framework lädt neu (F63)', async ({ page }) => {
+  test.setTimeout(150_000);
+  await mitFortschritt(page, bisErsterTestImBrowser);
+  await oeffneLektion(page, 'Der erste Test');
+  await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit', { timeout: 60_000 });
+  await fuegeCodeEin(page, '*** Test Cases ***\nUmgebung stimmt\n    WHILE    True    limit=NONE\n        No Operation\n    END\n');
+  await page.getByRole('button', { name: /^Prüfen|^Ausführen/ }).click();
+  await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('TIMEOUT', { timeout: 40_000 });
+  await expect(page.locator('.werkbank .protokoll')).toContainText('Abgebrochen nach 20 Sekunden');
+  // Der Entwurf steht noch im Editor, Robot Framework ist im neuen Worker wieder geladen.
+  await expect(page.locator('.werkbank .monaco-editor .view-lines')).toContainText('WHILE');
+  await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit', { timeout: 60_000 });
+  await fuegeCodeEin(page, '*** Test Cases ***\nUmgebung stimmt\n    ${umgebung}=    Set Variable    INT\n    Should Be Equal    ${umgebung}    INT\n');
+  await expect(await ausfuehren(page)).toHaveText('PASS');
+});
+
+test('Stufe 2: Robot Framework lädt nicht, der Hinweis erklärt es und „Erneut laden“ hilft (F64)', async ({ page }) => {
+  test.setTimeout(120_000);
+  const sperre = (route: Route) => route.fulfill({ status: 503, body: '' });
+  await page.route('**/robot/robotframework-*.whl', sperre);
+  await mitFortschritt(page, bisErsterTestImBrowser);
+  // Per Link öffnen: Der übliche Helfer wartet auf „bereit“.
+  await page.goto('./#/lektion/s2-b01-l01');
+  const hinweis = page.getByRole('alert').filter({ hasText: 'Robot Framework konnte nicht geladen werden' });
+  await expect(hinweis).toBeVisible({ timeout: 60_000 });
+  await expect(hinweis).toContainText('HTTP 503');
+  await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework nicht verfügbar');
+  await page.unroute('**/robot/robotframework-*.whl', sperre);
+  await hinweis.getByRole('button', { name: 'Erneut laden' }).click();
+  await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit', { timeout: 60_000 });
+  await expect(hinweis).toHaveCount(0);
+});
+
+test('Editor: Tab rückt ein, Esc führt zum nächsten Bedienelement (F65)', async ({ page }) => {
+  await mitFortschritt(page, bisQa);
+  await oeffneLektion(page);
+  const editor = page.locator('.werkbank .monaco-editor').first();
+  await editor.click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Tab');
+  // Tab blieb im Editor: Der Fokus steht weiter in der Eingabe.
+  expect(await page.evaluate(() => !!document.activeElement?.closest('.monaco-editor'))).toBe(true);
+  await page.keyboard.press('Escape');
+  const fokus = await page.evaluate(() => ({ imEditor: !!document.activeElement?.closest('.monaco-editor'), text: document.activeElement?.textContent ?? '' }));
+  expect(fokus.imEditor).toBe(false);
+  expect(fokus.text).toMatch(/Ausführen|Prüfen|Zurücksetzen|Code/);
 });
 
 test('Stufe 2: Befehl unter dem Editor wählt Tests aus, das Log zeigt jeden Schritt', async ({ page }) => {
@@ -1239,6 +1298,51 @@ test('Block-Check in Stufe 2: Block 5 mit .py-Datei und Beilagen lösen, dann we
   expect(gespeichert[blockLektionen(5, 2)[0].fuehrtEin[0]]).not.toBeUndefined();
 });
 
+test('Adresse: Browser-Zurück bleibt in der App, Lektionen lassen sich verlinken (F61)', async ({ page }) => {
+  await mitFortschritt(page, bisQa);
+  await page.goto('./');
+  await expect(page).toHaveURL(/#\/$/);
+  await nav(page, 'Fortschritt').click();
+  await expect(page).toHaveURL(/#\/fortschritt$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/$/);
+  await expect(page.locator('.start')).toBeVisible();
+  await oeffneLektion(page);
+  await expect(page).toHaveURL(new RegExp(`#/lektion/${LEKTION}$`));
+  await page.goBack();
+  await expect(page.locator('.start')).toBeVisible();
+  await page.goForward();
+  await expect(page.locator('.schritt-kopf h1')).toBeVisible();
+  // Neu laden und Link öffnen: dieselbe Lektion.
+  await page.reload();
+  await expect(page.locator('.schritt-kopf h1')).toBeVisible();
+  await page.goto(`./#/lektion/${LEKTION}`);
+  await expect(page.locator('.schritt-kopf h1')).toBeVisible();
+  // Unbekannter Hash: Startseite, die Adresse wird bereinigt.
+  await page.goto('./#/lektion/gibt-es-nicht');
+  await expect(page.locator('.start')).toBeVisible();
+  await expect(page).toHaveURL(/#\/$/);
+});
+
+test('Adresse: Zurück in der Einstufung mit offenen Antworten fragt erst nach (F61)', async ({ page }) => {
+  await mitFortschritt(page, {}, sicherBis(7));
+  await page.goto('./');
+  await page.locator('.block-karte', { hasText: 'Stufe 2, Block 1: Erste Tests' }).getByRole('button', { name: 'Block-Check machen' }).click();
+  await expect(page).toHaveURL(/#\/einstufung\/stufe-2\/block-1$/);
+  await page.getByRole('button', { name: 'Block-Check starten' }).click();
+  await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
+  await page.goBack();
+  const frage = page.getByRole('alertdialog', { name: 'Einstufung verlassen?' });
+  await expect(frage).toBeVisible();
+  await expect(page).toHaveURL(/#\/einstufung\/stufe-2\/block-1$/);
+  await frage.getByRole('button', { name: 'Weiter einstufen' }).click();
+  await expect(page.getByText('Aufgabe 2 von')).toBeVisible();
+  await page.goBack();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Verlassen' }).click();
+  await expect(page.locator('.start')).toBeVisible();
+  await expect(page).toHaveURL(/#\/$/);
+});
+
 test('Blockierter Speicher: Das Banner bietet den Export direkt an (F66)', async ({ page }) => {
   await page.addInitScript(() => {
     Storage.prototype.setItem = () => {
@@ -1250,7 +1354,7 @@ test('Blockierter Speicher: Das Banner bietet den Export direkt an (F66)', async
   await expect(banner).toBeVisible();
   const download = page.waitForEvent('download');
   await banner.getByRole('button', { name: 'Fortschritt exportieren' }).click();
-  expect((await download).suggestedFilename()).toMatch(/^python-lernpfad-fortschritt-\d{4}-\d{2}-\d{2}\.json$/);
+  expect((await download).suggestedFilename()).toMatch(/^python-lernpfad-sicherung-\d{4}-\d{2}-\d{2}\.json$/);
 });
 
 test('Absturz: Traceback im Niveau Einstieg zugeklappt, der deutsche Hinweis steht darüber (F66)', async ({ page }) => {

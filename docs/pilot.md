@@ -11,7 +11,7 @@ Für den Pilot sammelt die App Messwerte, nur im Browser. Verschickt wird nichts
 
 ## Export und Import
 
-- **Export:** oben rechts „Fortschritt“, dann „Exportieren“. Die Datei enthält den Lernstand plus `protokoll` und `umgebung` (ausgelieferter Stand, Browser, Fenstergröße). Die Seite sagt das neben „Exportieren“ und zeigt die letzten 20 Protokolleinträge.
+- **Export:** oben rechts „Fortschritt“. Zwei Knöpfe: „Sicherung exportieren“ (nur der Lernstand, `python-lernpfad-sicherung-<datum>.json`) und „Für die Auswertung exportieren“ (Lernstand plus `protokoll` und `umgebung`: ausgelieferter Stand, Browser, Fenstergröße; `python-lernpfad-fortschritt-<datum>.json`). Für den Pilot zählt die zweite; die Seite erklärt den Unterschied und zeigt darunter die letzten 20 Protokolleinträge. Die Erinnerungen zum Sichern, das Speicher-Banner und der Abschluss einer Lektion exportieren die Sicherung, die Fehlerseite die Datei für die Auswertung. Beide lassen sich importieren.
 - **Import:** übernimmt nur den Lernstand; Protokoll und Umgebung bleiben auf dem Gerät, auf dem sie entstanden.
 - „Fortschritt zurücksetzen“ leert auch das Protokoll.
 - **Unlesbarer Stand:** Kann die App den gespeicherten Fortschritt nicht lesen, legt sie eine Kopie unter `python-lernpfad:fortschritt:defekt` ab und bietet sie oben zum Herunterladen an. Damit lässt sich der alte Stand von Hand retten.

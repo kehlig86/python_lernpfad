@@ -57,7 +57,22 @@ onmessage = async (ereignis) => {
     if (sprache === 'robot-laden') return void (await robotLaden(py).catch(() => {}));
     let json;
     if (sprache === 'robot') {
-      await robotLaden(py);
+      try {
+        await robotLaden(py);
+      } catch (fehler) {
+        postMessage({
+          typ: 'ergebnis',
+          id,
+          ergebnis: {
+            status: 'fehler',
+            ausgabe: '',
+            meldung: `Robot Framework konnte nicht geladen werden (${String(fehler?.message ?? fehler).replace(/^Robot Framework nicht ladbar \((.+)\)$/, '$1')}). Dein Code ist nicht gelaufen; lade Robot Framework über „Erneut laden“ über dem Code nach.`,
+            traceback: '',
+            zeile: null,
+          },
+        });
+        return;
+      }
       json = py.runner.fuehre_robot_aus(code, check ?? null, !!nurAusgabe, befehl ?? null, dateien ? JSON.stringify(dateien) : null, datei ?? 'tests.robot');
     } else {
       json = py.runner.fuehre_aus(code, check ?? null);
