@@ -239,7 +239,9 @@ def _text(ausdruck, wurzel):
     else:
         soll = _normal(ausdruck).lower()
         passt = lambda t: soll in t.lower()  # noqa: E731
-    kandidaten = [k for k in wurzel.elemente() if k.tag not in _OHNE_TEXT and passt(_normal(k.text()))]
+    # In einer Kette zählt wie in Playwright auch das Element selbst, in dem gesucht wird.
+    bereich = ([wurzel] if wurzel.tag != "#document" else []) + list(wurzel.elemente())
+    kandidaten = [k for k in bereich if k.tag not in _OHNE_TEXT and passt(_normal(k.text()))]
     menge = set(map(id, kandidaten))
     return [k for k in kandidaten if not any(id(c) in menge for c in k.kinder if isinstance(c, _Knoten))]
 
@@ -290,6 +292,23 @@ def _finde(wurzel, selektor):
         reihenfolge = {id(k): i for i, k in enumerate(wurzel.elemente())}
         treffer = sorted({id(k): k for k in neu}.values(), key=lambda k: reihenfolge.get(id(k), 0))
     return treffer
+
+
+def _locator(selector):
+    """So zeigt Playwright einen Selektor in Meldungen: css= fällt weg, "Text" wird zu text="Text"."""
+    teile = []
+    for teil in _teile_kette(selector.strip()):
+        if teil.startswith("css="):
+            teil = teil[4:].strip()
+        elif teil.startswith(("\"", "'")):
+            teil = "text=" + teil
+        teile.append(teil)
+    return f"locator('{' >> '.join(teile)}')"
+
+
+def _element_html(k):
+    attrs = "".join(f' {n}="{w}"' for n, w in k.attrs.items() if not n.startswith("data-") or n == "data-testid")
+    return f"<{k.tag}{attrs}>{_normal(k.text())[:40]}</{k.tag}>"
 
 
 # ---------- Prüfungen wie in der Browser Library ----------
@@ -391,43 +410,51 @@ class Uebungsbrowser:
 
     def get_text(self, selector, assertion_operator=None, assertion_expected=None):
         def lesen():
-            k = self._eines(selector)
+            k = self._eines(selector, "evaluate")
             return k.wert if k.tag in ("input", "textarea") else _normal(k.text())
-        return self._pruefe(lesen, assertion_operator, assertion_expected, "Text", selector)
+        return self._pruefe(lesen, assertion_operator, assertion_expected, "Text", selector, aktion="evaluate")
 
     def get_element_count(self, selector, assertion_operator=None, expected=0):
-        return self._pruefe(lambda: len(self._alle(selector)), assertion_operator, expected, "Element count", selector, zahl=True)
+        return self._pruefe(lambda: len(self._alle(selector)), assertion_operator, expected,
+                            f"Element count for selector `{selector}` is", selector, zahl=True)
 
     def get_attribute(self, selector, attribute, assertion_operator=None, assertion_expected=None):
         def lesen():
-            k = self._eines(selector)
+            k = self._eines(selector, "evaluate")
             if attribute not in k.attrs:
-                raise AssertionError(f"Attribute '{attribute}' not found!")
+                raise AssertionError(f"AttributeError: Attribute '{attribute}' not found!")
             return k.attrs[attribute]
-        return self._pruefe(lesen, assertion_operator, assertion_expected, f"Attribute '{attribute}'", selector)
+        return self._pruefe(lesen, assertion_operator, assertion_expected, f"Attribute '{attribute}'", selector, aktion="evaluate")
 
     # ----- Handeln -----
 
     def click(self, selector):
-        k = self._warte_auf(selector, lambda k: self._sichtbar(k) and "disabled" not in k.attrs, "visible and enabled")
+        k = self._warte_auf(selector, lambda k: self._sichtbar(k) and "disabled" not in k.attrs, "click")
         logger.info(f"Klick auf {k.beschreibung()}")
         self._ausgeloest(k)
 
     def fill_text(self, selector, txt):
-        k = self._warte_auf(selector, lambda k: self._sichtbar(k) and "disabled" not in k.attrs, "visible and enabled")
-        if k.tag not in ("input", "textarea"):
-            raise AssertionError(f"Fill Text braucht ein Eingabefeld, {selector} ist ein <{k.tag}>.")
+        k = self._warte_auf(selector, lambda k: self._sichtbar(k) and "disabled" not in k.attrs, "fill")
+        if k.tag not in ("input", "textarea", "select"):
+            raise AssertionError("Error: locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] "
+                                 "and does not have a role allowing [aria-readonly]")
         k.wert = txt
         logger.info(f"Text in {k.beschreibung()} eingetragen")
 
     def wait_for_elements_state(self, selector, state="visible", timeout=None):
+        def einer():
+            # Wie locator.waitFor im Original: strikt, mehrere Treffer sind ein Fehler.
+            treffer = self._alle(selector)
+            if len(treffer) > 1:
+                raise self._strikt(selector, treffer, "waitFor")
+            return treffer[0] if treffer else None
         bedingung = {
-            "attached": lambda: len(self._alle(selector)) > 0,
-            "detached": lambda: len(self._alle(selector)) == 0,
-            "visible": lambda: any(self._sichtbar(k) for k in self._alle(selector)),
-            "hidden": lambda: not any(self._sichtbar(k) for k in self._alle(selector)),
-            "enabled": lambda: any("disabled" not in k.attrs for k in self._alle(selector)),
-            "disabled": lambda: any("disabled" in k.attrs for k in self._alle(selector)),
+            "attached": lambda: einer() is not None,
+            "detached": lambda: einer() is None,
+            "visible": lambda: (k := einer()) is not None and self._sichtbar(k),
+            "hidden": lambda: (k := einer()) is None or not self._sichtbar(k),
+            "enabled": lambda: (k := einer()) is not None and "disabled" not in k.attrs,
+            "disabled": lambda: (k := einer()) is not None and "disabled" in k.attrs,
         }.get(str(state).lower())
         if bedingung is None:
             raise AssertionError(f"Den Zustand „{state}“ kennt der Übungsbrowser nicht: attached, detached, visible, hidden, enabled, disabled.")
@@ -438,7 +465,8 @@ class Uebungsbrowser:
             if bedingung():
                 return
             if time.monotonic() >= ende:
-                raise AssertionError(f"TimeoutError: Timeout {sekunden * 1000:g}ms exceeded waiting for {selector} to be {state}")
+                raise AssertionError(f"TimeoutError: locator.waitFor: Timeout {sekunden * 1000:g}ms exceeded.\n"
+                                     f"Call log:\n  - waiting for {_locator(selector)} to be {str(state).lower()}")
             time.sleep(0.02)
 
     # ----- intern -----
@@ -510,29 +538,37 @@ class Uebungsbrowser:
             k = k.eltern
         return True
 
-    def _eines(self, selector):
+    def _strikt(self, selector, treffer, aktion):
+        liste = "".join(f"\n    {i}) {_element_html(k)}" for i, k in enumerate(treffer[:5], 1))
+        return AssertionError(f"Error: locator.{aktion}: Error: strict mode violation: {_locator(selector)} "
+                              f"resolved to {len(treffer)} elements:{liste}")
+
+    def _eines(self, selector, aktion="evaluate"):
         treffer = self._alle(selector)
         if not treffer:
             raise _NochNicht(f"Kein Element passt zu {selector}")
         if len(treffer) > 1:
-            raise AssertionError(f"Error: strict mode violation: {selector} resolved to {len(treffer)} elements: "
-                                 + ", ".join(k.beschreibung() for k in treffer[:5]))
+            raise self._strikt(selector, treffer, aktion)
         return treffer[0]
 
-    def _warte_auf(self, selector, bedingung, zustand):
+    def _warte_auf(self, selector, bedingung, aktion):
         ende = time.monotonic() + self._timeout
         while True:
             try:
-                k = self._eines(selector)
+                k = self._eines(selector, aktion)
                 if bedingung(k):
                     return k
             except _NochNicht:
                 pass
             if time.monotonic() >= ende:
-                raise AssertionError(f"TimeoutError: Timeout {self._timeout * 1000:g}ms exceeded waiting for {selector} to be {zustand}")
+                raise self._zeit_um(selector, aktion)
             time.sleep(0.02)
 
-    def _pruefe(self, lesen, operator, soll, was, selector=None, zahl=False):
+    def _zeit_um(self, selector, aktion):
+        return AssertionError(f"TimeoutError: locator.{aktion}: Timeout {self._timeout * 1000:g}ms exceeded.\n"
+                              f"Call log:\n  - waiting for {_locator(selector)}")
+
+    def _pruefe(self, lesen, operator, soll, was, selector=None, zahl=False, aktion="evaluate"):
         """Wie die Browser Library: erst bis zum Timeout auf das Element warten, dann die Prüfung retry_assertions_for lang wiederholen."""
         ende_element = time.monotonic() + self._timeout
         ende_pruefung = None
@@ -541,7 +577,7 @@ class Uebungsbrowser:
                 ist = lesen()
             except _NochNicht:
                 if time.monotonic() >= ende_element:
-                    raise AssertionError(f"TimeoutError: Timeout {self._timeout * 1000:g}ms exceeded waiting for {selector} to be attached") from None
+                    raise self._zeit_um(selector, aktion) from None
                 time.sleep(0.02)
                 continue
             if not operator:

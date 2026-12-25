@@ -6,7 +6,7 @@
 //   text=Anmelden     Teiltext, ohne Groß- und Kleinschreibung, Leerräume zusammengefasst; das innerste Element zählt
 //   text="Anmelden"   genau dieser Text, mit Groß- und Kleinschreibung
 //   text=/regex/i     regulärer Ausdruck
-//   a >> b            b wird in jedem Treffer von a gesucht
+//   a >> b            b wird in jedem Treffer von a gesucht; ein Text-Selektor prüft dabei auch den Treffer selbst
 
 export interface SelektorErgebnis {
   elemente: Element[];
@@ -88,7 +88,9 @@ function suche(engine: Engine, ausdruck: string, wurzel: Document | Element): El
       return Array.from(wurzel.querySelectorAll(ausdruck));
     case 'text': {
       const passt = textPruefer(ausdruck);
-      const kandidaten = alleElemente(wurzel).filter((e) => !OHNE_TEXT.has(e.tagName) && passt(normal(e.textContent ?? '')));
+      // In einer Kette zählt wie in Playwright auch das Element selbst, in dem gesucht wird.
+      const bereich = wurzel.nodeType === 9 ? alleElemente(wurzel) : [wurzel as Element, ...alleElemente(wurzel)];
+      const kandidaten = bereich.filter((e) => !OHNE_TEXT.has(e.tagName) && passt(normal(e.textContent ?? '')));
       const menge = new Set(kandidaten);
       // Das innerste Element zählt: keins, in dem ein Kind den Text auch schon trägt.
       return kandidaten.filter((e) => !Array.from(e.children).some((k) => menge.has(k)));

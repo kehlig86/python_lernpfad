@@ -348,7 +348,7 @@ Den Selektor fürs Zählen holst du aus dem HTML: ein Merkmal, das alle gemeinte
 
 ## Fehler finden: zu viele Treffer {id=fehler-finden-zu-viele-treffer typ=bug sprache=robot}
 
-Der Test meldet `strict mode violation: css=.btn resolved to 2 elements`.
+Der Test meldet `strict mode violation: locator('.btn') resolved to 2 elements`.
 
 **Aufgabe:** Mach den Test grün. Klick weiter auf den Knopf „Anmelden“, mit einem eindeutigen Selektor.
 
@@ -376,7 +376,7 @@ Anmelden
   <button type="submit" class="btn btn-primary" data-testid="login-absenden">Anmelden</button>
   <button type="button" class="btn">Passwort vergessen</button>
 </form>
-<p id="gruss" class="meldung" data-erscheint-nach="id=anmeldung >> .btn-primary">Willkommen im Shop</p>
+<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]">Willkommen im Shop</p>
 </body></html>
 ```
 
@@ -579,7 +579,7 @@ Library    Uebungsbrowser    timeout=2s
   <button type="submit" class="btn btn-primary" data-testid="login-absenden">Anmelden</button>
   <button type="button" class="btn">Passwort vergessen</button>
 </form>
-<p id="gruss" class="meldung" data-erscheint-nach="id=anmeldung >> .btn-primary">Willkommen im Shop</p>
+<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]">Willkommen im Shop</p>
 </body></html>
 ```
 

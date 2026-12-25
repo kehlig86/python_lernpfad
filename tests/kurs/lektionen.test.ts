@@ -728,11 +728,18 @@ describe('Übungsbrowser: Nachbildung der Browser Library für Übungsseiten', (
   });
 
   it('strikter Modus, Prüfung mit Meldung wie im Original, kein XPath, deutsche Hinweise', () => {
-    expect(lauf('    Click    css=.btn').meldung).toContain('passt auf 2 Elemente');
+    // Meldungen wie die echte Browser Library 21 (am 25.12.2026 mit denselben Fällen verglichen, Plan-Dokument F57).
+    const strikt = lauf('    Click    css=.btn').meldung;
+    expect(strikt).toContain("Error: locator.click: Error: strict mode violation: locator('.btn') resolved to 2 elements:");
+    expect(strikt).toContain('Der Selektor .btn passt auf 2 Elemente');
+    expect(lauf('    Wait For Elements State    css=.btn    visible').meldung).toContain('locator.waitFor: Error: strict mode violation');
     expect(lauf('    Get Text    css=h1    ==    Login').meldung).toContain("Text 'Anmelden' (str) should be 'Login' (str)");
     expect(lauf('    Click    //button').meldung).toContain('XPath geht im Übungsbrowser nicht');
-    expect(lauf('    Click    id=fehlt').meldung).toContain('Nach 1 s war id=fehlt noch nicht sichtbar');
-    expect(lauf('    Get Element Count    css=#gruss    ==    1').meldung).toContain("Element count '0' (int) should be '1' (int)");
+    const zeit = lauf('    Click    id=fehlt').meldung;
+    expect(zeit).toContain("TimeoutError: locator.click: Timeout 1000ms exceeded.");
+    expect(zeit).toContain('Nach 1 s war id=fehlt noch nicht da');
+    expect(lauf('    Get Element Count    css=#gruss    ==    1').meldung).toContain("Element count for selector `css=#gruss` is '0' (int) should be '1' (int)");
+    expect(lauf('    Get Text    css=form >> text=Hilfe    ==    Hilfe').status).toBe('ok');
   });
 });
 

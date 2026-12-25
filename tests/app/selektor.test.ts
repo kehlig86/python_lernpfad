@@ -49,6 +49,9 @@ describe('findeElemente: Selektoren wie in der Browser Library', () => {
     expect(namen(SEITE, 'header >> text=Suche')).toEqual(['button']);
     expect(namen(SEITE, '#login >> //button')).toEqual(['button']);
     expect(namen(SEITE, '[data-testid="x>>y"]')).toEqual([]);
+    // Wie im Original geprüft: Der Text darf im Treffer selbst stehen.
+    expect(namen(SEITE, '#login >> text=Noch kein Konto')).toEqual(['p']);
+    expect(namen(SEITE, 'css=label >> text=Benutzer')).toEqual(['label']);
   });
 
   it('meldet unlesbare Selektoren verständlich', () => {

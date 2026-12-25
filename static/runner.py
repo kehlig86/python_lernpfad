@@ -393,13 +393,13 @@ def _keywords_in(element):
 
 
 _ROBOT_HINWEISE = [
-    (r"strict mode violation: (.+?) resolved to (\d+) elements",
-     lambda m: f"Der Selektor {m.group(1)} passt auf {m.group(2)} Elemente. Click, Fill Text und Get Text brauchen genau eins: "
-               "Mach den Selektor eindeutiger, etwa mit einer id oder data-testid."),
-    (r"TimeoutError: Timeout (\d+)ms exceeded waiting for (.+?) to be (\w+)",
-     lambda m: f"Nach {int(m.group(1)) / 1000:g} s war {m.group(2)} noch nicht {_ZUSTAENDE.get(m.group(3), m.group(3))}. Stimmt der Selektor? "
-               "Braucht die Seite länger, hilft ein längerer Timeout, kein Sleep."),
-    (r"^(Text|Title|Element count|Attribute '.+?') '(.*)' \((?:str|int)\) (should [\w <=>]+) '(.*)' \((?:str|int)\)$",
+    (r"strict mode violation: locator\('(.+?)'\) resolved to (\d+) elements",
+     lambda m: f"Der Selektor {m.group(1)} passt auf {m.group(2)} Elemente. Click, Fill Text, Get Text und Wait For Elements State "
+               "brauchen genau eins: Mach den Selektor eindeutiger, etwa mit einer id oder data-testid."),
+    (r"TimeoutError: locator\.(\w+): Timeout (\d+)ms exceeded\.\s*Call log:\s*- waiting for locator\('(.+?)'\)(?: to be (\w+))?",
+     lambda m: f"Nach {int(m.group(2)) / 1000:g} s war {m.group(3)} noch nicht {_ZUSTAENDE.get(m.group(4) or 'attached', m.group(4))}. "
+               "Stimmt der Selektor? Braucht die Seite länger, hilft ein längerer Timeout, kein Sleep."),
+    (r"^(Text|Title|Element count for selector `.+?` is|Attribute '.+?') '(.*)' \((?:str|int)\) (should [\w <=>]+) '(.*)' \((?:str|int)\)$",
      lambda m: f"Gelesen wurde „{m.group(2)}“, erwartet war „{m.group(4)}“ ({_OPERATOREN.get(m.group(3), m.group(3))}). "
                "Die Prüfung wurde eine Weile wiederholt (retry_assertions_for, Vorgabe 1 s); kommt der Text später, hilft Wait For Elements State."),
     (r"Expected error '(.*?)' but got '(.*)'\.",

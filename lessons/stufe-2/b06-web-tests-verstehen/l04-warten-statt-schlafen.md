@@ -33,7 +33,7 @@ Die Browser Library wartet von selbst:
 
 - **Aktionen** wie `Click` und `Fill Text` warten, bis das Element da, sichtbar und bedienbar ist, höchstens bis zum **Timeout**. Standard sind 10 Sekunden, einstellbar beim Einbinden (`timeout=5s`) oder mit `Set Browser Timeout`.
 - **Prüfungen** mit Operator, etwa `Get Text    id=status    ==    Fertig`, wiederholen sich bis zu einer Sekunde lang, bevor sie scheitern. Einstellbar beim Einbinden: `retry_assertions_for=5s`.
-- Für alles andere gibt es **`Wait For Elements State`**: Es wartet auf einen Zustand wie `visible` (sichtbar), `hidden` (versteckt), `attached` (da), `detached` (weg) oder `enabled` (bedienbar).
+- Für alles andere gibt es **`Wait For Elements State`**: Es wartet auf einen Zustand wie `visible` (sichtbar), `hidden` (versteckt), `attached` (da), `detached` (weg) oder `enabled` (bedienbar). Auch hier gilt der strikte Modus: Der Selektor muss genau ein Element treffen. `css=.bestellung` bei zwei Bestellungen scheitert, `text=Bestellung 8` geht.
 
 ```robot
 *** Settings ***
@@ -50,6 +50,8 @@ Der Übungsbrowser der App kennt dieselben Einstellungen. Auf der Übungsseite `
 
 ```markdown hintergrund
 Für Prüfungen außerhalb des Browsers, etwa ob eine Datei angekommen ist, gibt es in BuiltIn `Wait Until Keyword Succeeds    30s    2s    Datei Sollte Da Sein`: Es versucht ein Keyword alle zwei Sekunden, höchstens dreißig Sekunden lang.
+
+Auf das Verschwinden einer Ladeanzeige zu warten klappt nur, wenn sie beim Warten schon da ist. Zeigt eine Anwendung sie erst einen Moment nach dem Klick, ist `detached` sofort erfüllt, und der Test prüft zu früh. Dann wartest du besser auf das Ergebnis selbst, etwa `Wait For Elements State    text=Bestellung 8    visible`.
 
 Ein höherer Timeout macht einen kaputten Test nur langsamer rot. Wartet ein Test regelmäßig lange, steckt meist ein Problem in der Anwendung oder in der Testumgebung dahinter, das man melden sollte.
 ```
@@ -68,7 +70,7 @@ Zweimal zählen
     Click    id=laden
     ${n}=    Get Element Count    css=.bestellung
     Log To Console    sofort: ${n}
-    Wait For Elements State    css=.bestellung    visible
+    Wait For Elements State    css=.ladeanzeige    detached
     ${n}=    Get Element Count    css=.bestellung
     Log To Console    danach: ${n}
 ```
@@ -97,11 +99,11 @@ danach: 2
 sofort: 0
 danach: 0
 ---
-`Wait For Elements State` wartet, bis die Bestellungen sichtbar sind. Danach sind beide da.
+`Wait For Elements State` wartet, bis die Ladeanzeige weg ist. Dann sind die Bestellungen da.
 ```
 
 ```markdown erklaerung
-Ohne Operator liest `Get Element Count` einfach den Stand: direkt nach dem Klick noch keine Bestellung. `Wait For Elements State` wartet, bis sie sichtbar sind, dann zählt es zwei.
+Ohne Operator liest `Get Element Count` einfach den Stand: direkt nach dem Klick noch keine Bestellung. `Wait For Elements State` wartet, bis die Ladeanzeige verschwunden ist; dann zählt es zwei.
 ```
 
 ## Zu kurz wiederholt {id=zu-kurz-wiederholt typ=frage}
@@ -242,7 +244,7 @@ Laden abwarten
 
 ## Fehler finden: die zu kurze Pause {id=fehler-finden-zu-kurze-pause typ=bug sprache=robot}
 
-Der Test meldet `Element count '0' (int) should be '2' (int)`: Die Bestellungen waren noch nicht da.
+Der Test meldet ``Element count for selector `css=.bestellung` is '0' (int) should be '2' (int)``: Die Bestellungen waren noch nicht da.
 
 **Aufgabe:** Ersetze die feste Pause durch ein Warten auf den Zustand, den der Test braucht.
 
@@ -272,14 +274,14 @@ Bestellungen anzeigen
 ```
 
 ```text tipp
-Der Test braucht sichtbare Bestellungen: `Wait For Elements State    css=.bestellung    visible`.
+Solange die Ladeanzeige da ist, fehlen die Bestellungen: `Wait For Elements State    css=.ladeanzeige    detached`.
 ```
 
 ```python check
 rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 pruefe("Sleep" not in code, "Ohne Sleep: Warte auf einen Zustand.")
-pruefe("Wait For Elements State" in code, "Warte mit Wait For Elements State auf die Bestellungen oder die Ladeanzeige.")
+pruefe("Wait For Elements State" in code, "Warte mit Wait For Elements State, bis die Ladeanzeige weg ist.")
 ```
 
 ```robot loesung
@@ -290,7 +292,7 @@ Library    Uebungsbrowser    timeout=3s
 Bestellungen anzeigen
     New Page    bestellungen.html
     Click    id=laden
-    Wait For Elements State    css=.bestellung    visible
+    Wait For Elements State    css=.ladeanzeige    detached
     Get Element Count    css=.bestellung    ==    2
 ```
 
@@ -302,7 +304,7 @@ Library    Uebungsbrowser    timeout=3s
 Bestellungen anzeigen
     New Page    bestellungen.html
     Click    id=laden
-    Wait For Elements State    css=.ladeanzeige    detached
+    Wait For Elements State    text=Bestellung 8    visible
     Get Element Count    css=.bestellung    ==    2
 ```
 
@@ -417,7 +419,7 @@ Library    Uebungsbrowser    timeout=3s
 Bestellungen laden
     New Page    bestellungen.html
     Click    id=laden
-    Wait For Elements State    css=.bestellung    visible    timeout=5s
+    Wait For Elements State    text=Bestellung 7    visible    timeout=5s
     Get Text    id=status    ==    2 Bestellungen geladen
     Get Element Count    css=.bestellung    ==    2
 ```

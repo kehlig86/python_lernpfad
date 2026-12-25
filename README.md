@@ -50,7 +50,7 @@ Zum Lernen muss niemand etwas installieren. Lokal starten braucht man nur, um Le
 | `src/` | die App (React, TypeScript): `components/` Oberfläche, `lib/` Logik ohne Oberfläche, `auswertung/` die Seite „Pilot auswerten“ |
 | `static/` | wird unverändert ausgeliefert: Python-Runner, Worker der App und der Auswertung, Pyodide (beim Bauen kopiert) |
 | `tests/` | `kurs/` Lektionen und Kursregeln, `app/` App-Logik, `werkzeuge/` Pipelines, Doku und Auswertung, `e2e/` Browser-Tests |
-| `scripts/` | Pyodide kopieren, Pilot-Exporte auswerten |
+| `scripts/` | Pyodide kopieren, Pilot-Exporte auswerten, Gegenprobe des Übungsbrowsers mit der echten Browser Library |
 | `docs/` | die Dokumente aus der Tabelle oben |
 | `.github/` | Workflows (Prüfen und Deploy, Live-Check) und Dependabot |
 | `index.html`, `auswertung.html`, `vite.config.ts` | Einstieg der App und der Auswertung, Build; in `vite.config.ts` stehen auch die Vitest-Einstellungen |
