@@ -201,7 +201,12 @@ Verschachtelte Daten liest du von außen nach innen. `KeyError` bei einem Schlü
 
 QA kommt als neue Umgebung dazu: Host `qa.example.com`, Port `8000`.
 
-**Aufgabe:** Ergänze QA an der Stelle des Kommentars mit einer Zuweisung. Die Zeilen davor bleiben, wie sie sind. Danach zeigt die Ausgabe `3 Umgebungen: ['DEV', 'INT', 'QA']`. `sorted(umgebungen)` liefert die Schlüssel als sortierte Liste.
+**Aufgabe:** Ergänze QA an der Stelle des Kommentars mit einer Zuweisung.
+
+- Die Zeilen davor bleiben, wie sie sind.
+- Danach zeigt die Ausgabe `3 Umgebungen: ['DEV', 'INT', 'QA']`.
+
+`sorted(umgebungen)` liefert die Schlüssel als sortierte Liste.
 
 ```python start
 umgebungen = {
@@ -384,7 +389,13 @@ print("Umgebungen:", len(testdaten))
 
 Hosts und Ports stehen in zwei getrennten Dictionaries. Für die Tests soll alles pro Umgebung an einer Stelle stehen.
 
-**Aufgabe:** Leg `umgebungen` als Dictionary von Dictionaries an, nur für DEV und INT, jeweils mit den Feldern `host` und `port`. Übernimm die Werte aus `hosts` und `ports`, tipp sie nicht neu. Fehlt ein Port, gilt 80. Gib danach genau aus:
+**Aufgabe:** Leg `umgebungen` als Dictionary von Dictionaries an.
+
+- Nur DEV und INT, jeweils mit den Feldern `host` und `port`.
+- Die Werte kommen aus `hosts` und `ports`; tipp sie nicht neu.
+- Fehlt ein Port, gilt 80.
+
+Gib danach genau aus:
 
 ```text
 INT: int.example.com:8443

@@ -27,3 +27,12 @@ describe('Änderungsnotiz (O9)', () => {
     }
   });
 });
+
+describe('Änderungsnotiz kurz halten (F95)', () => {
+  it('höchstens drei Punkte je Eintrag, jeder ein Satz bis 60 Zeichen', () => {
+    for (const a of neueAenderungen(null, '2000-01-01')) {
+      expect(a.punkte.length, a.datum).toBeLessThanOrEqual(3);
+      for (const p of a.punkte) expect(p.length <= 60 && (p.match(/[.!?](\s|$)/g) ?? []).length <= 1, p).toBe(true);
+    }
+  });
+});

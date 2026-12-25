@@ -227,6 +227,15 @@ describe('Lehrplan', () => {
     }
   });
 
+  it('Aufgaben in aufgeräumten Blöcken: Satz nach „Aufgabe:“ höchstens 200 Zeichen, mehr als Liste (F97)', () => {
+    // Bisher umgestellt; weitere Blöcke kommen dazu, sobald sie umgebaut sind.
+    const ordner = ['lessons/einfuehrung', 'lessons/stufe-1/b01-wie-python-tickt', 'lessons/stufe-1/b02-datenstrukturen'];
+    const zuLang = ordner
+      .flatMap((o) => markdownDateien(join(WURZEL, o)))
+      .flatMap((pfad) => [...readFileSync(pfad, 'utf8').matchAll(/^\*\*Aufgabe:\*\*(.*)$/gm)].filter((m) => m[1].length > 200).map((m) => `${relative(WURZEL, pfad)}: ${m[1].slice(0, 60)}…`));
+    expect(zuLang).toEqual([]);
+  });
+
   it('Stufe 3 verweist auf Blöcke mit Stufe („Stufe 2, Block 4“): Stufe 3 hat nur zwei Blöcke (F87)', () => {
     for (const pfad of markdownDateien(join(WURZEL, 'lessons/stufe-3'))) {
       const ohneStufe = readFileSync(pfad, 'utf8')

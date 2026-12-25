@@ -1,7 +1,8 @@
 /**
  * Änderungsnotiz für Teilnehmende (O9): was sich für sie spürbar geändert hat, neueste zuerst.
  * Wiederkehrende sehen auf der Startseite die Einträge seit ihrem letzten Besuch, bis sie „Gelesen“ klicken.
- * Ein Eintrag pro Release-Tag, höchstens fünf kurze Punkte; interne Umbauten gehören nicht hierher.
+ * Ein Eintrag pro Release-Tag, höchstens drei Punkte mit je einem kurzen Satz (bis 60 Zeichen): Die Notiz soll man
+ * mit einem Blick erfassen (F95). Interne Umbauten gehören nicht hierher.
  */
 export interface Aenderung {
   /** JJJJ-MM-TT */
@@ -13,11 +14,9 @@ const AENDERUNGEN: Aenderung[] = [
   {
     datum: '2026-12-25',
     punkte: [
-      'Stufe 2 läuft komplett im Browser, mit Übungen zu Web-Tests an Übungsseiten.',
-      'Glossar oben rechts: Fachbegriffe kurz nachschlagen, mit Sprung in die passende Lektion.',
-      'Jede Ansicht hat einen eigenen Link, und Browser-Zurück bleibt in der App.',
-      'Unter „Fortschritt“ gibt es jetzt „Sicherung exportieren“ und „Für die Auswertung exportieren“. Mehrere Tabs gleichen sich ab.',
-      '„Dein Weg“ zeigt den Gesamtfortschritt und empfiehlt Wiederholungen.',
+      'Stufe 2: Robot Framework komplett im Browser.',
+      'Glossar oben rechts für Fachbegriffe.',
+      '„Dein Weg“ zeigt deinen Gesamtfortschritt.',
     ],
   },
 ];

@@ -27,6 +27,8 @@ interface Props {
   onExport: () => void;
   /** Nur in der Einführung. */
   einfuehrung?: EinfuehrungWeiter;
+  /** Im Kurs: die nächste offene Lektion, als Hauptknopf (F96). */
+  kursWeiter?: { lektion: Lektion; onOeffne: (id: string) => void };
 }
 
 /**
@@ -39,11 +41,7 @@ function Sichern({ faellig, onExport }: { faellig: boolean; onExport: () => void
   return (
     <section className="sichern" aria-labelledby="sichern-titel">
       <h2 id="sichern-titel">Fortschritt sichern</h2>
-      <p>
-        Dein Fortschritt liegt nur in diesem Browser. Manche Browser, etwa Safari, löschen ihn, wenn du die Seite etwa eine
-        Woche nicht öffnest. Auch „Browserdaten löschen“ entfernt ihn. Ein Export sichert ihn als Datei, mit „Importieren“
-        holst du ihn zurück.
-      </p>
+      <p>Er liegt nur in diesem Browser. Manche Browser, etwa Safari, löschen ihn nach einer Woche ohne Besuch.</p>
       {gesichert ? (
         <p className="sichern-ok" role="status">
           Export gestartet. Schau kurz nach, ob die Datei angekommen ist, meist im Ordner Downloads.
@@ -57,7 +55,7 @@ function Sichern({ faellig, onExport }: { faellig: boolean; onExport: () => void
             setGesichert(true);
           }}
         >
-          Fortschritt exportieren
+          Sicherung exportieren
         </button>
       )}
     </section>
@@ -136,11 +134,12 @@ function EinfuehrungGeschafft({ lektion, schritte, stand, sicherungFaellig, onEx
 }
 
 export function Abschluss(props: Props) {
-  const { lektion, schritte, stand, niveau, onZuSchritt, onNiveau, onLernpfad, sicherungFaellig, onExport, einfuehrung } = props;
+  const { lektion, schritte, stand, niveau, onZuSchritt, onNiveau, onLernpfad, sicherungFaellig, onExport, einfuehrung, kursWeiter } = props;
   if (einfuehrung && !einfuehrung.naechste) return <EinfuehrungGeschafft {...props} weiter={einfuehrung} />;
   // Die Einführung hat kein Niveau: kein Vorschlag, eins höher oder tiefer zu gehen.
   const vorschlag = mitNiveau(lektion) ? niveauVorschlag(niveau, schritte, stand) : null;
-  const naechste = einfuehrung?.naechste;
+  const naechste = einfuehrung?.naechste ?? kursWeiter?.lektion;
+  const oeffne = einfuehrung?.onOeffne ?? kursWeiter?.onOeffne;
   return (
     <div className="abschluss">
       <h1 ref={(h) => h?.focus({ preventScroll: true })} tabIndex={-1}>
@@ -188,7 +187,7 @@ export function Abschluss(props: Props) {
       <Sichern faellig={sicherungFaellig} onExport={onExport} />
       <div className="abschluss-knoepfe">
         {naechste && (
-          <button type="button" className="knopf knopf-weiter" onClick={() => einfuehrung.onOeffne(naechste.id)}>
+          <button type="button" className="knopf knopf-weiter" onClick={() => oeffne?.(naechste.id)}>
             Nächste Lektion: {naechste.titel}
           </button>
         )}

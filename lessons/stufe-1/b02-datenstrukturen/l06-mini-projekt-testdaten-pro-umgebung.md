@@ -991,7 +991,12 @@ print("Gesperrt:", sorted(gesperrt & set(alle)))
 
 Die Pipeline legt eine Umgebung für Lasttests an und meldet sie als Tupel: Name, Host, Port. Der Name kommt klein geschrieben.
 
-**Aufgabe:** Trag die neue Umgebung im Abschnitt „Neue Umgebung“ in beide Tabellen ein, bevor ausgewählt wird. Sie bekommt dieselben Benutzer wie INT und dazu `pipeline-bot`. INT selbst darf sich dabei nicht ändern. Gib am Ende diese Zeile aus:
+**Aufgabe:** Trag die neue Umgebung im Abschnitt „Neue Umgebung“ in beide Tabellen ein, bevor ausgewählt wird.
+
+- Sie bekommt dieselben Benutzer wie INT und dazu `pipeline-bot`.
+- INT selbst ändert sich dabei nicht.
+
+Gib am Ende diese Zeile aus:
 
 ```text
 Neu: STAGE mit 5 Benutzern

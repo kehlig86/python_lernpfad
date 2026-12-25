@@ -123,6 +123,8 @@ In PRIMM-Reihenfolge (vorhersagen, ausführen, untersuchen, ändern, selbst schr
 
 ## Code-Blöcke
 
+Verlangt eine Aufgabe mehrere Dinge, steht nach „**Aufgabe:**“ nur der Auftrag in einem Satz, die Bedingungen folgen als Liste. Ein Absatz mit allen Anforderungen liest sich als langer Text, und Lernende übersehen eine davon (F97). In umgestellten Blöcken prüft `npm test`: höchstens 200 Zeichen in der Zeile mit „**Aufgabe:**“.
+
 Neben den Pflicht-Blöcken aus der Tabelle braucht jede Aufgabe mindestens ein `falsch` (typische falsche Lösung, die die Prüfung ablehnen muss) und ein `merksatz` (erscheint nach dem PASS). Schreibaufgaben brauchen zusätzlich mindestens ein `richtig`: eine andere richtige Lösung, so wie Lernende sie schreiben (neu zuweisen wie `name = name.upper()`, Zwischenvariable, andere Schreibweise). Die Prüfung muss sie annehmen; Lernende sehen sie nie. Optional: `start-einstieg`, `start-sicher`, beliebig viele `tipp`. Bei allen Typen außer `robot`: `hintergrund`.
 
 ## Mini-Projekte
@@ -293,6 +295,7 @@ Eine Lektion ist fertig, wenn alle Punkte stimmen. „Test“ heißt: `npm test`
 | Fachlich richtig: Aussagen zu Python und Robot Framework stimmen, Beispiele passen zum Teamalltag | Mensch (Fachreview) |
 | Verständlich auf Einstieg: einmal ganz durchgearbeitet, die Tipps führen der Reihe nach zur Lösung | Mensch |
 | Prüfungen messen das Lernziel, nicht den Text: `nochmal()`, `aufrufe()`, `argumente()`, `benutzt()` statt Suche im Code | Mensch, teils Test |
+| Aufgaben mit mehreren Bedingungen: Auftrag in einem Satz, Bedingungen als Liste | Test in umgestellten Blöcken, sonst Mensch |
 | Hinweise bei typischen Fehlern sind deutsch und helfen weiter | Test (Runner-Hinweise), Mensch (Stichprobe) |
 | `version` erhöht, wenn gespeicherter Code offener Schritte nicht mehr passt | Mensch |
 | Spürbare Änderung für Teilnehmende steht in der Änderungsnotiz (`src/lib/aenderungen.ts`) | Mensch |

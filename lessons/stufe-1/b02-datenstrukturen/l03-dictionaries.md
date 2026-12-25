@@ -368,7 +368,12 @@ Text steht in Anführungszeichen, Zahlen und `True` nicht. Ein Dictionary darf W
 
 In `standard` stehen die Grundeinstellungen. `int_config` überschreibt einige davon für die INT-Umgebung.
 
-**Aufgabe:** Baue das Dictionary `wirksam` mit den Schlüsseln `timeout`, `retries` und `log`. Steht ein Wert in `int_config`, gilt er. Sonst gilt der Wert aus `standard`. Gib danach aus:
+**Aufgabe:** Baue das Dictionary `wirksam` mit den Schlüsseln `timeout`, `retries` und `log`.
+
+- Steht ein Wert in `int_config`, gilt er.
+- Sonst gilt der Wert aus `standard`.
+
+Gib danach aus:
 
 `timeout=30 retries=0 log=DEBUG`
 
