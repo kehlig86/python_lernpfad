@@ -17,7 +17,7 @@ Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in e
 | Timeout | `src/lib/pyRunner.ts` | beendet den Worker nach 5 s (Robot: 20 s) und startet ihn neu |
 | Fortschritt | `src/lib/fortschritt.ts` | localStorage, Export/Import als JSON, Bereinigung, Migration, Erinnerung zum Sichern |
 | Änderungen | `src/lib/fortschrittReducer.ts` | alle Änderungen am Fortschritt als Aktionen, ohne Browser testbar |
-| Fehlerprotokoll | `src/lib/protokoll.ts` | lokaler Ringpuffer für App-Fehler, Python-Ladefehler und Fehlversuche, geht mit dem Export weiter |
+| Fehlerprotokoll | `src/lib/protokoll.ts` | lokaler Ringpuffer für App-Fehler, Python-Ladefehler und Fehlversuche, geht mit dem Export für die Auswertung weiter |
 | Aktive Zeit | `src/lib/zeit.ts` | Sekunden pro Schritt und Einstufungsaufgabe, nur sichtbar und ohne Leerlauf |
 | Ansicht | `src/lib/ansicht.ts` | Seitenleiste eingeklappt (breit gemerkt, getrennt vom Fortschritt; schmal immer eingeklappt) |
 | Ablauf | `src/lib/ablauf.ts` | aktiver Schritt, Sperren, Abschluss |
@@ -26,11 +26,11 @@ Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in e
 | Adresse | `src/lib/route.ts` | Ansicht ↔ Hash (`#/lektion/<id>`, `#/fortschritt`, `#/einstufung/stufe-2/block-3`); Browser-Zurück bleibt in der App, mit offenen Einstufungs-Antworten fragt sie erst |
 | Kursinhalt | `src/lib/kurs.ts` | Zielbild, Nutzen und Blöcke von Stufe 1 und 2 für die Startseite |
 | Startseite | `src/components/Startseite.tsx`, `Weg.tsx` | erster Besuch und Rückkehr, „Dein Weg“ |
-| Dein Fortschritt | `src/components/FortschrittSeite.tsx` | exportieren, importieren, Fehlerprotokoll, zurücksetzen |
+| Dein Fortschritt | `src/components/FortschrittSeite.tsx` | Sicherung und Export für die Auswertung, importieren, Fehlerprotokoll, zurücksetzen |
 | Kopf | `src/components/Kopf.tsx` | Marke und Navigation (Lernpfad, Fortschritt) als Knopfgruppe |
 | Werkbank-Kopf | `src/components/WerkbankKopf.tsx` | Dateiname, Hinweis und Status von Python oder Robot Framework über dem Code |
 | Vorhersage | `src/components/Vorhersage.tsx` | Ausgabe vorhersagen und vergleichen, gemeinsam für Lektion, Wiederholung, Einstufung |
-| Fehlerseite | `src/components/Fehlergrenze.tsx` | statt weißer Seite: Fortschritt exportieren, neu laden, zurücksetzen |
+| Fehlerseite | `src/components/Fehlergrenze.tsx` | statt weißer Seite: Fortschritt mit Fehlerprotokoll exportieren, neu laden, zurücksetzen |
 | Konzept-Analyse | `tests/kurs/konzepte.py` | erkennt per AST, welche Konzepte Code benutzt |
 | Auswertung | `scripts/auswertung.py` | Exportdateien des Pilots als Markdown-Bericht, auf der Kommandozeile und auf der Auswertungsseite |
 | Auswertungsseite | `auswertung.html`, `src/auswertung/`, `static/auswertung-worker.mjs` | eigene Seite im selben Build: Dateien ablegen, Namen eintragen, Bericht ansehen und herunterladen; nichts verlässt den Browser |
