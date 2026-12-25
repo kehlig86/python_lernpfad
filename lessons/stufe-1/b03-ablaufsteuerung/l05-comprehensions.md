@@ -250,7 +250,7 @@ Vorne steht, was in die Liste soll: der Port. Hinten filtert `if aktiv`.
 pruefe(ports == [8080, 9443], f"In ports soll [8080, 9443] stehen, nicht {ports}.")
 pruefe("Aktive Ports: [8080, 9443]" in ausgabe, "Gib die Liste aus: Aktive Ports: [8080, 9443].")
 pruefe(nochmal(umgebungen=[("A", 1, False), ("B", 2, True)]).ports == [2], "Mit anderen Daten passt es nicht. Filterst du nach aktiv?")
-pruefe(".append(" not in code, "Schaffst du es mit einer Comprehension statt mit append?")
+pruefe(aufrufe("append") == 0, "Schaffst du es mit einer Comprehension statt mit append?")
 ```
 
 ```python loesung

@@ -260,6 +260,7 @@ Im Format steht zwischen Stufe und Text `" | "`: `format="%(levelname)s | %(mess
 ```python check
 zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
 pruefe(zeilen == ["INFO | Nachtlauf startet", "INFO | login fertig", "INFO | suche fertig", "WARNING | 1 Test langsam"], f"Die Ausgabe passt noch nicht: {zeilen}")
+pruefe(aufrufe("print") == 0 and aufrufe("debug") >= 1, "Lass die Meldungen bei logging, auch log.debug: Stell nur Level und Format in basicConfig um.")
 ```
 
 ```python loesung

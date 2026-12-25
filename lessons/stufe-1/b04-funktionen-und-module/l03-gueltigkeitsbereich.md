@@ -152,6 +152,8 @@ Gib der Funktion den Stand als Parameter mit und den neuen zurück: `def melde_f
 ```python check
 zeilen = [z.strip() for z in ausgabe.splitlines()]
 pruefe(zeilen == ["Fehler: Timeout", "Fehler: HTTP 500", "Anzahl: 2"], f"Erwartet sind die beiden Fehlermeldungen und Anzahl: 2, nicht {zeilen}.")
+fall = nochmal(fehler=5)
+pruefe("Anzahl: 7" in [z.strip() for z in fall.ausgabe.splitlines()], "Startet der Zähler bei 5, soll Anzahl: 7 herauskommen: Zähle mit melde_fehler, statt die Zahl einzutragen.")
 ```
 
 ```python loesung

@@ -944,6 +944,8 @@ test('Stufe 3: Fragen beantworten, Übung auf dem eigenen Rechner abhaken, ohne 
   await page.locator('.frage-wahl', { hasText: 'nicht in' }).click();
   await expect(page.locator('.protokoll-titel')).toHaveText('Nicht ganz. Wähle eine andere Antwort.');
   await expect(page.locator('.erklaerung')).toContainText('No keyword with name');
+  // Nach einer falschen Wahl noch kein „Weiter“: Die richtige Antwort soll man gesehen haben (F40).
+  await expect(page.locator('.werkbank .knopf-weiter')).toHaveCount(0);
   await page.locator('.frage-wahl', { hasText: 'rfbrowser init' }).click();
   await expect(page.locator('.protokoll-titel')).toHaveText('Richtig');
   await expect(page.locator('.frage-wahl-richtig .frage-marke')).toHaveText('✓');

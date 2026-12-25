@@ -335,8 +335,8 @@ zeilen = ausgabe.splitlines()
 pruefe('Klicke auf "Anmelden"' in zeilen, 'Die Zeile Klicke auf "Anmelden" fehlt, mit den doppelten Anführungszeichen.')
 pruefe("Erwartet: 'Willkommen'" in zeilen, "Die Zeile Erwartet: 'Willkommen' fehlt, mit den einfachen Anführungszeichen.")
 pruefe(zeilen == ['Klicke auf "Anmelden"', "Erwartet: 'Willkommen'"], "Gib genau diese zwei Zeilen aus, in dieser Reihenfolge.")
-aufrufe = sum(z.count("print(") for z in code.splitlines() if not z.strip().startswith("#"))
-pruefe(aufrufe == 1, f"Du nutzt {aufrufe}-mal print(). Schaffst du es mit einem einzigen?")
+anzahl = aufrufe("print")
+pruefe(anzahl == 1, f"Du nutzt {anzahl}-mal print(). Schaffst du es mit einem einzigen?")
 ```
 
 ```python loesung
