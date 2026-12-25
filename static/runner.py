@@ -289,11 +289,11 @@ def _nochmal_fuer(code):
     return nochmal
 
 
-def _ergebnis(status, ausgabe="", meldung="", tb="", zeile=None):
-    return json.dumps(
-        {"status": status, "ausgabe": ausgabe, "meldung": meldung, "traceback": tb, "zeile": zeile},
-        ensure_ascii=False,
-    )
+def _ergebnis(status, ausgabe="", meldung="", tb="", zeile=None, log=None):
+    daten = {"status": status, "ausgabe": ausgabe, "meldung": meldung, "traceback": tb, "zeile": zeile}
+    if log is not None:
+        daten["log"] = log
+    return json.dumps(daten, ensure_ascii=False)
 
 
 def fuehre_aus(code, check=None):
@@ -353,16 +353,23 @@ def fuehre_aus(code, check=None):
 ROBOT_ARBEIT = "/tmp/robot-lauf"
 
 
-def installiere_robot(pfad):
-    """Entpackt das Robot-Framework-Wheel (reines Python, ohne Abhängigkeiten) nach site-packages."""
+def installiere_robot(pfad, uebungsbrowser=None):
+    """Entpackt das Robot-Framework-Wheel (reines Python, ohne Abhängigkeiten) nach site-packages.
+
+    uebungsbrowser: Pfad zu Uebungsbrowser.py, der Nachbildung der Browser Library für Übungsseiten (Stufe 2, Block 6).
+    """
     import importlib
+    import os
+    import shutil
     import zipfile
+    ziel = next(p for p in sys.path if p.endswith("site-packages"))
+    if uebungsbrowser:
+        shutil.copy(uebungsbrowser, os.path.join(ziel, "Uebungsbrowser.py"))
     try:
         import robot  # noqa: F401  schon da
         return True
     except ImportError:
         pass
-    ziel = next(p for p in sys.path if p.endswith("site-packages"))
     with zipfile.ZipFile(pfad) as wheel:
         wheel.extractall(ziel)
     importlib.invalidate_caches()
@@ -385,12 +392,183 @@ def _keywords_in(element):
     return namen
 
 
-def fuehre_robot_aus(code, check=None):
+_ROBOT_HINWEISE = [
+    (r"strict mode violation: locator\('(.+?)'\) resolved to (\d+) elements",
+     lambda m: f"Der Selektor {m.group(1)} passt auf {m.group(2)} Elemente. Click, Fill Text, Get Text und Wait For Elements State "
+               "brauchen genau eins: Mach den Selektor eindeutiger, etwa mit einer id oder data-testid."),
+    (r"TimeoutError: locator\.(\w+): Timeout (\d+)ms exceeded\.\s*Call log:\s*- waiting for locator\('(.+?)'\)(?: to be (\w+))?",
+     lambda m: f"Nach {int(m.group(2)) / 1000:g} s war {m.group(3)} noch nicht {_ZUSTAENDE.get(m.group(4) or 'attached', m.group(4))}. "
+               "Stimmt der Selektor? Braucht die Seite länger, hilft ein längerer Timeout, kein Sleep."),
+    (r"^(Text|Title|Element count for selector `.+?` is|Attribute '.+?') '(.*)' \((?:str|int)\) (should [\w <=>]+) '(.*)' \((?:str|int)\)$",
+     lambda m: f"Gelesen wurde „{m.group(2)}“, erwartet war „{m.group(4)}“ ({_OPERATOREN.get(m.group(3), m.group(3))}). "
+               "Die Prüfung wurde eine Weile wiederholt (retry_assertions_for, Vorgabe 1 s); kommt der Text später, hilft Wait For Elements State."),
+    (r"Expected error '(.*?)' but got '(.*)'\.",
+     lambda m: f"Das Keyword scheitert, aber mit einer anderen Meldung. Erwartet: „{m.group(1)}“, bekommen: „{m.group(2)}“."),
+    (r"Expected error '(.*?)' did not occur",
+     lambda m: f"Das Keyword ist nicht gescheitert. Erwartet war ein Fehler mit „{m.group(1)}“."),
+    (r"No keyword with name '(.+?)' found",
+     lambda m: f"Robot kennt kein Keyword „{m.group(1)}“. Tippfehler im Namen, fehlende Library oder nur ein Leerzeichen "
+               "zwischen Keyword und Argument? Robot trennt erst bei zwei Leerzeichen."),
+    (r"Variable '([$@&%]\{.+?\})' not found",
+     lambda m: f"Die Variable {m.group(1)} gibt es an dieser Stelle nicht. Ist sie vorher gesetzt, genauso geschrieben "
+               "und hier gültig?"),
+    (r"Keyword '(.+?)' expected (.+?) arguments?, got (\d+)",
+     lambda m: f"„{m.group(1).split('.')[-1]}“ erwartet {m.group(2).replace(' to ', ' bis ')} Argument{'' if m.group(2) == '1' else 'e'}, bekommt aber {m.group(3)}. Stimmen die Abstände: zwei "
+               "Leerzeichen zwischen den Argumenten, keine zwei Leerzeichen innerhalb eines Werts? Ein leerer Wert braucht ${EMPTY}."),
+    (r"Argument '(\w+)' got value '(.+?)' that cannot be converted",
+     lambda m: f"Das Argument {m.group(1)} bekommt den Wert „{m.group(2)}“, der dort nicht passt. Argumente landen der Reihe "
+               "nach in den Parametern: Steht ein Wert an der falschen Stelle?"),
+    (r"Test cannot be empty|Test case contains no keywords",
+     lambda m: "Der Test hat keinen Schritt. Die Schritte stehen eingerückt unter dem Testnamen."),
+    (r"WHILE loop was aborted because it did not finish within the limit of (\d+) iterations",
+     lambda m: f"Die WHILE-Schleife lief {m.group(1)} Mal und wurde abgebrochen. Ändert sich in der Schleife etwas an der "
+               "Bedingung?"),
+    (r"Keyword '([^']+)' can only be used in (test|suite) teardown",
+     lambda m: f"„{m.group(1)}“ geht nur im {'Test' if m.group(2) == 'test' else 'Suite'} Teardown, nicht zwischen den "
+               "Schritten eines Tests."),
+    (r"EXCEPT AS accepts only one value",
+     lambda m: "Hinter AS steht genau eine Variable, und AS kommt als Letztes: EXCEPT    Meldung*    type=GLOB    AS    ${fehler}"),
+    (r"User keyword cannot be empty",
+     lambda m: "Ein eigenes Keyword hat keinen Schritt. Seine Schritte stehen eingerückt unter seinem Namen."),
+    (r"Timeouts are not supported on this platform",
+     lambda m: "[Timeout] geht im Browser nicht. Lass es hier weg; auf deinem Rechner (Stufe 3) funktioniert es."),
+    (r"Processing variable file '(?:.*/)?([\w.-]+)'(?: with arguments \[(.*?)\])? failed: (\w+Error): (.*)",
+     lambda m: f"Die Variablendatei {m.group(1)} lässt sich nicht laden ({m.group(3)}: {m.group(4).strip()}). "
+               "Stimmt das Argument hinter dem Doppelpunkt, und gibt es dazu einen Eintrag?"),
+    (r"Resource file with '(Test Cases|Tasks)' section is invalid",
+     lambda m: "Eine Resource-Datei enthält keine Tests. Erlaubt sind *** Settings ***, *** Variables *** und *** Keywords ***."),
+    (r"Resource file '(?:.*/)?([\w.-]+)' does not exist",
+     lambda m: f"Die Resource-Datei {m.group(1)} gibt es nicht. Stimmt der Name unter *** Settings ***?"),
+    (r"Importing library '(?:robot\.libraries\.)?(Process|Telnet|Dialogs|Screenshot)' failed|emscripten does not support processes",
+     lambda m: "Diese Library geht im Browser nicht. Hier laufen BuiltIn, Collections, String, DateTime, XML und "
+               "OperatingSystem."),
+    (r"Importing library '(.+?\.py)' failed: (?!ModuleNotFoundError|ImportError: No module)(\w+(?:Error|Exception)): ([^\n]*)",
+     lambda m: f"Die Library {m.group(1)} hat einen Python-Fehler beim Laden: {m.group(2)}: {m.group(3).strip()}"),
+    (r"Library '(.+?)' does not exist",
+     lambda m: f"Die Library-Datei {m.group(1)} gibt es nicht. Stimmt der Name? Groß- und Kleinschreibung zählt."),
+    (r"Imported library '(.+?)' contains no keywords",
+     lambda m: f"{m.group(1)} enthält keine Keywords. Funktionen mit _ vorne bleiben privat, und eine Klasse zählt nur, "
+               "wenn sie genauso heißt wie die Datei."),
+    (r"Importing library '(.+?)' failed",
+     lambda m: f"Die Library {m.group(1)} lässt sich nicht laden. Stimmt der Name? Groß- und Kleinschreibung zählt."),
+    (r"option (-{1,2}[\w-]+) not recognized",
+     lambda m: f"Robot kennt die Option {m.group(1)} nicht. Häufige: --test, --include, --exclude, --variable."),
+    (r"Unrecognized section header '(.+?)'|Unrecognized section header",
+     lambda m: "Robot kennt diesen Abschnitt nicht. Erlaubt sind *** Settings ***, *** Variables ***, *** Test Cases ***, "
+               "*** Keywords *** und *** Comments ***."),
+    (r"Non-existing setting '(.+?)'",
+     lambda m: f"Die Einstellung [{m.group(1)}] gibt es nicht. Häufige: [Documentation], [Tags], [Setup], [Teardown], "
+               "[Arguments], [Template]."),
+]
+
+
+_ZUSTAENDE = {"visible": "sichtbar", "attached": "da", "detached": "weg", "hidden": "versteckt", "enabled": "bedienbar",
+              "disabled": "gesperrt"}
+_OPERATOREN = {"should be": "gleich", "should not be": "ungleich", "should contain": "enthält",
+               "should not contain": "enthält nicht", "should start with": "beginnt mit", "should end with": "endet mit"}
+
+
+def _robot_hinweis(texte):
+    """Deutscher Hinweis zur ersten bekannten Robot-Meldung in `texte`, sonst leer."""
+    for text in texte:
+        for muster, hinweis in _ROBOT_HINWEISE:
+            treffer = re.search(muster, text or "")
+            if treffer:
+                return hinweis(treffer)
+    return ""
+
+
+# Optionen, die Dateien an andere Orte schreiben oder fremden Code laden: in der App nicht erlaubt.
+_GESPERRTE_OPTIONEN = {
+    "-d", "--outputdir", "-o", "--output", "-l", "--log", "-r", "--report", "-x", "--xunit", "-b", "--debugfile",
+    "-A", "--argumentfile", "-P", "--pythonpath", "--listener", "--prerunmodifier", "--prerebotmodifier", "--parser",
+}
+
+
+def _befehl_optionen(befehl):
+    """Zerlegt `robot … tests.robot` in die Optionen dazwischen. Fehlertext statt Liste, wenn der Befehl nicht passt."""
+    import shlex
+    try:
+        teile = shlex.split(befehl)
+    except ValueError:
+        return "Im Befehl fehlt ein schließendes Anführungszeichen."
+    if not teile or teile[0] != "robot":
+        return "Der Befehl beginnt mit robot, zum Beispiel: robot tests.robot"
+    if len(teile) < 2 or teile[-1] != "tests.robot":
+        return "Am Ende des Befehls steht die Datei: tests.robot"
+    optionen = teile[1:-1]
+    for teil in optionen:
+        name = teil.split("=", 1)[0]
+        if name in _GESPERRTE_OPTIONEN:
+            return f"Die Option {name} geht in der App nicht. Hier schreibt Robot seine Dateien selbst."
+    return optionen
+
+
+def _meldungen(element, grenze=20):
+    return [{"stufe": m.level, "text": m.message} for m in getattr(element, "body", []) if getattr(m, "type", "") == "MESSAGE"][:grenze]
+
+
+def _schritte(element, tiefe=0):
+    """Keywords eines Tests als Baum für die Log-Ansicht; FOR, IF und TRY mit ihren Zweigen."""
+    if tiefe > 6:
+        return []
+    schritte = []
+    for teil in getattr(element, "body", []):
+        art = getattr(teil, "type", "")
+        if art == "KEYWORD":
+            schritte.append({"art": "keyword", "name": teil.name, "args": [str(a) for a in teil.args], "status": teil.status,
+                             "meldungen": _meldungen(teil), "kinder": _schritte(teil, tiefe + 1)})
+        elif art in ("FOR", "WHILE", "IF/ELSE ROOT", "TRY/EXCEPT ROOT", "GROUP"):
+            kinder = []
+            for zweig in teil.body:
+                zweig_art = getattr(zweig, "type", "")
+                if zweig_art == "MESSAGE":
+                    continue
+                titel = {"ITERATION": "Durchlauf", "IF": "IF", "ELSE IF": "ELSE IF", "ELSE": "ELSE", "TRY": "TRY",
+                         "EXCEPT": "EXCEPT", "FINALLY": "FINALLY"}.get(zweig_art, zweig_art)
+                werte = (getattr(zweig, "assign", None) if zweig_art == "ITERATION" else getattr(zweig, "condition", None)) or ""
+                if isinstance(werte, dict):
+                    werte = ", ".join(f"{k} = {v}" for k, v in werte.items())
+                kinder.append({"art": "zweig", "name": f"{titel} {werte}".strip(), "args": [], "status": zweig.status,
+                               "meldungen": [], "kinder": _schritte(zweig, tiefe + 1)})
+            name = {"IF/ELSE ROOT": "IF", "TRY/EXCEPT ROOT": "TRY"}.get(art, art)
+            schritte.append({"art": "block", "name": name, "args": [], "status": teil.status, "meldungen": [], "kinder": kinder})
+        elif art == "VAR":
+            schritte.append({"art": "keyword", "name": "VAR", "args": [str(teil.name), *[str(v) for v in teil.value]],
+                             "status": teil.status, "meldungen": _meldungen(teil), "kinder": []})
+        elif art == "RETURN":
+            schritte.append({"art": "keyword", "name": "RETURN", "args": [str(v) for v in teil.values], "status": teil.status,
+                             "meldungen": [], "kinder": []})
+    return schritte
+
+
+def _log(ergebnis):
+    """Kompaktes Log aus output.xml: pro Test Status, Meldung, Setup, Schritte und Teardown."""
+    tests = []
+    for t in ergebnis.suite.all_tests:
+        schritte = _schritte(t)
+        if t.setup:
+            schritte.insert(0, {"art": "keyword", "name": f"Setup: {t.setup.name}", "args": [str(a) for a in t.setup.args],
+                                "status": t.setup.status, "meldungen": _meldungen(t.setup), "kinder": _schritte(t.setup, 1)})
+        if t.teardown:
+            schritte.append({"art": "keyword", "name": f"Teardown: {t.teardown.name}", "args": [str(a) for a in t.teardown.args],
+                             "status": t.teardown.status, "meldungen": _meldungen(t.teardown), "kinder": _schritte(t.teardown, 1)})
+        tests.append({"name": t.name, "status": t.status, "meldung": t.message, "tags": list(t.tags), "schritte": schritte})
+    return tests
+
+
+def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=None, datei="tests.robot"):
     """Führt den Inhalt einer .robot-Datei aus und prüft das Ergebnis. Liefert JSON wie fuehre_aus.
 
+    nur_ausgabe: Konsole von Robot aus, die Ausgabe ist nur, was Log To Console schreibt (Vorhersage, Karten).
+    Ein roter Test ist dann ein Fehler, wie eine Exception bei Python.
+
     Im Prüf-Code verfügbar: tests (Liste mit name, status, message, tags, keywords), test(name),
-    benutzt(t, keyword), ausgabe (Konsole), fehler (Meldungen beim Einlesen), rc, ergebnis
-    (robot.api.ExecutionResult) und pruefe(bedingung, meldung).
+    benutzt(t, keyword), meldungen(t) (Log-Meldungen mit stufe und text), ausgabe (Konsole), fehler (Meldungen beim Einlesen), rc, ergebnis
+    (robot.api.ExecutionResult), befehl und optionen (Kommandozeile) und pruefe(bedingung, meldung).
+    befehl: Kommandozeile wie `robot --include smoke tests.robot`; ohne befehl läuft robot tests.robot.
+    dateien: JSON {name: inhalt} weiterer Dateien neben `datei` (Resource, Variablendatei, Library, tests.robot);
+    `code` landet in `datei`. Gestartet wird immer tests.robot.
     """
     if LUECKE in code:
         zeile = next(i for i, z in enumerate(code.splitlines(), 1) if LUECKE in z)
@@ -399,27 +577,72 @@ def fuehre_robot_aus(code, check=None):
     import io
     import os
     import shutil
+    import sys
     from robot import run as robot_run
+    from robot import run_cli
     from robot.api import ExecutionResult
 
     shutil.rmtree(ROBOT_ARBEIT, ignore_errors=True)
     os.makedirs(ROBOT_ARBEIT)
+    weitere = json.loads(dateien) if dateien else {}
+    for name, inhalt in {**weitere, datei: code}.items():
+        if not re.fullmatch(r"([\w-]+/)?[\w-]+\.(robot|resource|py|json|html)", name):
+            return _ergebnis("fehler", "", f"Ungültiger Dateiname: {name}")
+        os.makedirs(os.path.dirname(os.path.join(ROBOT_ARBEIT, name)), exist_ok=True)
+        with open(os.path.join(ROBOT_ARBEIT, name), "w", encoding="utf-8") as f:
+            f.write(inhalt)
+    # Libraries und Variablendateien neben den Tests importiert Python frisch: alte Module vergessen.
+    for name in weitere | {datei: code}:
+        if name.endswith(".py"):
+            sys.modules.pop(name[:-3].split("/")[-1], None)
     datei = os.path.join(ROBOT_ARBEIT, "tests.robot")
-    with open(datei, "w", encoding="utf-8") as f:
-        f.write(code)
     konsole = io.StringIO()
     ausgabe_xml = os.path.join(ROBOT_ARBEIT, "output.xml")
-    rc = robot_run(datei, outputdir=ROBOT_ARBEIT, output=ausgabe_xml, log="NONE", report="NONE",
-                   stdout=konsole, stderr=konsole, consolecolors="off", consolewidth=64)
+    # Log To Console schreibt nach sys.__stdout__, nicht nach stdout=: für die Dauer des Laufs umlenken.
+    echt = sys.__stdout__, sys.__stderr__
+    optionen = []
+    if befehl:
+        optionen = _befehl_optionen(befehl)
+        if isinstance(optionen, str):
+            return _ergebnis("fehler", "", optionen)
+    sys.__stdout__ = sys.__stderr__ = konsole
+    alt_stdout, alt_stderr = sys.stdout, sys.stderr
+    # Wie auf der Kommandozeile im Projektordner: relative Pfade (etwa --variablefile umgebung.py) gelten dort.
+    alt_ordner = os.getcwd()
+    os.chdir(ROBOT_ARBEIT)
+    try:
+        if befehl:
+            # Wie auf der Kommandozeile: Robot liest die Optionen selbst, die Ausgabedateien legt die App fest.
+            sys.stdout = sys.stderr = konsole
+            try:
+                rc = run_cli(["--outputdir", ROBOT_ARBEIT, "--output", ausgabe_xml, "--log", "NONE", "--report", "NONE",
+                              "--consolecolors", "off", "--consolewidth", "64", *optionen, datei], exit=False)
+            except SystemExit as exc:  # unbekannte Option: Robot beendet sich trotz exit=False
+                rc = exc.code
+        else:
+            rc = robot_run(datei, outputdir=ROBOT_ARBEIT, output=ausgabe_xml, log="NONE", report="NONE",
+                           stdout=konsole, stderr=konsole, consolecolors="off", consolewidth=64,
+                           console="none" if nur_ausgabe else "verbose")
+    finally:
+        sys.__stdout__, sys.__stderr__ = echt
+        sys.stdout, sys.stderr = alt_stdout, alt_stderr
+        os.chdir(alt_ordner)
     ausgabe = konsole.getvalue().replace(ROBOT_ARBEIT + "/", "")
     if not os.path.exists(ausgabe_xml):
+        if "matching" in ausgabe and "contains no tests" in ausgabe:
+            was = "Tags" if ("tag" in ausgabe.split("matching")[1][:80].lower()) else "Namen"
+            return _ergebnis("fehler", ausgabe, f"Kein Test passt zur Auswahl im Befehl. Robot vergleicht {was} ohne Groß- und "
+                             "Kleinschreibung und Leerzeichen; * steht für beliebige Zeichen.")
         if "contains no tests" in ausgabe or "no tests" in ausgabe.lower():
             return _ergebnis("fehler", ausgabe, "Robot Framework findet keinen Test. Steht dein Test unter *** Test Cases *** "
                              "und der Name ganz links am Zeilenanfang?")
-        return _ergebnis("fehler", ausgabe, "Robot Framework konnte die Datei nicht ausführen.")
+        hinweis = _robot_hinweis([ausgabe])
+        return _ergebnis("fehler", ausgabe, " ".join(t for t in ["Robot Framework konnte die Datei nicht ausführen.", hinweis] if t))
 
     ergebnis = ExecutionResult(ausgabe_xml)
-    fehler = [m.message for m in ergebnis.errors.messages]
+    fehler = [m.message.replace(ROBOT_ARBEIT + "/", "").split("\nTraceback (most recent call last):")[0]
+              for m in ergebnis.errors.messages]
+    log = _log(ergebnis)
     tests = [
         {"name": t.name, "status": t.status, "message": t.message, "tags": list(t.tags), "keywords": _keywords_in(t)}
         for t in ergebnis.suite.all_tests
@@ -430,8 +653,10 @@ def fuehre_robot_aus(code, check=None):
         # Ohne Prüfung zählt ein roter Test wie eine Exception in Python.
         rot = [t for t in tests if t["status"] == "FAIL"]
         if rot:
-            return _ergebnis("fehler", ausgabe, f"{len(rot)} von {len(tests)} Tests rot. {rot[0]['name']}: {rot[0]['message']}")
-        return _ergebnis("ok", ausgabe)
+            meldung = f"{len(rot)} von {len(tests)} Tests rot. {rot[0]['name']}: {rot[0]['message']}"
+            hinweis = _robot_hinweis([*fehler, rot[0]["message"]])
+            return _ergebnis("fehler", ausgabe, f"{meldung} {hinweis}".strip(), "\n".join(fehler), log=log)
+        return _ergebnis("ok", ausgabe, log=log)
 
     def test(name):
         return next((t for t in tests if _normiert(t["name"]) == _normiert(name)), None)
@@ -439,10 +664,29 @@ def fuehre_robot_aus(code, check=None):
     def benutzt(t, keyword):
         return t is not None and _normiert(keyword) in {_normiert(k) for k in t["keywords"]}
 
-    namensraum = {"tests": tests, "test": test, "benutzt": benutzt, "ausgabe": ausgabe, "fehler": fehler,
-                  "rc": rc, "ergebnis": ergebnis, "code": code, "pruefe": pruefe}
+    def meldungen(t):
+        """Alle Log-Meldungen eines Tests in Reihenfolge, je {"stufe": "INFO", "text": "…"}."""
+        name = t["name"] if isinstance(t, dict) else t
+        eintrag = next((x for x in log if _normiert(x["name"]) == _normiert(name)), None)
+        gesammelt = []
+
+        def sammle(schritte):
+            for s in schritte:
+                gesammelt.extend(s["meldungen"])
+                sammle(s["kinder"])
+        if eintrag:
+            sammle(eintrag["schritte"])
+        return gesammelt
+
+    namensraum = {"tests": tests, "test": test, "benutzt": benutzt, "meldungen": meldungen, "ausgabe": ausgabe, "fehler": fehler,
+                  "rc": rc, "ergebnis": ergebnis, "code": code, "pruefe": pruefe, "befehl": befehl or "robot tests.robot",
+                  "optionen": optionen}
     try:
         exec(compile(check, DATEI_CHECK, "exec"), namensraum)
     except (PruefungFehlgeschlagen, AssertionError) as exc:
-        return _ergebnis("nicht_bestanden", ausgabe, str(exc) or "Das Ergebnis stimmt noch nicht.", "\n".join(fehler))
-    return _ergebnis("bestanden", ausgabe, "Alle Prüfungen bestanden.")
+        meldung = str(exc) or "Das Ergebnis stimmt noch nicht."
+        hinweis = _robot_hinweis(fehler + [t["message"] for t in tests if t["status"] == "FAIL"])
+        if hinweis and hinweis not in meldung:
+            meldung = f"{meldung} {hinweis}"
+        return _ergebnis("nicht_bestanden", ausgabe, meldung, "\n".join(fehler), log=log)
+    return _ergebnis("bestanden", ausgabe, "Alle Prüfungen bestanden.", log=log)

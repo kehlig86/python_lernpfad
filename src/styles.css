@@ -3063,3 +3063,246 @@ h1[tabindex='-1']:focus {
 .einstufung-weiter p {
   margin: 0 0 12px;
 }
+
+/* Robot-Aufgaben: Kommandozeile unter dem Editor, wie im Terminal. */
+.befehl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--werkbank-linie);
+  background: #121a22;
+  font: 400 14px/1.4 var(--mono);
+}
+
+.befehl-prompt {
+  color: var(--werkbank-text-2);
+}
+
+.befehl input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--werkbank-linie);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--werkbank-text);
+  font: inherit;
+}
+
+.befehl input:focus-visible {
+  outline: 2px solid var(--gelb);
+  outline-offset: 1px;
+}
+
+/* Log eines Robot-Laufs: Baum der Schritte, Status wie im Report von Robot Framework. */
+.robot-log-test {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #121a22;
+}
+
+.robot-log-test h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--werkbank-text);
+}
+
+.robot-log-tags {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--werkbank-text-2);
+}
+
+.robot-log-meldung {
+  margin: 0 0 6px;
+  color: #ffb4ab;
+  font: 400 13px/1.5 var(--mono);
+}
+
+.robot-log-kinder {
+  margin: 0;
+  padding-left: 18px;
+  list-style: none;
+}
+
+.robot-log-test > .robot-log-kinder {
+  padding-left: 0;
+}
+
+.robot-log-schritt {
+  margin: 4px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--werkbank-text);
+}
+
+.robot-log-status {
+  display: inline-block;
+  min-width: 38px;
+  margin-right: 6px;
+  padding: 0 4px;
+  border-radius: 3px;
+  font: 600 11px/1.6 var(--mono);
+  text-align: center;
+  color: #fff;
+  background: #4b5866;
+}
+
+.robot-log-status-pass {
+  background: var(--pass-chip);
+}
+
+.robot-log-status-fail {
+  background: var(--fail-chip);
+}
+
+.robot-log-name {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.robot-log-block > .robot-log-name,
+.robot-log-zweig > .robot-log-name {
+  color: #f5c842;
+}
+
+.robot-log-arg {
+  margin-left: 10px;
+  font-family: var(--mono);
+  color: #8fc8f0;
+}
+
+.robot-log-meldungen {
+  margin: 2px 0 0 44px;
+  padding: 0;
+  list-style: none;
+  font: 400 12.5px/1.5 var(--mono);
+  color: var(--werkbank-text-2);
+  word-break: break-word;
+}
+
+.robot-log-stufe {
+  font-size: 11px;
+  color: #9aa6b2;
+}
+
+/* Weitere Dateien einer Robot-Aufgabe unter dem Editor, nur zum Lesen. */
+.beilagen {
+  border-top: 1px solid var(--werkbank-linie);
+}
+
+.beilage {
+  padding: 0 16px 10px;
+}
+
+.beilage summary {
+  padding: 10px 0 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.beilage pre {
+  margin: 0;
+  max-height: 260px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #121a22;
+  font: 400 13.5px/1.55 var(--mono);
+}
+
+/* Schritt typ=selektor: Übungsseite wie im Browser, darunter das HTML wie in den DevTools und die Selektor-Zeile. */
+.uebungsseite {
+  margin: 0;
+  padding: 12px 16px 4px;
+  border-bottom: 1px solid var(--werkbank-linie);
+}
+
+.uebungsseite figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.uebungsseite-inhalt {
+  overflow: auto;
+  max-height: 320px;
+  border: 1px solid var(--werkbank-linie);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.legende::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  margin-right: 5px;
+  vertical-align: -1px;
+  border-radius: 2px;
+}
+
+.legende-ziel::before {
+  border: 2px dashed #e0a458;
+}
+
+.legende-treffer::before {
+  border: 3px solid #7fa7ff;
+}
+
+.uebungsseite-quelle summary {
+  padding: 8px 0 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.uebungsseite-quelle pre {
+  margin: 0 0 8px;
+  max-height: 240px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #121a22;
+  font: 400 13px/1.55 var(--mono);
+}
+
+.selektor-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #121a22;
+}
+
+.selektor-zeile label {
+  color: var(--werkbank-text-2);
+  font-size: 13px;
+}
+
+.selektor-zeile input {
+  flex: 1 1 260px;
+  min-width: 0;
+  min-height: var(--knopf-hoehe);
+  padding: 6px 10px;
+  border: 1px solid var(--knopf-rand);
+  border-radius: 6px;
+  background: var(--werkbank);
+  color: var(--werkbank-text);
+  font: 400 14px/1.4 var(--mono);
+}
+
+.selektor-zeile input:focus-visible {
+  outline: 2px solid var(--gelb);
+  outline-offset: 1px;
+}

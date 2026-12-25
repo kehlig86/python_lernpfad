@@ -7,6 +7,7 @@
 //   Aufgaben:  Musterlösung besteht, jede Startcode-Variante und jede hinterlegte
 //              falsche Lösung besteht NICHT, Merksatz vorhanden
 //   Vorhersage: Code läuft fehlerfrei, Denkfehler weichen von der echten Ausgabe ab
+//   Selektor:  Musterlösung und richtig-Varianten treffen genau die markierten Elemente (jsdom), falsch und Start nicht
 //   Kursregeln: Lernziele, Robot-Schritt am Ende, Einstieg ergänzt Werte, ab Basis selbst schreiben,
 //               das Gerüst nimmt von Einstieg über Basis zu Sicher ab,
 //               je höher das Niveau, desto weniger Lesen und mehr Schreiben, Wiederholungskarten,
@@ -16,11 +17,13 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { JSDOM } from 'jsdom';
 import { loadPyodide } from 'pyodide';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   alleStarts,
   istAufgabe,
+  laufDateien,
   type Schritt,
   ANTWORT_TYPEN,
   LESE_TYPEN,
@@ -32,6 +35,7 @@ import {
   type Lektion,
   type Niveau,
 } from '../../src/lib/lektion';
+import { pruefeSelektor, zieleEntfernen } from '../../src/lib/selektor';
 
 interface Ergebnis {
   status: string;
@@ -73,6 +77,8 @@ function bekanntVor(id: string): Set<string> {
 function gezeigterCode(lektion: Lektion): { wo: string; code: string }[] {
   return [...lektion.schritte, ...lektion.einstufung].flatMap((s) => {
     const beispiele = [...`${s.text}\n${s.hintergrund ?? ''}`.matchAll(/```python\n([\s\S]*?)\n```/g)].map((m) => m[1]);
+    // Robot-Code prüfen die Robot-Läufe; die Konzept-Analyse gilt für Python.
+    if (s.sprache === 'robot') return beispiele.map((code) => ({ wo: `${s.titel} (Beispiel)`, code }));
     const teile = [
       ...beispiele.map((code) => ({ wo: 'Beispiel', code })),
       ...(s.code ? [{ wo: 'code', code: s.code }] : []),
@@ -82,7 +88,7 @@ function gezeigterCode(lektion: Lektion): { wo: string; code: string }[] {
       ...s.richtig.map((code) => ({ wo: 'richtig', code })),
     ];
     return teile.map((t) => ({ wo: `${s.titel} (${t.wo})`, code: t.code }));
-  }).concat(lektion.karten.map((code, i) => ({ wo: `Wiederholungskarte ${i + 1}`, code })));
+  }).concat(lektion.karten.filter((k) => k.sprache === 'python').map(({ code }, i) => ({ wo: `Wiederholungskarte ${i + 1}`, code })));
 }
 
 /** Zeilen der Referenz, die in der Kopie fehlen oder geändert sind (über die längste gemeinsame Teilfolge). */
@@ -117,13 +123,28 @@ function zaehle(lektion: Lektion, niveau: Niveau) {
 }
 
 let fuehreAus: (code: string, check: string | null) => string;
-let fuehreRobotAus: (code: string, check: string | null) => string;
+let fuehreRobotAus: (
+  code: string,
+  check: string | null,
+  nurAusgabe: boolean,
+  befehl?: string | null,
+  dateien?: string | null,
+  datei?: string,
+) => string;
 let konzepteVon: (code: string) => string[];
 let alleKonzeptNamen: string[];
 const lauf = (code: string, check?: string): Ergebnis => JSON.parse(fuehreAus(code, check ?? null));
-const laufRobot = (code: string, check?: string): Ergebnis => JSON.parse(fuehreRobotAus(code, check ?? null));
+const laufRobot = (code: string, check?: string): Ergebnis => JSON.parse(fuehreRobotAus(code, check ?? null, false));
+/** Robot wie in Vorhersage und Karte: Ausgabe ist nur, was Log To Console schreibt. */
+const laufRobotAusgabe = (code: string, dateien?: Record<string, string>): Ergebnis =>
+  JSON.parse(fuehreRobotAus(code, null, true, null, dateien ? JSON.stringify(dateien) : null));
 /** Robot-Aufgaben laufen mit echtem Robot Framework, wie im Browser. */
-const laufFuer = (schritt: Schritt) => (schritt.sprache === 'robot' ? laufRobot : lauf);
+const laufFuer = (schritt: Schritt, befehl = schritt.befehl) => {
+  if (schritt.sprache !== 'robot') return lauf;
+  const { dateien, datei } = laufDateien(schritt);
+  return (code: string, check?: string): Ergebnis =>
+    JSON.parse(fuehreRobotAus(code, check ?? null, false, befehl ?? null, dateien ? JSON.stringify(dateien) : null, datei));
+};
 const ROBOT_WHEEL = 'robotframework-7.5.1-py3-none-any.whl';
 
 beforeAll(async () => {
@@ -132,7 +153,8 @@ beforeAll(async () => {
   pyodide.FS.writeFile('konzepte.py', readFileSync(join(WURZEL, 'tests/kurs/konzepte.py'), 'utf8'));
   fuehreAus = pyodide.pyimport('runner').fuehre_aus;
   pyodide.FS.writeFile('/tmp/robotframework.whl', readFileSync(join(WURZEL, 'static/robot', ROBOT_WHEEL)));
-  pyodide.pyimport('runner').installiere_robot('/tmp/robotframework.whl');
+  pyodide.FS.writeFile('/tmp/Uebungsbrowser.py', readFileSync(join(WURZEL, 'static/robot/Uebungsbrowser.py'), 'utf8'));
+  pyodide.pyimport('runner').installiere_robot('/tmp/robotframework.whl', '/tmp/Uebungsbrowser.py');
   fuehreRobotAus = pyodide.pyimport('runner').fuehre_robot_aus;
   const k = pyodide.pyimport('konzepte');
   konzepteVon = (code) => JSON.parse(k.konzepte(code));
@@ -163,14 +185,26 @@ describe('Lehrplan', () => {
     }
   });
 
-  it('Stufe 2: Abschlussprojekt nur im letzten Block und dort durchgehend, alle anderen Lektionen führen Neues ein', () => {
-    const bloecke = lehrplan.bloecke.filter((b) => b.stufe === 2);
+  it('Stufe 3: Abschlussprojekt nur im letzten Block und dort durchgehend, alle anderen Lektionen führen Neues ein', () => {
+    const bloecke = lehrplan.bloecke.filter((b) => b.stufe === 3);
     const letzter = bloecke.at(-1)!;
     for (const block of bloecke) {
       for (const l of block.lektionen) {
         const projekt = block === letzter;
         expect([l.id, l.art === 'projekt', l.titel.startsWith('Abschlussprojekt:')]).toEqual([l.id, projekt, projekt]);
         expect(l.fuehrt_ein.length > 0, `${l.id}: neue Konzepte nur außerhalb des Abschlussprojekts`).toBe(!projekt);
+      }
+    }
+  });
+
+  it('Stufe 2: jeder Block endet mit genau einem Mini-Projekt oder Abschluss, alle anderen Lektionen führen Neues ein', () => {
+    for (const block of lehrplan.bloecke.filter((b) => b.stufe === 2)) {
+      const projekte = block.lektionen.filter((l) => l.art === 'projekt');
+      const erwartet = [block.lektionen.at(-1)!.id];
+      expect(projekte.map((l) => l.id), `Stufe 2, Block ${block.block}`).toEqual(erwartet);
+      for (const l of block.lektionen) {
+        expect(l.titel.startsWith('Mini-Projekt:') || l.titel.startsWith('Abschluss:'), l.id).toBe(l.art === 'projekt');
+        expect(l.fuehrt_ein.length > 0, `${l.id}: neue Konzepte nur außerhalb des Mini-Projekts`).toBe(l.art !== 'projekt');
       }
     }
   });
@@ -202,7 +236,7 @@ function kartenLaufen(lektion: Lektion, mindestens = 2) {
   it(`hat mindestens ${mindestens} Wiederholungskarten, die fehlerfrei laufen`, () => {
     expect(lektion.karten.length).toBeGreaterThanOrEqual(mindestens);
     for (const karte of lektion.karten) {
-      const e = lauf(karte);
+      const e = karte.sprache === 'robot' ? laufRobotAusgabe(karte.code) : lauf(karte.code);
       expect(e.status, e.traceback).toBe('ok');
       expect(e.ausgabe.trim()).not.toBe('');
     }
@@ -258,7 +292,8 @@ for (const lektion of lektionen) {
   describe(`${lektion.id} (${lektion.quelle})`, () => {
     if (lektion.einfuehrung) einfuehrungsRegeln(lektion);
     else if (lektion.stufe === 1) stufenRegeln(lektion);
-    else stufe2Regeln(lektion);
+    else if (lektion.stufe === 2) browserRegeln(lektion);
+    else lokaleRegeln(lektion);
     aufgabenPruefen(lektion);
   });
 }
@@ -289,11 +324,14 @@ function planRegeln(lektion: Lektion) {
   });
 }
 
-/** Stufe 2: ohne Niveaus und Einstufung. Robot-Code lesen (frage), Python im Browser, Übungen auf dem eigenen Rechner. */
-function stufe2Regeln(lektion: Lektion) {
+/**
+ * Stufe 3: ohne Niveaus und Einstufung. Robot-Code lesen (frage),
+ * Python im Browser, Übungen auf dem eigenen Rechner.
+ */
+function lokaleRegeln(lektion: Lektion) {
   planRegeln(lektion);
 
-  describe('Kursregeln Stufe 2', () => {
+  describe(`Kursregeln Stufe ${lektion.stufe} (eigener Rechner)`, () => {
     it('hat 1 bis 3 Lernziele und dauert 15 bis 40 Minuten', () => {
       expect(lektion.ziele.length).toBeGreaterThanOrEqual(1);
       expect(lektion.ziele.length).toBeLessThanOrEqual(3);
@@ -326,7 +364,7 @@ function stufe2Regeln(lektion: Lektion) {
       }
     });
 
-    it('nutzt keinen Robot-Schritt „Wofür in Robot Framework?“: Stufe 2 ist Robot Framework', () => {
+    it('nutzt keinen Robot-Schritt „Wofür in Robot Framework?“: ab Stufe 2 geht es um Robot Framework', () => {
       expect(lektion.schritte.filter((s) => s.typ === 'robot').map((s) => s.titel)).toEqual([]);
     });
 
@@ -334,21 +372,8 @@ function stufe2Regeln(lektion: Lektion) {
   });
 }
 
-function stufenRegeln(lektion: Lektion) {
-  planRegeln(lektion);
-
-  describe('Kursregeln', () => {
-    it('hat 1 bis 3 Lernziele', () => {
-      expect(lektion.ziele.length).toBeGreaterThanOrEqual(1);
-      expect(lektion.ziele.length).toBeLessThanOrEqual(3);
-    });
-
-    it('endet mit genau einem Schritt "Wofür in Robot Framework?"', () => {
-      expect(lektion.schritte.filter((s) => s.typ === 'robot')).toHaveLength(1);
-      expect(lektion.schritte.at(-1)?.typ).toBe('robot');
-      expect(lektion.schritte.at(-1)?.niveaus).toBeUndefined();
-    });
-
+/** Niveaus wie in Stufe 1: Einstieg füllt Lücken, Basis und Sicher schreiben selbst, das Gerüst nimmt ab. */
+function niveauRegeln(lektion: Lektion) {
     for (const niveau of NIVEAUS) {
       it(`${niveau}: mindestens eine Aufgabe "Selbst schreiben"`, () => {
         expect(zaehle(lektion, niveau).schreiben).toBeGreaterThanOrEqual(1);
@@ -403,6 +428,73 @@ function stufenRegeln(lektion: Lektion) {
       expect(b.schreiben).toBeLessThanOrEqual(s.schreiben);
       expect(s.schreiben).toBeGreaterThan(e.schreiben);
     });
+
+}
+
+/** Stufe 2 im Browser: Format wie Stufe 1, mit Robot-Code statt Python. */
+function browserRegeln(lektion: Lektion) {
+  planRegeln(lektion);
+
+  describe('Kursregeln Stufe 2 (Browser)', () => {
+    it('hat 1 bis 3 Lernziele und dauert 15 bis 45 Minuten', () => {
+      expect(lektion.ziele.length).toBeGreaterThanOrEqual(1);
+      expect(lektion.ziele.length).toBeLessThanOrEqual(3);
+      expect(lektion.dauerMin).toBeGreaterThanOrEqual(15);
+      expect(lektion.dauerMin).toBeLessThanOrEqual(45);
+    });
+
+    it('läuft komplett im Browser: keine Übung auf dem eigenen Rechner, kein Schritt „Wofür in Robot Framework?“', () => {
+      expect(lektion.schritte.filter((s) => s.typ === 'lokal' || s.typ === 'robot').map((s) => s.titel)).toEqual([]);
+    });
+
+    for (const niveau of NIVEAUS) {
+      it(`${niveau}: mindestens eine Aufgabe mit Robot-Code`, () => {
+        expect(zaehle(lektion, niveau).schritte.filter((s) => istAufgabe(s.typ) && s.sprache === 'robot').length).toBeGreaterThanOrEqual(1);
+      });
+    }
+
+    it('prüft das Verständnis mit einer Frage oder Vorhersage', () => {
+      if (lektion.projekt) return;
+      expect(lektion.schritte.filter((s) => ANTWORT_TYPEN.includes(s.typ)).length).toBeGreaterThanOrEqual(1);
+    });
+
+    niveauRegeln(lektion);
+
+    it('Mini-Projekt: zeigt eine fremde Testsuite (mind. 20 Codezeilen), keine neuen Konzepte, keine Einstufung', () => {
+      if (!lektion.projekt) return;
+      const codeZeilen = (c = '') => c.split('\n').filter((z) => z.trim() && !z.trim().startsWith('#')).length;
+      const laengstes = Math.max(...lektion.schritte.map((s) => Math.max(codeZeilen(s.code), codeZeilen(s.start))));
+      expect(laengstes, 'längster gezeigter Code').toBeGreaterThanOrEqual(20);
+      expect(lektion.fuehrtEin).toEqual([]);
+      expect(lektion.einstufung).toEqual([]);
+    });
+
+    it('hat 1 bis 2 Einstufungsaufgaben mit Robot-Code für die Block-Checks', () => {
+      if (lektion.projekt) return;
+      expect(lektion.einstufung.length).toBeGreaterThanOrEqual(1);
+      expect(lektion.einstufung.length).toBeLessThanOrEqual(2);
+    });
+
+    kartenLaufen(lektion);
+  });
+}
+
+function stufenRegeln(lektion: Lektion) {
+  planRegeln(lektion);
+
+  describe('Kursregeln', () => {
+    it('hat 1 bis 3 Lernziele', () => {
+      expect(lektion.ziele.length).toBeGreaterThanOrEqual(1);
+      expect(lektion.ziele.length).toBeLessThanOrEqual(3);
+    });
+
+    it('endet mit genau einem Schritt "Wofür in Robot Framework?"', () => {
+      expect(lektion.schritte.filter((s) => s.typ === 'robot')).toHaveLength(1);
+      expect(lektion.schritte.at(-1)?.typ).toBe('robot');
+      expect(lektion.schritte.at(-1)?.niveaus).toBeUndefined();
+    });
+
+    niveauRegeln(lektion);
 
     it('Mini-Projekt: zeigt ein fremdes Skript (mind. 20 Codezeilen), keine neuen Konzepte, keine Einstufung', () => {
       if (!lektion.projekt) return;
@@ -467,23 +559,46 @@ function aufgabenPruefen(lektion: Lektion) {
   for (const [schritt, titel] of pruefbar) {
     const fuerEinstufung = lektion.einstufung.includes(schritt);
     if (schritt.typ === 'vorhersage') {
+      const ausfuehren = (code: string) => (schritt.sprache === 'robot' ? laufRobotAusgabe(code, laufDateien(schritt).dateien) : lauf(code));
       it(`${titel}: Code läuft fehlerfrei`, () => {
-        const e = lauf(schritt.code!);
-        expect(e.status, e.traceback).toBe('ok');
+        const e = ausfuehren(schritt.code!);
+        expect(e.status, `${e.meldung}\n${e.traceback}`).toBe('ok');
         expect(e.ausgabe.trim()).not.toBe('');
       });
       if (schritt.denkfehler.length) {
         it(`${titel}: Denkfehler weichen von der echten Ausgabe ab`, () => {
-          const echt = lauf(schritt.code!).ausgabe;
+          const echt = ausfuehren(schritt.code!).ausgabe;
           // Auch der lockere Vergleich (Anführungszeichen, Listen-Schreibweise) darf einen Denkfehler nicht als richtig werten.
           for (const d of schritt.denkfehler) expect(vergleicheVorhersage(d.antwort, echt).richtig, d.antwort).toBe(false);
         });
       }
     }
+    if (schritt.typ === 'selektor') {
+      const seiten = () =>
+        [schritt.seite!, ...(schritt.seiteNeu ? [schritt.seiteNeu] : [])].map((html, i) => {
+          const doc = new JSDOM(`<!doctype html><body>${html}</body>`).window.document;
+          return { doc, ziele: zieleEntfernen(doc), name: i ? 'nach dem Update' : 'vor dem Update' };
+        });
+      it(`${titel}: Musterlösung und andere richtige Selektoren treffen genau das Gesuchte`, () => {
+        for (const s of [schritt.loesung!, ...schritt.richtig]) {
+          const p = pruefeSelektor(seiten(), s.trim());
+          expect(p.bestanden, `${s.trim()}: ${p.meldung}`).toBe(true);
+        }
+      });
+      it(`${titel}: Startwert und typische falsche Selektoren treffen nicht`, () => {
+        expect(schritt.falsch.length, 'mindestens ein falsch-Block').toBeGreaterThanOrEqual(1);
+        expect(schritt.merksatz, 'merksatz-Block fehlt').toBeTruthy();
+        for (const s of [...(schritt.start ? [schritt.start] : []), ...schritt.falsch]) {
+          expect(pruefeSelektor(seiten(), s.trim()).bestanden, `fälschlich bestanden: ${s.trim()}`).toBe(false);
+        }
+      });
+    }
     if (istAufgabe(schritt.typ)) {
       const lauf = laufFuer(schritt);
+      // Ändert die Aufgabe den Befehl, laufen Musterlösung und andere richtige Lösungen mit dem Befehl der Lösung.
+      const laufLoesung = laufFuer(schritt, schritt.befehlLoesung ?? schritt.befehl);
       it(`${titel}: Musterlösung besteht`, () => {
-        const e = lauf(schritt.loesung!, schritt.check);
+        const e = laufLoesung(schritt.loesung!, schritt.check);
         expect(e.status, `${e.meldung}\n${e.traceback}`).toBe('bestanden');
       });
       for (const [i, start] of alleStarts(schritt).entries()) {
@@ -508,7 +623,7 @@ function aufgabenPruefen(lektion: Lektion) {
       }
       for (const [i, richtig] of schritt.richtig.entries()) {
         it(`${titel}: andere richtige Lösung ${i + 1} besteht`, () => {
-          const e = lauf(richtig, schritt.check);
+          const e = laufLoesung(richtig, schritt.check);
           expect(e.status, `fälschlich abgelehnt: ${e.meldung}\n${richtig}`).toBe('bestanden');
         });
       }
@@ -543,6 +658,38 @@ describe('runner.py: Robot Framework im Browser', () => {
     expect(laufRobot(zwei, 'pruefe(test("Rot")["status"] == "PASS", "Rot ist rot")')).toMatchObject({ status: 'nicht_bestanden', meldung: 'Rot ist rot' });
   });
 
+  it('Vorhersage und Karte: Ausgabe ist nur, was Log To Console schreibt; in der Konsole steht es mitten im Lauf', () => {
+    const code = '*** Test Cases ***\nT\n    ${x}=    Set Variable    QA\n    Log To Console    Umgebung: ${x}\n    Log    nur im Log\n';
+    expect(laufRobotAusgabe(code)).toMatchObject({ status: 'ok', ausgabe: 'Umgebung: QA\n' });
+    expect(laufRobot(code).ausgabe).toContain('Umgebung: QA');
+    expect(laufRobotAusgabe('*** Test Cases ***\nT\n    Log To Console    a\n    Fail    kaputt\n').status).toBe('fehler');
+  });
+
+  it('erklärt häufige Robot-Fehler auf Deutsch', () => {
+    const unbekannt = laufRobot('*** Test Cases ***\nT\n    Should Be Equal ${x} INT\n', 'pruefe(tests[0]["status"] == "PASS", "Noch rot.")');
+    expect(unbekannt.meldung).toMatch(/^Noch rot\. Robot kennt kein Keyword „Should Be Equal \$\{x\} INT“/);
+    expect(laufRobot('*** Test Cases ***\nT\n    Log    ${fehlt}\n').meldung).toContain('Die Variable ${fehlt} gibt es an dieser Stelle nicht');
+    expect(laufRobot('*** Test Cases ***\nT\n    Should Be Equal    1\n').meldung).toContain('„Should Be Equal“ erwartet 2 bis 10 Argumente, bekommt aber 1');
+    expect(laufRobot('*** Test Cases ***\nT\n    [Timeout]    1 min\n    Log    x\n').meldung).toContain('[Timeout] geht im Browser nicht');
+    expect(laufRobot('*** Settings ***\nLibrary    Process\n*** Test Cases ***\nT\n    Run Process    echo\n').meldung).toContain('Diese Library geht im Browser nicht');
+  });
+
+  it('mehrere Dateien: Resource-Datei, Variablendatei und Library liegen neben den Tests', () => {
+    const mit = (code: string, dateien: Record<string, string>, datei = 'tests.robot'): Ergebnis =>
+      JSON.parse(fuehreRobotAus(code, 'pruefe(all(t["status"] == "PASS" for t in tests), str([t["message"] for t in tests]))', false, null, JSON.stringify(dateien), datei));
+    const tests = '*** Settings ***\nResource    keywords.resource\nVariables    umgebung.py\nLibrary    werkzeuge.py\n\n*** Test Cases ***\nT\n    Begrüße    ${UMGEBUNG}\n    ${n}=    Verdopple    21\n    Should Be Equal As Integers    ${n}    42\n';
+    const dateien = {
+      'keywords.resource': '*** Keywords ***\nBegrüße\n    [Arguments]    ${wer}\n    Should Be Equal    ${wer}    QA\n',
+      'umgebung.py': 'UMGEBUNG = "QA"\n',
+      'werkzeuge.py': 'def verdopple(zahl):\n    return int(zahl) * 2\n',
+    };
+    expect(mit(tests, dateien).status).toBe('bestanden');
+    // Die Datei im Editor kann auch die Python-Datei sein; ein neuer Inhalt gilt sofort (kein altes Modul im Speicher).
+    const { 'umgebung.py': _alt, ...ohne } = dateien;
+    expect(mit('UMGEBUNG = "QA"\n', { ...ohne, 'tests.robot': tests }, 'umgebung.py').status).toBe('bestanden');
+    expect(mit('UMGEBUNG = "INT"\n', { ...ohne, 'tests.robot': tests }, 'umgebung.py').status).toBe('nicht_bestanden');
+  });
+
   it('ohne Prüfung zählt ein roter Test als Fehler, grün als ok', () => {
     expect(laufRobot(zwei)).toMatchObject({ status: 'fehler', meldung: '1 von 2 Tests rot. Rot: 1 != 2' });
     expect(laufRobot('*** Test Cases ***\nGrün\n    Log    hallo\n').status).toBe('ok');
@@ -559,11 +706,40 @@ describe('Robot Framework: ausgeliefertes Wheel', () => {
   // Hash von PyPI (pypi.org/pypi/robotframework/7.5.1/json). Neue Version: docs/architektur.md, Abschnitt Robot Framework.
   const SHA256 = 'a46196098d92a30cb8b68c426d8d9a35b048d7936fc2cd9959b8c5c6f57524c8';
 
-  it('genau ein Wheel, unverändert von PyPI, und der Worker lädt genau dieses', () => {
-    expect(readdirSync(join(WURZEL, 'static/robot'))).toEqual([ROBOT_WHEEL]);
+  it('genau ein Wheel, unverändert von PyPI, und der Worker lädt genau dieses und den Übungsbrowser', () => {
+    expect(readdirSync(join(WURZEL, 'static/robot')).sort()).toEqual(['Uebungsbrowser.py', ROBOT_WHEEL]);
+    expect(readFileSync(join(WURZEL, 'static/py-worker.mjs'), 'utf8')).toContain('robot/Uebungsbrowser.py');
     const inhalt = readFileSync(join(WURZEL, 'static/robot', ROBOT_WHEEL));
     expect(createHash('sha256').update(inhalt).digest('hex')).toBe(SHA256);
     expect(readFileSync(join(WURZEL, 'static/py-worker.mjs'), 'utf8')).toContain(`const ROBOT_WHEEL = '${ROBOT_WHEEL}';`);
+  });
+});
+
+describe('Übungsbrowser: Nachbildung der Browser Library für Übungsseiten', () => {
+  const seite = '<html><head><title>Shop</title></head><body><h1>Anmelden</h1><form id="f"><input id="b"><button class="btn" data-testid="los">Anmelden</button><button class="btn">Hilfe</button></form><p id="gruss" data-erscheint-nach="css=[data-testid=&quot;los&quot;]" data-verzoegerung="300">Hallo</p></body></html>';
+  const lauf = (schritte: string) =>
+    JSON.parse(
+      fuehreRobotAus(`*** Settings ***\nLibrary    Uebungsbrowser    timeout=1s\n\n*** Test Cases ***\nT\n    New Page    seite.html\n${schritte}\n`, null, false, null, JSON.stringify({ 'seite.html': seite }), 'tests.robot'),
+    ) as Ergebnis;
+
+  it('handelt und prüft wie die Browser Library, wartet auf nachgeladene Elemente', () => {
+    const e = lauf('    Get Title    ==    Shop\n    Fill Text    id=b    anna\n    Get Text    id=b    ==    anna\n    Click    css=[data-testid="los"]\n    Get Text    id=gruss    ==    Hallo\n    Get Element Count    css=.btn    ==    2\n    Get Text    id=f >> "Anmelden"    ==    Anmelden');
+    expect(e.status, e.meldung).toBe('ok');
+  });
+
+  it('strikter Modus, Prüfung mit Meldung wie im Original, kein XPath, deutsche Hinweise', () => {
+    // Meldungen wie die echte Browser Library 21 (am 25.12.2026 mit denselben Fällen verglichen, Plan-Dokument F57).
+    const strikt = lauf('    Click    css=.btn').meldung;
+    expect(strikt).toContain("Error: locator.click: Error: strict mode violation: locator('.btn') resolved to 2 elements:");
+    expect(strikt).toContain('Der Selektor .btn passt auf 2 Elemente');
+    expect(lauf('    Wait For Elements State    css=.btn    visible').meldung).toContain('locator.waitFor: Error: strict mode violation');
+    expect(lauf('    Get Text    css=h1    ==    Login').meldung).toContain("Text 'Anmelden' (str) should be 'Login' (str)");
+    expect(lauf('    Click    //button').meldung).toContain('XPath geht im Übungsbrowser nicht');
+    const zeit = lauf('    Click    id=fehlt').meldung;
+    expect(zeit).toContain("TimeoutError: locator.click: Timeout 1000ms exceeded.");
+    expect(zeit).toContain('Nach 1 s war id=fehlt noch nicht da');
+    expect(lauf('    Get Element Count    css=#gruss    ==    1').meldung).toContain("Element count for selector `css=#gruss` is '0' (int) should be '1' (int)");
+    expect(lauf('    Get Text    css=form >> text=Hilfe    ==    Hilfe').status).toBe('ok');
   });
 });
 

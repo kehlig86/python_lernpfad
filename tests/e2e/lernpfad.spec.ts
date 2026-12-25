@@ -7,6 +7,9 @@ import { parseLektion } from '../../src/lib/lektion';
 import { aufErwartetenStandWarten, ERWARTETE_VERSION, ohneCspVerstoesse } from './hilfen';
 
 const SPEICHER = 'python-lernpfad:fortschritt:v1';
+const LEHRPLAN = JSON.parse(readFileSync(join(process.cwd(), 'lessons', 'lehrplan.json'), 'utf8')) as { bloecke: { lektionen: unknown[] }[] };
+/** Alle Blöcke und Lektionen der drei Stufen, wie sie der Lehrplan führt. */
+const STUFE_LEKTIONEN = { bloecke: LEHRPLAN.bloecke.length, lektionen: LEHRPLAN.bloecke.reduce((n, b) => n + b.lektionen.length, 0) };
 
 ohneCspVerstoesse();
 const LEKTION = 's1-b02-l03';
@@ -52,8 +55,8 @@ async function oeffneLektion(page: Page, titel = 'Dictionaries') {
   if (!(await zeile.isVisible())) await allesAufklappen(page);
   await zeile.click();
   await expect(page.locator('.schritt-kopf h1')).toBeVisible();
-  // Der Python-Status steht über dem Code; ein reiner Erklärschritt hat keinen.
-  if (await page.locator('.werkbank').count()) await pythonBereit(page);
+  // Der Python-Status steht über dem Code; ein reiner Erklärschritt oder ein Selektor-Schritt hat keinen.
+  if (await page.locator('.werkbank .py-status').count()) await pythonBereit(page);
 }
 
 async function pythonBereit(page: Page) {
@@ -145,7 +148,7 @@ test('ausgeliefert ist der erwartete Stand', { tag: ['@live', '@iphone'] }, asyn
   await aufErwartetenStandWarten(page, './');
 });
 
-test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg, beide Stufen, ohne Python und Editor', { tag: ['@live', '@iphone'] }, async ({ page }) => {
+test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg, drei Stufen, ohne Python und Editor', { tag: ['@live', '@iphone'] }, async ({ page }) => {
   const anfragen: string[] = [];
   page.on('request', (r) => anfragen.push(r.url()));
   await page.goto('./');
@@ -163,22 +166,25 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg, beide Stu
   const [w, d] = [(await wahl.boundingBox())!, (await weg.boundingBox())!];
   if (page.viewportSize()!.width > 820) expect([d.x > w.x, Math.abs(d.y - w.y) < 4]).toEqual([true, true]);
   else expect(d.y).toBeGreaterThan(w.y);
-  // Zeitleiste: alle sieben Blöcke von Stufe 1 und alle sechs von Stufe 2 sind bereit.
+  // Zeitleiste: alle Blöcke der drei Stufen sind bereit.
   await expect(page.locator('.zeitleiste-bloecke').nth(0).locator('.bereit')).toHaveCount(7);
   await expect(page.locator('.zeitleiste-bloecke').nth(1).locator('.bereit')).toHaveCount(6);
+  await expect(page.locator('.zeitleiste-bloecke').nth(2).locator('.bereit')).toHaveCount(2);
   await page.getByRole('link', { name: 'Was du in jeder Stufe lernst' }).click();
   await expect(page.getByRole('heading', { name: 'Was du in den Stufen lernst' })).toBeInViewport();
-  // Beide Stufen mit ihrem Nutzen, Stufe 2 unter Stufe 1.
+  // Drei Stufen mit ihrem Nutzen, untereinander.
   const stufe1 = page.getByRole('heading', { name: 'Stufe 1: Python lesen und schreiben' });
-  const stufe2 = page.getByRole('heading', { name: 'Stufe 2: Robot-Tests selbst schreiben' });
+  const stufe2 = page.getByRole('heading', { name: 'Stufe 2: Robot Framework im Browser' });
+  const stufe3 = page.getByRole('heading', { name: 'Stufe 3: Lokal und im Team' });
   await expect(stufe1).toBeVisible();
   expect((await stufe2.boundingBox())!.y).toBeGreaterThan((await stufe1.boundingBox())!.y);
+  expect((await stufe3.boundingBox())!.y).toBeGreaterThan((await stufe2.boundingBox())!.y);
   await expect(page.getByText('Das bringt dir Stufe 2')).toBeVisible();
-  // Alle Blöcke beider Stufen sind bereit: Stufe 1 mit 37 Lektionen, Stufe 2 mit 27.
-  await expect(page.locator('.weg-block-bereit')).toHaveCount(13);
-  await page.getByText('Lektionen von Block 1 bis 7 ansehen').click();
-  await page.getByText('Lektionen von Block 1 bis 6 ansehen').click();
-  await expect(page.locator('details[open] button.pfad-zeile')).toHaveCount(37 + 27);
+  await expect(page.getByText('Das bringt dir Stufe 3')).toBeVisible();
+  // Alle Blöcke sind bereit; die Lektionen jeder Stufe lassen sich aufklappen.
+  await expect(page.locator('.weg-block-bereit')).toHaveCount(STUFE_LEKTIONEN.bloecke);
+  for (const bloecke of ['1 bis 7', '1 bis 6', '1 und 2']) await page.getByText(`Lektionen von Block ${bloecke} ansehen`).click();
+  await expect(page.locator('details[open] button.pfad-zeile')).toHaveCount(STUFE_LEKTIONEN.lektionen);
   await expect(page.locator('button.pfad-zeile', { hasText: 'Abschlussprojekt: Review und Übergabe' })).toBeVisible();
   // Kopf: Navigation als Knopfgruppe, Startseite gewählt, nichts zu sichern, kein Python-Status.
   await expect(nav(page, 'Lernpfad')).toHaveAttribute('aria-current', 'page');
@@ -198,11 +204,12 @@ test('Startseite nach einer Pause: weiter, wo du warst, Lernpfad mit Fortschritt
   // Stufe 1 ist komplett: kein Hinweis auf folgende Blöcke, Block 7 hat seine Karte.
   await expect(page.locator('.weg-folgt')).toHaveCount(0);
   await expect(page.getByText('Stufe 1, Block 7: Brücke zu Robot Framework')).toBeVisible();
-  // Stufe 2 steht darunter, mit der Voraussetzung und eingeklappten Blöcken, weil sie noch weit voraus sind.
-  await expect(page.locator('.weg-stufe2')).toContainText('Läuft auf deinem eigenen Rechner');
-  const block6 = page.locator('details.block-karte', { hasText: 'Stufe 2, Block 6: Abschlussprojekt' });
-  await expect(block6).not.toHaveAttribute('open');
-  await expect(block6).toContainText('0 von 5');
+  // Stufe 2 und 3 stehen darunter, mit ihrer Voraussetzung und eingeklappten Blöcken, weil sie noch weit voraus sind.
+  await expect(page.locator('.weg-stufe2').nth(0)).toContainText('Läuft komplett im Browser');
+  await expect(page.locator('.weg-stufe2').nth(1)).toContainText('Läuft auf deinem eigenen Rechner');
+  const abschluss = page.locator('details.block-karte', { hasText: 'Stufe 3, Block 2: Abschlussprojekt' });
+  await expect(abschluss).not.toHaveAttribute('open');
+  await expect(abschluss).toContainText('0 von 5');
   await page.getByRole('button', { name: 'Weiter mit Schritt 5' }).click();
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Neue Umgebung QA');
 });
@@ -361,7 +368,7 @@ test('Einstufung: Ergebnis übernehmen, Bekanntes ist überspringbar', async ({ 
   await expect(page.getByRole('button', { name: 'Einstufung wiederholen' })).toBeVisible();
   // Allgemeines Niveau ist Basis, die Einstufung legt Dictionaries auf Einstieg.
   await allesAufklappen(page);
-  await page.locator('button.pfad-zeile', { hasText: 'Dictionaries' }).click();
+  await page.locator('button.pfad-zeile', { hasText: 'Dictionaries' }).first().click();
   await expect(page.getByLabel('Niveau dieser Lektion').locator('option:checked')).toHaveText('Laut Einstufung: Einstieg');
   // Listen gibt es jetzt als Lektion: kein Hinweis auf Vorwissen aus Lektionen in Arbeit mehr.
   await expect(page.locator('.vorwissen')).toHaveCount(0);
@@ -851,7 +858,7 @@ test('Listen: Vorhersage in anderer Listen-Schreibweise zählt, Indexfehler auf 
   await expect(page.locator('.werkbank .protokoll')).toContainText('print() zeigt Listen so');
 
   await page.goto('./');
-  await page.locator('button.pfad-zeile').filter({ hasText: 'Listen' }).filter({ hasNotText: 'ändern' }).click();
+  await page.locator('button.pfad-zeile').filter({ hasText: 'Listen' }).filter({ hasNotText: 'ändern' }).first().click();
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: Index daneben');
   await pythonBereit(page);
   await expect(await ausfuehren(page)).toHaveText('FEHLER');
@@ -910,28 +917,26 @@ test('Welche Struktur wann?: falsche Ebene, deutscher Hinweis, dann PASS', async
   await expect(page.locator('.merksatz')).toContainText('von außen nach innen');
 });
 
-test('Stufe 2: Fragen beantworten, Übung auf dem eigenen Rechner abhaken, ohne Niveau', async ({ page }) => {
-  await oeffneLektion(page, 'Setup und Teardown');
-  await expect(page.locator('.schritt-kopf h1')).toHaveText('Vorbereiten und aufräumen');
-  // Stufe 2 kennt kein Niveau.
+test('Stufe 3: Fragen beantworten, Übung auf dem eigenen Rechner abhaken, ohne Niveau', async ({ page }) => {
+  await oeffneLektion(page, 'Browser Library einrichten');
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Browser, Kontext, Seite');
+  // Ohne Schreibaufgabe gibt es kein Niveau.
   await expect(page.getByLabel('Niveau dieser Lektion')).toHaveCount(0);
   await page.locator('.knopf-weiter').click();
 
   // Frage: erst daneben mit Erklärung, dann richtig.
   await expect(page.locator('.schritt-kopf .typ-marke')).toHaveText('Frage');
-  await page.locator('.frage-wahl', { hasText: 'Suite Setup, Test Setup, Erster läuft, Zweiter läuft' }).click();
+  await page.locator('.frage-wahl', { hasText: 'nicht in' }).click();
   await expect(page.locator('.protokoll-titel')).toHaveText('Nicht ganz. Wähle eine andere Antwort.');
-  await expect(page.locator('.erklaerung')).toContainText('um jeden Test herum');
-  await page.locator('.frage-wahl', { hasText: 'Test Teardown, Test Setup, Zweiter läuft' }).click();
+  await expect(page.locator('.erklaerung')).toContainText('No keyword with name');
+  await page.locator('.frage-wahl', { hasText: 'rfbrowser init' }).click();
   await expect(page.locator('.protokoll-titel')).toHaveText('Richtig');
   await expect(page.locator('.frage-wahl-richtig .frage-marke')).toHaveText('✓');
   await expect(page.locator('.frage-wahl-daneben')).toHaveCount(1);
   await page.locator('.knopf-weiter').click();
 
-  // Die nächsten beiden Fragen gleich richtig.
-  await page.locator('.frage-wahl', { hasText: 'Der Test ist rot mit' }).click();
-  await page.locator('.knopf-weiter').click();
-  await page.locator('.frage-wahl', { hasText: 'Alle zwanzig Tests rot' }).click();
+  // Die nächste Frage gleich richtig.
+  await page.locator('.frage-wahl', { hasText: 'eigene Sitzung' }).click();
   await page.locator('.knopf-weiter').click();
 
   // Übung auf dem eigenen Rechner: abhaken erst, wenn alles im Selbstcheck erledigt ist. Letzter Schritt: kein „Später erledigen“.
@@ -948,7 +953,7 @@ test('Stufe 2: Fragen beantworten, Übung auf dem eigenen Rechner abhaken, ohne 
   await expect(page.locator('.merksatz')).toBeVisible();
   await page.locator('.knopf-weiter').click();
 
-  // Abschluss: ohne Niveau-Vorschlag, mit den Stufe-2-Bezeichnungen.
+  // Abschluss: ohne Niveau-Vorschlag.
   await expect(page.getByRole('heading', { name: 'Lektion abgeschlossen' })).toBeVisible();
   await expect(page.locator('.abschluss')).toContainText('Antwort daneben');
   await expect(page.locator('.abschluss')).toContainText('Antwort richtig');
@@ -972,24 +977,26 @@ function sicherBis(bis: number) {
 
 const schrittErledigt = { erledigt: true, versuche: 1 };
 const bisErsterTestImBrowser = {
-  's2-b01-l02': {
-    version: 1,
+  's2-b01-l01': {
+    version: 2,
     aktiv: 'erster-test-im-browser',
     schritte: {
       'aufbau-einer-robot-datei': schrittErledigt,
+      'was-zeigt-die-konsole': { ...schrittErledigt, vorhersageRichtig: true },
       'ein-leerzeichen-zu-wenig': schrittErledigt,
       'was-laeuft-noch': schrittErledigt,
-      'zeilen-wie-robot-zerlegen': schrittErledigt,
+      'erwarteten-wert-ergaenzen': schrittErledigt,
+      'fehler-finden-ein-leerzeichen': schrittErledigt,
     },
   },
 };
 
 test('Stufe 2 im Browser: Robot Framework kommt vom eigenen Server und läuft, auch auf dem iPhone', { tag: ['@live', '@iphone'] }, async ({ page }) => {
   test.setTimeout(120_000);
-  await mitFortschritt(page, bisErsterTestImBrowser);
+  await mitFortschritt(page, bisErsterTestImBrowser, { niveau: 'basis' });
   await oeffneLektion(page, 'Der erste Test');
   await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit');
-  // Startcode unverändert: Der Test enthält nur einen Kommentar, Robot meldet ihn rot.
+  // Startcode auf Basis unverändert: Der Test enthält nur einen Kommentar, Robot meldet ihn rot.
   await expect(await ausfuehren(page)).toHaveText('FAIL');
   await expect(page.locator('.werkbank .protokoll')).toContainText('1 test, 0 passed, 1 failed');
 });
@@ -1018,6 +1025,89 @@ test('Stufe 2 im Browser: echtes Robot Framework, Prüfung über das Ergebnis, e
   console.log(`Zweiter Robot-Lauf: ${Date.now() - zweiter} ms`);
   await expect(page.locator('.werkbank .protokoll')).toContainText('1 test, 1 passed, 0 failed');
   await expect(page.locator('.merksatz')).toContainText('mindestens zwei Leerzeichen');
+});
+
+test('Stufe 2: Befehl unter dem Editor wählt Tests aus, das Log zeigt jeden Schritt', async ({ page }) => {
+  await mitFortschritt(page, {
+    's2-b01-l03': {
+      version: 2,
+      aktiv: 'nur-einen-test-starten',
+      schritte: { 'der-befehl-robot': schrittErledigt, 'welche-tests-laufen': schrittErledigt, 'was-meldet-die-zusammenfassung': schrittErledigt },
+    },
+  });
+  await oeffneLektion(page, 'Tests starten');
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Nur einen Test starten');
+  await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit');
+  const befehl = page.getByRole('textbox', { name: 'Befehl, mit dem der Test startet' });
+  await expect(befehl).toHaveValue('robot tests.robot');
+  await expect(await ausfuehren(page)).toHaveText('FAIL');
+  await expect(page.locator('.werkbank .protokoll')).toContainText('3 tests, 2 passed, 1 failed');
+  // Nur den Befehl ändern, Enter startet den Lauf.
+  await befehl.fill('robot --test Abmelden tests.robot');
+  await befehl.press('Enter');
+  await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('PASS', { timeout: 20_000 });
+  await expect(page.locator('.werkbank .protokoll')).toContainText('1 test, 1 passed, 0 failed');
+  await page.getByText('Log: jeder Schritt mit Argumenten und Meldungen').click();
+  await expect(page.locator('.robot-log-test')).toHaveCount(1);
+  await expect(page.locator('.robot-log-test')).toContainText('Abmelden');
+  await expect(page.locator('.robot-log-schritt').first()).toContainText('Log To Console');
+});
+
+test('Stufe 2: Selektor finden – Treffer leuchten auf, mehrdeutig und unpassend werden erklärt', async ({ page }) => {
+  await mitFortschritt(page, {
+    's2-b06-l02': {
+      version: 2,
+      aktiv: 'das-passwortfeld',
+      schritte: { 'die-seite-von-innen': schrittErledigt, 'wie-viele-treffer': schrittErledigt, 'welches-merkmal-taugt': schrittErledigt },
+    },
+  });
+  await oeffneLektion(page, 'Elemente untersuchen mit den DevTools');
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Das Passwortfeld');
+  await expect(page.locator('.schritt-kopf .typ-marke')).toHaveText('Selektor finden');
+  const zeile = page.getByRole('textbox', { name: 'Selektor' });
+  const seite = page.locator('.uebungsseite-inhalt');
+  // Das gesuchte Element ist markiert, die Markierung steht nicht im HTML.
+  await expect(seite.locator('.selektor-ziel')).toHaveCount(1);
+  await expect(page.locator('.uebungsseite-quelle')).not.toContainText('data-ziel');
+  await zeile.fill('css=input');
+  await zeile.press('Enter');
+  await expect(page.locator('.protokoll-titel')).toHaveText('Der Selektor findet 2 Elemente, gesucht ist nur das markierte Element.');
+  await expect(seite.locator('.selektor-treffer')).toHaveCount(2);
+  await zeile.fill('css=button[');
+  await page.getByRole('button', { name: 'Prüfen' }).click();
+  await expect(page.locator('.protokoll-titel')).toContainText('kein gültiger CSS-Selektor');
+  await zeile.fill('id=passwort');
+  await zeile.press('Enter');
+  await expect(page.locator('.protokoll .chip').first()).toHaveText('PASS');
+  await expect(page.locator('.protokoll-titel')).toHaveText('Genau das gesuchte Element.');
+  await expect(seite.locator('.selektor-ziel.selektor-treffer')).toHaveCount(1);
+  await expect(page.locator('.merksatz')).toBeVisible();
+  await page.screenshot({ path: 'test-results/selektor-schritt.png', fullPage: true });
+  await page.locator('.knopf-weiter').click();
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Der zweite Knopf');
+});
+
+test('Stufe 2: Web-Test mit dem Übungsbrowser, die Übungsseite liegt als HTML daneben', async ({ page }) => {
+  await mitFortschritt(page, {
+    's2-b06-l01': {
+      version: 1,
+      aktiv: 'fehler-finden-zu-genau',
+      schritte: {
+        'ein-web-test': schrittErledigt,
+        'was-zeigt-die-konsole': { erledigt: true, versuche: 1, vorhersageRichtig: true },
+        'was-bedeutet-die-meldung': schrittErledigt,
+        'das-fehlende-keyword': schrittErledigt,
+      },
+    },
+  }, { niveau: 'basis' });
+  await oeffneLektion(page, 'Tests mit der Browser Library lesen');
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: zu genau verglichen');
+  await expect(page.locator('.beilage summary')).toContainText('warenkorb.html');
+  await expect(await ausfuehren(page)).toHaveText('FAIL');
+  await expect(page.locator('.werkbank .protokoll')).toContainText('Gelesen wurde „55 EUR“, erwartet war „55“');
+  const start = startcode('stufe-2/b06-web-tests-verstehen/l01-tests-mit-der-browser-library-lesen.md', 'fehler-finden-zu-genau');
+  await ersetzeZeile(page, start, '    Get Text    id=summe    ==    55', '    Get Text    id=summe    ==    55 EUR');
+  await expect(await ausfuehren(page)).toHaveText('PASS');
 });
 
 test('Block-Check im Lernpfad: nach zwei unbekannten Themen aufhören, der Block ist der Start', async ({ page }) => {
@@ -1135,18 +1225,16 @@ test('Barrierefreiheit: axe findet keine Verstöße gegen WCAG 2.1 AA in den wic
   await expect(page.locator('.weiter-karte h1')).toBeVisible();
   await pruefe('Startseite zurück');
 
-  // Stufe 2: Frage nach der Antwort, lokale Übung mit langen Codeblöcken.
-  await oeffneLektion(page, 'Setup und Teardown');
+  // Stufe 3: Frage nach der Antwort, lokale Übung mit langen Codeblöcken.
+  await oeffneLektion(page, 'Browser Library einrichten');
   await page.locator('.knopf-weiter').click();
-  await page.locator('.frage-wahl', { hasText: 'Test Teardown, Test Setup, Zweiter läuft' }).click();
-  await pruefe('Stufe 2 Frage');
+  await page.locator('.frage-wahl', { hasText: 'rfbrowser init' }).click();
+  await pruefe('Stufe 3 Frage');
   await page.locator('.knopf-weiter').click();
-  await page.locator('.frage-wahl', { hasText: 'Der Test ist rot mit' }).click();
-  await page.locator('.knopf-weiter').click();
-  await page.locator('.frage-wahl', { hasText: 'Alle zwanzig Tests rot' }).click();
+  await page.locator('.frage-wahl', { hasText: 'eigene Sitzung' }).click();
   await page.locator('.knopf-weiter').click();
   await expect(page.locator('.schritt-kopf .typ-marke')).toHaveText('Auf deinem Rechner');
-  await pruefe('Stufe 2 Lokal');
+  await pruefe('Stufe 3 Lokal');
 
   // Handy.
   await page.setViewportSize({ width: 390, height: 844 });

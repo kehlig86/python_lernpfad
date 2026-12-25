@@ -117,8 +117,9 @@ In PRIMM-Reihenfolge (vorhersagen, ausführen, untersuchen, ändern, selbst schr
 | `bug` | `start`, `check`, `loesung` | Fehler finden und beheben |
 | `schreiben` | `start`, `check`, `loesung` | selbst schreiben |
 | `robot` | – | „Wofür in Robot Framework?“, immer der letzte Schritt |
-| `frage` | mindestens drei `wahl`/`wahl-richtig`, `erklaerung` | Antwort wählen (Stufe 2: Robot-Code lesen); die erste Antwort zählt |
-| `lokal` | `selbstcheck`, `merksatz` | Übung auf dem eigenen Rechner, mit Selbstcheck abhaken (Stufe 2) |
+| `frage` | mindestens drei `wahl`/`wahl-richtig`, `erklaerung` | Antwort wählen (etwa Robot-Code lesen); die erste Antwort zählt |
+| `lokal` | `selbstcheck`, `merksatz` | Übung auf dem eigenen Rechner, mit Selbstcheck abhaken (Stufe 3) |
+| `selektor` | `seite`, `loesung`, `falsch`, `merksatz` | Selektor für eine Übungsseite finden (Stufe 2, Block 6), siehe unten |
 
 ## Code-Blöcke
 
@@ -130,7 +131,7 @@ Mini-Projekte am Blockende tragen `art: projekt` im Frontmatter (und im Lehrplan
 
 ## Stufe 2
 
-Stufe 2 lehrt Robot Framework. Die Lektionen liegen unter `lessons/stufe-2/`. Robot-Code lesen und vorhersagen geht mit `frage`, Robot-Code schreiben in der Werkbank mit `sprache=robot` (siehe unten), die nötige Python-Logik mit `schreiben`, was nur auf dem eigenen Rechner geht mit `lokal`. Nach der Neuausrichtung (Plan-Dokument, 24.12.2026) wandert `lokal` nach Stufe 3.
+Stufe 2 lehrt Robot Framework von null, komplett im Browser. Die Lektionen liegen unter `lessons/stufe-2/`, sechs Blöcke: Erste Tests, Variablen und Daten, Eigene Keywords und Struktur, Ablauf und Organisation, Eigene Python-Libraries, Web-Tests verstehen. Das Format ist das von Stufe 1: drei Niveaus, Vorhersage, Lücke, Bug, Ändern, Schreiben, Karten, Einstufungsaufgaben, Mini-Projekt am Blockende. Nur der Code ist Robot-Code.
 
 `sprache=robot` in der Überschrift einer Aufgabe (`luecke`, `bug`, `aendern`, `schreiben`, nicht in Einstufungsaufgaben): Startcode, Lösung, `falsch` und `richtig` sind dann der Inhalt einer `.robot`-Datei und laufen mit echtem Robot Framework im Browser. Die Prüfung bleibt Python und sieht:
 
@@ -139,6 +140,8 @@ Stufe 2 lehrt Robot Framework. Die Lektionen liegen unter `lessons/stufe-2/`. Ro
 | `tests` | Liste aller Tests, je ein Dictionary mit `name`, `status` (`PASS`, `FAIL`, `SKIP`), `message`, `tags`, `keywords` (aufgerufene Keywords in Reihenfolge, auch in FOR, IF, TRY) |
 | `test(name)` | den Test mit diesem Namen oder `None`; Groß- und Kleinschreibung, Leerzeichen und Unterstriche zählen nicht |
 | `benutzt(t, keyword)` | ob Test `t` das Keyword aufruft, verglichen wie in Robot Framework |
+| `meldungen(t)` | alle Log-Meldungen von Test `t` in Reihenfolge, je `{"stufe": "INFO", "text": …}` |
+| `befehl`, `optionen` | Kommandozeile des Laufs und die Optionen zwischen `robot` und `tests.robot` (siehe `befehl` unten) |
 | `ausgabe` | Konsolenausgabe von `robot` |
 | `fehler` | Meldungen beim Einlesen der Datei (etwa ein unbekannter Abschnitt) |
 | `rc` | Rückgabewert von `robot`: Zahl der roten Tests |
@@ -156,42 +159,44 @@ pruefe(t["status"] == "PASS", "Der Test ist noch rot.")
 ```
 ````
 
-Ohne Lauf im Browser geht nicht: `[Timeout]`, die Bibliotheken `Process`, `Telnet`, `Dialogs`, `Screenshot` sowie Browser Library und SeleniumLibrary. Was geht und was nicht, steht in `docs/architektur.md` unter „Robot Framework im Browser“.
+`vorhersage` mit `sprache=robot`: Vorhergesagt wird, was `Log To Console` ausgibt, wie `print()` in Python. Robots eigene Konsole zählt dabei nicht. Wiederholungskarten mit Robot-Code stehen als ```` ```robot karte ````, ebenfalls mit `Log To Console`.
+
+Mehrere Dateien: `datei=…` in der Überschrift legt die Datei im Editor fest (Standard `tests.robot`, `.py` bekommt Python-Farben). ```` ```robot beilage <name> ```` legt weitere Dateien daneben, nur zum Lesen: Resource-Dateien, Variablendateien, Libraries, `tests.robot` (Pflicht, wenn der Editor eine andere Datei zeigt) und Übungsseiten (`.html`). Ein Ordner davor ist erlaubt (`resources/login.resource`). Robot Framework startet immer `tests.robot` im selben Ordner, relative Pfade gelten wie auf dem Rechner.
+
+`befehl`: Kommandozeile unter dem Editor, Form `robot … tests.robot`. Lernende können sie ändern; ändert die Aufgabe den Befehl, steht der richtige in `befehl-loesung`. Musterlösung und `richtig` laufen mit `befehl-loesung`, `falsch` und Startcode mit `befehl`.
+
+### Web-Tests in Block 6: Übungsbrowser und Selektor-Schritte
+
+Eine echte Browser Library gibt es im Browser nicht. Dafür gibt es zwei Bausteine:
+
+- **Übungsbrowser** (`static/robot/Uebungsbrowser.py`): `Library    Uebungsbrowser    timeout=2s` bietet Keywords mit Namen und Argumenten der Browser Library (`New Browser`, `New Page`, `Fill Text`, `Click`, `Get Text`, `Get Title`, `Get Element Count`, `Get Attribute`, `Wait For Elements State`, `Set Browser Timeout`, `Take Screenshot`, `Close Browser` …) und spielt Übungsseiten aus `.html`-Beilagen nach. `New Page` nimmt den Dateinamen am Ende der Adresse. Wie das Original: Selektoren `css=`, `id=`, Text und `>>` (ein Text-Selektor prüft in einer Kette auch den Treffer selbst), strikter Modus für `Click`, `Fill Text`, `Get Text` und `Wait For Elements State`, Warten auf Elemente bis zum Timeout, Prüfungen mit Operatoren, die `retry_assertions_for` lang wiederholt werden (Vorgabe 1 s); Meldungen im Wortlaut der Browser Library; kein XPath. Verhalten der Seite über Attribute: `data-erscheint-nach="SEL"`, `data-verschwindet-nach="SEL"`, `data-verzoegerung="ms"`, `data-verzoegerung-weg="ms"`, `data-aktiv-nach="SEL"`, `data-text-nach="SEL"` mit `data-neuer-text`. Einen kurzen `timeout` beim Einbinden setzen, sonst wartet eine falsche Lösung im Test 10 s. Nach Änderungen an Block 6 oder am Übungsbrowser die Gegenprobe mit der echten Library laufen lassen: `scripts/browser-gegenprobe/gegenprobe.py` (Anleitung im Skript).
+- **`typ=selektor`**: Lernende sehen die Seite gerendert und als HTML, tippen einen Selektor und sehen die Treffer. ```` ```html seite ```` ist die Seite, `data-ziel` markiert das Gesuchte (die App entfernt das Attribut vor dem Anzeigen). Optional ```` ```html seite-neu ````: dieselbe Seite nach einem Update; der Selektor muss auf beiden genau die markierten Elemente treffen. `loesung`, `richtig` und `falsch` sind je ein Selektor in einer Zeile (```` ```text loesung ````), `start` optional. Hier geht auch `xpath=`. `npm test` prüft mit jsdom: `loesung` und `richtig` treffen, `start` und `falsch` nicht.
+
+Regeln für Stufe 2 (prüft `npm test`, `tests/kurs/lektionen.test.ts`):
+
+- 1 bis 3 Lernziele, 15 bis 45 Minuten, keine `lokal`- und keine `robot`-Schritte
+- jedes Niveau hat mindestens eine Aufgabe mit Robot-Code und eine Schreibaufgabe; Einstieg füllt Lücken in der Musterlösung, Basis und Sicher schreiben selbst, das Gerüst nimmt ab, Sicher hat mindestens zwei Schreibaufgaben (wie Stufe 1)
+- außerhalb des Mini-Projekts mindestens eine `frage` oder `vorhersage` und 1 bis 2 Einstufungsaufgaben
+- mindestens zwei Wiederholungskarten
+- jeder Block endet mit einem Mini-Projekt (`art: projekt`, Titel „Mini-Projekt:“, im letzten Block „Abschluss:“): eine fremde Testsuite mit mindestens 20 Codezeilen, keine neuen Konzepte
+
+Ohne Lauf im Browser geht nicht: `[Timeout]`, die Bibliotheken `Process`, `Telnet`, `Dialogs`, `Screenshot` sowie die echte Browser Library und SeleniumLibrary. Was geht und was nicht, steht in `docs/architektur.md` unter „Robot Framework im Browser“.
+
+Jede Aussage über Robot Framework wird vor dem Schreiben mit einem echten Lauf geprüft: Fehlermeldungen, Exit-Codes, Reihenfolgen. Aufgaben mit `sprache=robot` prüft `npm test` selbst mit echtem Robot Framework: Musterlösung und `richtig` müssen bestehen, `falsch` muss scheitern.
+
+## Stufe 3
+
+Stufe 3 „Lokal und im Team“ liegt unter `lessons/stufe-3/`: Robot Framework und VS Code auf dem eigenen Rechner, der erste lokale Lauf, die echte Browser Library, pytest, Pipeline und das Abschlussprojekt gegen die Team-Anwendung. Hier gibt es `lokal`-Übungen mit Selbstcheck (Anleitung, `selbstcheck` mit zwei bis sechs Punkten, `tipp`, `merksatz`); die App kann nicht prüfen, was auf dem Rechner passiert, sie vertraut dem Selbstcheck.
 
 `frage`: je eine Antwort pro Block. Falsche Antworten (`wahl`) bekommen nach `---` die Erklärung, warum sie nicht stimmen; genau eine ist `wahl-richtig`, deren Erklärung steht in `erklaerung`.
 
-````markdown
-## Welcher Wert gewinnt? {id=welcher-wert-gewinnt typ=frage}
-
-Frage, oft mit einem ```robot-Beispiel.
-
-```text wahl-richtig
-`http://x`
-```
-
-```text wahl
-`http://localhost:8080`
----
-Warum das nicht stimmt.
-```
-
-```markdown erklaerung
-Warum die richtige Antwort stimmt.
-```
-````
-
-`lokal`: Anleitung als Text, `selbstcheck` als Markdown-Liste mit zwei bis sechs Punkten, dazu `tipp` (erscheinen unter „Klappt etwas nicht?“) und `merksatz`. Eine lokale Übung sperrt die folgenden Schritte nicht, die Lektion ist aber erst mit ihr abgeschlossen. Die App kann nicht prüfen, was auf dem Rechner passiert ist, sie vertraut dem Selbstcheck.
-
-Regeln für Stufe 2 (prüft `npm test`):
+Regeln für Stufe 3:
 
 - kein `niveau`, keine Startcode-Varianten, keine Einstufungsaufgaben, kein `robot`-Schritt
 - 1 bis 3 Lernziele, 15 bis 40 Minuten
 - mindestens eine `lokal`-Übung, im Abschlussprojekt mindestens zwei
 - außerhalb des Abschlussprojekts mindestens eine `frage` oder `vorhersage`
-- Python-Aufgaben werden geprüft wie in Stufe 1, Karten sind freiwillig
 - das Abschlussprojekt ist der letzte Block, alle seine Lektionen tragen `art: projekt` und beginnen mit „Abschlussprojekt:“
-
-Jede Aussage über Robot Framework wird vor dem Schreiben mit einem echten Lauf geprüft: Fehlermeldungen, Exit-Codes, Reihenfolgen. Aufgaben mit `sprache=robot` prüft `npm test` selbst mit echtem Robot Framework: Musterlösung und `richtig` müssen bestehen, `falsch` muss scheitern. Robot-Code in `frage`- und `info`-Schritten muss sich parsen lassen; Beispiele mit dem Browser lassen sich lokal gegen eine `file://`-Seite ausführen. Die Python-Lösungen nutzen nur, was Stufe 1 lehrt, also zum Beispiel keine bedingten Ausdrücke `a if b else c` und kein `any()`/`all()` ohne Erklärung.
 
 ## Einführung
 

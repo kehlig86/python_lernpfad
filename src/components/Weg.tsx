@@ -1,8 +1,9 @@
 // „Dein Weg“ auf der Startseite: für Neue eine kurze Zeitleiste und darunter, was jede Stufe bringt,
 // für Wiederkehrende der Lernpfad mit Fortschritt.
+import { Fragment } from 'react';
 import { blockCheckAnbieten, einstufungsAufgaben, geschaetzteMinuten, istUeberspringbar } from '../lib/einstufung';
 import type { Fortschritt } from '../lib/fortschritt';
-import { STUFE_1, STUFE_1_BLOECKE, STUFE_2, STUFE_2_BLOECKE, ZIEL } from '../lib/kurs';
+import { STUFE_1, STUFE_1_BLOECKE, STUFE_2, STUFE_2_BLOECKE, STUFE_3, STUFE_3_BLOECKE, ZIEL } from '../lib/kurs';
 import { bereitText, bloeckeText, kursStand, lehrplan, type PlanBlock } from '../lib/lehrplan';
 import { einfuehrungsLektionen, naechsteLektion } from '../lib/lernweg';
 import { sichtbareSchritte, type Lektion, type Niveau } from '../lib/lektion';
@@ -122,6 +123,34 @@ function BlockUebersicht({ stufe, bloecke, verfuegbar, fortschritt, onOeffne, le
   );
 }
 
+/** Eine spätere Stufe in der Zeitleiste: Titel, Kurztext, bereite Blöcke. */
+function ZeitleisteStufe({ nummer, info, bloecke, bereit }: {
+  nummer: number;
+  info: { titel: string; kurz: string; dauer: string };
+  bloecke: PlanBlock[];
+  bereit: number[];
+}) {
+  return (
+    <li>
+      <span className="zeitleiste-marke zeitleiste-marke-rand" aria-hidden="true">{nummer}</span>
+      <div>
+        <p className="zeitleiste-titel">{info.titel}</p>
+        <p>{info.kurz}</p>
+        {bereit.length > 0 && (
+          <span className="zeitleiste-bloecke" role="img" aria-label={bereitText(bereit, bloecke.length)}>
+            {bloecke.map((b) => (
+              <span key={b.block} className={bereit.includes(b.block) ? 'bereit' : undefined} />
+            ))}
+          </span>
+        )}
+        <p className="weg-meta">
+          {bloecke.length} Blöcke, {info.dauer}.{bereit.length > 0 && ` ${bereitText(bereit, bloecke.length)}.`}
+        </p>
+      </div>
+    </li>
+  );
+}
+
 /**
  * Für den ersten Besuch, neben „Wo fängst du an?“: der Weg als kurze Zeitleiste.
  * Was jede Stufe bringt, steht darunter in StufenDetails.
@@ -129,12 +158,13 @@ function BlockUebersicht({ stufe, bloecke, verfuegbar, fortschritt, onOeffne, le
 export function WegKurz({ lektionen, einstufungMinuten }: { lektionen: Lektion[]; einstufungMinuten: number | null }) {
   const bereit = bereiteNummern(lektionen, 1);
   const bereit2 = bereiteNummern(lektionen, 2);
+  const bereit3 = bereiteNummern(lektionen, 3);
   const einfuehrung = einfuehrungsDauer(einfuehrungsLektionen(lektionen));
   return (
     <section className="start-abschnitt" aria-labelledby="weg-titel">
       <div className="abschnitt-kopf">
         <h2 id="weg-titel">Dein Weg</h2>
-        <p>Zwei Stufen bis zum eigenen Robot-Test.</p>
+        <p>Drei Stufen bis zum eigenen Robot-Test.</p>
       </div>
       <div className="weg-kurz">
         <ol className="zeitleiste">
@@ -164,24 +194,8 @@ export function WegKurz({ lektionen, einstufungMinuten }: { lektionen: Lektion[]
               </p>
             </div>
           </li>
-          <li>
-            <span className="zeitleiste-marke zeitleiste-marke-rand" aria-hidden="true">2</span>
-            <div>
-              <p className="zeitleiste-titel">{STUFE_2.titel}</p>
-              <p>{STUFE_2.kurz}</p>
-              {bereit2.length > 0 && (
-                <span className="zeitleiste-bloecke" role="img" aria-label={bereitText(bereit2, STUFE_2_BLOECKE.length)}>
-                  {STUFE_2_BLOECKE.map((b) => (
-                    <span key={b.block} className={bereit2.includes(b.block) ? 'bereit' : undefined} />
-                  ))}
-                </span>
-              )}
-              <p className="weg-meta">
-                {STUFE_2_BLOECKE.length} Blöcke, {STUFE_2.dauer}.
-                {bereit2.length > 0 && ` ${bereitText(bereit2, STUFE_2_BLOECKE.length)}.`}
-              </p>
-            </div>
-          </li>
+          <ZeitleisteStufe nummer={2} info={STUFE_2} bloecke={STUFE_2_BLOECKE} bereit={bereit2} />
+          <ZeitleisteStufe nummer={3} info={STUFE_3} bloecke={STUFE_3_BLOECKE} bereit={bereit3} />
           <li>
             <span className="zeitleiste-marke zeitleiste-marke-ziel" aria-hidden="true">
               <Fahne />
@@ -228,29 +242,34 @@ export function StufenDetails({ fortschritt, lektionen, onOeffne }: WegProps) {
         </div>
         <BlockUebersicht stufe={1} bloecke={STUFE_1_BLOECKE} verfuegbar={verfuegbar} fortschritt={fortschritt} lektionen={lektionen} onOeffne={onOeffne} />
       </div>
-      <div className="weg-karte">
-        <div className="weg-karte-kopf">
-          <h3>{STUFE_2.titel}</h3>
-          <span className="weg-meta">
-            {STUFE_2_BLOECKE.length} Blöcke, {STUFE_2.dauer}
-          </span>
-        </div>
-        <div className="weg-spalten">
-          <div>
-            <p className="weg-zwischen">Das bringt dir Stufe 2</p>
-            <ul className="weg-nutzen">
-              {STUFE_2.nutzen.map((n) => (
-                <li key={n}>{n}</li>
-              ))}
-            </ul>
+      {[
+        { nummer: 2, info: STUFE_2, bloecke: STUFE_2_BLOECKE },
+        { nummer: 3, info: STUFE_3, bloecke: STUFE_3_BLOECKE },
+      ].map(({ nummer, info, bloecke }) => (
+        <div className="weg-karte" key={nummer}>
+          <div className="weg-karte-kopf">
+            <h3>{info.titel}</h3>
+            <span className="weg-meta">
+              {bloecke.length} Blöcke, {info.dauer}
+            </span>
           </div>
-          <div className="weg-abschluss">
-            <p className="weg-zwischen">Abschlussprojekt</p>
-            <p>{STUFE_2.abschluss}</p>
+          <div className="weg-spalten">
+            <div>
+              <p className="weg-zwischen">Das bringt dir Stufe {nummer}</p>
+              <ul className="weg-nutzen">
+                {info.nutzen.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="weg-abschluss">
+              <p className="weg-zwischen">{nummer === 2 ? 'Abschluss' : 'Abschlussprojekt'}</p>
+              <p>{info.abschluss}</p>
+            </div>
           </div>
+          <BlockUebersicht stufe={nummer} bloecke={bloecke} verfuegbar={verfuegbar} fortschritt={fortschritt} lektionen={lektionen} onOeffne={onOeffne} />
         </div>
-        <BlockUebersicht stufe={2} bloecke={STUFE_2_BLOECKE} verfuegbar={verfuegbar} fortschritt={fortschritt} lektionen={lektionen} onOeffne={onOeffne} />
-      </div>
+      ))}
     </section>
   );
 }
@@ -342,7 +361,7 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
   const niveau: Niveau = fortschritt.niveau ?? 'einstieg';
   const offen = STUFE_1_BLOECKE.filter((b) => !b.lektionen.some((l) => verfuegbar.has(l.id)));
   const vorhanden = (b: PlanBlock) => b.lektionen.some((l) => verfuegbar.has(l.id));
-  const weg = [...STUFE_1_BLOECKE, ...STUFE_2_BLOECKE].filter(vorhanden);
+  const weg = [...STUFE_1_BLOECKE, ...STUFE_2_BLOECKE, ...STUFE_3_BLOECKE].filter(vorhanden);
   // Blöcke bis zur nächsten Lektion stehen offen, spätere eingeklappt: So bleibt der Lernpfad überschaubar.
   const naechste = naechsteLektion(fortschritt, lektionen);
   const aktuell = Math.max(0, weg.findIndex((b) => b.stufe === naechste?.stufe && b.block === naechste.block));
@@ -364,7 +383,10 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
       check={check(b)}
     />
   );
-  const stufe2 = STUFE_2_BLOECKE.filter(vorhanden);
+  const spaetere = [
+    { info: STUFE_2, bloecke: STUFE_2_BLOECKE.filter(vorhanden) },
+    { info: STUFE_3, bloecke: STUFE_3_BLOECKE.filter(vorhanden) },
+  ];
   return (
     <section className="start-abschnitt" aria-labelledby="weg-titel">
       <div className="abschnitt-kopf abschnitt-kopf-zeile">
@@ -393,23 +415,23 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
           <p>{offen.map((b) => b.titel).join(', ')}.</p>
         </details>
       )}
-      {stufe2.length > 0 ? (
-        <>
-          <div className="weg-stufe2">
+      {spaetere.map(({ info, bloecke }) =>
+        bloecke.length > 0 ? (
+          <Fragment key={info.titel}>
+            <div className="weg-stufe2">
+              <p>
+                <strong>{info.titel}.</strong> {info.voraussetzung}
+              </p>
+            </div>
+            {bloecke.map(karte)}
+          </Fragment>
+        ) : (
+          <div className="weg-stufe2" key={info.titel}>
             <p>
-              <strong>{STUFE_2.titel}.</strong> {STUFE_2.voraussetzung}
+              <strong>{info.titel}.</strong> {info.kurz}
             </p>
           </div>
-          {stufe2.map(karte)}
-        </>
-      ) : (
-        <div className="weg-stufe2">
-          <p>
-            <strong>{STUFE_2.titel}.</strong> Einrichten, Selektoren, Testdesign, eigene Keywords und ein Abschlussprojekt für die
-            Testsuite des Teams.
-          </p>
-          <span className="weg-meta">startet nach Stufe 1</span>
-        </div>
+        ),
       )}
     </section>
   );

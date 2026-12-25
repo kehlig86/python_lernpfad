@@ -1,7 +1,7 @@
 // Ausgabe vorhersagen: gemeinsam für Lektion, Wiederholung und Einstufung.
 // Code ausführen, mit der Vorhersage vergleichen, Eingabefeld mit Strg+Enter (Mac: ⌘+Enter).
 import { useState } from 'react';
-import { vergleicheVorhersage, type Denkfehler, type Vergleich } from '../lib/lektion';
+import { vergleicheVorhersage, type Denkfehler, type Sprache, type Vergleich } from '../lib/lektion';
 import { pyRunner, type Ergebnis } from '../lib/pyRunner';
 
 /** Python konnte nicht geladen werden: als Ergebnis darstellen statt still zu scheitern. */
@@ -18,9 +18,10 @@ export function ladefehlerErgebnis(fehler: unknown): Ergebnis {
 
 /**
  * Führt `code` aus und vergleicht die Ausgabe mit der Vorhersage (tolerant, mit Denkfehler-Erkennung).
+ * Bei Robot-Code zählt nur, was Log To Console ausgibt, wie print() bei Python.
  * vergleichen() liefert das Ergebnis des Vergleichs, oder null, wenn Python nicht geladen werden konnte.
  */
-export function useVorhersage(code: string, denkfehler?: Denkfehler[]) {
+export function useVorhersage(code: string, denkfehler?: Denkfehler[], sprache: Sprache = 'python', dateien?: Record<string, string>) {
   const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
   const [vergleich, setVergleich] = useState<Vergleich | null>(null);
   const [laeuft, setLaeuft] = useState(false);
@@ -28,7 +29,7 @@ export function useVorhersage(code: string, denkfehler?: Denkfehler[]) {
   const vergleichen = async (vorhersage: string): Promise<Vergleich | null> => {
     setLaeuft(true);
     try {
-      const e = await pyRunner.ausfuehren(code);
+      const e = await pyRunner.ausfuehren(code, undefined, sprache, { nurAusgabe: true, dateien });
       const v = e.status === 'ok' ? vergleicheVorhersage(vorhersage, e.ausgabe, denkfehler) : { richtig: false };
       setErgebnis(e);
       setVergleich(v);
@@ -57,9 +58,11 @@ interface EingabeProps {
   onAbschicken: () => void;
   nurLesen?: boolean;
   zeilen?: number;
+  /** Robot-Code: Vorhergesagt wird, was Log To Console schreibt. */
+  robot?: boolean;
 }
 
-export function VorhersageEingabe({ wert, onAenderung, onAbschicken, nurLesen = false, zeilen = 3 }: EingabeProps) {
+export function VorhersageEingabe({ wert, onAenderung, onAbschicken, nurLesen = false, zeilen = 3, robot = false }: EingabeProps) {
   return (
     <label className="vorhersage">
       <span>Deine Vorhersage</span>
@@ -67,7 +70,7 @@ export function VorhersageEingabe({ wert, onAenderung, onAbschicken, nurLesen = 
         value={wert}
         rows={zeilen}
         spellCheck={false}
-        placeholder="Eine Zeile pro print()"
+        placeholder={robot ? 'Eine Zeile pro Log To Console' : 'Eine Zeile pro print()'}
         readOnly={nurLesen}
         onChange={(e) => onAenderung(e.target.value)}
         onKeyDown={(e) => {

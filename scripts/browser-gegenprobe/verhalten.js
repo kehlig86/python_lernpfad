@@ -1,0 +1,30 @@
+// Spielt die data-Attribute des Übungsbrowsers im echten Browser nach.
+(() => {
+  const css = (sel) => { const m = /^(css|id)=(.*)$/.exec(sel.trim()); if (!m) return sel; return m[1] === 'id' ? `#${m[2]}` : m[2]; };
+  const verborgen = [];
+  for (const el of [...document.querySelectorAll('[data-erscheint-nach]')]) {
+    verborgen.push({ el, eltern: el.parentNode, naechstes: el.nextSibling });
+  }
+  for (const v of verborgen) v.el.remove();
+  document.addEventListener('click', (e) => {
+    const alle = [...document.querySelectorAll('*'), ...verborgen.map((v) => v.el)];
+    for (const el of alle) {
+      for (const [attr, aktion] of [['data-erscheint-nach', 'erscheint'], ['data-verschwindet-nach', 'verschwindet'], ['data-aktiv-nach', 'aktiv'], ['data-text-nach', 'text']]) {
+        const sel = el.getAttribute(attr);
+        if (!sel) continue;
+        const ziel = document.querySelector(css(sel));
+        if (!ziel || !(ziel === e.target || ziel.contains(e.target))) continue;
+        const ms = Number((aktion === 'verschwindet' && el.getAttribute('data-verzoegerung-weg')) || el.getAttribute('data-verzoegerung') || 0);
+        const tun = () => {
+          if (aktion === 'erscheint') { const v = verborgen.find((x) => x.el === el); if (v) v.eltern.insertBefore(el, v.naechstes && v.naechstes.parentNode ? v.naechstes : null); }
+          if (aktion === 'verschwindet') el.remove();
+          if (aktion === 'aktiv') el.removeAttribute('disabled');
+          if (aktion === 'text') el.textContent = el.getAttribute('data-neuer-text');
+        };
+        // Ohne Verzögerung gleich im Klick, wie eine Ladeanzeige, die die Anwendung sofort zeigt.
+        if (ms) setTimeout(tun, ms); else tun();
+      }
+    }
+  }, true);
+  document.querySelectorAll('form').forEach((f) => f.addEventListener('submit', (e) => e.preventDefault()));
+})();

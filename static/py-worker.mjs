@@ -32,7 +32,11 @@ const robotLaden = ({ pyodide, runner }) =>
     const antwort = await fetch(`${basis}robot/${ROBOT_WHEEL}`);
     if (!antwort.ok) throw new Error(`Robot Framework nicht ladbar (HTTP ${antwort.status})`);
     pyodide.FS.writeFile('/tmp/robotframework.whl', new Uint8Array(await antwort.arrayBuffer()));
-    runner.installiere_robot('/tmp/robotframework.whl');
+    // Nachbildung der Browser Library für die Übungsseiten in Block 6.
+    const uebung = await fetch(`${basis}robot/Uebungsbrowser.py`);
+    if (!uebung.ok) throw new Error(`Übungsbrowser nicht ladbar (HTTP ${uebung.status})`);
+    pyodide.FS.writeFile('/tmp/Uebungsbrowser.py', await uebung.text());
+    runner.installiere_robot('/tmp/robotframework.whl', '/tmp/Uebungsbrowser.py');
     postMessage({ typ: 'robot-bereit' });
   })().catch((fehler) => {
     robotBereit = null;
@@ -46,7 +50,7 @@ bereit.then(
 );
 
 onmessage = async (ereignis) => {
-  const { id, code, check, sprache } = ereignis.data;
+  const { id, code, check, sprache, nurAusgabe, befehl, dateien, datei } = ereignis.data;
   try {
     const py = await bereit;
     // Vorladen, solange Lernende noch lesen: keine Antwort nötig.
@@ -54,7 +58,7 @@ onmessage = async (ereignis) => {
     let json;
     if (sprache === 'robot') {
       await robotLaden(py);
-      json = py.runner.fuehre_robot_aus(code, check ?? null);
+      json = py.runner.fuehre_robot_aus(code, check ?? null, !!nurAusgabe, befehl ?? null, dateien ? JSON.stringify(dateien) : null, datei ?? 'tests.robot');
     } else {
       json = py.runner.fuehre_aus(code, check ?? null);
     }

@@ -220,7 +220,7 @@ describe('Einstufung', () => {
     const projekt1 = alleLektionen.find((l) => l.id === 's1-b01-l05')!;
     const projekt2 = alleLektionen.find((l) => l.id === 's1-b02-l06')!;
     // Mittleres Profil: Block 1 sitzt, Block 2 nur teilweise.
-    const block1 = alleLektionen.filter((l) => l.block === 1 && !l.projekt);
+    const block1 = alleLektionen.filter((l) => l.stufe === 1 && l.block === 1 && !l.projekt);
     const mittel = Object.fromEntries(block1.flatMap((l) => l.fuehrtEin.map((k) => [k, 'sicher' as const])));
     expect(istUeberspringbar(projekt1, mittel, alleLektionen)).toBe(true);
     expect(istUeberspringbar(projekt2, mittel, alleLektionen)).toBe(false);
@@ -439,21 +439,55 @@ describe('Stufe 2: Frage und Übung auf dem eigenen Rechner', () => {
   });
 
   it('Robot-Code in der Werkbank: sprache=robot nur bei Aufgaben, Standard ist Python', () => {
-    const datei = join(__dirname, '../../lessons/stufe-2/b01-robot-zum-laufen-bringen/l02-der-erste-test.md');
+    const datei = join(__dirname, '../../lessons/stufe-2/b01-erste-tests/l01-der-erste-test.md');
     const text = readFileSync(datei, 'utf8');
     const l = parseLektion(text, datei);
     expect(l.schritte.find((s) => s.slug === 'erster-test-im-browser')?.sprache).toBe('robot');
-    expect(l.schritte.filter((s) => s.slug !== 'erster-test-im-browser').every((s) => s.sprache === 'python')).toBe(true);
+    // Ohne Attribut ist ein Schritt Python; Fragen und Erklärungen tragen keins.
+    expect(l.schritte.filter((s) => s.typ === 'frage' || s.typ === 'info').every((s) => s.sprache === 'python')).toBe(true);
     const kopfzeile = '{id=erster-test-im-browser typ=schreiben sprache=robot}';
     expect(text).toContain(kopfzeile);
     expect(() => parseLektion(text.replace(kopfzeile, kopfzeile.replace('robot}', 'java}')), datei)).toThrow(/unbekannte sprache "java"/);
     expect(() => parseLektion(quelle(frage.replace('typ=frage}', 'typ=frage sprache=robot}')), 't')).toThrow(/sprache=robot geht nur mit/);
   });
 
-  it('Stufe 2 hat keine Niveau-Wahl, folgt auf Stufe 1 im Lernweg', () => {
+  it('Robot-Vorhersage und Robot-Karten: die Sprache steht am Schritt oder am Code-Block', () => {
+    const vorhersage = [
+      '## Was zeigt die Konsole? {id=konsole typ=vorhersage sprache=robot}',
+      '',
+      '```robot code',
+      '*** Test Cases ***',
+      'T',
+      '    Log To Console    hallo',
+      '```',
+      '',
+      '## Wiederholung {typ=karten}',
+      '',
+      '```robot karte',
+      '*** Test Cases ***',
+      'K',
+      '    Log To Console    eins',
+      '```',
+      '',
+      '```python karte',
+      'print(1)',
+      '```',
+    ].join('\n');
+    const l = parseLektion(quelle(`${vorhersage}\n`), 't');
+    expect(l.schritte[0].sprache).toBe('robot');
+    expect(l.karten.map((k) => k.sprache)).toEqual(['robot', 'python']);
+    // Ohne Niveau-Varianten keine Niveau-Wahl, mit ihnen schon, auch in Stufe 2.
+    expect(mitNiveau(l)).toBe(false);
+    const zusatz = vorhersage.split('\n## Wiederholung')[0].replace('id=konsole typ=vorhersage sprache=robot', 'id=nur-sicher typ=vorhersage sprache=robot niveau=sicher');
+    const mitVariante = parseLektion(quelle(`${vorhersage}\n\n${zusatz}\n`), 't');
+    expect(mitNiveau(mitVariante)).toBe(true);
+  });
+
+  it('Stufe 2 im Browser hat Niveau-Wahl, Stufe 3 nicht; Stufe 2 folgt auf Stufe 1 im Lernweg', () => {
     const s2 = alleLektionen.filter((l) => l.stufe === 2);
     expect(s2.length).toBeGreaterThan(0);
-    expect(s2.every((l) => !mitNiveau(l))).toBe(true);
+    expect(s2.filter((l) => l.block === 1).every((l) => mitNiveau(l))).toBe(true);
+    expect(alleLektionen.filter((l) => l.stufe === 3).every((l) => !mitNiveau(l))).toBe(true);
     const letzteStufe1 = alleLektionen.filter((l) => l.stufe === 1).at(-1)!;
     expect(alleLektionen.indexOf(s2[0])).toBe(alleLektionen.indexOf(letzteStufe1) + 1);
   });

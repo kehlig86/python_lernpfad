@@ -19,7 +19,7 @@ export function Wiederholung({ karten, pyZustand, onBewertet, onFertig }: Props)
   const [vorhersage, setVorhersage] = useState('');
   const [richtigGesamt, setRichtigGesamt] = useState(0);
   const karte = karten[Math.min(index, karten.length - 1)];
-  const { ergebnis, vergleich, laeuft, vergleichen: pruefen, zuruecksetzen } = useVorhersage(karte?.code ?? '');
+  const { ergebnis, vergleich, laeuft, vergleichen: pruefen, zuruecksetzen } = useVorhersage(karte?.code ?? '', undefined, karte?.sprache);
 
   useEffect(() => pyRunner.vorbereiten(), []);
 
@@ -64,10 +64,17 @@ export function Wiederholung({ karten, pyZustand, onBewertet, onFertig }: Props)
         <h1>Was gibt der Code aus?</h1>
       </div>
       <section className="werkbank werkbank-schmal" aria-label="Werkbank">
-        <WerkbankKopf datei="karte.py" hinweis="nur lesen" />
-        <CodeEditor key={karte.schluessel} wert={karte.code} label="Code der Wiederholungskarte" nurLesen />
+        <WerkbankKopf datei={karte.sprache === 'robot' ? 'karte.robot' : 'karte.py'} hinweis="nur lesen" robot={karte.sprache === 'robot'} />
+        <CodeEditor
+          key={karte.schluessel}
+          wert={karte.code}
+          sprache={karte.sprache === 'robot' ? 'robotframework' : 'python'}
+          label="Code der Wiederholungskarte"
+          nurLesen
+        />
         <VorhersageEingabe
           wert={vorhersage}
+          robot={karte.sprache === 'robot'}
           nurLesen={!!vergleich}
           onAenderung={setVorhersage}
           onAbschicken={() => (vergleich ? naechste() : void vergleichen())}

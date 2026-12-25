@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { SchrittStand } from '../lib/fortschritt';
 import type { StandAenderung } from '../lib/fortschrittReducer';
-import { startFuer, type Niveau, type Schritt, type Vergleich } from '../lib/lektion';
+import { editorSprache, laufDateien, startFuer, type Niveau, type Schritt, type Vergleich } from '../lib/lektion';
 import { NIVEAU_INFO } from '../lib/niveau';
 import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
 import { AUSFUEHREN_TASTE } from '../lib/tasten';
+import { BefehlZeile } from './BefehlZeile';
+import { Beilagen } from './Beilagen';
 import { CodeEditor } from './CodeEditor';
 import { Markdown, MarkdownZeile } from './Markdown';
 import { Merksatz, Protokoll, StatusChip } from './Protokoll';
@@ -13,7 +15,7 @@ import { ladefehlerErgebnis, useVorhersage, VorhersageEingabe } from './Vorhersa
 import { WerkbankKopf } from './WerkbankKopf';
 
 
-interface SchrittProps {
+export interface SchrittProps {
   schritt: Schritt;
   stand: SchrittStand;
   niveau: Niveau;
@@ -48,7 +50,7 @@ export function AusfuehrenKnopf({ pyZustand, laeuft, onClick, text = 'Ausführen
 }
 
 /** "Warum ist das so?": für Einstieg und Basis eingeklappt, für Sicher offen. */
-function Hintergrund({ text, niveau }: { text?: string; niveau: Niveau }) {
+export function Hintergrund({ text, niveau }: { text?: string; niveau: Niveau }) {
   if (!text) return null;
   return (
     <details className="hintergrund" open={niveau === 'sicher'}>
@@ -58,7 +60,7 @@ function Hintergrund({ text, niveau }: { text?: string; niveau: Niveau }) {
   );
 }
 
-function TippLeiste({ tipps, gezeigt, fehlversuche, niveau, onZeigen }: {
+export function TippLeiste({ tipps, gezeigt, fehlversuche, niveau, onZeigen }: {
   tipps: string[];
   gezeigt: number;
   fehlversuche: number;
@@ -105,7 +107,8 @@ export function InfoSchritt({ schritt, niveau, weiterText, onWeiter }: SchrittPr
 }
 
 export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterText, onStand, onWeiter }: SchrittProps) {
-  const { ergebnis, vergleich: neuerVergleich, laeuft, vergleichen: pruefen } = useVorhersage(schritt.code!, schritt.denkfehler);
+  const { ergebnis, vergleich: neuerVergleich, laeuft, vergleichen: pruefen } = useVorhersage(schritt.code!, schritt.denkfehler, schritt.sprache, laufDateien(schritt).dateien);
+  const robot = schritt.sprache === 'robot';
   const vorhersage = stand.vorhersage ?? '';
   const leer = !vorhersage.trim();
 
@@ -126,11 +129,13 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
         <Hintergrund text={schritt.hintergrund} niveau={niveau} />
       </section>
       <section className="werkbank" aria-label="Werkbank">
-        <WerkbankKopf datei="beispiel.py" hinweis="nur lesen" />
-        <CodeEditor wert={schritt.code!} label="Beispielcode, nur lesen" nurLesen />
+        <WerkbankKopf datei={robot ? 'beispiel.robot' : 'beispiel.py'} hinweis="nur lesen" robot={robot} />
+        <CodeEditor wert={schritt.code!} sprache={robot ? 'robotframework' : 'python'} label="Beispielcode, nur lesen" nurLesen />
+        <Beilagen beilagen={schritt.beilagen} />
         <VorhersageEingabe
           wert={vorhersage}
           zeilen={4}
+          robot={robot}
           onAenderung={(neu) => onStand({ vorhersage: neu })}
           onAbschicken={() => void vergleichen()}
         />
@@ -162,6 +167,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
   const code = stand.code ?? start;
   const tippsGezeigt = stand.tippsGezeigt ?? 0;
   const robot = schritt.sprache === 'robot';
+  const befehl = stand.befehl ?? schritt.befehl;
   useEffect(() => {
     if (robot) pyRunner.robotVorbereiten();
   }, [robot]);
@@ -170,7 +176,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
     if (laeuft || pyZustand !== 'bereit') return;
     setLaeuft(true);
     try {
-      const e = await pyRunner.ausfuehren(aktuellerCode, schritt.check, schritt.sprache);
+      const e = await pyRunner.ausfuehren(aktuellerCode, schritt.check, schritt.sprache, { befehl, ...laufDateien(schritt) });
       setErgebnis(e);
       setMarkerAktiv(true);
       if (!stand.erledigt && FEHLVERSUCH.includes(e.status)) onFehlversuch?.(e, aktuellerCode);
@@ -207,14 +213,14 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
       <div className="werkbank-spalte">
         <section className="werkbank" aria-label="Werkbank">
           <WerkbankKopf
-            datei={robot ? 'tests.robot' : 'dein_code.py'}
+            datei={robot ? schritt.datei : 'dein_code.py'}
             hinweis={stand.loesungGeladen && code === schritt.loesung && 'Musterlösung geladen'}
             robot={robot}
           />
           <CodeEditor
             wert={code}
-            sprache={robot ? 'robotframework' : 'python'}
-            label={robot ? 'Dein Robot-Code' : 'Dein Python-Code'}
+            sprache={robot ? editorSprache(schritt.datei) : 'python'}
+            label={robot && editorSprache(schritt.datei) === 'robotframework' ? 'Dein Robot-Code' : 'Dein Python-Code'}
             fehlerZeile={markerAktiv ? ergebnis?.zeile : null}
             fehlerText={ergebnis?.meldung}
             onAenderung={(neu) => {
@@ -225,13 +231,22 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
             }}
             onAusfuehren={(aktuell) => void ausfuehren(aktuell)}
           />
+          <Beilagen beilagen={schritt.beilagen} />
+          {befehl !== undefined && (
+            <BefehlZeile wert={befehl} onAenderung={(neu) => onStand({ befehl: neu })} onAusfuehren={() => void ausfuehren()} />
+          )}
           <div className="werkbank-aktionen">
             <AusfuehrenKnopf pyZustand={pyZustand} laeuft={laeuft} onClick={() => void ausfuehren()} />
-            <button type="button" className="knopf knopf-leise" onClick={() => setzeCode(start)} disabled={code === start}>
+            <button
+              type="button"
+              className="knopf knopf-leise"
+              onClick={() => setzeCode(start, schritt.befehl !== undefined ? { befehl: schritt.befehl } : {})}
+              disabled={code === start && befehl === schritt.befehl}
+            >
               Code zurücksetzen
             </button>
             {loesungAnbieten && (
-              <button type="button" className="knopf knopf-leise" onClick={() => setzeCode(schritt.loesung!, { loesungGeladen: true })}>
+              <button type="button" className="knopf knopf-leise" onClick={() => setzeCode(schritt.loesung!, { loesungGeladen: true, ...(schritt.befehlLoesung && { befehl: schritt.befehlLoesung }) })}>
                 Musterlösung laden
               </button>
             )}

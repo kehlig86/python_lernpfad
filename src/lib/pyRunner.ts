@@ -7,6 +7,24 @@ import type { Sprache } from './lektion';
 
 export type Status = 'ok' | 'fehler' | 'luecke' | 'bestanden' | 'nicht_bestanden' | 'timeout';
 
+/** Ein Schritt im Log eines Robot-Tests: Keyword, Block (FOR, IF, TRY) oder Zweig mit Kindern. */
+export interface RobotSchritt {
+  art: 'keyword' | 'block' | 'zweig';
+  name: string;
+  args: string[];
+  status: string;
+  meldungen: { stufe: string; text: string }[];
+  kinder: RobotSchritt[];
+}
+
+export interface RobotTest {
+  name: string;
+  status: string;
+  meldung: string;
+  tags: string[];
+  schritte: RobotSchritt[];
+}
+
 export interface Ergebnis {
   status: Status;
   ausgabe: string;
@@ -14,6 +32,8 @@ export interface Ergebnis {
   traceback: string;
   zeile: number | null;
   dauerMs: number;
+  /** Robot-Läufe: Log aus output.xml, für die Log-Ansicht. */
+  log?: RobotTest[];
 }
 
 export type RunnerZustand = 'aus' | 'laedt' | 'bereit' | 'fehler';
@@ -124,7 +144,17 @@ class PyRunner {
     void this.bereit.then(() => this.worker?.postMessage({ id: 0, sprache: 'robot-laden' })).catch(() => {});
   };
 
-  async ausfuehren(code: string, check?: string, sprache: Sprache = 'python'): Promise<Ergebnis> {
+  /**
+   * Führt Code aus und prüft ihn mit `check`. `nurAusgabe`: Robot liefert als Ausgabe nur, was Log To Console schreibt
+   * (für Vorhersagen und Karten); Python ändert sich dadurch nicht. `befehl`: Robot-Kommandozeile, etwa mit --include.
+   * `dateien`: weitere Dateien neben `datei` (Name im Editor, sonst tests.robot), etwa eine Resource-Datei.
+   */
+  async ausfuehren(
+    code: string,
+    check?: string,
+    sprache: Sprache = 'python',
+    { nurAusgabe = false, befehl, dateien, datei }: { nurAusgabe?: boolean; befehl?: string; dateien?: Record<string, string>; datei?: string } = {},
+  ): Promise<Ergebnis> {
     this.vorbereiten();
     await this.bereit;
     const worker = this.worker!;
@@ -150,7 +180,7 @@ class PyRunner {
         clearTimeout(timer);
         resolve({ ...ergebnis, dauerMs: Math.round(performance.now() - start) });
       });
-      worker.postMessage({ id, code, check: check ?? null, sprache });
+      worker.postMessage({ id, code, check: check ?? null, sprache, nurAusgabe, befehl: befehl ?? null, dateien: dateien ?? null, datei: datei ?? null });
     });
   }
 }
