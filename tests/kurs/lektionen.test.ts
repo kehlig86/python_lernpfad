@@ -806,6 +806,12 @@ describe('Übungsbrowser: Nachbildung der Browser Library für Übungsseiten', (
 });
 
 describe('runner.py', () => {
+  it('Speicher voll: deutscher Hinweis statt leerem MemoryError (O6)', () => {
+    const e = lauf('raise MemoryError\n');
+    expect(e.status).toBe('fehler');
+    expect(e.meldung).toContain('Der Speicher ist voll');
+  });
+
   it('Rechnen mit None: Der Hinweis nennt das fehlende return, nicht int() oder str() (F41)', () => {
     const ohneReturn = 'def summe(a, b):\n    a + b\n\nprint(summe(1, 2) + 1)\n';
     for (const code of [ohneReturn, 'x = None\nprint("Wert: " + x)\n', 'def liste():\n    pass\nfor e in liste():\n    print(e)\n']) {

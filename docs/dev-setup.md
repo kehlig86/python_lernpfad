@@ -68,6 +68,8 @@ Der Live-Check ersetzt nicht den Blick von Hand: Tippen im Editor auf einem echt
 
 GitHub Actions prüft, baut und liefert aus; danach prüft der Live-Check die ausgelieferte Seite.
 
+Merken Teilnehmende eine Änderung (neue Inhalte, andere Bedienung), kommt ein kurzer Eintrag in `src/lib/aenderungen.ts`: Wiederkehrende sehen ihn auf der Startseite unter „Neu seit deinem letzten Besuch“, bis sie „Gelesen“ klicken. Interne Umbauten gehören nicht hinein.
+
 **Prüfen und Deploy** (`.github/workflows/pages.yml`)
 
 - Pull Requests: prüfen, bauen, End-to-End-Tests.

@@ -6,7 +6,7 @@ Eine Lektion ist eine Markdown-Datei mit Frontmatter. Schritte sind Abschnitte, 
 
 1. Lektion in `lessons/lehrplan.json` eintragen (falls noch nicht da).
 2. Datei unter `lessons/stufe-<n>/<block>/` anlegen. Die App findet sie automatisch.
-3. `npm test` laufen lassen (lokal oder im Pull Request).
+3. `npm test` laufen lassen (lokal oder im Pull Request). Was ein Mensch zusätzlich prüft, steht unter „Definition of Done“.
 
 ## Beispiel
 
@@ -263,6 +263,31 @@ Muster für Block 4 bis 7:
 - jedes Fachwort beim ersten Auftreten erklären
 - nur Konzepte aus früheren Lektionen benutzen (prüft `npm test`)
 - Einstieg-Lücken: mindestens eine Lücke pro Aufgabe verlangt Nachdenken (welcher Schlüssel?), nicht nur Abschreiben aus der Aufgabe
+
+## Definition of Done
+
+Eine Lektion ist fertig, wenn alle Punkte stimmen. „Test“ heißt: `npm test` oder ein Browser-Test prüft es bei jedem Pull Request, nichts davon muss jemand nachsehen. „Mensch“ heißt: Das sieht nur ein Mensch. Diese Punkte prüft ein Fachreview als Stichprobe (R20). Vorschlag für den Umfang, bis das Team ihn festlegt: je Block eine Lektion ganz auf Niveau Einstieg und eine auf Sicher, dazu jede Lektion mit einem neuen Schritttyp.
+
+| Punkt | Prüft |
+| --- | --- |
+| Datei passt zum Lehrplan: Titel, Stufe, Block, Konzepte, Mini-Projekt am Blockende | Test |
+| 1 bis 3 Lernziele, Dauer im Rahmen, ein Robot-Schritt am Ende (Stufe 1) | Test |
+| Gezeigter Code nutzt nur Konzepte bis zu dieser Lektion | Test |
+| Musterlösung und `richtig` bestehen; Startcode, `falsch` und reines Drucken der Ausgabe bestehen nicht | Test |
+| Niveaus: Gerüst nimmt von Einstieg zu Sicher ab, Lücken nur auf Einstieg | Test |
+| Robot-Aufgaben laufen mit Robot Framework 7.5.1; Robot-Skizzen im Text lassen sich fehlerfrei einlesen | Test |
+| Vorhersagen und Karten laufen, Denkfehler weichen von der echten Ausgabe ab | Test |
+| Einstufungsaufgaben vorhanden und lauffähig | Test |
+| Einstufungsaufgaben trennscharf: Wer das Thema nicht kann, besteht sie nicht zufällig; bekannte Umgehungen stehen als `falsch` drin | Mensch |
+| Neuer Fachbegriff steht im Glossar, sein Link zeigt auf eine vorhandene Lektion | Mensch (Eintrag), Test (Link) |
+| Titel nach der Konvention oben: Fachwort mit kurzem Zusatz | Mensch |
+| Fachlich richtig: Aussagen zu Python und Robot Framework stimmen, Beispiele passen zum Teamalltag | Mensch (Fachreview) |
+| Verständlich auf Einstieg: einmal ganz durchgearbeitet, die Tipps führen der Reihe nach zur Lösung | Mensch |
+| Prüfungen messen das Lernziel, nicht den Text: `nochmal()`, `aufrufe()`, `benutzt()` statt Suche im Code | Mensch, teils Test |
+| Hinweise bei typischen Fehlern sind deutsch und helfen weiter | Test (Runner-Hinweise), Mensch (Stichprobe) |
+| `version` erhöht, wenn gespeicherter Code offener Schritte nicht mehr passt | Mensch |
+| Spürbare Änderung für Teilnehmende steht in der Änderungsnotiz (`src/lib/aenderungen.ts`) | Mensch |
+| Nach dem Merge live und grün | Test (Deploy und Live-Check) |
 
 ## Was `npm test` an Lektionen prüft
 

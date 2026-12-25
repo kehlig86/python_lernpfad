@@ -1,5 +1,7 @@
 // Startseite in zwei Zuständen: Beim ersten Besuch geht es um eine Entscheidung (Wo fängst du an?, drei Wege)
 // und daneben den Weg, danach um „Weiter, wo du warst“.
+import { useState } from 'react';
+import { aenderungenAlsGelesen, aenderungenGesehen, neueAenderungen } from '../lib/aenderungen';
 import { ablauf } from '../lib/ablauf';
 import { geschaetzteMinuten, type EinstufungsAufgabe, type EinstufungsStufe } from '../lib/einstufung';
 import { istNeu, sicherungFaellig, type Fortschritt } from '../lib/fortschritt';
@@ -242,12 +244,34 @@ function StartZurueck(props: Props) {
   const faellig = faelligeKarten(fortschritt, lektionen);
   const angelegt = angelegteKarten(fortschritt, lektionen);
   const sichern = sicherungFaellig(fortschritt);
+  // Was sich seit dem letzten Besuch geändert hat (O9); einmal gelesen, verschwindet es.
+  const [neues, setNeues] = useState(() => neueAenderungen(aenderungenGesehen(), fortschritt.geaendertAm));
   return (
     <div className="start">
       <section className="start-weiter" aria-labelledby="weiter-titel">
         <WeiterKarte fortschritt={fortschritt} lektionen={lektionen} onOeffne={onOeffne} />
-        {(angelegt.length > 0 || sichern) && (
+        {(angelegt.length > 0 || sichern || neues.length > 0) && (
           <div className="weiter-seite">
+            {neues.length > 0 && (
+              <section className="neu-karte" aria-labelledby="neu-titel">
+                <h2 id="neu-titel">Neu seit deinem letzten Besuch</h2>
+                <ul>
+                  {neues.flatMap((a) => a.punkte).map((punkt) => (
+                    <li key={punkt}>{punkt}</li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  className="knopf knopf-hell"
+                  onClick={() => {
+                    aenderungenAlsGelesen();
+                    setNeues([]);
+                  }}
+                >
+                  Gelesen
+                </button>
+              </section>
+            )}
             {angelegt.length > 0 && (
               <div className="wdh-karte">
                 <h2>Wiederholung</h2>

@@ -671,6 +671,22 @@ test('Endlosschleife wird abgebrochen, danach läuft Python wieder', async ({ pa
   await expect(await ausfuehren(page)).toHaveText('LÜCKE');
 });
 
+test('Speicherfresser und tiefe Rekursion: deutscher Hinweis, danach läuft Python wieder (O6)', async ({ page }) => {
+  test.setTimeout(120_000);
+  await mitFortschritt(page, bisQa);
+  await oeffneLektion(page);
+  await ersetzeCode(page, 'x = []\nwhile True:\n    x.append(bytearray(10**8))\n');
+  await expect(await ausfuehren(page)).toHaveText('FEHLER');
+  await expect(page.locator('.werkbank .protokoll-meldung')).toContainText('Der Speicher ist voll');
+  await ersetzeCode(page, 'import sys\nsys.setrecursionlimit(10**7)\ndef f(n):\n    return f(n + 1)\nf(0)\n');
+  await page.getByRole('button', { name: /^Ausführen/ }).click();
+  await expect(page.locator('.protokoll[aria-busy="true"]')).toHaveCount(0, { timeout: 30_000 });
+  // Danach rechnet Python normal: Die Lücke wird wieder erkannt.
+  await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
+  await page.getByRole('button', { name: 'Code zurücksetzen' }).click();
+  await expect(await ausfuehren(page)).toHaveText('LÜCKE');
+});
+
 test('Niveau selbst wählen: Sicher zeigt die Herausforderung', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Meinen Stand prüfen' }).click();
@@ -1385,6 +1401,18 @@ test('Werkbank: Beim ersten Laden sagt ein Hinweis, dass Python einmalig etwa 13
   await expect(page.locator('.werkbank-ladehinweis')).toContainText('Beim ersten Mal lädt Python etwa 13 MB');
   await expect(page.locator('.werkbank .py-status')).toHaveText('Python bereit', { timeout: 60_000 });
   await expect(page.locator('.werkbank-ladehinweis')).toHaveCount(0);
+});
+
+test('Änderungsnotiz: Wiederkehrende sehen, was seit ihrem letzten Lernstand neu ist, bis „Gelesen“ (O9)', async ({ page }) => {
+  await mitFortschritt(page, bisQa);
+  await page.goto('./');
+  const notiz = page.getByRole('region', { name: 'Neu seit deinem letzten Besuch' });
+  await expect(notiz).toContainText('Glossar oben rechts');
+  await notiz.getByRole('button', { name: 'Gelesen' }).click();
+  await expect(notiz).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.weiter-karte h1')).toBeVisible();
+  await expect(notiz).toHaveCount(0);
 });
 
 test('Lernpfad: Gesamtfortschritt, Zeichen zum Aufklappen, Wiederholung empfohlen (F53, O8)', async ({ page }) => {

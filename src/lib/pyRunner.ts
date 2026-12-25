@@ -113,6 +113,8 @@ class PyRunner {
           const fertig = this.offen.get(daten.id);
           this.offen.delete(daten.id);
           fertig?.(daten.ergebnis);
+          // Ein interner Fehler kann die Python-Laufzeit beschädigt zurücklassen (O6): frisch starten, der nächste Lauf klappt wieder.
+          if (String(daten.ergebnis?.meldung ?? '').startsWith('Interner Fehler der Lern-App')) this.neustarten();
         }
       };
       worker.onerror = (ereignis: ErrorEvent) => {

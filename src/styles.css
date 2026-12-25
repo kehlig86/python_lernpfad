@@ -1998,6 +1998,26 @@ kbd {
   color: var(--tinte-2);
 }
 
+.neu-karte {
+  padding: 16px 20px;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 15px;
+}
+
+.neu-karte h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.neu-karte ul {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  line-height: 1.5;
+  color: var(--tinte-2);
+}
+
 .sichern-hinweis {
   margin: 0;
   padding: 16px 20px;
