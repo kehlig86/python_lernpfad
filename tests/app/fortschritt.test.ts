@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   defekterStand,
   importiereFortschritt,
+  speicherDauerhaft,
+  standAusAnderemTab,
   ladeFortschritt,
   migriere,
   sicherungFaellig,
@@ -196,5 +198,26 @@ describe('ladeFortschritt', () => {
     speicher({ [SCHLUESSEL]: JSON.stringify({ version: 2, geaendertAm: '2026-12-01T00:00:00Z', lektionen: {} }) });
     ladeFortschritt();
     expect(defekterStand()).toBeNull();
+  });
+});
+
+describe('Stand aus einem anderen Tab (F36) und dauerhafter Speicher (F42)', () => {
+  it('liest den Stand des anderen Tabs, ignoriert Unlesbares, null heißt zurückgesetzt', () => {
+    const roh = JSON.stringify({ version: 2, geaendertAm: '2026-12-25T10:00:00Z', lektionen: { 's1-b01-l01': { schritte: {}, version: 1 } } });
+    expect(Object.keys(standAusAnderemTab(roh)!.lektionen)).toEqual(['s1-b01-l01']);
+    expect(standAusAnderemTab('{"kaputt')).toBeNull();
+    expect(standAusAnderemTab(JSON.stringify({ version: 2, lektionen: [] }))).toBeNull();
+    expect(standAusAnderemTab(null)!.lektionen).toEqual({});
+  });
+
+  it('fragt den Browser nach dauerhaftem Speicher und meldet das Ergebnis', async () => {
+    const storage = (persisted: boolean, persist: boolean) =>
+      ({ persisted: async () => persisted, persist: async () => persist }) as unknown as StorageManager;
+    expect(await speicherDauerhaft(storage(true, false))).toBe('dauerhaft');
+    expect(await speicherDauerhaft(storage(false, true))).toBe('dauerhaft');
+    expect(await speicherDauerhaft(storage(false, false))).toBe('fluechtig');
+    expect(await speicherDauerhaft(undefined)).toBe('unbekannt');
+    const kaputt = { persisted: async () => { throw new Error('nein'); }, persist: async () => true } as unknown as StorageManager;
+    expect(await speicherDauerhaft(kaputt)).toBe('unbekannt');
   });
 });

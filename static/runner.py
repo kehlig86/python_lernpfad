@@ -110,6 +110,13 @@ def _typfehler(exc):
     text = str(exc)
     if text.startswith("'NoneType' object is not subscriptable"):
         return _NONE_HINWEIS
+    # Rechnen, Verketten oder Durchlaufen mit None: meist fehlt ein return (F41), nicht eine Umwandlung.
+    if (re.fullmatch(r"unsupported operand type\(s\) for \S+: '(\w+)' and '(\w+)'", text) and "'NoneType'" in text) or (
+        text == 'can only concatenate str (not "NoneType") to str'
+    ) or text == "'NoneType' object is not iterable":
+        return ("Ein Wert ist None, also leer. Meist kommt er aus einer Funktion ohne return: Sie gibt dann None zurück. "
+                "Prüfe, ob die Funktion ihr Ergebnis mit return zurückgibt. Methoden wie .sort() oder .append() "
+                "liefern ebenfalls None.")
     treffer = re.fullmatch(r"list indices must be integers or slices, not (\w+)", text)
     if treffer:
         return (f"Der Index einer Liste muss eine ganze Zahl sein, hier ist er vom Typ {treffer[1]}. "
@@ -240,6 +247,22 @@ def _zeile(exc):
     return zeile
 
 
+def _aufrufe_fuer(code):
+    """aufrufe("print") zählt Aufrufe einer Funktion oder Methode im Code über den Syntaxbaum:
+    `print (`, Zeilenumbrüche und Kommentare stören nicht (F39)."""
+    def aufrufe(name):
+        try:
+            baum = ast.parse(code)
+        except SyntaxError:
+            return 0
+        return sum(
+            1 for k in ast.walk(baum)
+            if isinstance(k, ast.Call)
+            and ((isinstance(k.func, ast.Name) and k.func.id == name) or (isinstance(k.func, ast.Attribute) and k.func.attr == name))
+        )
+    return aufrufe
+
+
 def _mit_ersetzungen(code, ersetzungen):
     """Kompiliert den Code so, dass die erste Zuweisung auf oberster Ebene an die genannten Namen ersetzt wird.
 
@@ -324,7 +347,7 @@ def fuehre_aus(code, check=None):
         return _ergebnis("ok", ausgabe)
 
     # Prüf-Code sieht alle Namen aus dem Code der Lernenden plus ausgabe, code und pruefe().
-    namensraum.update(ausgabe=ausgabe, code=code, pruefe=pruefe, nochmal=_nochmal_fuer(code))
+    namensraum.update(ausgabe=ausgabe, code=code, pruefe=pruefe, nochmal=_nochmal_fuer(code), aufrufe=_aufrufe_fuer(code))
     try:
         with redirect_stdout(_Puffer()), redirect_stderr(_Puffer()):
             exec(compile(check, DATEI_CHECK, "exec"), namensraum)

@@ -1,7 +1,7 @@
 // „Dein Fortschritt“: sichern, laden, Fehlerprotokoll einsehen, zurücksetzen. Eigene Seite statt Startseiten-Ende,
 // damit die Startseite sich ums Lernen kümmert.
 import { useState } from 'react';
-import { istNeu, sicherungFaellig, type Fortschritt } from '../lib/fortschritt';
+import { istNeu, sicherungFaellig, type Fortschritt, type SpeicherSchutz } from '../lib/fortschritt';
 import type { Lektion } from '../lib/lektion';
 import { ladeProtokoll, type ProtokollEintrag } from '../lib/protokoll';
 import { ImportKnopf } from './ImportKnopf';
@@ -55,11 +55,13 @@ interface Props {
   lektionen: Lektion[];
   onExport: () => void;
   onExportAuswertung: () => void;
+  /** Ob der Browser den Speicher dauerhaft hält (F42); null, solange nicht gefragt. */
+  speicherSchutz?: SpeicherSchutz | null;
   onImport: (datei: File) => void;
   onZuruecksetzen: () => void;
 }
 
-export function FortschrittSeite({ fortschritt, lektionen, onExport, onExportAuswertung, onImport, onZuruecksetzen }: Props) {
+export function FortschrittSeite({ fortschritt, lektionen, onExport, onExportAuswertung, speicherSchutz, onImport, onZuruecksetzen }: Props) {
   const [bestaetigen, setBestaetigen] = useState(false);
   const faellig = sicherungFaellig(fortschritt);
   // Erster Besuch: nichts zu sichern, aber vielleicht ein Stand von einem anderen Gerät.
@@ -80,6 +82,12 @@ export function FortschrittSeite({ fortschritt, lektionen, onExport, onExportAus
             : 'Noch nicht gesichert.'}
           {faellig && ' Exportiere ihn, damit nichts verloren geht.'}
         </p>
+        {speicherSchutz === 'dauerhaft' && <p className="start-hinweis speicher-hinweis">Dieser Browser hält den Speicher dauerhaft und löscht ihn nicht von selbst.</p>}
+        {speicherSchutz === 'fluechtig' && (
+          <p className="start-hinweis speicher-hinweis">
+            Dieser Browser darf den Speicher von selbst löschen, Safari etwa nach sieben Tagen ohne Besuch. Sichere darum regelmäßig.
+          </p>
+        )}
         <div className="abschluss-knoepfe">
           {!neu && (
             <button type="button" className={faellig ? 'knopf knopf-weiter' : 'knopf knopf-hell'} onClick={onExport}>

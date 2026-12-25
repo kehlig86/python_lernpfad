@@ -74,4 +74,7 @@ Der Fortschritt liegt nur im Browser. Safari löscht Website-Daten nach sieben T
 
 - Der Abschluss einer Lektion erinnert ans Sichern, solange Geschafftes in keinem Export steckt (nach einem Export frühestens nach einer Woche wieder, und nur wenn Neues dazukam).
 - Bis dahin trägt „Fortschritt“ oben rechts einen orangen Punkt.
+- Die App bittet den Browser um dauerhaften Speicher (`navigator.storage.persist()`), sobald es etwas zu verlieren gibt. Die Seite „Fortschritt“ sagt, ob der Browser zugestimmt hat; sonst rät sie, regelmäßig zu sichern.
+- Import: Gibt es schon einen Stand, fragt die App erst nach und nennt beide Stände (Lektionen, Datum). Wahl: „Erst sichern, dann ersetzen“, „Ersetzen“ oder „Abbrechen“ (vorausgewählt).
+- Mehrere Tabs: Speichert ein Tab, übernimmt der andere den Stand (`storage`-Ereignis) und meldet das einmal. So überschreibt keiner den anderen.
 - Zurücksetzen: „Fortschritt“ → „Fortschritt zurücksetzen …“, mit Rückfrage und Hinweis auf den Export. Gelöscht werden nur die Daten dieser App, nicht die anderer Seiten unter derselben Pages-Adresse.

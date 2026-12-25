@@ -83,7 +83,7 @@ export interface Fortschritt {
 
 // Das ":v1" im Schlüssel ist historisch und bleibt: Ein neuer Schlüssel würde gespeicherten Fortschritt verlieren.
 // Die Formatversion steht im Feld `version` (aktuell 2), Umstellungen erledigt migriere().
-const SCHLUESSEL = 'python-lernpfad:fortschritt:v1';
+export const SCHLUESSEL = 'python-lernpfad:fortschritt:v1';
 
 export function leererFortschritt(): Fortschritt {
   return { version: 2, lektionen: {}, geaendertAm: new Date().toISOString() };
@@ -337,6 +337,36 @@ export function sicherungFaellig(f: Fortschritt, jetzt = new Date()): boolean {
   if (Number.isNaN(gesichert)) return true;
   const alt = jetzt.getTime() - gesichert >= SICHERN_NACH_TAGEN * 24 * 60 * 60 * 1000;
   return alt && Date.parse(f.geaendertAm) > gesichert;
+}
+
+/**
+ * Stand, den ein anderer Tab gespeichert hat (storage-Ereignis, F36). Unlesbares wird ignoriert: Der eigene Stand bleibt.
+ * null als Wert heißt, der andere Tab hat zurückgesetzt.
+ */
+export function standAusAnderemTab(roh: string | null): Fortschritt | null {
+  if (roh === null) return leererFortschritt();
+  try {
+    const wert = JSON.parse(roh);
+    return istFortschritt(wert) ? bereinige(wert) : null;
+  } catch {
+    return null;
+  }
+}
+
+export type SpeicherSchutz = 'dauerhaft' | 'fluechtig' | 'unbekannt';
+
+/**
+ * Bittet den Browser, den Speicher nicht von selbst zu löschen (F42). Safari löscht sonst nach 7 Tagen ohne Besuch;
+ * Chrome gewährt es meist still, Safari oft nur für Apps vom Home-Bildschirm.
+ */
+export async function speicherDauerhaft(storage: StorageManager | undefined = globalThis.navigator?.storage): Promise<SpeicherSchutz> {
+  if (!storage?.persist || !storage.persisted) return 'unbekannt';
+  try {
+    if (await storage.persisted()) return 'dauerhaft';
+    return (await storage.persist()) ? 'dauerhaft' : 'fluechtig';
+  } catch {
+    return 'unbekannt';
+  }
 }
 
 export function importiereFortschritt(text: string): Fortschritt {
