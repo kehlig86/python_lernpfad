@@ -15,7 +15,7 @@ Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in e
 | Übungsbrowser | `static/robot/Uebungsbrowser.py` | eigene Nachbildung einiger Keywords der Browser Library für Übungsseiten (Block 6) |
 | Runner | `static/runner.py` | führt Python- und Robot-Code aus, wertet Prüfungen aus, kürzt Tracebacks, deutsche Fehlerhinweise |
 | Timeout | `src/lib/pyRunner.ts` | beendet den Worker nach 5 s (Robot: 20 s) und startet ihn neu |
-| Fortschritt | `src/lib/fortschritt.ts` | localStorage, Export/Import als JSON, Bereinigung, Migration, Erinnerung zum Sichern |
+| Fortschritt | `src/lib/fortschritt.ts` | localStorage, Export/Import als JSON, Bereinigung, Migration, Erinnerung zum Sichern, Abgleich zwischen Tabs, dauerhafter Speicher |
 | Änderungen | `src/lib/fortschrittReducer.ts` | alle Änderungen am Fortschritt als Aktionen, ohne Browser testbar |
 | Fehlerprotokoll | `src/lib/protokoll.ts` | lokaler Ringpuffer für App-Fehler, Python-Ladefehler und Fehlversuche, geht mit dem Export für die Auswertung weiter |
 | Aktive Zeit | `src/lib/zeit.ts` | Sekunden pro Schritt und Einstufungsaufgabe, nur sichtbar und ohne Leerlauf |

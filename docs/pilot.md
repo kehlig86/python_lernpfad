@@ -18,11 +18,11 @@ Für den Pilot sammelt die App Messwerte, nur im Browser. Verschickt wird nichts
 
 ## Hinweise für Teilnehmende
 
-Dieser Satz gehört in die Einladung zum Pilot:
+Für die Einladung braucht es keine Warnhinweise mehr zur Bedienung:
 
-- **Nur ein Tab:** Die App in einem einzigen Tab öffnen. Zwei offene Tabs überschreiben sich gegenseitig den Fortschritt.
-
-Browser-Zurück verlässt die App nicht mehr (seit dem Hash-Routing, 25.12.); dafür braucht es keinen Hinweis mehr.
+- Mehrere Tabs gleichen sich ab (seit 25.12.): Jeder Tab übernimmt, was der andere speichert, und meldet das einmal.
+- Browser-Zurück bleibt in der App (Hash-Routing, 25.12.).
+- Ein Import über einen vorhandenen Stand fragt erst nach und bietet an, vorher zu sichern.
 
 ## Auswertung
 
@@ -50,9 +50,9 @@ python3 scripts/auswertung.py pilot-daten/ > pilot-daten/bericht.md   # alle .js
 python3 scripts/auswertung.py pilot-daten/anna.json --code             # Fehlversuche mit Code
 ```
 
-- **Gesamt:** Startwege, Dauer der Einstufung (Median, längste; Ziel um 30, bis 40 Minuten), Dauer pro Lektion (aktive Zeit bis zum Abschluss, Mittel und längste; Ziel im Mittel höchstens 30 Minuten), wie viele eine Lektion nur angefangen haben, Schritte mit Hängern (ab 10 Minuten, ab 4 Versuchen oder mit Musterlösung), häufigste Fehlversuche nach Schritt mit ihren Meldungen, App-Fehler.
+- **Gesamt:** Startwege, Dauer der Einstufung (Median, längste; Ziel um 30, bis 40 Minuten), Dauer pro Lektion (aktive Zeit bis zum Abschluss, Mittel und längste; Ziel im Mittel höchstens 30 Minuten), wie viele eine Lektion nur angefangen haben, Schritte mit Hängern (ab 10 Minuten, ab 4 Versuchen oder mit Musterlösung), häufigste Fehlversuche nach Schritt mit ihren Meldungen, App-Fehler, abgeschlossene Mini-Projekte und wie viele davon ohne Tipps und Musterlösung.
 - **Angefangen und nur angesehen:** Angefangen ist eine Lektion mit mindestens einem erledigten Schritt oder ab 1 Minute aktiver Zeit. Darunter gilt sie als nur angesehen; sie steht getrennt und zählt in keine Dauer.
-- **Pro Person:** Startweg und Umgebung (Browser kurz, z. B. „Chrome 150, macOS“), jeder Einstufungs-Durchgang, was laut Einstufung überspringbar ist, Zeit und Stand pro Lektion, Hänger, jeder Fehlversuch mit Meldung (mit `--code` samt Code), App-Fehler.
+- **Pro Person:** Startweg und Umgebung (Browser kurz, z. B. „Chrome 150, macOS“), jeder Einstufungs-Durchgang, bei mehreren der Vergleich pro Thema (erster gegen letzter Durchgang, nur Aufgaben aus beiden; ein Signal, weil er auch Wiedererkennen misst), Mini-Projekte mit der Hilfe dafür (ohne Hilfe, mit Tipps, mit Musterlösung; ohne Hilfe ist der Nachweis, dass der Block im Zusammenhang sitzt), was laut Einstufung überspringbar ist, Zeit und Stand pro Lektion, Hänger, jeder Fehlversuch mit Meldung (mit `--code` samt Code), App-Fehler.
 - **Uhrzeiten** stehen in der Ortszeit des auswertenden Rechners bzw. Browsers; der Bericht nennt den Abstand zu UTC. Im Export stehen sie in UTC.
 - Unbrauchbare Dateien werden gemeldet und übersprungen.
 - Tests: `tests/werkzeuge/auswertung.test.ts` führt das Skript in Pyodide aus, auch den Einstieg der Seite (`auswertung_fuer_seite`); `tests/e2e/auswertung.spec.ts` prüft die Seite im Browser.

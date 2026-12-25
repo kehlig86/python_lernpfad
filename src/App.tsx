@@ -14,9 +14,13 @@ import {
   ladeFortschritt,
   leererFortschritt,
   migriere,
+  SCHLUESSEL,
   sicherungFaellig,
+  speicherDauerhaft,
   speichereFortschritt,
+  standAusAnderemTab,
   verwirfDefektenStand,
+  type SpeicherSchutz,
 } from './lib/fortschritt';
 import { fortschrittReducer } from './lib/fortschrittReducer';
 import type { Fortschritt } from './lib/fortschritt';
@@ -64,6 +68,14 @@ function ausRoute(route: Route, fortschritt: Fortschritt): Ansicht {
   return karten.length ? { art: 'wiederholung', karten } : { art: 'start' };
 }
 
+/** „3 Lektionen angefangen, zuletzt am 24.12.2026“: für die Rückfrage beim Import. */
+function standText(f: Fortschritt): string {
+  const n = Object.keys(f.lektionen).length;
+  const am = new Date(f.geaendertAm);
+  const datum = Number.isNaN(am.getTime()) ? '' : `, zuletzt am ${am.toLocaleDateString('de-DE')}`;
+  return `${n === 1 ? '1 Lektion' : `${n} Lektionen`} angefangen${datum}`;
+}
+
 function alsRoute(ansicht: Ansicht): Route {
   if (ansicht.art === 'wiederholung') return { art: 'wiederholung' };
   if (ansicht.art === 'einstufung') return { art: 'einstufung', fokusNiveau: ansicht.fokusNiveau, bloecke: ansicht.bloecke, stufe: ansicht.stufe };
@@ -82,9 +94,39 @@ export function App() {
   const [glossarOffen, setGlossarOffen] = useState(false);
   const pyZustand = useSyncExternalStore(pyRunner.abonnieren, () => pyRunner.aktuellerZustand);
 
+  // Ein Stand aus einem anderen Tab ist dort schon gespeichert: nicht zurückschreiben, sonst schaukeln sich die Tabs auf.
+  const vonAussen = useRef<Fortschritt | null>(null);
   useEffect(() => {
+    if (fortschritt === vonAussen.current) return;
     setSpeicherOk(speichereFortschritt(fortschritt));
   }, [fortschritt]);
+
+  // Zwei Tabs (F36): Speichert der andere, übernimmt dieser dessen Stand, statt ihn beim nächsten Schritt zu überschreiben.
+  const tabGemeldet = useRef(false);
+  useEffect(() => {
+    const uebernehmen = (e: StorageEvent) => {
+      if (e.storageArea !== localStorage || e.key !== SCHLUESSEL) return;
+      const stand = standAusAnderemTab(e.newValue);
+      if (!stand) return;
+      const neu = migriere(stand, lektionen);
+      vonAussen.current = neu;
+      dispatch({ typ: 'ersetzen', fortschritt: neu });
+      if (!tabGemeldet.current) {
+        tabGemeldet.current = true;
+        setHinweis({ text: 'Die App ist auch in einem anderen Tab offen. Dieser Tab übernimmt dessen Stand.', art: 'ok' });
+      }
+    };
+    window.addEventListener('storage', uebernehmen);
+    return () => window.removeEventListener('storage', uebernehmen);
+  }, []);
+
+  // Dauerhaften Speicher anfragen, sobald es etwas zu verlieren gibt (F42).
+  const [speicherSchutz, setSpeicherSchutz] = useState<SpeicherSchutz | null>(null);
+  const etwasZuVerlieren = !istNeu(fortschritt);
+  useEffect(() => {
+    if (!etwasZuVerlieren || speicherSchutz) return;
+    void speicherDauerhaft().then(setSpeicherSchutz);
+  }, [etwasZuVerlieren, speicherSchutz]);
 
   useEffect(() => {
     if (!hinweis) return;
@@ -148,10 +190,18 @@ export function App() {
     if (karten.length) setAnsicht({ art: 'wiederholung', karten });
   };
 
+  // Import ersetzt den Stand. Gibt es schon einen, erst fragen (F38).
+  const [importFrage, setImportFrage] = useState<Fortschritt | null>(null);
+  const importUebernehmen = (neu: Fortschritt) => {
+    setImportFrage(null);
+    dispatch({ typ: 'ersetzen', fortschritt: neu });
+    setHinweis({ text: 'Fortschritt importiert.', art: 'ok' });
+  };
   const importieren = async (datei: File) => {
     try {
-      dispatch({ typ: 'ersetzen', fortschritt: migriere(importiereFortschritt(await datei.text()), lektionen) });
-      setHinweis({ text: 'Fortschritt importiert.', art: 'ok' });
+      const neu = migriere(importiereFortschritt(await datei.text()), lektionen);
+      if (istNeu(fortschritt)) importUebernehmen(neu);
+      else setImportFrage(neu);
     } catch (fehler) {
       setHinweis({ text: fehler instanceof Error ? fehler.message : 'Import fehlgeschlagen.', art: 'fehler' });
     }
@@ -318,6 +368,7 @@ export function App() {
           lektionen={lektionen}
           onExport={exportieren}
           onExportAuswertung={() => sichern(exportiereFuerAuswertung)}
+          speicherSchutz={speicherSchutz}
           onImport={(datei) => void importieren(datei)}
           onZuruecksetzen={() => {
             leereProtokoll();
@@ -380,6 +431,35 @@ export function App() {
           <div className="banner-knoepfe">
             <button type="button" className="knopf knopf-hell" onClick={exportieren}>
               Fortschritt exportieren
+            </button>
+          </div>
+        </div>
+      )}
+      {importFrage && (
+        <div className="banner banner-warn" role="alertdialog" aria-labelledby="import-titel" aria-describedby="import-text">
+          <p id="import-titel" className="rueckfrage-titel">
+            Fortschritt ersetzen?
+          </p>
+          <p id="import-text">
+            Die Datei ersetzt deinen Fortschritt in diesem Browser. Hier: {standText(fortschritt)}. In der Datei: {standText(importFrage)}.
+            Sicherst du vorher, kannst du zurück.
+          </p>
+          <div className="banner-knoepfe">
+            <button
+              type="button"
+              className="knopf knopf-hell"
+              onClick={() => {
+                exportieren();
+                importUebernehmen(importFrage);
+              }}
+            >
+              Erst sichern, dann ersetzen
+            </button>
+            <button type="button" className="knopf knopf-hell" onClick={() => importUebernehmen(importFrage)}>
+              Ersetzen
+            </button>
+            <button type="button" className="knopf knopf-hell" autoFocus onClick={() => setImportFrage(null)}>
+              Abbrechen
             </button>
           </div>
         </div>

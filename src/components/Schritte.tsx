@@ -336,7 +336,8 @@ export function FrageSchritt({ schritt, stand, niveau, weiterText, onStand, onWe
             {gefunden && schritt.erklaerung && <Markdown text={schritt.erklaerung} className="erklaerung" />}
           </section>
         )}
-        {stand.erledigt && (
+        {/* Weiter erst mit der richtigen Antwort vor Augen; die erste Wahl ist schon gespeichert (F40). */}
+        {gefunden && (
           <div className="werkbank-aktionen">
             <button type="button" className="knopf knopf-weiter" onClick={onWeiter}>
               {weiterText}

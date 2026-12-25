@@ -960,6 +960,8 @@ test('Stufe 3: Fragen beantworten, Übung auf dem eigenen Rechner abhaken, ohne 
   await page.locator('.frage-wahl', { hasText: 'nicht in' }).click();
   await expect(page.locator('.protokoll-titel')).toHaveText('Nicht ganz. Wähle eine andere Antwort.');
   await expect(page.locator('.erklaerung')).toContainText('No keyword with name');
+  // Nach einer falschen Wahl noch kein „Weiter“: Die richtige Antwort soll man gesehen haben (F40).
+  await expect(page.locator('.werkbank .knopf-weiter')).toHaveCount(0);
   await page.locator('.frage-wahl', { hasText: 'rfbrowser init' }).click();
   await expect(page.locator('.protokoll-titel')).toHaveText('Richtig');
   await expect(page.locator('.frage-wahl-richtig .frage-marke')).toHaveText('✓');
@@ -1411,6 +1413,76 @@ test('Änderungsnotiz: Wiederkehrende sehen, was seit ihrem letzten Lernstand ne
   await page.reload();
   await expect(page.locator('.weiter-karte h1')).toBeVisible();
   await expect(notiz).toHaveCount(0);
+});
+
+test('Lernpfad: Gesamtfortschritt, Zeichen zum Aufklappen, Wiederholung empfohlen (F53, O8)', async ({ page }) => {
+  await mitFortschritt(page, {
+    's1-b01-l01': { schritte: {}, version: 1, abgeschlossenAm: '2026-12-18T10:00:00Z' },
+    's1-b01-l02': { schritte: { a: { erledigt: true, versuche: 3, mitLoesung: true } }, version: 1, abgeschlossenAm: '2026-12-18T11:00:00Z' },
+  }, { zuletzt: 's1-b01-l03', startweg: 'lektion-1' });
+  await page.goto('./');
+  await expect(page.locator('.weg-gesamt-text')).toContainText(`2 von ${STUFE_LEKTIONEN.lektionen} Lektionen abgeschlossen`);
+  const balken = page.getByRole('progressbar', { name: 'Lektionen abgeschlossen' });
+  await expect(balken).toHaveAttribute('aria-valuenow', '2');
+  await expect(page.locator('.weg-gesamt .weg-meta')).toContainText('Stufe 1: 2 von 37');
+  // Mit Musterlösung bestanden: Wiederholung empfohlen; ohne: abgeschlossen.
+  await expect(page.locator('button.pfad-zeile', { hasText: 'Variablen und Zahlen' }).locator('.pfad-status')).toHaveText('Wiederholung empfohlen');
+  await expect(page.locator('button.pfad-zeile', { hasText: 'Ausgabe und Kommentare' }).locator('.pfad-status')).toHaveText('abgeschlossen');
+  // Eingeklappte Blöcke tragen ein Zeichen, das sich beim Aufklappen dreht.
+  const block3 = page.locator('details.block-fertig', { hasText: 'Stufe 1, Block 3' });
+  const zeichen = () => block3.locator('summary .block-titel').evaluate((e) => getComputedStyle(e, '::before').transform);
+  const zu = await zeichen();
+  expect(zu).not.toBe('none');
+  await block3.locator('summary').click();
+  await expect.poll(zeichen).not.toBe(zu);
+});
+
+test('Zwei Tabs: Jeder übernimmt den Stand des anderen, keiner überschreibt ihn (F36)', async ({ context }) => {
+  const a = await context.newPage();
+  const b = await context.newPage();
+  await a.goto('./');
+  await b.goto('./');
+  await a.locator('.start').waitFor();
+  const lektionenIn = (seite: typeof a) => seite.evaluate((k) => Object.keys(JSON.parse(localStorage.getItem(k) ?? '{"lektionen":{}}').lektionen).sort(), SPEICHER);
+  // Lernzeit zählt im sichtbaren Tab und wird beim Verlassen der Lektion gespeichert.
+  const lektionBesuchen = async (seite: typeof a, id: string) => {
+    await seite.bringToFront();
+    await seite.goto(`./#/lektion/${id}`);
+    await expect(seite.locator('.schritt-kopf h1')).toBeVisible();
+    await seite.waitForTimeout(2500);
+    await seite.locator('.schritt-kopf h1').click();
+    await seite.goto('./#/');
+    await seite.locator('.start, .weiter-karte').first().waitFor();
+  };
+  // Tab B lernt; Tab A übernimmt den Stand und meldet das einmal.
+  await lektionBesuchen(b, LEKTION);
+  await expect.poll(() => lektionenIn(b)).toEqual([LEKTION]);
+  await expect(a.getByText('Die App ist auch in einem anderen Tab offen')).toBeVisible();
+  // Tab A lernt danach in einer anderen Lektion: Beide stehen im Speicher, B wurde nicht überschrieben.
+  await lektionBesuchen(a, 's1-b01-l01');
+  await expect.poll(() => lektionenIn(a)).toEqual(['s1-b01-l01', LEKTION].sort());
+  expect(await lektionenIn(b)).toEqual(['s1-b01-l01', LEKTION].sort());
+});
+
+test('Import mit vorhandenem Fortschritt fragt erst nach (F38)', async ({ page }) => {
+  await mitFortschritt(page, bisQa);
+  await page.goto('./#/fortschritt');
+  // Es gibt etwas zu verlieren: Die App hat den Browser nach dauerhaftem Speicher gefragt und nennt das Ergebnis (F42).
+  await expect(page.locator('.speicher-hinweis')).toContainText(/Dieser Browser (hält|darf)/);
+  const datei = { name: 'fremd.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ version: 2, geaendertAm: '2026-12-01T00:00:00Z', lektionen: {} })) };
+  await page.locator('.fortschritt-box input[type=file]').first().setInputFiles(datei);
+  const frage = page.getByRole('alertdialog', { name: 'Fortschritt ersetzen?' });
+  await expect(frage).toContainText('Hier: 1 Lektion angefangen');
+  await expect(frage).toContainText('In der Datei: 0 Lektionen angefangen, zuletzt am 1.12.2026');
+  await expect(frage.getByRole('button', { name: 'Abbrechen' })).toBeFocused();
+  await frage.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(frage).toHaveCount(0);
+  expect(Object.keys(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).lektionen, SPEICHER))).toEqual([LEKTION]);
+  // Ersetzen übernimmt die Datei.
+  await page.locator('.fortschritt-box input[type=file]').first().setInputFiles(datei);
+  await frage.getByRole('button', { name: 'Ersetzen', exact: true }).click();
+  await expect(page.getByText('Fortschritt importiert.')).toBeVisible();
+  expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).lektionen, SPEICHER)).toEqual({});
 });
 
 test('Blockierter Speicher: Das Banner bietet den Export direkt an (F66)', async ({ page }) => {

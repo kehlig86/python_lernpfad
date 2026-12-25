@@ -132,6 +132,7 @@ let fuehreRobotAus: (
   datei?: string,
 ) => string;
 let konzepteVon: (code: string) => string[];
+let robotModellFehler: (code: string) => string[];
 let alleKonzeptNamen: string[];
 const lauf = (code: string, check?: string): Ergebnis => JSON.parse(fuehreAus(code, check ?? null));
 const laufRobot = (code: string, check?: string): Ergebnis => JSON.parse(fuehreRobotAus(code, check ?? null, false));
@@ -156,6 +157,23 @@ beforeAll(async () => {
   pyodide.FS.writeFile('/tmp/Uebungsbrowser.py', readFileSync(join(WURZEL, 'static/robot/Uebungsbrowser.py'), 'utf8'));
   pyodide.pyimport('runner').installiere_robot('/tmp/robotframework.whl', '/tmp/Uebungsbrowser.py');
   fuehreRobotAus = pyodide.pyimport('runner').fuehre_robot_aus;
+  // Robot-Code nur einlesen, nicht ausführen: für Skizzen im Fließtext (F49).
+  pyodide.runPython(`
+import json
+from robot.api import get_model
+from robot.parsing.model.visitor import ModelVisitor
+
+def robot_modellfehler(text):
+    fehler = []
+    class Sammler(ModelVisitor):
+        def generic_visit(self, node):
+            fehler.extend(getattr(node, 'errors', ()) or ())
+            super().generic_visit(node)
+    Sammler().visit(get_model(text, data_only=False))
+    return json.dumps(fehler)
+`);
+  const modell = pyodide.globals.get('robot_modellfehler');
+  robotModellFehler = (code) => JSON.parse(modell(code));
   const k = pyodide.pyimport('konzepte');
   konzepteVon = (code) => JSON.parse(k.konzepte(code));
   alleKonzeptNamen = JSON.parse(k.alle_namen());
@@ -631,6 +649,50 @@ function aufgabenPruefen(lektion: Lektion) {
   }
 }
 
+describe('Robot-Code im Fließtext: von Robot Framework fehlerfrei eingelesen (F49)', () => {
+  // Skizzen im Text (Wofür in Robot Framework?, Hintergrund, Stufe 3) laufen nicht: Sie nutzen Keywords und Libraries des Teams
+  // oder zeigen absichtlich einen Fehler. Eingelesen werden müssen sie trotzdem fehlerfrei: Abschnitte, Settings, keine leeren Tests.
+  const bloecke = markdownDateien(join(WURZEL, 'lessons')).flatMap((pfad) =>
+    [...readFileSync(pfad, 'utf8').matchAll(/^```robot\n([\s\S]*?)^```/gm)].map((m, i) => ({ wo: `${relative(WURZEL, pfad)} #${i + 1}`, code: m[1] })),
+  );
+
+  it('es gibt solche Blöcke (der Test greift)', () => {
+    expect(bloecke.length).toBeGreaterThan(50);
+  });
+
+  it('jeder Block lässt sich ohne Fehler einlesen', () => {
+    const fehler = bloecke.flatMap((b) => robotModellFehler(b.code).map((f) => `${b.wo}: ${f}`));
+    expect(fehler).toEqual([]);
+  });
+
+  it('der Einlese-Test erkennt typische Fehler', () => {
+    expect(robotModellFehler('*** Test Cases ***\nLeer\n')).not.toEqual([]);
+    expect(robotModellFehler('*** Test Cases ***\nT\n    [Tag]    smoke\n    No Operation\n')).not.toEqual([]);
+    expect(robotModellFehler('*** Test Cases ***\nT\n    No Operation\n')).toEqual([]);
+  });
+});
+
+describe('Prüfungen lassen keine fest eingetragene Ausgabe durch (F39)', () => {
+  // Wer nur die erwartete Ausgabe druckt, hat die Aufgabe nicht gelöst. Ausnahme: Einführung und Lektion 1, dort ist print() mit Text das Thema.
+  const ausnahme = (id: string) => id.startsWith('e-') || id === 's1-b01-l01';
+  for (const l of lektionen.filter((l) => !ausnahme(l.id))) {
+    const aufgaben = [...l.schritte, ...l.einstufung].filter((s) => s.sprache !== 'robot' && s.loesung && ['schreiben', 'aendern', 'bug'].includes(s.typ));
+    if (!aufgaben.length) continue;
+    it(`${l.titel}: nur die Ausgabe drucken besteht nicht`, () => {
+      for (const s of aufgaben) {
+        const echt = lauf(s.loesung!, s.check);
+        const fest = `print(${JSON.stringify(echt.ausgabe)}, end="")`;
+        expect(lauf(fest, s.check).status, `${s.slug}: fest eingetragene Ausgabe besteht`).not.toBe('bestanden');
+      }
+    });
+  }
+
+  it('aufrufe() zählt über den Syntaxbaum, Leerzeichen vor der Klammer und Kommentare stören nicht', () => {
+    const check = 'pruefe(aufrufe("print") == 1, f"{aufrufe(\'print\')}")\npruefe(aufrufe("append") == 1, "append")';
+    expect(lauf('x = []\nx.append (1)  # print(2)\nprint (x)', check).status).toBe('bestanden');
+  });
+});
+
 describe('Funde in Prüfungen', () => {
   it('F2: „Fehlender Schlüssel“ benennt den Denkfehler, die Daten passend zu machen', () => {
     const dict = lektionen.find((l) => l.id === 's1-b02-l03')!;
@@ -748,6 +810,18 @@ describe('runner.py', () => {
     const e = lauf('raise MemoryError\n');
     expect(e.status).toBe('fehler');
     expect(e.meldung).toContain('Der Speicher ist voll');
+  });
+
+  it('Rechnen mit None: Der Hinweis nennt das fehlende return, nicht int() oder str() (F41)', () => {
+    const ohneReturn = 'def summe(a, b):\n    a + b\n\nprint(summe(1, 2) + 1)\n';
+    for (const code of [ohneReturn, 'x = None\nprint("Wert: " + x)\n', 'def liste():\n    pass\nfor e in liste():\n    print(e)\n']) {
+      const e = lauf(code);
+      expect(e.status).toBe('fehler');
+      expect(e.meldung, code).toContain('return');
+      expect(e.meldung, code).not.toContain('int()');
+    }
+    // Ohne None bleibt der bisherige Hinweis.
+    expect(lauf('print(1 + "2")\n').meldung).toContain('Text und Zahl');
   });
 
   it('erkennt offene Lücken mit Zeilennummer', () => {

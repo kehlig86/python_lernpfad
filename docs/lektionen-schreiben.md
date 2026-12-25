@@ -225,7 +225,11 @@ Ein Abschnitt mit `zweck=einstufung` in der Überschrift erscheint nicht im Lekt
 
 ## Prüfungen
 
-Im `check`-Block verfügbar: alle Namen aus dem Code der Lernenden, `ausgabe` (stdout als String), `code` (Quelltext), `pruefe(bedingung, meldung)` und `nochmal(**variablen)`.
+Im `check`-Block verfügbar: alle Namen aus dem Code der Lernenden, `ausgabe` (stdout als String), `code` (Quelltext), `pruefe(bedingung, meldung)`, `nochmal(**variablen)` und `aufrufe(name)`. `aufrufe("print")` zählt Aufrufe einer Funktion oder Methode über den Syntaxbaum; `print (` mit Leerzeichen und Kommentare zählen richtig. Nicht `code.count("print(")` verwenden.
+
+`npm test` prüft ab Lektion 2 jede Python-Aufgabe (`schreiben`, `aendern`, `bug`) auch mit einer Lösung, die nur die erwartete Ausgabe druckt: Sie darf nicht bestehen. Abhilfe ist `nochmal()` mit anderen Daten oder `aufrufe()` für das, was die Aufgabe verlangt.
+
+Robot-Code im Fließtext (etwa in „Wofür in Robot Framework?“ oder im Hintergrund) läuft nicht, weil er Keywords des Teams nutzt oder absichtlich Fehler zeigt. `npm test` liest ihn aber mit Robot Framework ein: Abschnitte, Settings und Tests müssen fehlerfrei sein.
 
 `nochmal()` führt den Code der Lernenden erneut aus und ersetzt dabei die erste Zuweisung auf oberster Ebene an jeden genannten Namen durch den neuen Wert. Spätere Zuweisungen wie `name = name.upper()` bleiben und rechnen mit dem neuen Wert weiter. Ergebnis: alle Variablen plus `ausgabe`. So prüft man das Verhalten, statt Code-Text zu durchsuchen:
 

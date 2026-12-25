@@ -154,6 +154,53 @@ def haenger_grund(st):
     return ", ".join(teile)
 
 
+def _plan_reihenfolge(lid, plan):
+    reihenfolge = list(plan)
+    return reihenfolge.index(lid) if lid in reihenfolge else len(reihenfolge)
+
+
+def themenvergleich(daten, plan):
+    """Erster gegen letzten Einstufungs-Durchgang pro Thema (Lektion), nur Aufgaben, die in beiden vorkamen.
+    Ein Signal, kein Nachweis: Wer dieselben Aufgaben wiedersieht, erkennt sie auch wieder."""
+    laeufe = [l for l in daten.get("einstufungsLaeufe") or [] if l.get("aufgaben")]
+    if len(laeufe) < 2:
+        return []
+    erster, letzter = laeufe[0]["aufgaben"], laeufe[-1]["aufgaben"]
+    themen = {}
+    for schluessel in erster:
+        if schluessel not in letzter:
+            continue
+        thema = themen.setdefault(schluessel.split("#", 1)[0], {"aufgaben": 0, "vorher": 0, "nachher": 0})
+        thema["aufgaben"] += 1
+        thema["vorher"] += erster[schluessel].get("antwort") == "richtig"
+        thema["nachher"] += letzter[schluessel].get("antwort") == "richtig"
+    return [
+        {"id": lid, "titel": titel(lid, plan), **werte}
+        for lid, werte in sorted(themen.items(), key=lambda kv: _plan_reihenfolge(kv[0], plan))
+    ]
+
+
+def praxisproben(daten, plan):
+    """Abgeschlossene Mini-Projekte und wie viel Hilfe es dafür gab. Ohne Tipps und Musterlösung gelöst
+    ist der Nachweis, dass ein Block im Zusammenhang sitzt (Praxisprobe)."""
+    proben = []
+    for lid, stand in (daten.get("lektionen") or {}).items():
+        info = plan.get(lid)
+        if not info or not info["projekt"] or not stand.get("abgeschlossenAm"):
+            continue
+        schritte = list((stand.get("schritte") or {}).values())
+        loesung = any(s.get("mitLoesung") for s in schritte)
+        tipps = sum(s.get("tippsGezeigt") or 0 for s in schritte)
+        if loesung:
+            hilfe = "mit Musterlösung"
+        elif tipps:
+            hilfe = f"mit {tipps} {'Tipp' if tipps == 1 else 'Tipps'}"
+        else:
+            hilfe = "ohne Hilfe"
+        proben.append({"id": lid, "titel": titel(lid, plan), "hilfe": hilfe, "ohne_hilfe": not loesung and not tipps})
+    return sorted(proben, key=lambda p: _plan_reihenfolge(p["id"], plan))
+
+
 def teilnehmer(name, daten, plan):
     """Kennzahlen einer Exportdatei."""
     reihenfolge = {lid: i for i, lid in enumerate(plan)}
@@ -210,6 +257,8 @@ def teilnehmer(name, daten, plan):
         "ueberspringbar": ueberspringbar(daten.get("einstufung") or {}, plan),
         "lektionen": lektionen,
         "haenger": haenger,
+        "themen": themenvergleich(daten, plan),
+        "praxisproben": praxisproben(daten, plan),
         "fehlversuche": [e for e in protokoll if e.get("art") == "fehlversuch"],
         "appfehler": [e for e in protokoll if e.get("art") in ("app", "python-laden")],
     }
@@ -291,6 +340,8 @@ def auswerten(dateien, plan):
             "haenger": haenger.most_common(10),
             "fehlversuche": fehlversuche[:10],
             "appfehler": appfehler.most_common(10),
+            "praxisproben": sum(len(t["praxisproben"]) for t in personen),
+            "praxisproben_ohne_hilfe": sum(sum(p["ohne_hilfe"] for p in t["praxisproben"]) for t in personen),
         },
     }
 
@@ -317,6 +368,8 @@ def bericht(a, plan, mit_code=False):
         )
         if g["einstufung_zu_lang"]:
             z.append(f"- Einstufung über {EINSTUFUNG_GRENZE_MIN} Min: {', '.join(g['einstufung_zu_lang'])}")
+    if g["praxisproben"]:
+        z.append(f"- Mini-Projekte abgeschlossen: {g['praxisproben']}, davon ohne Tipps und Musterlösung: {g['praxisproben_ohne_hilfe']}")
     z.append("")
 
     if g["lektionen"] or g["angesehen"]:
@@ -374,6 +427,14 @@ def bericht(a, plan, mit_code=False):
                     f"- Einstufung {i}: {ENDE_TEXT.get(l['ende'], l['ende'])}, {l['minuten']} Min, {l['aufgaben']} Aufgaben "
                     f"({l['richtig']} richtig, {l['falsch']} falsch, {l['offen']} offen)"
                 )
+        if t["themen"]:
+            z += ["", "Einstufung, erster gegen letzter Durchgang (gleiche Aufgaben; ein Signal, weil es auch Wiedererkennen misst):", "",
+                  "| Thema | Aufgaben | richtig vorher | richtig nachher |", "| --- | --- | --- | --- |"]
+            for th in t["themen"]:
+                z.append(f"| {_zelle(th['titel'])} | {th['aufgaben']} | {th['vorher']} | {th['nachher']} |")
+            z.append("")
+        if t["praxisproben"]:
+            z.append("- Mini-Projekte: " + "; ".join(f"{p['titel']}: {p['hilfe']}" for p in t["praxisproben"]))
         if t["eingestuft"]:
             namen = [titel(lid, plan) for lid in t["ueberspringbar"]]
             z.append(f"- Überspringbar laut Einstufung: {', '.join(namen) if namen else 'nichts'}")

@@ -142,6 +142,8 @@ Hol `median` dazu: `from statistics import mean, median`, und ruf es als `median
 ```python check
 zeilen = [z.strip() for z in ausgabe.splitlines()]
 pruefe(zeilen == ["Mittel: 1050", "Median: 920.0"], f"Erwartet sind Mittel: 1050 und Median: 920.0, nicht {zeilen}.")
+fall = nochmal(zeiten=[100, 200, 600])
+pruefe([z.strip() for z in fall.ausgabe.splitlines()] == ["Mittel: 300", "Median: 200"], "Mit anderen Zeiten stimmt die Ausgabe nicht: Rechne mit mean und median, statt die Werte einzutragen.")
 ```
 
 ```python loesung

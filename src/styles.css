@@ -2061,6 +2061,54 @@ kbd {
   margin-bottom: 10px;
 }
 
+/* Eingeklappte Blöcke zeigen, dass sie sich aufklappen lassen (F53). */
+.block-fertig > summary.block-kopf .block-titel::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 14px 2px 2px;
+  border-right: 2px solid var(--tinte-2);
+  border-bottom: 2px solid var(--tinte-2);
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+
+.block-fertig[open] > summary.block-kopf .block-titel::before {
+  transform: rotate(45deg);
+}
+
+.weg-gesamt {
+  margin-bottom: 16px;
+}
+
+.weg-gesamt-text {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--tinte-2);
+}
+
+.weg-gesamt-text strong {
+  color: var(--tinte);
+}
+
+.weg-gesamt-balken {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--linie);
+  overflow: hidden;
+}
+
+.weg-gesamt-balken span {
+  display: block;
+  height: 100%;
+  background: var(--pass);
+}
+
+.weg-gesamt .weg-meta {
+  margin: 6px 0 0;
+}
+
 .block-stand {
   font-size: 15px;
   font-weight: 500;
@@ -2408,10 +2456,17 @@ button.pfad-zeile:hover {
   color: var(--tinte-2);
 }
 
-.pfad-fertig .pfad-nr {
+.pfad-fertig .pfad-nr,
+.pfad-wiederholen .pfad-nr {
   background: var(--pass);
   border-color: var(--pass);
   color: #fff;
+}
+
+/* Abgeschlossen, aber eine Wiederholung lohnt sich (O8). */
+.pfad-wiederholen .pfad-status {
+  color: var(--warn);
+  font-weight: 500;
 }
 
 .pfad-laeuft .pfad-nr {
