@@ -1,6 +1,6 @@
 ---
 id: s1-b05-l05
-titel: JSON verarbeiten
+titel: JSON – strukturierte Daten als Text
 stufe: 1
 block: 5
 block_titel: Fehler und Dateien

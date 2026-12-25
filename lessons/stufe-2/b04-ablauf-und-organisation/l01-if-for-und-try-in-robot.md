@@ -1,6 +1,6 @@
 ---
 id: s2-b04-l01
-titel: IF, FOR und TRY in Robot
+titel: IF, FOR und TRY – entscheiden, wiederholen, Fehler abfangen
 stufe: 2
 block: 4
 block_titel: Ablauf und Organisation

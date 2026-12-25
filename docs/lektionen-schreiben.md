@@ -265,6 +265,7 @@ Muster für Block 4 bis 7:
 Die Pipeline lässt eine Lektion nur durch, wenn all das stimmt:
 
 - Lehrplan: jedes Konzept wird genau einmal eingeführt; jeder Block endet mit einem Mini-Projekt (`art: projekt`, Titel „Mini-Projekt: …“, keine neuen Konzepte). Jede Lektionsdatei passt zum Lehrplan: Titel (ein Untertitel nach dem Lehrplan-Titel ist erlaubt, keine Anführungszeichen), Stufe, Block, Blocktitel und `fuehrt_ein`.
+- Titel (Konvention, nicht geprüft): Ein Fachwort im Titel bekommt einen kurzen Zusatz nach Gedankenstrich, der sagt, worum es geht: „Comprehensions – Listen in einer Zeile bauen“. Der Doppelpunkt steht nur nach einer Art: „Mini-Projekt: …“, „Abschluss: …“, „Abschlussprojekt: …“. Führt eine Lektion einen neuen Fachbegriff ein, bekommt er einen Eintrag in `src/lib/glossar.ts` mit `lektion:` auf diese Lektion; `npm test` prüft, dass die Lektion existiert.
 - `braucht` enthält nur Konzepte aus früheren Lektionen.
 - Aller gezeigte Code (Beispiele, Startcode, Lösung, Karten, Einstufungsaufgaben) und jede `richtig`-Lösung nutzt nur `braucht` + `fuehrt_ein`. Erkannt per AST: Schleifen, Funktionen, if, Dictionaries, f-Strings usw. Methoden nur grob. Absichtlich kaputter Startcode (Syntaxfehler) wird übersprungen; die Musterlösung daneben wird geprüft.
 - Musterlösung und jede `richtig`-Lösung bestehen, jede Startcode-Variante und jede `falsch`-Lösung besteht nicht; jede Aufgabe hat einen Merksatz, jede Schreibaufgabe mindestens ein `richtig`.

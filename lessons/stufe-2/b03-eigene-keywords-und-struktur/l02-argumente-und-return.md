@@ -1,6 +1,6 @@
 ---
 id: s2-b03-l02
-titel: Argumente und RETURN
+titel: Argumente und RETURN – Werte hinein, Werte heraus
 stufe: 2
 block: 3
 block_titel: Eigene Keywords und Struktur

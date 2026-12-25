@@ -1,6 +1,6 @@
 ---
 id: s1-b03-l04
-titel: Zählen und Sammeln: Logzeilen auswerten
+titel: Zählen und Sammeln – Logzeilen auswerten
 stufe: 1
 block: 3
 block_titel: Ablaufsteuerung

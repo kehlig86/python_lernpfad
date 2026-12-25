@@ -3,7 +3,7 @@
 import { Fragment } from 'react';
 import { blockCheckAnbieten, einstufungsAufgaben, geschaetzteMinuten, istUeberspringbar, type EinstufungsStufe } from '../lib/einstufung';
 import type { Fortschritt } from '../lib/fortschritt';
-import { STUFE_1, STUFE_1_BLOECKE, STUFE_2, STUFE_2_BLOECKE, STUFE_3, STUFE_3_BLOECKE, ZIEL } from '../lib/kurs';
+import { GESAMT_DAUER, STUFE_1, STUFE_1_BLOECKE, STUFE_2, STUFE_2_BLOECKE, STUFE_3, STUFE_3_BLOECKE, ZIEL } from '../lib/kurs';
 import { bereitText, bloeckeText, kursStand, lehrplan, type PlanBlock } from '../lib/lehrplan';
 import { einfuehrungsLektionen, naechsteLektion } from '../lib/lernweg';
 import { sichtbareSchritte, type Lektion, type Niveau } from '../lib/lektion';
@@ -82,6 +82,9 @@ function bereiteNummern(lektionen: Lektion[], stufe: number): number[] {
   return [...stand.fertig, ...stand.teilweise].sort((a, b) => a - b);
 }
 
+/** Stand nur zeigen, solange eine Stufe teilweise fertig ist; ist alles da, sagt „bereit“ Lernenden nichts. */
+const teilweise = (bereit: number[], gesamt: number) => bereit.length > 0 && bereit.length < gesamt;
+
 /** Die Blöcke einer Stufe als Kacheln, darunter aufklappbar die Lektionen der Blöcke, die es schon gibt. */
 function BlockUebersicht({ stufe, bloecke, verfuegbar, fortschritt, onOeffne, lektionen }: WegProps & {
   stufe: number;
@@ -100,7 +103,8 @@ function BlockUebersicht({ stufe, bloecke, verfuegbar, fortschritt, onOeffne, le
           <li key={b.block} className={bereit.has(b.block) ? 'weg-block weg-block-bereit' : 'weg-block'}>
             <strong>
               Block {b.block}
-              {bereit.has(b.block) ? ', bereit' : ''}
+              {/* Nur die Ausnahme nennen: Blöcke, die noch fehlen, solange es schon welche gibt. */}
+              {bereit.size > 0 && !bereit.has(b.block) ? ', folgt' : ''}
             </strong>
             {b.titel}
           </li>
@@ -136,7 +140,7 @@ function ZeitleisteStufe({ nummer, info, bloecke, bereit }: {
       <div>
         <p className="zeitleiste-titel">{info.titel}</p>
         <p>{info.kurz}</p>
-        {bereit.length > 0 && (
+        {teilweise(bereit, bloecke.length) && (
           <span className="zeitleiste-bloecke" role="img" aria-label={bereitText(bereit, bloecke.length)}>
             {bloecke.map((b) => (
               <span key={b.block} className={bereit.includes(b.block) ? 'bereit' : undefined} />
@@ -144,7 +148,7 @@ function ZeitleisteStufe({ nummer, info, bloecke, bereit }: {
           </span>
         )}
         <p className="weg-meta">
-          {bloecke.length} Blöcke, {info.dauer}.{bereit.length > 0 && ` ${bereitText(bereit, bloecke.length)}.`}
+          {bloecke.length} Blöcke, {info.dauer}.{teilweise(bereit, bloecke.length) && ` ${bereitText(bereit, bloecke.length)}.`}
         </p>
       </div>
     </li>
@@ -164,7 +168,7 @@ export function WegKurz({ lektionen, einstufungMinuten }: { lektionen: Lektion[]
     <section className="start-abschnitt" aria-labelledby="weg-titel">
       <div className="abschnitt-kopf">
         <h2 id="weg-titel">Dein Weg</h2>
-        <p>Drei Stufen bis zum eigenen Robot-Test.</p>
+        <p>Drei Stufen bis zum eigenen Robot-Test, zusammen {GESAMT_DAUER}.</p>
       </div>
       <div className="weg-kurz">
         <ol className="zeitleiste">
@@ -181,7 +185,7 @@ export function WegKurz({ lektionen, einstufungMinuten }: { lektionen: Lektion[]
             <div>
               <p className="zeitleiste-titel">{STUFE_1.titel}</p>
               <p>{STUFE_1.kurz}</p>
-              {bereit.length > 0 && (
+              {teilweise(bereit, STUFE_1_BLOECKE.length) && (
                 <span className="zeitleiste-bloecke" role="img" aria-label={bereitText(bereit, STUFE_1_BLOECKE.length)}>
                   {STUFE_1_BLOECKE.map((b) => (
                     <span key={b.block} className={bereit.includes(b.block) ? 'bereit' : undefined} />
@@ -190,7 +194,7 @@ export function WegKurz({ lektionen, einstufungMinuten }: { lektionen: Lektion[]
               )}
               <p className="weg-meta">
                 {STUFE_1_BLOECKE.length} Blöcke, {STUFE_1.dauerKurz}.
-                {bereit.length > 0 && ` ${bereitText(bereit, STUFE_1_BLOECKE.length)}.`}
+                {teilweise(bereit, STUFE_1_BLOECKE.length) && ` ${bereitText(bereit, STUFE_1_BLOECKE.length)}.`}
               </p>
             </div>
           </li>

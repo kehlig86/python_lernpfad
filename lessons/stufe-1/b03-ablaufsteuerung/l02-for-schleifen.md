@@ -1,6 +1,6 @@
 ---
 id: s1-b03-l02
-titel: for-Schleifen
+titel: for-Schleifen – für jedes Element wiederholen
 stufe: 1
 block: 3
 block_titel: Ablaufsteuerung

@@ -1,6 +1,6 @@
 ---
 id: s2-b04-l02
-titel: Setup und Teardown
+titel: Setup und Teardown – vorbereiten und aufräumen
 stufe: 2
 block: 4
 block_titel: Ablauf und Organisation

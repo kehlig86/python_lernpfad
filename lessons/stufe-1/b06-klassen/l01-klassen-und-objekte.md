@@ -1,6 +1,6 @@
 ---
 id: s1-b06-l01
-titel: Klassen und Objekte
+titel: Klassen und Objekte – eigene Datentypen bauen
 stufe: 1
 block: 6
 block_titel: Klassen

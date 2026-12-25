@@ -1,6 +1,6 @@
 ---
 id: s1-b03-l05
-titel: Comprehensions
+titel: Comprehensions – Listen in einer Zeile bauen
 stufe: 1
 block: 3
 block_titel: Ablaufsteuerung

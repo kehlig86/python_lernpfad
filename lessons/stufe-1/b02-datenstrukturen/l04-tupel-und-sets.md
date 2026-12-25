@@ -1,6 +1,6 @@
 ---
 id: s1-b02-l04
-titel: Tupel und Sets
+titel: Tupel und Sets – feste Reihen und Mengen ohne Doppelte
 stufe: 1
 block: 2
 block_titel: Datenstrukturen

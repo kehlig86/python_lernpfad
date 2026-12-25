@@ -1,6 +1,6 @@
 ---
 id: s2-b03-l03
-titel: Resource-Dateien
+titel: Resource-Dateien – Keywords für mehrere Testdateien
 stufe: 2
 block: 3
 block_titel: Eigene Keywords und Struktur

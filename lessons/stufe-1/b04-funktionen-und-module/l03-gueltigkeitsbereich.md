@@ -1,6 +1,6 @@
 ---
 id: s1-b04-l03
-titel: Gültigkeitsbereich
+titel: Gültigkeitsbereich – wo eine Variable gilt
 stufe: 1
 block: 4
 block_titel: Funktionen und Module

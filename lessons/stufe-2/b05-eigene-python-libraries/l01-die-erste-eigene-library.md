@@ -1,6 +1,6 @@
 ---
 id: s2-b05-l01
-titel: Die erste eigene Library
+titel: Die erste eigene Library – Keywords in Python
 stufe: 2
 block: 5
 block_titel: Eigene Python-Libraries

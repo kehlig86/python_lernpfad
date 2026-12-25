@@ -20,6 +20,18 @@ function LaufzeitStatus({ robot }: { robot: boolean }) {
   );
 }
 
+/** Solange geladen wird: sagen, dass das nur beim ersten Mal dauert. Sonst wirkt die Seite wie hängengeblieben. */
+function LadeHinweis({ robot }: { robot: boolean }) {
+  const python = useSyncExternalStore(pyRunner.abonnieren, () => pyRunner.aktuellerZustand);
+  const robotFramework = useSyncExternalStore(pyRunner.abonnieren, () => pyRunner.aktuellerRobotZustand);
+  let text = '';
+  if (python === 'laedt') text = 'Beim ersten Mal lädt Python etwa 13 MB, danach kommt es aus dem Browser-Cache.';
+  else if (robot && python === 'bereit' && robotFramework !== 'bereit' && robotFramework !== 'fehler') {
+    text = 'Robot Framework lädt, beim ersten Mal knapp 1 MB.';
+  }
+  return text ? <p className="werkbank-ladehinweis">{text}</p> : null;
+}
+
 /** Robot Framework ließ sich nicht laden: sagen, was das heißt, und einen neuen Versuch anbieten. */
 function RobotLadefehler() {
   const python = useSyncExternalStore(pyRunner.abonnieren, () => pyRunner.aktuellerZustand);
@@ -49,6 +61,7 @@ export function WerkbankKopf({ datei, hinweis, robot = false }: { datei: string;
           <LaufzeitStatus robot={robot} />
         </span>
       </div>
+      <LadeHinweis robot={robot} />
       {robot && <RobotLadefehler />}
     </>
   );

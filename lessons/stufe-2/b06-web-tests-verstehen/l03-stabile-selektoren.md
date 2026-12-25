@@ -1,6 +1,6 @@
 ---
 id: s2-b06-l03
-titel: Stabile Selektoren
+titel: Stabile Selektoren – Elemente sicher finden
 stufe: 2
 block: 6
 block_titel: Web-Tests verstehen

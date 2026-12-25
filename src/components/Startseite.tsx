@@ -72,8 +72,9 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
         <div className="start-held-text">
           <h1>Von null zum eigenen Robot-Test</h1>
           <p className="start-lead">
-            Ein geführter Lernweg in die Testautomatisierung. Erst lernst du Python, die Sprache hinter Robot Framework. Dann
-            schreibst du Robot-Tests selbst, bis zu deinem ersten echten Test für die Testsuite des Teams.
+            Am Ende schreibst, startest und reparierst du die Robot-Tests deines Teams selbst. Der Lernpfad führt dich dahin: erst
+            Python, die Sprache hinter Robot Framework, dann Robot Framework, bis zu deinem ersten echten Test für die Testsuite des
+            Teams.
           </p>
           <ul className="start-fakten">
             <li>
@@ -81,14 +82,14 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
                 <rect x="3" y="4" width="18" height="13" rx="2" />
                 <path d="M8 21h8M12 17v4" />
               </svg>
-              Stufe 1 komplett im Browser
+              Stufe 1 und 2 komplett im Browser, nichts zu installieren
             </li>
             <li>
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 7v5l3 2" />
               </svg>
-              Kleine Lektionen, {Math.min(...dauer)} bis {Math.max(...dauer)} Minuten
+              Lektionen von {Math.min(...dauer)} bis {Math.max(...dauer)} Minuten
             </li>
             <li>
               <Haken />
@@ -120,7 +121,10 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
               ))}
             </code>
           </div>
-          <figcaption>Dein Ziel: Tests wie diesen selbst schreiben, verstehen und reparieren, auch wenn einer rot wird.</figcaption>
+          <figcaption>
+            Dein Ziel: Tests wie diesen selbst schreiben, verstehen und reparieren. PASS heißt bestanden; wird ein Test rot (FAIL),
+            zeigt das Log, welcher Schritt fehlgeschlagen ist.
+          </figcaption>
         </figure>
       </section>
 
@@ -141,7 +145,7 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
             />
             <WahlZeile
               satz="Ich habe schon Code gesehen, aber Python ist neu."
-              text="Etwa in Robot-Tests. Lektion 1 startet auf dem Niveau Einstieg: ausführliche Erklärungen, Tipps sofort."
+              text="Zum Beispiel in Robot-Tests oder in Skripten im Team. Lektion 1 erklärt alles ausführlich und zeigt Tipps sofort."
               fuss={`Lektion 1, etwa ${erste.dauerMin} Minuten`}
               knopf="Mit Lektion 1 starten"
               onClick={onLektion1}
@@ -151,7 +155,7 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
                 satz="Ich kenne Python schon etwas."
                 text="Die Einstufung zeigt dir, was du überspringen kannst, und stellt jede Lektion auf dein Niveau."
                 fuss={`${einstufung.length} Aufgaben, etwa ${geschaetzteMinuten(einstufung)} Minuten`}
-                knopf="Zur Einstufung"
+                knopf="Meinen Stand prüfen"
                 onClick={onEinstufung}
               />
             ) : (
@@ -172,7 +176,7 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
       <StufenDetails fortschritt={fortschritt} lektionen={lektionen} onOeffne={onOeffne} />
 
       <p className="start-fuss">
-        Dein Fortschritt bleibt in diesem Browser.{' '}
+        Dein Fortschritt liegt nur in diesem Browser. Sichere ihn unter „Fortschritt“, bevor du das Gerät wechselst.{' '}
         <ImportKnopf className="knopf-link" onImport={onImport}>
           Fortschritt von einem anderen Gerät laden
         </ImportKnopf>

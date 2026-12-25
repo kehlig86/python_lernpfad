@@ -1,6 +1,6 @@
 ---
 id: s3-b01-l02
-titel: VS Code und RobotCode
+titel: VS Code und RobotCode – der Editor für Robot-Tests
 stufe: 3
 block: 1
 block_titel: Auf dem eigenen Rechner

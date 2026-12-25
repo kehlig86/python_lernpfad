@@ -1,6 +1,6 @@
 ---
 id: s2-b06-l02
-titel: Elemente untersuchen mit den DevTools
+titel: DevTools – Elemente einer Seite untersuchen
 stufe: 2
 block: 6
 block_titel: Web-Tests verstehen
