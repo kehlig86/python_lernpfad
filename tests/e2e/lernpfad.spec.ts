@@ -1385,6 +1385,54 @@ test('Werkbank: Beim ersten Laden sagt ein Hinweis, dass Python einmalig etwa 13
   await expect(page.locator('.werkbank-ladehinweis')).toHaveCount(0);
 });
 
+test('Zwei Tabs: Jeder übernimmt den Stand des anderen, keiner überschreibt ihn (F36)', async ({ context }) => {
+  const a = await context.newPage();
+  const b = await context.newPage();
+  await a.goto('./');
+  await b.goto('./');
+  await a.locator('.start').waitFor();
+  const lektionenIn = (seite: typeof a) => seite.evaluate((k) => Object.keys(JSON.parse(localStorage.getItem(k) ?? '{"lektionen":{}}').lektionen).sort(), SPEICHER);
+  // Lernzeit zählt im sichtbaren Tab und wird beim Verlassen der Lektion gespeichert.
+  const lektionBesuchen = async (seite: typeof a, id: string) => {
+    await seite.bringToFront();
+    await seite.goto(`./#/lektion/${id}`);
+    await expect(seite.locator('.schritt-kopf h1')).toBeVisible();
+    await seite.waitForTimeout(2500);
+    await seite.locator('.schritt-kopf h1').click();
+    await seite.goto('./#/');
+    await seite.locator('.start, .weiter-karte').first().waitFor();
+  };
+  // Tab B lernt; Tab A übernimmt den Stand und meldet das einmal.
+  await lektionBesuchen(b, LEKTION);
+  await expect.poll(() => lektionenIn(b)).toEqual([LEKTION]);
+  await expect(a.getByText('Die App ist auch in einem anderen Tab offen')).toBeVisible();
+  // Tab A lernt danach in einer anderen Lektion: Beide stehen im Speicher, B wurde nicht überschrieben.
+  await lektionBesuchen(a, 's1-b01-l01');
+  await expect.poll(() => lektionenIn(a)).toEqual(['s1-b01-l01', LEKTION].sort());
+  expect(await lektionenIn(b)).toEqual(['s1-b01-l01', LEKTION].sort());
+});
+
+test('Import mit vorhandenem Fortschritt fragt erst nach (F38)', async ({ page }) => {
+  await mitFortschritt(page, bisQa);
+  await page.goto('./#/fortschritt');
+  // Es gibt etwas zu verlieren: Die App hat den Browser nach dauerhaftem Speicher gefragt und nennt das Ergebnis (F42).
+  await expect(page.locator('.speicher-hinweis')).toContainText(/Dieser Browser (hält|darf)/);
+  const datei = { name: 'fremd.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ version: 2, geaendertAm: '2026-12-01T00:00:00Z', lektionen: {} })) };
+  await page.locator('.fortschritt-box input[type=file]').first().setInputFiles(datei);
+  const frage = page.getByRole('alertdialog', { name: 'Fortschritt ersetzen?' });
+  await expect(frage).toContainText('Hier: 1 Lektion angefangen');
+  await expect(frage).toContainText('In der Datei: 0 Lektionen angefangen, zuletzt am 1.12.2026');
+  await expect(frage.getByRole('button', { name: 'Abbrechen' })).toBeFocused();
+  await frage.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(frage).toHaveCount(0);
+  expect(Object.keys(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).lektionen, SPEICHER))).toEqual([LEKTION]);
+  // Ersetzen übernimmt die Datei.
+  await page.locator('.fortschritt-box input[type=file]').first().setInputFiles(datei);
+  await frage.getByRole('button', { name: 'Ersetzen', exact: true }).click();
+  await expect(page.getByText('Fortschritt importiert.')).toBeVisible();
+  expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).lektionen, SPEICHER)).toEqual({});
+});
+
 test('Blockierter Speicher: Das Banner bietet den Export direkt an (F66)', async ({ page }) => {
   await page.addInitScript(() => {
     Storage.prototype.setItem = () => {
