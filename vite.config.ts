@@ -1,4 +1,6 @@
 import react from '@vitejs/plugin-react';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 // defineConfig aus vitest/config: dieselbe Vite-Konfiguration, dazu der Abschnitt test für Vitest.
@@ -41,12 +43,67 @@ function versionKennung(): Plugin {
   };
 }
 
+// Übungsseiten zum Testen mit der echten Browser Library (F92): die .html-Beilagen der Lektionen, so wie sie der
+// Übungsbrowser in Stufe 2 zeigt, unter uebung/. verhalten.js (static/uebung/) spielt ihre data-Attribute nach.
+// Eine Quelle: Ändert sich eine Seite in der Lektion, ändert sie sich hier mit.
+const LEKTIONEN = fileURLToPath(new URL('lessons', import.meta.url));
+
+function markdownDateien(ordner: string): string[] {
+  return readdirSync(ordner, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? markdownDateien(join(ordner, e.name)) : e.name.endsWith('.md') ? [join(ordner, e.name)] : [],
+  );
+}
+
+function uebungsSeiten(): Map<string, string> {
+  const seiten = new Map<string, string>();
+  for (const datei of markdownDateien(LEKTIONEN)) {
+    for (const m of readFileSync(datei, 'utf8').matchAll(/^```\w* beilage ([\w-]+\.html)\n([\s\S]*?)\n```/gm)) {
+      const [, name, html] = m;
+      if (seiten.has(name) && seiten.get(name) !== html) throw new Error(`Übungsseite ${name} steht in mehreren Fassungen in den Lektionen`);
+      seiten.set(name, html);
+    }
+  }
+  return seiten;
+}
+
+const UEBUNG_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'self'";
+
+function uebungsseiten(): Plugin {
+  return {
+    name: 'uebungsseiten',
+    apply: 'build',
+    generateBundle() {
+      const seiten = uebungsSeiten();
+      for (const [name, html] of seiten) {
+        const mitKopf = (html.startsWith('<!') ? html : `<!doctype html>\n${html}`)
+          .replace('<html>', '<html lang="de">')
+          .replace('<head>', `<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${UEBUNG_CSP}">`)
+          .replace('</body>', '<script src="verhalten.js"></script></body>');
+        this.emitFile({ type: 'asset', fileName: `uebung/${name}`, source: mitKopf });
+      }
+      const liste = [...seiten.keys()].sort().map((n) => `<li><a href="${n}">${n}</a></li>`).join('\n');
+      this.emitFile({
+        type: 'asset',
+        fileName: 'uebung/index.html',
+        source: `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${UEBUNG_CSP}"><title>Übungsseiten</title></head><body>
+<h1>Übungsseiten</h1>
+<p>Die Seiten aus Stufe 2, Block 6 zum Testen mit der echten Browser Library, etwa im Abschlussprojekt.</p>
+<ul>
+${liste}
+</ul>
+</body></html>
+`,
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // Relative Pfade: läuft unter jeder Pages-URL (https://name.github.io/projekt/) ohne Anpassung.
   base: './',
   // static/ wird 1:1 ausgeliefert (Pyodide, Worker, runner.py, Auswertungs-Worker).
   publicDir: 'static',
-  plugins: [react(), contentSecurityPolicy(), versionKennung()],
+  plugins: [react(), contentSecurityPolicy(), versionKennung(), uebungsseiten()],
   build: {
     // Vite-Standard; der Pages-Workflow lädt den Ordner hoch.
     outDir: 'dist',

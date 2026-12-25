@@ -26,7 +26,7 @@ In diesem Block baust du einen echten Test für die Suite deines Teams, Schritt 
 4. **In die Pipeline**: Der Test läuft automatisch
 5. **Review und Übergabe**: Jemand anderes kann den Test lesen, starten und pflegen
 
-Ohne Zugang zur Anwendung des Teams nimmst du die Übungsseite aus Stufe 2, Block 6. Alles andere bleibt gleich.
+Ohne Zugang zur Anwendung des Teams nimmst du die Übungsseiten der Lern-App: dieselben Seiten wie in Stufe 2, Block 6, jetzt im echten Browser, unter `https://kehlig86.github.io/python_lernpfad/uebung/`. Als `BASIS_URL` trägst du die Anmeldeseite ein, `…/uebung/anmeldung.html`. Dort begrüßt die Seite nach dem Anmelden mit „Willkommen im Shop“ statt mit dem Namen; plane deinen Testfall danach. Alles andere bleibt gleich.
 
 Für den ersten automatisierten Test eignet sich ein Testfall, der
 
