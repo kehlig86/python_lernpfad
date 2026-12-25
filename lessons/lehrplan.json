@@ -629,24 +629,37 @@
       "lektionen": [
         {
           "id": "s2-b06-l01",
+          "titel": "Tests mit der Browser Library lesen",
+          "fuehrt_ein": [
+            "rf-browser"
+          ]
+        },
+        {
+          "id": "s2-b06-l02",
           "titel": "Elemente untersuchen mit den DevTools",
           "fuehrt_ein": [
             "rf-devtools"
           ]
         },
         {
-          "id": "s2-b06-l02",
+          "id": "s2-b06-l03",
           "titel": "Stabile Selektoren",
           "fuehrt_ein": [
             "rf-selektoren"
           ]
         },
         {
-          "id": "s2-b06-l03",
+          "id": "s2-b06-l04",
           "titel": "Warten statt schlafen",
           "fuehrt_ein": [
             "rf-warten"
           ]
+        },
+        {
+          "id": "s2-b06-l05",
+          "titel": "Abschluss: Ein Web-Test für den Shop",
+          "art": "projekt",
+          "fuehrt_ein": []
         }
       ]
     },

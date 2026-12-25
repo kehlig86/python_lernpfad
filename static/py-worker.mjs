@@ -32,7 +32,11 @@ const robotLaden = ({ pyodide, runner }) =>
     const antwort = await fetch(`${basis}robot/${ROBOT_WHEEL}`);
     if (!antwort.ok) throw new Error(`Robot Framework nicht ladbar (HTTP ${antwort.status})`);
     pyodide.FS.writeFile('/tmp/robotframework.whl', new Uint8Array(await antwort.arrayBuffer()));
-    runner.installiere_robot('/tmp/robotframework.whl');
+    // Nachbildung der Browser Library für die Übungsseiten in Block 6.
+    const uebung = await fetch(`${basis}robot/Uebungsbrowser.py`);
+    if (!uebung.ok) throw new Error(`Übungsbrowser nicht ladbar (HTTP ${uebung.status})`);
+    pyodide.FS.writeFile('/tmp/Uebungsbrowser.py', await uebung.text());
+    runner.installiere_robot('/tmp/robotframework.whl', '/tmp/Uebungsbrowser.py');
     postMessage({ typ: 'robot-bereit' });
   })().catch((fehler) => {
     robotBereit = null;

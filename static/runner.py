@@ -353,16 +353,23 @@ def fuehre_aus(code, check=None):
 ROBOT_ARBEIT = "/tmp/robot-lauf"
 
 
-def installiere_robot(pfad):
-    """Entpackt das Robot-Framework-Wheel (reines Python, ohne Abhängigkeiten) nach site-packages."""
+def installiere_robot(pfad, uebungsbrowser=None):
+    """Entpackt das Robot-Framework-Wheel (reines Python, ohne Abhängigkeiten) nach site-packages.
+
+    uebungsbrowser: Pfad zu Uebungsbrowser.py, der Nachbildung der Browser Library für Übungsseiten (Stufe 2, Block 6).
+    """
     import importlib
+    import os
+    import shutil
     import zipfile
+    ziel = next(p for p in sys.path if p.endswith("site-packages"))
+    if uebungsbrowser:
+        shutil.copy(uebungsbrowser, os.path.join(ziel, "Uebungsbrowser.py"))
     try:
         import robot  # noqa: F401  schon da
         return True
     except ImportError:
         pass
-    ziel = next(p for p in sys.path if p.endswith("site-packages"))
     with zipfile.ZipFile(pfad) as wheel:
         wheel.extractall(ziel)
     importlib.invalidate_caches()
@@ -386,6 +393,15 @@ def _keywords_in(element):
 
 
 _ROBOT_HINWEISE = [
+    (r"strict mode violation: (.+?) resolved to (\d+) elements",
+     lambda m: f"Der Selektor {m.group(1)} passt auf {m.group(2)} Elemente. Click, Fill Text und Get Text brauchen genau eins: "
+               "Mach den Selektor eindeutiger, etwa mit einer id oder data-testid."),
+    (r"TimeoutError: Timeout (\d+)ms exceeded waiting for (.+?) to be (\w+)",
+     lambda m: f"Nach {int(m.group(1)) / 1000:g} s war {m.group(2)} noch nicht {_ZUSTAENDE.get(m.group(3), m.group(3))}. Stimmt der Selektor? "
+               "Braucht die Seite länger, hilft ein längerer Timeout, kein Sleep."),
+    (r"^(Text|Title|Element count|Attribute '.+?') '(.*)' \((?:str|int)\) (should [\w <=>]+) '(.*)' \((?:str|int)\)$",
+     lambda m: f"Gelesen wurde „{m.group(2)}“, erwartet war „{m.group(4)}“ ({_OPERATOREN.get(m.group(3), m.group(3))}). "
+               "Die Prüfung wurde eine Weile wiederholt (retry_assertions_for, Vorgabe 1 s); kommt der Text später, hilft Wait For Elements State."),
     (r"Expected error '(.*?)' but got '(.*)'\.",
      lambda m: f"Das Keyword scheitert, aber mit einer anderen Meldung. Erwartet: „{m.group(1)}“, bekommen: „{m.group(2)}“."),
     (r"Expected error '(.*?)' did not occur",
@@ -444,6 +460,12 @@ _ROBOT_HINWEISE = [
      lambda m: f"Die Einstellung [{m.group(1)}] gibt es nicht. Häufige: [Documentation], [Tags], [Setup], [Teardown], "
                "[Arguments], [Template]."),
 ]
+
+
+_ZUSTAENDE = {"visible": "sichtbar", "attached": "da", "detached": "weg", "hidden": "versteckt", "enabled": "bedienbar",
+              "disabled": "gesperrt"}
+_OPERATOREN = {"should be": "gleich", "should not be": "ungleich", "should contain": "enthält",
+               "should not contain": "enthält nicht", "should start with": "beginnt mit", "should end with": "endet mit"}
 
 
 def _robot_hinweis(texte):
@@ -564,7 +586,7 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
     os.makedirs(ROBOT_ARBEIT)
     weitere = json.loads(dateien) if dateien else {}
     for name, inhalt in {**weitere, datei: code}.items():
-        if not re.fullmatch(r"([\w-]+/)?[\w-]+\.(robot|resource|py|json)", name):
+        if not re.fullmatch(r"([\w-]+/)?[\w-]+\.(robot|resource|py|json|html)", name):
             return _ergebnis("fehler", "", f"Ungültiger Dateiname: {name}")
         os.makedirs(os.path.dirname(os.path.join(ROBOT_ARBEIT, name)), exist_ok=True)
         with open(os.path.join(ROBOT_ARBEIT, name), "w", encoding="utf-8") as f:

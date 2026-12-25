@@ -1,4 +1,4 @@
-// Weitere Dateien einer Robot-Aufgabe (Resource, Variablendatei, Library, tests.robot), nur zum Lesen.
+// Weitere Dateien einer Robot-Aufgabe (Resource, Variablendatei, Library, tests.robot, Übungsseite), nur zum Lesen.
 import type { Beilage } from '../lib/lektion';
 import { Markdown } from './Markdown';
 
@@ -11,7 +11,7 @@ export function Beilagen({ beilagen }: { beilagen: Beilage[] }) {
           <summary>
             <span className="datei">{b.name}</span> <span className="werkbank-hinweis">liegt daneben, nur lesen</span>
           </summary>
-          <Markdown text={`\`\`\`${b.name.endsWith('.py') ? 'python' : 'robot'}\n${b.inhalt}\n\`\`\``} />
+          <Markdown text={`\`\`\`${b.name.endsWith('.py') ? 'python' : b.name.endsWith('.html') ? 'html' : 'robot'}\n${b.inhalt}\n\`\`\``} />
         </details>
       ))}
     </div>

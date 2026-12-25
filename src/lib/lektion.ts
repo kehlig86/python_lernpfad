@@ -11,6 +11,8 @@
 //                                       typ: info | vorhersage | luecke | bug | aendern | schreiben | robot
 //                                            | frage (Mehrfachauswahl, etwa Robot-Code lesen)
 //                                            | lokal (Übung auf dem eigenen Rechner mit Selbstcheck zum Abhaken)
+//                                            | selektor (Selektor für eine Übungsseite finden: ```html seite mit data-ziel
+//                                              am gesuchten Element, optional ```html seite-neu nach einem Update)
 //                                       niveau (optional): Schritt nur für diese Niveaus zeigen
 //                                       alt (optional): frühere IDs, Fortschritt wird übernommen
 //                                       zweck=einstufung (optional): Aufgabe für den Einstufungstest,
@@ -20,13 +22,13 @@
 //
 // Code-Blöcke ohne Rolle bleiben normaler Text (Beispiele).
 
-export type SchrittTyp = 'info' | 'vorhersage' | 'luecke' | 'bug' | 'aendern' | 'schreiben' | 'robot' | 'frage' | 'lokal';
+export type SchrittTyp = 'info' | 'vorhersage' | 'luecke' | 'bug' | 'aendern' | 'schreiben' | 'robot' | 'frage' | 'lokal' | 'selektor';
 export type Niveau = 'einstieg' | 'basis' | 'sicher';
 /** Sprache des Codes einer Aufgabe: Python (Standard) oder der Inhalt einer .robot-Datei, ausgeführt im Browser. */
 export type Sprache = 'python' | 'robot';
 const SPRACHEN: readonly Sprache[] = ['python', 'robot'];
 
-const SCHRITT_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'luecke', 'bug', 'aendern', 'schreiben', 'robot', 'frage', 'lokal'];
+const SCHRITT_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'luecke', 'bug', 'aendern', 'schreiben', 'robot', 'frage', 'lokal', 'selektor'];
 const AUFGABEN_TYPEN: readonly SchrittTyp[] = ['luecke', 'bug', 'aendern', 'schreiben'];
 export const LESE_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'robot', 'frage'];
 /** Schritte, deren erste Antwort gewertet wird (richtig oder daneben). */
@@ -58,6 +60,8 @@ const ROLLEN = [
   'befehl',
   'befehl-loesung',
   'beilage',
+  'seite',
+  'seite-neu',
 ] as const;
 type Rolle = (typeof ROLLEN)[number];
 type Einzelrolle = Exclude<Rolle, 'tipp' | 'denkfehler' | 'falsch' | 'richtig' | 'karte' | 'wahl' | 'wahl-richtig' | 'beilage'>;
@@ -114,6 +118,10 @@ export interface Schritt {
   wahlen: Wahl[];
   /** typ=lokal: Punkte zum Abhaken, bevor der Schritt erledigt ist. */
   selbstcheck: string[];
+  /** typ=selektor: HTML der Übungsseite; data-ziel markiert die gesuchten Elemente. */
+  seite?: string;
+  /** typ=selektor: dieselbe Seite nach einem Update; der Selektor muss auf beiden treffen. */
+  seiteNeu?: string;
 }
 
 export interface Lektion {
@@ -150,7 +158,7 @@ export interface Beilage {
 }
 
 /** Dateiname mit höchstens einem Ordner davor, etwa resources/login.resource. */
-const DATEINAME = /^([\w-]+\/)?[\w-]+\.(robot|resource|py|json)$/;
+const DATEINAME = /^([\w-]+\/)?[\w-]+\.(robot|resource|py|json|html)$/;
 
 /** Was ein Robot-Lauf außer dem Code braucht: die Beilagen und den Namen der Datei im Editor. */
 export function laufDateien(schritt: Schritt): { dateien?: Record<string, string>; datei: string } {
@@ -254,6 +262,7 @@ const ERLAUBT: Record<SchrittTyp | 'karten', readonly Rolle[]> = {
   schreiben: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung', 'beilage'],
   frage: ['wahl', 'wahl-richtig', 'erklaerung', 'hintergrund'],
   lokal: ['selbstcheck', 'tipp', 'hintergrund', 'merksatz'],
+  selektor: ['seite', 'seite-neu', 'start', 'loesung', 'richtig', 'falsch', 'tipp', 'hintergrund', 'merksatz'],
   karten: ['karte'],
 };
 
@@ -370,7 +379,9 @@ export function parseLektion(roh: string, quelle: string): Lektion {
 
     if (rollen.befehl !== undefined && sprache !== 'robot') fehler(`${wo}: befehl geht nur mit sprache=robot`);
     if ((attribute.datei !== undefined || beilagen.length) && sprache !== 'robot') fehler(`${wo}: datei und beilage gehen nur mit sprache=robot`);
-    if (attribute.datei !== undefined && !DATEINAME.test(attribute.datei)) fehler(`${wo}: datei=${attribute.datei} ist kein gültiger Dateiname`);
+    if (attribute.datei !== undefined && (!DATEINAME.test(attribute.datei) || attribute.datei.endsWith('.html'))) {
+      fehler(`${wo}: datei=${attribute.datei} ist kein gültiger Dateiname`);
+    }
     const imEditor = attribute.datei ?? 'tests.robot';
     if (beilagen.some((b) => b.name === imEditor)) fehler(`${wo}: beilage ${imEditor} ist schon die Datei im Editor`);
     if (sprache === 'robot' && imEditor !== 'tests.robot' && !beilagen.some((b) => b.name === 'tests.robot')) {
@@ -391,6 +402,13 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       .map((z) => /^\s*-\s+(.+)$/.exec(z)?.[1].trim())
       .filter((z): z is string => !!z);
     if (typ === 'lokal' && !selbstcheck.length) fehler(`${wo}: typ=lokal braucht einen "selbstcheck" mit Punkten "- …"`);
+    if (typ === 'selektor') {
+      for (const r of ['seite', 'loesung'] as const) if (!rollen[r]) fehler(`${wo}: typ=selektor braucht einen "${r}"-Block`);
+      for (const r of ['seite', 'seite-neu'] as const) {
+        if (rollen[r] !== undefined && !/\sdata-ziel[\s>=]/.test(rollen[r]!)) fehler(`${wo}: ${r} braucht ein Element mit data-ziel`);
+      }
+      if (/\n/.test(rollen.loesung!.trim())) fehler(`${wo}: loesung ist ein Selektor in einer Zeile`);
+    }
     if (istAufgabe(typ)) {
       for (const r of ['start', 'check', 'loesung'] as const) {
         if (!rollen[r]) fehler(`${wo}: typ=${typ} braucht einen "${r}"-Block`);
@@ -431,6 +449,8 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       merksatz: rollen.merksatz?.trim(),
       wahlen,
       selbstcheck,
+      seite: rollen.seite,
+      seiteNeu: rollen['seite-neu'],
     });
   });
 

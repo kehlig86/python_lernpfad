@@ -7,6 +7,7 @@
 //   Aufgaben:  Musterlösung besteht, jede Startcode-Variante und jede hinterlegte
 //              falsche Lösung besteht NICHT, Merksatz vorhanden
 //   Vorhersage: Code läuft fehlerfrei, Denkfehler weichen von der echten Ausgabe ab
+//   Selektor:  Musterlösung und richtig-Varianten treffen genau die markierten Elemente (jsdom), falsch und Start nicht
 //   Kursregeln: Lernziele, Robot-Schritt am Ende, Einstieg ergänzt Werte, ab Basis selbst schreiben,
 //               das Gerüst nimmt von Einstieg über Basis zu Sicher ab,
 //               je höher das Niveau, desto weniger Lesen und mehr Schreiben, Wiederholungskarten,
@@ -16,6 +17,7 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { JSDOM } from 'jsdom';
 import { loadPyodide } from 'pyodide';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -33,6 +35,7 @@ import {
   type Lektion,
   type Niveau,
 } from '../../src/lib/lektion';
+import { pruefeSelektor, zieleEntfernen } from '../../src/lib/selektor';
 
 interface Ergebnis {
   status: string;
@@ -144,7 +147,7 @@ const laufFuer = (schritt: Schritt, befehl = schritt.befehl) => {
 };
 const ROBOT_WHEEL = 'robotframework-7.5.1-py3-none-any.whl';
 /** Blöcke von Stufe 2, die schon im Browser-Format sind. Wächst mit jedem Umbau-Schritt; sind alle sechs umgebaut, entfällt die Liste. */
-const UMGEBAUT = new Set<number>([1, 2, 3, 4, 5]);
+const UMGEBAUT = new Set<number>([1, 2, 3, 4, 5, 6]);
 
 beforeAll(async () => {
   const pyodide = await loadPyodide();
@@ -152,7 +155,8 @@ beforeAll(async () => {
   pyodide.FS.writeFile('konzepte.py', readFileSync(join(WURZEL, 'tests/kurs/konzepte.py'), 'utf8'));
   fuehreAus = pyodide.pyimport('runner').fuehre_aus;
   pyodide.FS.writeFile('/tmp/robotframework.whl', readFileSync(join(WURZEL, 'static/robot', ROBOT_WHEEL)));
-  pyodide.pyimport('runner').installiere_robot('/tmp/robotframework.whl');
+  pyodide.FS.writeFile('/tmp/Uebungsbrowser.py', readFileSync(join(WURZEL, 'static/robot/Uebungsbrowser.py'), 'utf8'));
+  pyodide.pyimport('runner').installiere_robot('/tmp/robotframework.whl', '/tmp/Uebungsbrowser.py');
   fuehreRobotAus = pyodide.pyimport('runner').fuehre_robot_aus;
   const k = pyodide.pyimport('konzepte');
   konzepteVon = (code) => JSON.parse(k.konzepte(code));
@@ -571,6 +575,26 @@ function aufgabenPruefen(lektion: Lektion) {
         });
       }
     }
+    if (schritt.typ === 'selektor') {
+      const seiten = () =>
+        [schritt.seite!, ...(schritt.seiteNeu ? [schritt.seiteNeu] : [])].map((html, i) => {
+          const doc = new JSDOM(`<!doctype html><body>${html}</body>`).window.document;
+          return { doc, ziele: zieleEntfernen(doc), name: i ? 'nach dem Update' : 'vor dem Update' };
+        });
+      it(`${titel}: Musterlösung und andere richtige Selektoren treffen genau das Gesuchte`, () => {
+        for (const s of [schritt.loesung!, ...schritt.richtig]) {
+          const p = pruefeSelektor(seiten(), s.trim());
+          expect(p.bestanden, `${s.trim()}: ${p.meldung}`).toBe(true);
+        }
+      });
+      it(`${titel}: Startwert und typische falsche Selektoren treffen nicht`, () => {
+        expect(schritt.falsch.length, 'mindestens ein falsch-Block').toBeGreaterThanOrEqual(1);
+        expect(schritt.merksatz, 'merksatz-Block fehlt').toBeTruthy();
+        for (const s of [...(schritt.start ? [schritt.start] : []), ...schritt.falsch]) {
+          expect(pruefeSelektor(seiten(), s.trim()).bestanden, `fälschlich bestanden: ${s.trim()}`).toBe(false);
+        }
+      });
+    }
     if (istAufgabe(schritt.typ)) {
       const lauf = laufFuer(schritt);
       // Ändert die Aufgabe den Befehl, laufen Musterlösung und andere richtige Lösungen mit dem Befehl der Lösung.
@@ -684,11 +708,33 @@ describe('Robot Framework: ausgeliefertes Wheel', () => {
   // Hash von PyPI (pypi.org/pypi/robotframework/7.5.1/json). Neue Version: docs/architektur.md, Abschnitt Robot Framework.
   const SHA256 = 'a46196098d92a30cb8b68c426d8d9a35b048d7936fc2cd9959b8c5c6f57524c8';
 
-  it('genau ein Wheel, unverändert von PyPI, und der Worker lädt genau dieses', () => {
-    expect(readdirSync(join(WURZEL, 'static/robot'))).toEqual([ROBOT_WHEEL]);
+  it('genau ein Wheel, unverändert von PyPI, und der Worker lädt genau dieses und den Übungsbrowser', () => {
+    expect(readdirSync(join(WURZEL, 'static/robot')).sort()).toEqual(['Uebungsbrowser.py', ROBOT_WHEEL]);
+    expect(readFileSync(join(WURZEL, 'static/py-worker.mjs'), 'utf8')).toContain('robot/Uebungsbrowser.py');
     const inhalt = readFileSync(join(WURZEL, 'static/robot', ROBOT_WHEEL));
     expect(createHash('sha256').update(inhalt).digest('hex')).toBe(SHA256);
     expect(readFileSync(join(WURZEL, 'static/py-worker.mjs'), 'utf8')).toContain(`const ROBOT_WHEEL = '${ROBOT_WHEEL}';`);
+  });
+});
+
+describe('Übungsbrowser: Nachbildung der Browser Library für Übungsseiten', () => {
+  const seite = '<html><head><title>Shop</title></head><body><h1>Anmelden</h1><form id="f"><input id="b"><button class="btn" data-testid="los">Anmelden</button><button class="btn">Hilfe</button></form><p id="gruss" data-erscheint-nach="css=[data-testid=&quot;los&quot;]" data-verzoegerung="300">Hallo</p></body></html>';
+  const lauf = (schritte: string) =>
+    JSON.parse(
+      fuehreRobotAus(`*** Settings ***\nLibrary    Uebungsbrowser    timeout=1s\n\n*** Test Cases ***\nT\n    New Page    seite.html\n${schritte}\n`, null, false, null, JSON.stringify({ 'seite.html': seite }), 'tests.robot'),
+    ) as Ergebnis;
+
+  it('handelt und prüft wie die Browser Library, wartet auf nachgeladene Elemente', () => {
+    const e = lauf('    Get Title    ==    Shop\n    Fill Text    id=b    anna\n    Get Text    id=b    ==    anna\n    Click    css=[data-testid="los"]\n    Get Text    id=gruss    ==    Hallo\n    Get Element Count    css=.btn    ==    2\n    Get Text    id=f >> "Anmelden"    ==    Anmelden');
+    expect(e.status, e.meldung).toBe('ok');
+  });
+
+  it('strikter Modus, Prüfung mit Meldung wie im Original, kein XPath, deutsche Hinweise', () => {
+    expect(lauf('    Click    css=.btn').meldung).toContain('passt auf 2 Elemente');
+    expect(lauf('    Get Text    css=h1    ==    Login').meldung).toContain("Text 'Anmelden' (str) should be 'Login' (str)");
+    expect(lauf('    Click    //button').meldung).toContain('XPath geht im Übungsbrowser nicht');
+    expect(lauf('    Click    id=fehlt').meldung).toContain('Nach 1 s war id=fehlt noch nicht sichtbar');
+    expect(lauf('    Get Element Count    css=#gruss    ==    1').meldung).toContain("Element count '0' (int) should be '1' (int)");
   });
 });
 

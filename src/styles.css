@@ -3217,3 +3217,92 @@ h1[tabindex='-1']:focus {
   background: #121a22;
   font: 400 13.5px/1.55 var(--mono);
 }
+
+/* Schritt typ=selektor: Übungsseite wie im Browser, darunter das HTML wie in den DevTools und die Selektor-Zeile. */
+.uebungsseite {
+  margin: 0;
+  padding: 12px 16px 4px;
+  border-bottom: 1px solid var(--werkbank-linie);
+}
+
+.uebungsseite figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.uebungsseite-inhalt {
+  overflow: auto;
+  max-height: 320px;
+  border: 1px solid var(--werkbank-linie);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.legende::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  margin-right: 5px;
+  vertical-align: -1px;
+  border-radius: 2px;
+}
+
+.legende-ziel::before {
+  border: 2px dashed #e0a458;
+}
+
+.legende-treffer::before {
+  border: 3px solid #7fa7ff;
+}
+
+.uebungsseite-quelle summary {
+  padding: 8px 0 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.uebungsseite-quelle pre {
+  margin: 0 0 8px;
+  max-height: 240px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #121a22;
+  font: 400 13px/1.55 var(--mono);
+}
+
+.selektor-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #121a22;
+}
+
+.selektor-zeile label {
+  color: var(--werkbank-text-2);
+  font-size: 13px;
+}
+
+.selektor-zeile input {
+  flex: 1 1 260px;
+  min-width: 0;
+  min-height: var(--knopf-hoehe);
+  padding: 6px 10px;
+  border: 1px solid var(--knopf-rand);
+  border-radius: 6px;
+  background: var(--werkbank);
+  color: var(--werkbank-text);
+  font: 400 14px/1.4 var(--mono);
+}
+
+.selektor-zeile input:focus-visible {
+  outline: 2px solid var(--gelb);
+  outline-offset: 1px;
+}

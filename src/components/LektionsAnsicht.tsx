@@ -14,6 +14,7 @@ import { beobachteSchmal, istSchmal, merkeSeiteEingeklappt, seiteEingeklapptGeme
 import { einfuehrungsLektionen, ersteLektion } from '../lib/lernweg';
 import { Abschluss, type EinfuehrungWeiter } from './Abschluss';
 import { AufgabeSchritt, FrageSchritt, InfoSchritt, LokalSchritt, VorhersageSchritt } from './Schritte';
+import { SelektorSchritt } from './SelektorSchritt';
 
 const TYP_NAME: Record<SchrittTyp, string> = {
   info: 'Erklärung',
@@ -25,6 +26,7 @@ const TYP_NAME: Record<SchrittTyp, string> = {
   robot: 'Robot Framework',
   frage: 'Frage',
   lokal: 'Auf deinem Rechner',
+  selektor: 'Selektor finden',
 };
 
 /** Bezeichnung im Niveau: Hat der Startcode Lücken, ist es für dieses Niveau eine Lückenaufgabe. */
@@ -291,6 +293,7 @@ export default function LektionsAnsicht(props: Props) {
             {istAufgabe(schritt.typ) && <AufgabeSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
             {schritt.typ === 'frage' && <FrageSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
             {schritt.typ === 'lokal' && <LokalSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
+            {schritt.typ === 'selektor' && <SelektorSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
           </>
         )}
       </main>

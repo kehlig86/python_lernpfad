@@ -55,8 +55,8 @@ async function oeffneLektion(page: Page, titel = 'Dictionaries') {
   if (!(await zeile.isVisible())) await allesAufklappen(page);
   await zeile.click();
   await expect(page.locator('.schritt-kopf h1')).toBeVisible();
-  // Der Python-Status steht über dem Code; ein reiner Erklärschritt hat keinen.
-  if (await page.locator('.werkbank').count()) await pythonBereit(page);
+  // Der Python-Status steht über dem Code; ein reiner Erklärschritt oder ein Selektor-Schritt hat keinen.
+  if (await page.locator('.werkbank .py-status').count()) await pythonBereit(page);
 }
 
 async function pythonBereit(page: Page) {
@@ -1051,6 +1051,63 @@ test('Stufe 2: Befehl unter dem Editor wählt Tests aus, das Log zeigt jeden Sch
   await expect(page.locator('.robot-log-test')).toHaveCount(1);
   await expect(page.locator('.robot-log-test')).toContainText('Abmelden');
   await expect(page.locator('.robot-log-schritt').first()).toContainText('Log To Console');
+});
+
+test('Stufe 2: Selektor finden – Treffer leuchten auf, mehrdeutig und unpassend werden erklärt', async ({ page }) => {
+  await mitFortschritt(page, {
+    's2-b06-l02': {
+      version: 2,
+      aktiv: 'das-passwortfeld',
+      schritte: { 'die-seite-von-innen': schrittErledigt, 'wie-viele-treffer': schrittErledigt, 'welches-merkmal-taugt': schrittErledigt },
+    },
+  });
+  await oeffneLektion(page, 'Elemente untersuchen mit den DevTools');
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Das Passwortfeld');
+  await expect(page.locator('.schritt-kopf .typ-marke')).toHaveText('Selektor finden');
+  const zeile = page.getByRole('textbox', { name: 'Selektor' });
+  const seite = page.locator('.uebungsseite-inhalt');
+  // Das gesuchte Element ist markiert, die Markierung steht nicht im HTML.
+  await expect(seite.locator('.selektor-ziel')).toHaveCount(1);
+  await expect(page.locator('.uebungsseite-quelle')).not.toContainText('data-ziel');
+  await zeile.fill('css=input');
+  await zeile.press('Enter');
+  await expect(page.locator('.protokoll-titel')).toHaveText('Der Selektor findet 2 Elemente, gesucht ist nur das markierte Element.');
+  await expect(seite.locator('.selektor-treffer')).toHaveCount(2);
+  await zeile.fill('css=button[');
+  await page.getByRole('button', { name: 'Prüfen' }).click();
+  await expect(page.locator('.protokoll-titel')).toContainText('kein gültiger CSS-Selektor');
+  await zeile.fill('id=passwort');
+  await zeile.press('Enter');
+  await expect(page.locator('.protokoll .chip').first()).toHaveText('PASS');
+  await expect(page.locator('.protokoll-titel')).toHaveText('Genau das gesuchte Element.');
+  await expect(seite.locator('.selektor-ziel.selektor-treffer')).toHaveCount(1);
+  await expect(page.locator('.merksatz')).toBeVisible();
+  await page.screenshot({ path: 'test-results/selektor-schritt.png', fullPage: true });
+  await page.locator('.knopf-weiter').click();
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Der zweite Knopf');
+});
+
+test('Stufe 2: Web-Test mit dem Übungsbrowser, die Übungsseite liegt als HTML daneben', async ({ page }) => {
+  await mitFortschritt(page, {
+    's2-b06-l01': {
+      version: 1,
+      aktiv: 'fehler-finden-zu-genau',
+      schritte: {
+        'ein-web-test': schrittErledigt,
+        'was-zeigt-die-konsole': { erledigt: true, versuche: 1, vorhersageRichtig: true },
+        'was-bedeutet-die-meldung': schrittErledigt,
+        'das-fehlende-keyword': schrittErledigt,
+      },
+    },
+  }, { niveau: 'basis' });
+  await oeffneLektion(page, 'Tests mit der Browser Library lesen');
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: zu genau verglichen');
+  await expect(page.locator('.beilage summary')).toContainText('warenkorb.html');
+  await expect(await ausfuehren(page)).toHaveText('FAIL');
+  await expect(page.locator('.werkbank .protokoll')).toContainText('Gelesen wurde „55 EUR“, erwartet war „55“');
+  const start = startcode('stufe-2/b06-web-tests-verstehen/l01-tests-mit-der-browser-library-lesen.md', 'fehler-finden-zu-genau');
+  await ersetzeZeile(page, start, '    Get Text    id=summe    ==    55', '    Get Text    id=summe    ==    55 EUR');
+  await expect(await ausfuehren(page)).toHaveText('PASS');
 });
 
 test('Block-Check im Lernpfad: nach zwei unbekannten Themen aufhören, der Block ist der Start', async ({ page }) => {

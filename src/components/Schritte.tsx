@@ -15,7 +15,7 @@ import { ladefehlerErgebnis, useVorhersage, VorhersageEingabe } from './Vorhersa
 import { WerkbankKopf } from './WerkbankKopf';
 
 
-interface SchrittProps {
+export interface SchrittProps {
   schritt: Schritt;
   stand: SchrittStand;
   niveau: Niveau;
@@ -50,7 +50,7 @@ export function AusfuehrenKnopf({ pyZustand, laeuft, onClick, text = 'Ausführen
 }
 
 /** "Warum ist das so?": für Einstieg und Basis eingeklappt, für Sicher offen. */
-function Hintergrund({ text, niveau }: { text?: string; niveau: Niveau }) {
+export function Hintergrund({ text, niveau }: { text?: string; niveau: Niveau }) {
   if (!text) return null;
   return (
     <details className="hintergrund" open={niveau === 'sicher'}>
@@ -60,7 +60,7 @@ function Hintergrund({ text, niveau }: { text?: string; niveau: Niveau }) {
   );
 }
 
-function TippLeiste({ tipps, gezeigt, fehlversuche, niveau, onZeigen }: {
+export function TippLeiste({ tipps, gezeigt, fehlversuche, niveau, onZeigen }: {
   tipps: string[];
   gezeigt: number;
   fehlversuche: number;
