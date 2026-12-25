@@ -84,11 +84,90 @@ interface Props {
   onOffen?: (anzahl: number) => void;
 }
 
-const ERGEBNIS_TEXT: Record<Niveau, string> = {
-  sicher: 'Kannst du schon, überspringbar',
-  basis: 'Teilweise bekannt',
-  einstieg: 'Neu für dich',
-};
+/** Reihenfolge der Gruppen im Ergebnis: zuerst, was man überspringen kann. */
+const GRUPPEN: { niveau: Niveau; titel: string }[] = [
+  { niveau: 'sicher', titel: 'Kannst du schon, überspringbar' },
+  { niveau: 'basis', titel: 'Teilweise bekannt' },
+  { niveau: 'einstieg', titel: 'Neu für dich' },
+];
+
+/**
+ * Ergebnis nach Themen, gruppiert nach Stand (F99): Die Gruppe sagt Stand und Niveau einmal, die Zeile nur Titel
+ * und Treffer. So muss niemand neunmal „Neu für dich, Niveau Einstieg“ lesen.
+ */
+function ErgebnisGruppen({ auswertung }: { auswertung: Auswertung }) {
+  return (
+    <div className="einstufung-gruppen">
+      {GRUPPEN.map(({ niveau, titel }) => {
+        const zeilen = auswertung.lektionen.filter((e) => e.niveau === niveau);
+        if (!zeilen.length) return null;
+        return (
+          <section key={niveau} className={`einstufung-gruppe einstufung-gruppe-${niveau}`} aria-label={titel}>
+            <div className="einstufung-gruppe-kopf">
+              <h2>
+                {titel} <span className="einstufung-gruppe-zahl">({zeilen.length})</span>
+              </h2>
+              {niveau !== 'sicher' && <span className="einstufung-gruppe-niveau">Niveau {NIVEAU_INFO[niveau].name}</span>}
+            </div>
+            <ul className="einstufung-gruppe-liste">
+              {zeilen.map((e) => (
+                <li key={e.lektion.id} className="einstufung-zeile">
+                  <span>{e.lektion.titel}</span>
+                  <span className="einstufung-anzahl">
+                    {e.richtig} von {e.anzahl} richtig
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Knöpfe direkt unter der Empfehlung, nicht erst nach der Liste (F99). */
+function ErgebnisKnoepfe({ mitStart, onStarten, onUebernehmen, onVerwerfen }: {
+  mitStart: boolean;
+  onStarten: () => void;
+  onUebernehmen: () => void;
+  onVerwerfen: () => void;
+}) {
+  return (
+    <div className="abschluss-knoepfe">
+      {mitStart ? (
+        <>
+          <button type="button" className="knopf knopf-weiter" onClick={onStarten}>
+            Übernehmen und starten
+          </button>
+          <button type="button" className="knopf knopf-hell" onClick={onUebernehmen}>
+            Nur übernehmen
+          </button>
+        </>
+      ) : (
+        <button type="button" className="knopf knopf-weiter" onClick={onUebernehmen}>
+          Ergebnis übernehmen
+        </button>
+      )}
+      <button type="button" className="knopf knopf-hell" onClick={onVerwerfen}>
+        Verwerfen
+      </button>
+    </div>
+  );
+}
+
+/** Empfohlener Start als eigene Zeile oben in der Ergebniskarte (F99). */
+function StartZeile({ startTitel }: { startTitel: string | null }) {
+  return startTitel ? (
+    <p className="ergebnis-start">
+      Empfohlener Start: <strong>{startTitel}</strong>
+    </p>
+  ) : (
+    <p className="ergebnis-start">
+      <strong>Alles, was die Einstufung abdeckt, kannst du schon.</strong>
+    </p>
+  );
+}
 
 const STARTEN_OHNE_NACHTEIL = 'Auf dem Niveau Einstieg zu starten ist kein Nachteil: Du lernst dasselbe, nur mit mehr Erklärung und früheren Tipps.';
 
@@ -450,68 +529,25 @@ export default function EinstufungsAnsicht(props: Props) {
         <h1 ref={kopf} tabIndex={-1}>
           Ergebnis für {name}
         </h1>
-        <p className="abschluss-lead">
-          {gespart.lektionen > 0 ? (
-            <>
-              <strong>
-                {gespart.lektionen === 1 ? '1 Lektion' : `${gespart.lektionen} Lektionen`} überspringbar, {dauerText(gespart.minuten)} gespart.
-              </strong>{' '}
-            </>
-          ) : (
-            'Hier lohnt sich der Block für dich. Was du schon kennst, geht in den Lektionen schneller. '
-          )}
-          {start ? (
-            <>
-              Empfohlener Start: <strong>{startTitel}</strong>
-              {/[?!]$/.test(startTitel) ? '' : '.'}
-            </>
-          ) : (
-            'Alles, was die Einstufung abdeckt, kannst du schon.'
-          )}
-        </p>
-        <ul className="abschluss-liste">
-          {auswertung.lektionen.map((e) => (
-            <li key={e.lektion.id} className="abschluss-zeile einstufung-zeile">
-              <span className="abschluss-titel">
-                {e.lektion.titel}
-                <span className="einstufung-anzahl">
-                  {e.richtig} von {e.anzahl} richtig
-                </span>
-              </span>
-              <span className={`einstufung-wert einstufung-${e.niveau}`}>
-                {e.niveau === 'basis' && e.richtig === e.anzahl ? 'Bekannt' : ERGEBNIS_TEXT[e.niveau]}
-                {e.niveau !== 'sicher' && <span className="einstufung-niveau">Niveau {NIVEAU_INFO[e.niveau].name}</span>}
-              </span>
-            </li>
-          ))}
-        </ul>
-        {weiterMit && <Weiterpruefen nach={block} block={weiterMit} stufe={stufe} lektionen={lektionen} onWeiter={() => uebernehmen(auswertung, undefined, weiterMit)} />}
-        <div className="abschluss-knoepfe">
-          {start ? (
-            <>
-              <button type="button" className="knopf knopf-weiter" onClick={() => uebernehmen(auswertung, start)}>
-                Übernehmen und starten
-              </button>
-              <button type="button" className="knopf knopf-hell" onClick={() => uebernehmen(auswertung)}>
-                Nur übernehmen
-              </button>
-            </>
-          ) : (
-            <button type="button" className="knopf knopf-weiter" onClick={() => uebernehmen(auswertung)}>
-              Ergebnis übernehmen
-            </button>
-          )}
-          <button
-            type="button"
-            className="knopf knopf-hell"
-            onClick={() => {
+        <section className="ergebnis-karte" aria-label="Empfehlung">
+          <StartZeile startTitel={start ? startTitel : null} />
+          <p className="abschluss-lead">
+            {gespart.lektionen > 0
+              ? `${gespart.lektionen === 1 ? '1 Lektion' : `${gespart.lektionen} Lektionen`} überspringbar, ${dauerText(gespart.minuten)} gespart.`
+              : 'Hier lohnt sich der Block für dich. Was du schon kennst, geht in den Lektionen schneller.'}
+          </p>
+          <ErgebnisKnoepfe
+            mitStart={!!start}
+            onStarten={() => uebernehmen(auswertung, start ?? undefined)}
+            onUebernehmen={() => uebernehmen(auswertung)}
+            onVerwerfen={() => {
               melden('verworfen');
               onAbbrechen();
             }}
-          >
-            Verwerfen
-          </button>
-        </div>
+          />
+        </section>
+        {weiterMit && <Weiterpruefen nach={block} block={weiterMit} stufe={stufe} lektionen={lektionen} onWeiter={() => uebernehmen(auswertung, undefined, weiterMit)} />}
+        <ErgebnisGruppen auswertung={auswertung} />
       </div>
     );
   }
@@ -531,96 +567,48 @@ export default function EinstufungsAnsicht(props: Props) {
         <h1 ref={kopf} tabIndex={-1}>
           {mitEinfuehrung ? 'Du startest mit der Einführung' : vorneAn ? 'Du startest am Anfang, genau richtig' : 'Dein Ergebnis'}
         </h1>
-        {mitEinfuehrung ? (
-          <p className="abschluss-lead">
-            Lektion 1 und 2 sind neu für dich. Die Einführung zeigt dir in drei kurzen Lektionen, was ein Programm ist, wie du hier
-            arbeitest und wie du Fehlermeldungen liest. Danach geht es mit Lektion 1 weiter, auf dem Niveau Einstieg.
-          </p>
-        ) : (
-          vorneAn && (
-            <p className="abschluss-lead">Einstieg heißt: ausführlichere Erklärungen und Tipps sofort. Du lernst dasselbe wie alle anderen.</p>
-          )
-        )}
-        <p className="abschluss-lead">
-          {start ? (
-            <>
-              Empfohlener Start: <strong>{startTitel}</strong>
-              {/[?!]$/.test(startTitel) ? '' : '.'}
-            </>
+        <section className="ergebnis-karte" aria-label="Empfehlung">
+          <StartZeile startTitel={start ? startTitel : null} />
+          {mitEinfuehrung ? (
+            <p className="abschluss-lead">Lektion 1 und 2 sind neu für dich. Nach der Einführung geht es mit Lektion 1 weiter.</p>
           ) : (
-            'Alles, was die Einstufung abdeckt, kannst du schon.'
-          )}{' '}
-          Überspringbare Lektionen bleiben offen, du kannst sie jederzeit trotzdem machen.
-        </p>
-        <ul className="abschluss-liste">
-          {auswertung.lektionen.map((e) => (
-            <li key={e.lektion.id} className="abschluss-zeile einstufung-zeile">
-              <span className="abschluss-titel">
-                {e.lektion.titel}
-                <span className="einstufung-anzahl">
-                  {e.richtig} von {e.anzahl} richtig
+            vorneAn && <p className="abschluss-lead">Einstieg heißt: mehr Erklärung und Tipps sofort. Du lernst dasselbe wie alle.</p>
+          )}
+          <div className="einstufung-allgemein">
+            {anders ? (
+              <label className="einstufung-niveau-wahl">
+                <input type="checkbox" checked={niveauUebernehmen} onChange={(e) => setNiveauUebernehmen(e.target.checked)} />
+                <span>
+                  Allgemeines Niveau auf <strong>{NIVEAU_INFO[vorschlag].name}</strong> setzen, bisher {NIVEAU_INFO[allgemein].name}.
                 </span>
-              </span>
-              <span className={`einstufung-wert einstufung-${e.niveau}`}>
-                {e.niveau === 'basis' && e.richtig === e.anzahl ? 'Bekannt' : ERGEBNIS_TEXT[e.niveau]}
-                {e.niveau !== 'sicher' && <span className="einstufung-niveau">Niveau {NIVEAU_INFO[e.niveau].name}</span>}
-              </span>
-            </li>
-          ))}
-        </ul>
-        {proben.length > 0 && (
-          <p className="abschluss-hinweis einstufung-praxisprobe">
-            <strong>Praxisprobe:</strong> {proben.length === 1 ? 'Das Mini-Projekt' : 'Die Mini-Projekte'}{' '}
-            {aufzaehlung(proben.map((l) => `„${l.titel.replace(/^Mini-Projekt: /, '')}“`))} kannst du überspringen.{' '}
-            {proben.length === 1 ? 'Es ist' : 'Jedes ist'} ein fremdes Skript mit allem aus dem Block: gut, um freiwillig zu prüfen,
-            ob es auch im Zusammenhang sitzt. Am meisten sagt es, wenn du es ohne Tipps und Musterlösung schaffst.
-          </p>
-        )}
-        <div className="einstufung-allgemein">
-          {anders ? (
-            <label className="einstufung-niveau-wahl">
-              <input type="checkbox" checked={niveauUebernehmen} onChange={(e) => setNiveauUebernehmen(e.target.checked)} />
-              <span>
-                Allgemeines Niveau auf <strong>{NIVEAU_INFO[vorschlag].name}</strong> setzen, bisher {NIVEAU_INFO[allgemein].name}.
-              </span>
-            </label>
-          ) : (
-            <p className="einstufung-niveau-text">
-              Dein allgemeines Niveau <strong>{NIVEAU_INFO[allgemein].name}</strong> passt zu deinem Ergebnis.
-            </p>
-          )}
-          <p className="abschluss-hinweis">
-            Es gilt für Lektionen, die die Einstufung nicht abdeckt: Mini-Projekte und spätere Blöcke. Pro Lektion kannst du das
-            Niveau jederzeit selbst ändern.
-          </p>
-        </div>
-        {weiterMit && <Weiterpruefen nach={block} block={weiterMit} stufe={stufe} lektionen={lektionen} onWeiter={() => uebernehmen(auswertung, undefined, weiterMit)} />}
-        <div className="abschluss-knoepfe">
-          {start ? (
-            <>
-              <button type="button" className="knopf knopf-weiter" onClick={() => uebernehmen(auswertung, start)}>
-                Übernehmen und starten
-              </button>
-              <button type="button" className="knopf knopf-hell" onClick={() => uebernehmen(auswertung)}>
-                Nur übernehmen
-              </button>
-            </>
-          ) : (
-            <button type="button" className="knopf knopf-weiter" onClick={() => uebernehmen(auswertung)}>
-              Ergebnis übernehmen
-            </button>
-          )}
-          <button
-            type="button"
-            className="knopf knopf-hell"
-            onClick={() => {
+              </label>
+            ) : (
+              <p className="einstufung-niveau-text">
+                Dein allgemeines Niveau <strong>{NIVEAU_INFO[allgemein].name}</strong> passt zu deinem Ergebnis.
+              </p>
+            )}
+            <p className="abschluss-hinweis">Es gilt für alles, was die Einstufung nicht abdeckt. Pro Lektion kannst du es ändern.</p>
+          </div>
+          <ErgebnisKnoepfe
+            mitStart={!!start}
+            onStarten={() => uebernehmen(auswertung, start ?? undefined)}
+            onUebernehmen={() => uebernehmen(auswertung)}
+            onVerwerfen={() => {
               melden('verworfen');
               onAbbrechen();
             }}
-          >
-            Verwerfen
-          </button>
-        </div>
+          />
+        </section>
+        {weiterMit && <Weiterpruefen nach={block} block={weiterMit} stufe={stufe} lektionen={lektionen} onWeiter={() => uebernehmen(auswertung, undefined, weiterMit)} />}
+        <ErgebnisGruppen auswertung={auswertung} />
+        {proben.length > 0 && (
+          <p className="abschluss-hinweis einstufung-praxisprobe">
+            <strong>Praxisprobe:</strong> {proben.length === 1 ? 'Das Mini-Projekt' : 'Die Mini-Projekte'}{' '}
+            {aufzaehlung(proben.map((l) => `„${l.titel.replace(/^Mini-Projekt: /, '')}“`))} kannst du überspringen. Freiwillig gemacht,
+            ohne Tipps und Musterlösung, zeigt {proben.length === 1 ? 'es' : 'jedes'}, ob der Block im Zusammenhang sitzt.
+          </p>
+        )}
+        <p className="abschluss-hinweis">Überspringbare Lektionen bleiben offen, du kannst sie jederzeit trotzdem machen.</p>
       </div>
     );
   }

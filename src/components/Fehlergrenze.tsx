@@ -34,7 +34,7 @@ export class Fehlergrenze extends Component<{ children: ReactNode }, Zustand> {
           </p>
           <div className="abschluss-knoepfe">
             <button type="button" className="knopf knopf-weiter" onClick={() => exportiereFuerAuswertung(ladeFortschritt())}>
-              Fortschritt exportieren
+              Sicherung exportieren
             </button>
             <button type="button" className="knopf knopf-hell" onClick={() => window.location.reload()}>
               Seite neu laden

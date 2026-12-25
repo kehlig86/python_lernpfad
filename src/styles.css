@@ -2087,8 +2087,15 @@ kbd {
   margin-bottom: 10px;
 }
 
-/* Eingeklappte Blöcke zeigen, dass sie sich aufklappen lassen (F53). */
+/* Eingeklappte Blöcke zeigen, dass sie sich aufklappen lassen (F53). Zeichen und Titel als Flex-Zeile:
+   Bricht der Titel um, bleibt er neben dem Zeichen bündig (F101). */
+.block-fertig > summary.block-kopf .block-titel {
+  display: inline-flex;
+  align-items: baseline;
+}
+
 .block-fertig > summary.block-kopf .block-titel::before {
+  flex: none;
   content: '';
   display: inline-block;
   width: 7px;
@@ -2854,33 +2861,95 @@ h1[tabindex='-1']:focus {
 }
 
 .einstufung-zeile {
-  cursor: default;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--linie);
 }
 
-.einstufung-anzahl,
-.einstufung-niveau {
-  display: block;
+.einstufung-anzahl {
+  flex: none;
   font-size: 13px;
-  font-weight: 400;
-  color: var(--tinte-2);
+  color: var(--tinte-3);
 }
 
-.einstufung-wert {
-  text-align: right;
-  font-weight: 500;
-  white-space: nowrap;
+/* Ergebnis der Einstufung (F99): oben die Empfehlung mit Knöpfen, darunter die Themen nach Stand gruppiert. */
+.einstufung-ergebnis > h1 {
+  margin-bottom: 16px;
 }
 
-.einstufung-sicher {
-  color: var(--pass);
+.ergebnis-karte {
+  max-width: 68ch;
+  margin: 0 0 24px;
+  padding: 20px 22px;
+  border: 2px solid var(--pass);
+  border-radius: 12px;
+  background: var(--flaeche);
 }
 
-.einstufung-basis {
-  color: var(--warn);
+.ergebnis-karte .abschluss-lead {
+  margin: 0 0 14px;
 }
 
-.einstufung-einstieg {
+.ergebnis-start {
+  margin: 0 0 6px;
+  font-size: 18px;
   color: var(--tinte);
+}
+
+.ergebnis-karte .einstufung-allgemein {
+  margin: 0 0 16px;
+}
+
+.ergebnis-karte .abschluss-knoepfe {
+  margin: 0;
+}
+
+.einstufung-gruppen {
+  max-width: 68ch;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-bottom: 20px;
+}
+
+.einstufung-gruppe-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--linie);
+}
+
+.einstufung-gruppe-kopf h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.einstufung-gruppe-sicher .einstufung-gruppe-kopf {
+  border-bottom-color: var(--pass);
+}
+
+.einstufung-gruppe-basis .einstufung-gruppe-kopf {
+  border-bottom-color: #d9b45a;
+}
+
+.einstufung-gruppe-zahl,
+.einstufung-gruppe-niveau {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--tinte-3);
+}
+
+.einstufung-gruppe-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .pfad-ueberspringbar .pfad-status {
@@ -3004,6 +3073,19 @@ h1[tabindex='-1']:focus {
 }
 
 @media (max-width: 820px) {
+  /* Schmal: Stand des Blocks unter den Titel, bündig mit dem Text (F101). */
+  .block-fertig > summary.block-kopf {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .block-fertig > summary.block-kopf .block-stand {
+    padding-left: 25px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--tinte-3);
+  }
+
   .start-wahl-weg,
   .weg-spalten,
   .abschluss-wege {

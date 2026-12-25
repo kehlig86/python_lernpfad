@@ -11,7 +11,7 @@ import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
 import { faelligeKarten } from '../lib/wiederholung';
 import { useAktiveZeit } from '../lib/zeit';
 import { beobachteSchmal, istSchmal, merkeSeiteEingeklappt, seiteEingeklapptGemerkt } from '../lib/ansicht';
-import { einfuehrungsLektionen, ersteLektion } from '../lib/lernweg';
+import { einfuehrungsLektionen, ersteLektion, naechsteLektion } from '../lib/lernweg';
 import { Abschluss, type EinfuehrungWeiter } from './Abschluss';
 import { AufgabeSchritt, FrageSchritt, InfoSchritt, LokalSchritt, VorhersageSchritt } from './Schritte';
 import { SelektorSchritt } from './SelektorSchritt';
@@ -113,6 +113,9 @@ export default function LektionsAnsicht(props: Props) {
   const faelligAndere = faelligeKarten(fortschritt, lektionen, lektion.id).length;
   const einfuehrung = einfuehrungsLektionen(lektionen);
   const lektion1 = ersteLektion(lektionen);
+  // Nach einer Lektion im Kurs: die nächste offene Lektion, wie sie auch die Startseite vorschlägt (F96).
+  const naechsteKandidat = lektion.einfuehrung ? undefined : naechsteLektion(fortschritt, lektionen);
+  const naechsteImKurs = naechsteKandidat && naechsteKandidat.id !== lektion.id && !naechsteKandidat.einfuehrung ? naechsteKandidat : undefined;
   const einfuehrungWeiter: EinfuehrungWeiter | undefined = lektion.einfuehrung
     ? { naechste: einfuehrung[einfuehrung.indexOf(lektion) + 1], lektion1, niveau1: lektionsNiveau(lektion1, fortschritt), zurEinstufung, onOeffne }
     : undefined;
@@ -263,6 +266,7 @@ export default function LektionsAnsicht(props: Props) {
             sicherungFaellig={sicherungFaellig}
             onExport={onExport}
             einfuehrung={einfuehrungWeiter}
+            kursWeiter={naechsteImKurs && { lektion: naechsteImKurs, onOeffne }}
           />
         ) : (
           <>

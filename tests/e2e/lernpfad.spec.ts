@@ -366,8 +366,11 @@ test('Einstufung: Ergebnis übernehmen, Bekanntes ist überspringbar', async ({ 
   // Fast alles neu: Das Ergebnis ermutigt, statt Lücken aufzuzählen.
   await expect(page.getByRole('heading', { name: 'Du startest am Anfang, genau richtig' })).toBeVisible();
   await expect(page.getByText('Empfohlener Start: Variablen und Zahlen')).toBeVisible();
-  await expect(page.locator('.einstufung-zeile', { hasText: 'Ausgabe und Kommentare' })).toContainText('Kannst du schon');
-  await expect(page.locator('.einstufung-zeile', { hasText: 'Dictionaries' })).toContainText('Neu für dich');
+  // Oben die Empfehlung mit Knöpfen, darunter die Themen nach Stand gruppiert (F99).
+  await expect(page.locator('.ergebnis-karte').getByRole('button', { name: 'Nur übernehmen' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Kannst du schon, überspringbar' }).locator('.einstufung-zeile', { hasText: 'Ausgabe und Kommentare' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Neu für dich' }).locator('.einstufung-zeile', { hasText: 'Dictionaries' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Neu für dich' })).toContainText('Niveau Einstieg');
   // Vorschlag fürs allgemeine Niveau: meist neu -> Einstieg. Hier abgewählt, Basis bleibt.
   // Block 2 sitzt nicht: kein Angebot, weiterzuprüfen. So bleibt Teil 1 für alle ohne Python-Vorwissen, wie er ist.
   await expect(page.locator('.einstufung-weiter')).toHaveCount(0);
@@ -405,8 +408,10 @@ test('Einstufung: nach drei Themen ohne Treffer Angebot, mit der Einführung zu 
   await page.getByRole('button', { name: 'Zum Ergebnis' }).click();
   // Lektion 1 und 2 sitzen nicht: Das Ergebnis empfiehlt die Einführung vor Lektion 1.
   await expect(page.getByRole('heading', { name: 'Du startest mit der Einführung' })).toBeVisible();
-  await expect(page.getByText('Empfohlener Start: Einführung, Lektion 1: Was ist ein Programm? Überspringbare')).toBeVisible();
-  await expect(page.locator('.einstufung-zeile', { hasText: 'Neu für dich' })).toHaveCount(9);
+  await expect(page.locator('.ergebnis-start')).toHaveText('Empfohlener Start: Einführung, Lektion 1: Was ist ein Programm?');
+  await expect(page.getByRole('region', { name: 'Neu für dich' }).locator('.einstufung-zeile')).toHaveCount(9);
+  // „Niveau Einstieg“ steht einmal an der Gruppe, nicht an jeder Zeile.
+  await expect(page.locator('.einstufung-ergebnis').getByText('Niveau Einstieg', { exact: true })).toHaveCount(1);
   await expect(page.locator('.einstufung-allgemein')).toContainText('Dein allgemeines Niveau Einstieg passt zu deinem Ergebnis.');
 
   // Übernehmen und starten: direkt in die Einführung, ohne Niveau-Wahl.
@@ -792,12 +797,14 @@ test('Lektion abschließen legt Wiederholungskarten an', async ({ page }) => {
 
   // Noch nie exportiert: Erinnerung zum Sichern; nach dem Export bleibt sie als Bestätigung stehen.
   const sichern = page.getByRole('region', { name: 'Fortschritt sichern' });
-  await expect(sichern).toContainText('etwa Safari, löschen ihn');
+  await expect(sichern).toContainText('etwa Safari, löschen ihn nach einer Woche ohne Besuch');
   const download = page.waitForEvent('download');
-  await sichern.getByRole('button', { name: 'Fortschritt exportieren' }).click();
+  await sichern.getByRole('button', { name: 'Sicherung exportieren' }).click();
   expect((await download).suggestedFilename()).toMatch(/^python-lernpfad-sicherung-\d{4}-\d{2}-\d{2}\.json$/);
   await expect(sichern.getByRole('status')).toContainText('Export gestartet. Schau kurz nach, ob die Datei angekommen ist');
 
+  // Hauptknopf ist die nächste Lektion (F96), der Lernpfad bleibt erreichbar.
+  await expect(page.locator('.abschluss .knopf-weiter')).toHaveText(/^Nächste Lektion: /);
   await page.locator('.abschluss').getByRole('button', { name: 'Zum Lernpfad' }).click();
   // Gesichert: Die Startseite mahnt nicht, der Punkt am Fortschritt ist weg, die Seite „Dein Fortschritt“ zeigt das Datum.
   await expect(page.locator('.sichern-hinweis')).toHaveCount(0);
@@ -1415,7 +1422,7 @@ test('Änderungsnotiz: Wiederkehrende sehen, was seit ihrem letzten Lernstand ne
   await mitFortschritt(page, bisQa);
   await page.goto('./');
   const notiz = page.getByRole('region', { name: 'Neu seit deinem letzten Besuch' });
-  await expect(notiz).toContainText('Glossar oben rechts');
+  await expect(notiz).toContainText('Glossar oben rechts für Fachbegriffe.');
   // Die Weiter-Karte bleibt so hoch wie ihr Inhalt, auch neben der langen Notiz (F73).
   const karte = await page.locator('.weiter-karte').boundingBox();
   const seite = await page.locator('.weiter-seite').boundingBox();
@@ -1507,7 +1514,7 @@ test('Blockierter Speicher: Das Banner bietet den Export direkt an (F66)', async
   const banner = page.locator('.banner-warn', { hasText: 'blockiert den lokalen Speicher' });
   await expect(banner).toBeVisible();
   const download = page.waitForEvent('download');
-  await banner.getByRole('button', { name: 'Fortschritt exportieren' }).click();
+  await banner.getByRole('button', { name: 'Sicherung exportieren' }).click();
   expect((await download).suggestedFilename()).toMatch(/^python-lernpfad-sicherung-\d{4}-\d{2}-\d{2}\.json$/);
 });
 

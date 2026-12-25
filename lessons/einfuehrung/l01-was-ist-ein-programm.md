@@ -82,7 +82,11 @@ Python bringt viele Funktionen mit, `print()` ist nur die erste. Später schreib
 
 ## Lücke füllen: dein erster Code {id=erste-luecke typ=luecke}
 
-**Aufgabe:** Ersetze die drei Unterstriche `___` durch `Hallo Team`. Klick dann auf „Ausführen“. Steht im Protokoll unter dem Code **PASS**, ist die Aufgabe gelöst.
+**Aufgabe:**
+
+1. Ersetze die drei Unterstriche `___` durch `Hallo Team`.
+2. Klick auf „Ausführen“.
+3. Steht im Protokoll unter dem Code **PASS**, ist die Aufgabe gelöst.
 
 ```python start
 print("___")
