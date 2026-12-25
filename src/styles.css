@@ -802,6 +802,22 @@ kbd {
   font-size: 13px;
 }
 
+.werkbank-ladefehler {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  background: #fbe6e3;
+  color: var(--fail);
+  font-size: 14px;
+}
+
+.werkbank-ladefehler p {
+  flex: 1 1 280px;
+  margin: 0;
+}
+
 .datei {
   font-family: var(--mono);
   color: var(--werkbank-text);
@@ -819,8 +835,24 @@ kbd {
 }
 
 .editor {
+  position: relative;
   width: 100%;
   min-height: 45px;
+}
+
+/* Tastaturhinweis, solange der Editor den Fokus hat: Tab rückt ein, Esc führt heraus. */
+.editor:focus-within::after {
+  content: 'Esc: Editor verlassen';
+  position: absolute;
+  right: 10px;
+  bottom: 6px;
+  z-index: 5;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #0d1117;
+  color: #b4bdc9;
+  font-size: 12px;
+  pointer-events: none;
 }
 
 .werkbank-aktionen {

@@ -48,6 +48,8 @@ class PyRunner {
   private bereit: Promise<void> = Promise.resolve();
   private zustand: RunnerZustand = 'aus';
   private robotZustand: RunnerZustand = 'aus';
+  /** Letzter Grund, warum Robot Framework nicht geladen werden konnte. */
+  robotFehlermeldung = '';
   private ladefehler = '';
   private hoerer = new Set<() => void>();
   private offen = new Map<number, (e: Omit<Ergebnis, 'dauerMs'>) => void>();
@@ -104,6 +106,7 @@ class PyRunner {
         } else if (daten.typ === 'robot-bereit') {
           this.setzeRobotZustand('bereit');
         } else if (daten.typ === 'robot-fehler') {
+          this.robotFehlermeldung = daten.meldung;
           protokolliere({ art: 'python-laden', meldung: daten.meldung });
           this.setzeRobotZustand('fehler');
         } else if (daten.typ === 'ergebnis') {

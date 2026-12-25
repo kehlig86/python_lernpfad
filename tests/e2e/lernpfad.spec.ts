@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 import { parseLektion } from '../../src/lib/lektion';
 import { aufErwartetenStandWarten, ERWARTETE_VERSION, ohneCspVerstoesse } from './hilfen';
 
@@ -1037,6 +1037,54 @@ test('Stufe 2 im Browser: echtes Robot Framework, Prüfung über das Ergebnis, e
   console.log(`Zweiter Robot-Lauf: ${Date.now() - zweiter} ms`);
   await expect(page.locator('.werkbank .protokoll')).toContainText('1 test, 1 passed, 0 failed');
   await expect(page.locator('.merksatz')).toContainText('mindestens zwei Leerzeichen');
+});
+
+test('Stufe 2: Robot-Lauf endlos, nach 20 Sekunden abgebrochen; Entwurf bleibt, Robot Framework lädt neu (F63)', async ({ page }) => {
+  test.setTimeout(150_000);
+  await mitFortschritt(page, bisErsterTestImBrowser);
+  await oeffneLektion(page, 'Der erste Test');
+  await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit', { timeout: 60_000 });
+  await fuegeCodeEin(page, '*** Test Cases ***\nUmgebung stimmt\n    WHILE    True    limit=NONE\n        No Operation\n    END\n');
+  await page.getByRole('button', { name: /^Prüfen|^Ausführen/ }).click();
+  await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('TIMEOUT', { timeout: 40_000 });
+  await expect(page.locator('.werkbank .protokoll')).toContainText('Abgebrochen nach 20 Sekunden');
+  // Der Entwurf steht noch im Editor, Robot Framework ist im neuen Worker wieder geladen.
+  await expect(page.locator('.werkbank .monaco-editor .view-lines')).toContainText('WHILE');
+  await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit', { timeout: 60_000 });
+  await fuegeCodeEin(page, '*** Test Cases ***\nUmgebung stimmt\n    ${umgebung}=    Set Variable    INT\n    Should Be Equal    ${umgebung}    INT\n');
+  await expect(await ausfuehren(page)).toHaveText('PASS');
+});
+
+test('Stufe 2: Robot Framework lädt nicht, der Hinweis erklärt es und „Erneut laden“ hilft (F64)', async ({ page }) => {
+  test.setTimeout(120_000);
+  const sperre = (route: Route) => route.fulfill({ status: 503, body: '' });
+  await page.route('**/robot/robotframework-*.whl', sperre);
+  await mitFortschritt(page, bisErsterTestImBrowser);
+  // Per Link öffnen: Der übliche Helfer wartet auf „bereit“.
+  await page.goto('./#/lektion/s2-b01-l01');
+  const hinweis = page.getByRole('alert').filter({ hasText: 'Robot Framework konnte nicht geladen werden' });
+  await expect(hinweis).toBeVisible({ timeout: 60_000 });
+  await expect(hinweis).toContainText('HTTP 503');
+  await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework nicht verfügbar');
+  await page.unroute('**/robot/robotframework-*.whl', sperre);
+  await hinweis.getByRole('button', { name: 'Erneut laden' }).click();
+  await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit', { timeout: 60_000 });
+  await expect(hinweis).toHaveCount(0);
+});
+
+test('Editor: Tab rückt ein, Esc führt zum nächsten Bedienelement (F65)', async ({ page }) => {
+  await mitFortschritt(page, bisQa);
+  await oeffneLektion(page);
+  const editor = page.locator('.werkbank .monaco-editor').first();
+  await editor.click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Tab');
+  // Tab blieb im Editor: Der Fokus steht weiter in der Eingabe.
+  expect(await page.evaluate(() => !!document.activeElement?.closest('.monaco-editor'))).toBe(true);
+  await page.keyboard.press('Escape');
+  const fokus = await page.evaluate(() => ({ imEditor: !!document.activeElement?.closest('.monaco-editor'), text: document.activeElement?.textContent ?? '' }));
+  expect(fokus.imEditor).toBe(false);
+  expect(fokus.text).toMatch(/Ausführen|Prüfen|Zurücksetzen|Code/);
 });
 
 test('Stufe 2: Befehl unter dem Editor wählt Tests aus, das Log zeigt jeden Schritt', async ({ page }) => {
