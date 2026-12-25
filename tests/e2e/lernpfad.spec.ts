@@ -1239,6 +1239,51 @@ test('Block-Check in Stufe 2: Block 5 mit .py-Datei und Beilagen lösen, dann we
   expect(gespeichert[blockLektionen(5, 2)[0].fuehrtEin[0]]).not.toBeUndefined();
 });
 
+test('Adresse: Browser-Zurück bleibt in der App, Lektionen lassen sich verlinken (F61)', async ({ page }) => {
+  await mitFortschritt(page, bisQa);
+  await page.goto('./');
+  await expect(page).toHaveURL(/#\/$/);
+  await nav(page, 'Fortschritt').click();
+  await expect(page).toHaveURL(/#\/fortschritt$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/$/);
+  await expect(page.locator('.start')).toBeVisible();
+  await oeffneLektion(page);
+  await expect(page).toHaveURL(new RegExp(`#/lektion/${LEKTION}$`));
+  await page.goBack();
+  await expect(page.locator('.start')).toBeVisible();
+  await page.goForward();
+  await expect(page.locator('.schritt-kopf h1')).toBeVisible();
+  // Neu laden und Link öffnen: dieselbe Lektion.
+  await page.reload();
+  await expect(page.locator('.schritt-kopf h1')).toBeVisible();
+  await page.goto(`./#/lektion/${LEKTION}`);
+  await expect(page.locator('.schritt-kopf h1')).toBeVisible();
+  // Unbekannter Hash: Startseite, die Adresse wird bereinigt.
+  await page.goto('./#/lektion/gibt-es-nicht');
+  await expect(page.locator('.start')).toBeVisible();
+  await expect(page).toHaveURL(/#\/$/);
+});
+
+test('Adresse: Zurück in der Einstufung mit offenen Antworten fragt erst nach (F61)', async ({ page }) => {
+  await mitFortschritt(page, {}, sicherBis(7));
+  await page.goto('./');
+  await page.locator('.block-karte', { hasText: 'Stufe 2, Block 1: Erste Tests' }).getByRole('button', { name: 'Block-Check machen' }).click();
+  await expect(page).toHaveURL(/#\/einstufung\/stufe-2\/block-1$/);
+  await page.getByRole('button', { name: 'Block-Check starten' }).click();
+  await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
+  await page.goBack();
+  const frage = page.getByRole('alertdialog', { name: 'Einstufung verlassen?' });
+  await expect(frage).toBeVisible();
+  await expect(page).toHaveURL(/#\/einstufung\/stufe-2\/block-1$/);
+  await frage.getByRole('button', { name: 'Weiter einstufen' }).click();
+  await expect(page.getByText('Aufgabe 2 von')).toBeVisible();
+  await page.goBack();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Verlassen' }).click();
+  await expect(page.locator('.start')).toBeVisible();
+  await expect(page).toHaveURL(/#\/$/);
+});
+
 test('Blockierter Speicher: Das Banner bietet den Export direkt an (F66)', async ({ page }) => {
   await page.addInitScript(() => {
     Storage.prototype.setItem = () => {

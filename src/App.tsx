@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useReducer, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { FortschrittSeite } from './components/FortschrittSeite';
 import { Kopf } from './components/Kopf';
 import { Startseite } from './components/Startseite';
@@ -17,6 +17,7 @@ import {
   verwirfDefektenStand,
 } from './lib/fortschritt';
 import { fortschrittReducer } from './lib/fortschrittReducer';
+import type { Fortschritt } from './lib/fortschritt';
 import { lehrplan } from './lib/lehrplan';
 import { lektionen } from './lib/lektionen';
 import { ersteLektion, offeneEinfuehrung } from './lib/lernweg';
@@ -24,6 +25,7 @@ import type { Niveau } from './lib/lektion';
 import { NIVEAU_INFO } from './lib/niveau';
 import { leereProtokoll } from './lib/protokoll';
 import { pyRunner } from './lib/pyRunner';
+import { hashZuRoute, routeZuHash, type Route, type RoutenPruefung } from './lib/route';
 import { angelegteKarten, faelligeKarten, type Karte } from './lib/wiederholung';
 
 // Editor (Monaco) und Python werden erst geladen, wenn eine Lektion, die Wiederholung oder die Einstufung geöffnet wird.
@@ -46,11 +48,31 @@ const einstufungSichtbar =
   new URLSearchParams(window.location.search).get('vorschau') === 'einstufung';
 const einstufungAktiv = einstufungSichtbar && einstufung.length > 0;
 
+const routenPruefung: RoutenPruefung = {
+  lektion: (id) => lektionen.some((l) => l.id === id),
+  einstufung: einstufungAktiv,
+  blockCheck: (block, stufe) => !(stufe === 1 && TEIL_1.includes(block)) && einstufungsAufgaben(lektionen, [block], stufe).length > 0,
+};
+
+/** Ansicht zu einer Route aus der Adresse. Wiederholung ohne Karten führt zur Startseite. */
+function ausRoute(route: Route, fortschritt: Fortschritt): Ansicht {
+  if (route.art !== 'wiederholung') return route;
+  const faellig = faelligeKarten(fortschritt, lektionen);
+  const karten = faellig.length ? faellig : angelegteKarten(fortschritt, lektionen);
+  return karten.length ? { art: 'wiederholung', karten } : { art: 'start' };
+}
+
+function alsRoute(ansicht: Ansicht): Route {
+  if (ansicht.art === 'wiederholung') return { art: 'wiederholung' };
+  if (ansicht.art === 'einstufung') return { art: 'einstufung', fokusNiveau: ansicht.fokusNiveau, bloecke: ansicht.bloecke, stufe: ansicht.stufe };
+  return ansicht;
+}
+
 export function App() {
   const [fortschritt, dispatch] = useReducer(fortschrittReducer, undefined, () => migriere(ladeFortschritt(), lektionen));
   const [speicherOk, setSpeicherOk] = useState(true);
   const [hinweis, setHinweis] = useState<{ text: string; art: 'ok' | 'fehler' } | null>(null);
-  const [ansicht, setAnsicht] = useState<Ansicht>({ art: 'start' });
+  const [ansicht, setAnsicht] = useState<Ansicht>(() => ausRoute(hashZuRoute(window.location.hash, routenPruefung), fortschritt));
   const [einstufungOffen, setEinstufungOffen] = useState(0);
   // Erst nach dem Laden lesen: ladeFortschritt() legt die Kopie eines unlesbaren Stands an.
   const [defekt, setDefekt] = useState<string | null>(() => defekterStand());
@@ -70,6 +92,23 @@ export function App() {
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [ansicht]);
+
+  // Jede Ansicht steht als Hash in der Adresse. Der erste Eintrag ersetzt (ein ungültiger Hash wird so zu #/), jeder weitere kommt dazu.
+  const ersterEintrag = useRef(true);
+  useEffect(() => {
+    const ziel = routeZuHash(alsRoute(ansicht));
+    if (window.location.hash !== ziel) {
+      if (ersterEintrag.current) window.history.replaceState(null, '', ziel);
+      else window.history.pushState(null, '', ziel);
+    }
+    ersterEintrag.current = false;
+  }, [ansicht]);
+
+  // Direkt per Link geöffnete Lektion gilt als zuletzt geöffnet.
+  const direktLektion = ansicht.art === 'lektion' ? ansicht.id : null;
+  useEffect(() => {
+    if (direktLektion) dispatch({ typ: 'zuletzt', lektion: direktLektion });
+  }, [direktLektion]);
 
   const oeffneLektion = (id: string) => {
     dispatch({ typ: 'zuletzt', lektion: id });
@@ -140,6 +179,25 @@ export function App() {
     window.addEventListener('beforeunload', warnen);
     return () => window.removeEventListener('beforeunload', warnen);
   }, [antwortenOffen]);
+
+  // Browser-Zurück und -Vor: die Ansicht aus dem Hash. Mit offenen Antworten erst fragen, die Adresse bleibt solange bei der Einstufung.
+  const fortschrittRef = useRef(fortschritt);
+  fortschrittRef.current = fortschritt;
+  const antwortenOffenRef = useRef(antwortenOffen);
+  antwortenOffenRef.current = antwortenOffen;
+  const ansichtRef = useRef(ansicht);
+  ansichtRef.current = ansicht;
+  useEffect(() => {
+    const folgen = () => {
+      const ziel = ausRoute(hashZuRoute(window.location.hash, routenPruefung), fortschrittRef.current);
+      if (antwortenOffenRef.current) {
+        window.history.pushState(null, '', routeZuHash(alsRoute(ansichtRef.current)));
+        setVerlassen({ ziel: () => setAnsicht(ziel) });
+      } else setAnsicht(ziel);
+    };
+    window.addEventListener('popstate', folgen);
+    return () => window.removeEventListener('popstate', folgen);
+  }, []);
   const laden = <p className="laden">Wird geladen …</p>;
 
   let inhalt;
