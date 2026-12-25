@@ -1,14 +1,14 @@
 ---
-id: s3-b01-l02
+id: s3-b01-l04
 titel: Browser Library einrichten
 stufe: 3
 block: 1
 block_titel: Auf dem eigenen Rechner
-nummer: 2
+nummer: 4
 dauer_min: 30
 version: 1
 fuehrt_ein: [rf-browser-einrichten]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit, rf-umgebungen, rf-keywords, rf-argumente, rf-resources, rf-projekt, rf-kontrollfluss, rf-setup, rf-tags, rf-daten, rf-python-library, rf-library-meldungen, rf-library-klasse, rf-browser, rf-devtools, rf-selektoren, rf-warten, rf-installation]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit, rf-umgebungen, rf-keywords, rf-argumente, rf-resources, rf-projekt, rf-kontrollfluss, rf-setup, rf-tags, rf-daten, rf-python-library, rf-library-meldungen, rf-library-klasse, rf-browser, rf-devtools, rf-selektoren, rf-warten, rf-installation, rf-vscode, rf-lokaler-lauf]
 ziele:
   - Die Browser Library mit Node.js und rfbrowser init einrichten
   - Browser, Kontext und Seite unterscheiden und einen ersten Browser-Test schreiben
@@ -44,6 +44,8 @@ Startseite zeigt Titel
     Get Title    ==    Example Domain
     Get Text    h1    ==    Example Domain
 ```
+
+Das ist derselbe Aufbau wie mit dem Übungsbrowser in Stufe 2. Aus `Library    Uebungsbrowser` wird `Library    Browser`, und hinter `New Page` steht die Adresse einer echten Seite statt einer Übungsdatei. Die Keywords, Selektoren und Prüfoperatoren bleiben gleich, dazu kommen viele weitere.
 
 `headless=False` zeigt das Browserfenster, praktisch beim Schreiben eines Tests. In der Pipeline läuft der Browser unsichtbar, das ist der Standard. `Get Title    ==    Example Domain` holt den Titel und prüft ihn gleich: Das `==` ist ein **Prüfoperator** der Browser Library.
 
@@ -129,8 +131,8 @@ rfbrowser init
 ```
 
 3. Ergänze `requirements.txt` um `robotframework-browser==` mit der installierten Version (`python -m pip show robotframework-browser`).
-4. Leg `tests/03__browser/erster_browsertest.robot` mit dem Test aus der Erklärung an und starte ihn. Du siehst den Browser kurz aufgehen.
-5. Ergänze am Ende `Take Screenshot` und starte erneut.
+4. Leg `tests/erster_browsertest.robot` mit dem Test aus der Erklärung an und starte ihn mit `robot -d ergebnisse tests/`. Du siehst den Browser kurz aufgehen.
+5. Ergänze am Ende `Take Screenshot` und starte erneut. Im Übungsbrowser war das nur ein Eintrag im Log, jetzt ist es ein Bild.
 
 ```markdown selbstcheck
 - `rfbrowser init` lief ohne Fehler durch

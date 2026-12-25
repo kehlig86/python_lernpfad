@@ -7,7 +7,8 @@ export function Beilagen({ beilagen }: { beilagen: Beilage[] }) {
   return (
     <div className="beilagen">
       {beilagen.map((b) => (
-        <details key={b.name} className="beilage" open>
+        // Übungsseiten sind Nachschlagestoff: zugeklappt, damit der Code im Blick bleibt.
+        <details key={b.name} className="beilage" open={!b.name.endsWith('.html')}>
           <summary>
             <span className="datei">{b.name}</span> <span className="werkbank-hinweis">liegt daneben, nur lesen</span>
           </summary>

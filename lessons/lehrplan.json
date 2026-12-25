@@ -77,6 +77,8 @@
     "rf-library-klasse": "Library als Klasse",
     "rf-pytest": "Libraries mit pytest testen",
     "rf-browser-einrichten": "Browser Library einrichten",
+    "rf-vscode": "VS Code mit RobotCode einrichten und nutzen",
+    "rf-lokaler-lauf": "Tests im Terminal starten, Ergebnisse in einen Ordner schreiben und lesen",
     "rf-listen-dicts": "Listen und Dictionaries in Robot",
     "rf-gueltigkeit": "VAR und Gültigkeit",
     "rf-argumente": "Argumente und RETURN"
@@ -677,13 +679,27 @@
         },
         {
           "id": "s3-b01-l02",
+          "titel": "VS Code und RobotCode",
+          "fuehrt_ein": [
+            "rf-vscode"
+          ]
+        },
+        {
+          "id": "s3-b01-l03",
+          "titel": "Der erste lokale Lauf",
+          "fuehrt_ein": [
+            "rf-lokaler-lauf"
+          ]
+        },
+        {
+          "id": "s3-b01-l04",
           "titel": "Browser Library einrichten",
           "fuehrt_ein": [
             "rf-browser-einrichten"
           ]
         },
         {
-          "id": "s3-b01-l03",
+          "id": "s3-b01-l05",
           "titel": "Libraries mit pytest testen",
           "fuehrt_ein": [
             "rf-pytest"

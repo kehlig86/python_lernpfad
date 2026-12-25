@@ -146,8 +146,6 @@ const laufFuer = (schritt: Schritt, befehl = schritt.befehl) => {
     JSON.parse(fuehreRobotAus(code, check ?? null, false, befehl ?? null, dateien ? JSON.stringify(dateien) : null, datei));
 };
 const ROBOT_WHEEL = 'robotframework-7.5.1-py3-none-any.whl';
-/** Blöcke von Stufe 2, die schon im Browser-Format sind. Wächst mit jedem Umbau-Schritt; sind alle sechs umgebaut, entfällt die Liste. */
-const UMGEBAUT = new Set<number>([1, 2, 3, 4, 5, 6]);
 
 beforeAll(async () => {
   const pyodide = await loadPyodide();
@@ -199,10 +197,10 @@ describe('Lehrplan', () => {
     }
   });
 
-  it('Stufe 2: umgebaute Blöcke enden mit genau einem Mini-Projekt, alle anderen Lektionen führen Neues ein', () => {
+  it('Stufe 2: jeder Block endet mit genau einem Mini-Projekt oder Abschluss, alle anderen Lektionen führen Neues ein', () => {
     for (const block of lehrplan.bloecke.filter((b) => b.stufe === 2)) {
       const projekte = block.lektionen.filter((l) => l.art === 'projekt');
-      const erwartet = UMGEBAUT.has(block.block) ? [block.lektionen.at(-1)!.id] : [];
+      const erwartet = [block.lektionen.at(-1)!.id];
       expect(projekte.map((l) => l.id), `Stufe 2, Block ${block.block}`).toEqual(erwartet);
       for (const l of block.lektionen) {
         expect(l.titel.startsWith('Mini-Projekt:') || l.titel.startsWith('Abschluss:'), l.id).toBe(l.art === 'projekt');
@@ -294,7 +292,7 @@ for (const lektion of lektionen) {
   describe(`${lektion.id} (${lektion.quelle})`, () => {
     if (lektion.einfuehrung) einfuehrungsRegeln(lektion);
     else if (lektion.stufe === 1) stufenRegeln(lektion);
-    else if (lektion.stufe === 2 && UMGEBAUT.has(lektion.block)) browserRegeln(lektion);
+    else if (lektion.stufe === 2) browserRegeln(lektion);
     else lokaleRegeln(lektion);
     aufgabenPruefen(lektion);
   });
@@ -327,7 +325,7 @@ function planRegeln(lektion: Lektion) {
 }
 
 /**
- * Stufe 3 und noch nicht umgebaute Blöcke von Stufe 2: ohne Niveaus und Einstufung. Robot-Code lesen (frage),
+ * Stufe 3: ohne Niveaus und Einstufung. Robot-Code lesen (frage),
  * Python im Browser, Übungen auf dem eigenen Rechner.
  */
 function lokaleRegeln(lektion: Lektion) {

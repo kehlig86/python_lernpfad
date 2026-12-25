@@ -34,7 +34,7 @@ export const STUFE_2 = {
     'Eigene Keywords, Resource-Dateien, Setup, Tags und datengetriebene Tests',
     'Eigene Keywords in Python schreiben und Web-Tests verstehen',
   ],
-  abschluss: 'Du baust im Browser eine kleine Testsuite mit eigenen Keywords, Daten pro Umgebung und einer Python-Library.',
+  abschluss: 'Zum Abschluss erweiterst du im Browser eine Web-Testsuite für einen Übungs-Shop: eigene Keywords, Setup, Tags, stabile Selektoren, Warten statt Schlafen.',
   /** Was Lernende für Stufe 2 mitbringen, steht auf dem Lernpfad über den Blöcken. */
   voraussetzung: 'Läuft komplett im Browser, wie Stufe 1. Installieren musst du nichts.',
 };
@@ -42,11 +42,11 @@ export const STUFE_2 = {
 export const STUFE_3 = {
   titel: 'Stufe 3: Lokal und im Team',
   dauer: 'etwa 4 Wochen, auf deinem eigenen Rechner',
-  kurz: 'Robot Framework auf dem eigenen Rechner: einrichten, Browser Library, pytest, Pipeline und ein echter Test für das Team.',
+  kurz: 'Robot Framework auf dem eigenen Rechner: einrichten, VS Code, der erste lokale Lauf, Browser Library, pytest, Pipeline und ein echter Test für das Team.',
   nutzen: [
-    'Robot Framework und die Browser Library auf dem eigenen Rechner einrichten',
-    'Eigene Libraries mit pytest testen',
-    'Tests in die Pipeline bringen',
+    'Robot Framework, VS Code und die Browser Library auf dem eigenen Rechner einrichten',
+    'Tests im Terminal starten und Log und Report lesen',
+    'Eigene Libraries mit pytest testen und Tests in die Pipeline bringen',
   ],
   abschluss: 'Du schreibst einen echten Test für die Testsuite des Teams, von der ersten Zeile bis zum grünen Lauf.',
   voraussetzung: 'Läuft auf deinem eigenen Rechner: Du brauchst Python 3.10 oder neuer und das Recht, Pakete zu installieren.',

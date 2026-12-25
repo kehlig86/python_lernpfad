@@ -117,8 +117,9 @@ In PRIMM-Reihenfolge (vorhersagen, ausführen, untersuchen, ändern, selbst schr
 | `bug` | `start`, `check`, `loesung` | Fehler finden und beheben |
 | `schreiben` | `start`, `check`, `loesung` | selbst schreiben |
 | `robot` | – | „Wofür in Robot Framework?“, immer der letzte Schritt |
-| `frage` | mindestens drei `wahl`/`wahl-richtig`, `erklaerung` | Antwort wählen (Stufe 2: Robot-Code lesen); die erste Antwort zählt |
-| `lokal` | `selbstcheck`, `merksatz` | Übung auf dem eigenen Rechner, mit Selbstcheck abhaken (Stufe 2) |
+| `frage` | mindestens drei `wahl`/`wahl-richtig`, `erklaerung` | Antwort wählen (etwa Robot-Code lesen); die erste Antwort zählt |
+| `lokal` | `selbstcheck`, `merksatz` | Übung auf dem eigenen Rechner, mit Selbstcheck abhaken (Stufe 3) |
+| `selektor` | `seite`, `loesung`, `falsch`, `merksatz` | Selektor für eine Übungsseite finden (Stufe 2, Block 6), siehe unten |
 
 ## Code-Blöcke
 
@@ -160,7 +161,18 @@ pruefe(t["status"] == "PASS", "Der Test ist noch rot.")
 
 `vorhersage` mit `sprache=robot`: Vorhergesagt wird, was `Log To Console` ausgibt, wie `print()` in Python. Robots eigene Konsole zählt dabei nicht. Wiederholungskarten mit Robot-Code stehen als ```` ```robot karte ````, ebenfalls mit `Log To Console`.
 
-Regeln für Stufe 2 (prüft `npm test` für alle Blöcke in `UMGEBAUT`, `tests/kurs/lektionen.test.ts`):
+Mehrere Dateien: `datei=…` in der Überschrift legt die Datei im Editor fest (Standard `tests.robot`, `.py` bekommt Python-Farben). ```` ```robot beilage <name> ```` legt weitere Dateien daneben, nur zum Lesen: Resource-Dateien, Variablendateien, Libraries, `tests.robot` (Pflicht, wenn der Editor eine andere Datei zeigt) und Übungsseiten (`.html`). Ein Ordner davor ist erlaubt (`resources/login.resource`). Robot Framework startet immer `tests.robot` im selben Ordner, relative Pfade gelten wie auf dem Rechner.
+
+`befehl`: Kommandozeile unter dem Editor, Form `robot … tests.robot`. Lernende können sie ändern; ändert die Aufgabe den Befehl, steht der richtige in `befehl-loesung`. Musterlösung und `richtig` laufen mit `befehl-loesung`, `falsch` und Startcode mit `befehl`.
+
+### Web-Tests in Block 6: Übungsbrowser und Selektor-Schritte
+
+Eine echte Browser Library gibt es im Browser nicht. Dafür gibt es zwei Bausteine:
+
+- **Übungsbrowser** (`static/robot/Uebungsbrowser.py`): `Library    Uebungsbrowser    timeout=2s` bietet Keywords mit Namen und Argumenten der Browser Library (`New Browser`, `New Page`, `Fill Text`, `Click`, `Get Text`, `Get Title`, `Get Element Count`, `Get Attribute`, `Wait For Elements State`, `Set Browser Timeout`, `Take Screenshot`, `Close Browser` …) und spielt Übungsseiten aus `.html`-Beilagen nach. `New Page` nimmt den Dateinamen am Ende der Adresse. Wie das Original: Selektoren `css=`, `id=`, Text und `>>`, strikter Modus, Warten auf Elemente bis zum Timeout, Prüfungen mit Operatoren, die `retry_assertions_for` lang wiederholt werden (Vorgabe 1 s); kein XPath. Verhalten der Seite über Attribute: `data-erscheint-nach="SEL"`, `data-verschwindet-nach="SEL"`, `data-verzoegerung="ms"`, `data-verzoegerung-weg="ms"`, `data-aktiv-nach="SEL"`, `data-text-nach="SEL"` mit `data-neuer-text`. Einen kurzen `timeout` beim Einbinden setzen, sonst wartet eine falsche Lösung im Test 10 s.
+- **`typ=selektor`**: Lernende sehen die Seite gerendert und als HTML, tippen einen Selektor und sehen die Treffer. ```` ```html seite ```` ist die Seite, `data-ziel` markiert das Gesuchte (die App entfernt das Attribut vor dem Anzeigen). Optional ```` ```html seite-neu ````: dieselbe Seite nach einem Update; der Selektor muss auf beiden genau die markierten Elemente treffen. `loesung`, `richtig` und `falsch` sind je ein Selektor in einer Zeile (```` ```text loesung ````), `start` optional. Hier geht auch `xpath=`. `npm test` prüft mit jsdom: `loesung` und `richtig` treffen, `start` und `falsch` nicht.
+
+Regeln für Stufe 2 (prüft `npm test`, `tests/kurs/lektionen.test.ts`):
 
 - 1 bis 3 Lernziele, 15 bis 45 Minuten, keine `lokal`- und keine `robot`-Schritte
 - jedes Niveau hat mindestens eine Aufgabe mit Robot-Code und eine Schreibaufgabe; Einstieg füllt Lücken in der Musterlösung, Basis und Sicher schreiben selbst, das Gerüst nimmt ab, Sicher hat mindestens zwei Schreibaufgaben (wie Stufe 1)
@@ -168,17 +180,17 @@ Regeln für Stufe 2 (prüft `npm test` für alle Blöcke in `UMGEBAUT`, `tests/k
 - mindestens zwei Wiederholungskarten
 - jeder Block endet mit einem Mini-Projekt (`art: projekt`, Titel „Mini-Projekt:“, im letzten Block „Abschluss:“): eine fremde Testsuite mit mindestens 20 Codezeilen, keine neuen Konzepte
 
-Ohne Lauf im Browser geht nicht: `[Timeout]`, die Bibliotheken `Process`, `Telnet`, `Dialogs`, `Screenshot` sowie Browser Library und SeleniumLibrary. Was geht und was nicht, steht in `docs/architektur.md` unter „Robot Framework im Browser“. Web-Tests in Block 6 werden gelesen und vorhergesagt, Selektoren an einer Übungsseite geübt.
+Ohne Lauf im Browser geht nicht: `[Timeout]`, die Bibliotheken `Process`, `Telnet`, `Dialogs`, `Screenshot` sowie die echte Browser Library und SeleniumLibrary. Was geht und was nicht, steht in `docs/architektur.md` unter „Robot Framework im Browser“.
 
 Jede Aussage über Robot Framework wird vor dem Schreiben mit einem echten Lauf geprüft: Fehlermeldungen, Exit-Codes, Reihenfolgen. Aufgaben mit `sprache=robot` prüft `npm test` selbst mit echtem Robot Framework: Musterlösung und `richtig` müssen bestehen, `falsch` muss scheitern.
 
 ## Stufe 3
 
-Stufe 3 „Lokal und im Team“ liegt unter `lessons/stufe-3/`: Robot Framework, VS Code und die Browser Library auf dem eigenen Rechner, pytest, Pipeline und das Abschlussprojekt gegen die Team-Anwendung. Hier gibt es `lokal`-Übungen mit Selbstcheck (Anleitung, `selbstcheck` mit zwei bis sechs Punkten, `tipp`, `merksatz`); die App kann nicht prüfen, was auf dem Rechner passiert, sie vertraut dem Selbstcheck.
+Stufe 3 „Lokal und im Team“ liegt unter `lessons/stufe-3/`: Robot Framework und VS Code auf dem eigenen Rechner, der erste lokale Lauf, die echte Browser Library, pytest, Pipeline und das Abschlussprojekt gegen die Team-Anwendung. Hier gibt es `lokal`-Übungen mit Selbstcheck (Anleitung, `selbstcheck` mit zwei bis sechs Punkten, `tipp`, `merksatz`); die App kann nicht prüfen, was auf dem Rechner passiert, sie vertraut dem Selbstcheck.
 
 `frage`: je eine Antwort pro Block. Falsche Antworten (`wahl`) bekommen nach `---` die Erklärung, warum sie nicht stimmen; genau eine ist `wahl-richtig`, deren Erklärung steht in `erklaerung`.
 
-Regeln für Stufe 3 (und Blöcke von Stufe 2, die noch nicht umgebaut sind):
+Regeln für Stufe 3:
 
 - kein `niveau`, keine Startcode-Varianten, keine Einstufungsaufgaben, kein `robot`-Schritt
 - 1 bis 3 Lernziele, 15 bis 40 Minuten

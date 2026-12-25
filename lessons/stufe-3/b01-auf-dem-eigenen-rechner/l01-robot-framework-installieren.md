@@ -17,9 +17,9 @@ ziele:
 
 ## Ab jetzt auf deinem Rechner {id=ab-jetzt-auf-deinem-rechner typ=info}
 
-In Stufe 1 lief alles im Browser. Robot Framework braucht einen echten Rechner: Es startet Browser, liest und schreibt Dateien und erzeugt Berichte. Stufe 2 wechselt darum zwischen drei Arten von Schritten:
+In Stufe 1 und 2 lief alles in der App: Python und Robot Framework im Browser, Web-Tests mit dem Übungsbrowser. Für die Tests des Teams braucht Robot Framework einen echten Rechner: Es startet echte Browser, liest und schreibt Dateien und legt Berichte ab. Stufe 3 wechselt darum zwischen drei Arten von Schritten:
 
-- **Fragen** zu Robot-Code: Du liest einen Test und sagst, was passiert.
+- **Fragen** zu Robot-Code und Werkzeugen: Du liest und sagst, was passiert.
 - **Python im Browser** wie bisher, wo es um Python-Teile geht.
 - **Übungen auf deinem Rechner** mit einem Selbstcheck zum Abhaken. Eine Übung kannst du auch später erledigen. Abgeschlossen ist die Lektion erst, wenn alle abgehakt sind.
 
@@ -33,9 +33,9 @@ Du brauchst dafür:
 | VS Code mit der Erweiterung **RobotCode** | Farben, Vervollständigung und Fehler direkt im Editor |
 
 ```markdown hintergrund
-Robot Framework ist reines Python, ohne Java oder andere Laufzeit. Libraries wie die Browser Library bringen eigene Abhängigkeiten mit, für die Browser Library etwa Node.js. Darum kommt sie erst in Block 3.
+Robot Framework ist reines Python, ohne Java oder andere Laufzeit. Libraries wie die Browser Library bringen eigene Abhängigkeiten mit, für die Browser Library etwa Node.js. Darum kommt sie erst in Lektion 4.
 
-Für VS Code gibt es mehrere Erweiterungen für Robot Framework. RobotCode ist verbreitet und wird aktiv gepflegt. Wichtig ist nur: Der Editor muss das Python aus deiner venv nutzen, sonst kennt er die installierten Libraries nicht.
+VS Code und RobotCode richtest du in der nächsten Lektion ein.
 ```
 
 ## Befehl nicht gefunden {id=befehl-nicht-gefunden typ=frage}
@@ -189,7 +189,7 @@ Versionen vergleichst du als Zahlen-Tupel. Als Text wäre Python 3.9 „neuer“
 
 ## Installieren auf deinem Rechner {id=installieren-auf-deinem-rechner typ=lokal}
 
-Leg dir einen Übungsordner an, den du durch ganz Stufe 2 benutzt. Im Terminal, im Ordner `robot-lernen`:
+Leg dir einen Übungsordner an, den du durch ganz Stufe 3 benutzt. Im Terminal, im Ordner `robot-lernen`:
 
 ```text
 python -m venv .venv
@@ -205,13 +205,12 @@ Halte die Version fest, damit du sie später genauso wieder bekommst. Leg dazu e
 robotframework==7.5.1
 ```
 
-Dann den Editor: Installiere in VS Code die Erweiterung **RobotCode**, öffne den Ordner `robot-lernen` und wähle über „Python: Select Interpreter“ das Python aus `.venv`. Leg zum Test eine leere Datei `test.robot` an und tippe `*** Test Cases ***`: Der Editor sollte die Zeile einfärben.
+Leg zum Schluss eine leere Datei `test.robot` im Ordner an. In den nächsten Lektionen füllst du sie.
 
 ```markdown selbstcheck
 - `robot --version` meldet Robot Framework 7.4 oder neuer
 - vor der Eingabezeile steht `(.venv)`
 - `requirements.txt` enthält `robotframework==` mit deiner Version
-- VS Code färbt `*** Test Cases ***` in `test.robot` ein
 ```
 
 ```text tipp
