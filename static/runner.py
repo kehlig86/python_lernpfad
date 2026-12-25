@@ -202,6 +202,9 @@ def _hinweis(exc):
         return "Division durch null."
     if isinstance(exc, RecursionError):
         return "Zu tiefe Rekursion: Eine Funktion ruft sich endlos selbst auf."
+    if isinstance(exc, MemoryError):
+        return ("Der Speicher ist voll: Dein Code legt immer mehr oder immer größere Werte an, etwa in einer Schleife ohne Ende. "
+                "Prüfe die Bedingung der Schleife. Python läuft danach normal weiter.")
     if isinstance(exc, TypeError):
         return f"Typfehler: {_typfehler(exc)}"
     if isinstance(exc, ValueError):

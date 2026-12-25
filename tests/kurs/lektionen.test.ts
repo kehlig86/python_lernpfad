@@ -744,6 +744,12 @@ describe('Übungsbrowser: Nachbildung der Browser Library für Übungsseiten', (
 });
 
 describe('runner.py', () => {
+  it('Speicher voll: deutscher Hinweis statt leerem MemoryError (O6)', () => {
+    const e = lauf('raise MemoryError\n');
+    expect(e.status).toBe('fehler');
+    expect(e.meldung).toContain('Der Speicher ist voll');
+  });
+
   it('erkennt offene Lücken mit Zeilennummer', () => {
     const e = lauf('x = 1\ny = ___\n');
     expect(e.status).toBe('luecke');

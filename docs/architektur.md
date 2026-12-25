@@ -29,12 +29,26 @@ Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in e
 | Dein Fortschritt | `src/components/FortschrittSeite.tsx` | Sicherung und Export für die Auswertung, importieren, Fehlerprotokoll, zurücksetzen |
 | Kopf | `src/components/Kopf.tsx` | Marke, Glossar-Knopf und Navigation (Lernpfad, Fortschritt) als Knopfgruppe |
 | Glossar | `src/lib/glossar.ts`, `src/components/Glossar.tsx` | Fachbegriffe mit Erklärung und Lektion, Suche; Flyout rechts, aus jeder Ansicht |
+| Änderungsnotiz | `src/lib/aenderungen.ts` | was sich für Teilnehmende geändert hat; Wiederkehrende sehen neue Einträge auf der Startseite, bis „Gelesen“ (eigener Speicherschlüssel, kein Lernstand) |
 | Werkbank-Kopf | `src/components/WerkbankKopf.tsx` | Dateiname, Hinweis und Status von Python oder Robot Framework über dem Code |
 | Vorhersage | `src/components/Vorhersage.tsx` | Ausgabe vorhersagen und vergleichen, gemeinsam für Lektion, Wiederholung, Einstufung |
 | Fehlerseite | `src/components/Fehlergrenze.tsx` | statt weißer Seite: Fortschritt mit Fehlerprotokoll exportieren, neu laden, zurücksetzen |
 | Konzept-Analyse | `tests/kurs/konzepte.py` | erkennt per AST, welche Konzepte Code benutzt |
 | Auswertung | `scripts/auswertung.py` | Exportdateien des Pilots als Markdown-Bericht, auf der Kommandozeile und auf der Auswertungsseite |
 | Auswertungsseite | `auswertung.html`, `src/auswertung/`, `static/auswertung-worker.mjs` | eigene Seite im selben Build: Dateien ablegen, Namen eintragen, Bericht ansehen und herunterladen; nichts verlässt den Browser |
+
+## Laufzeit, Versionen und Browser
+
+| Teil | Version | Wo festgelegt |
+| --- | --- | --- |
+| Pyodide | 314.0.8 mit Python 3.14.2 | `package.json`, beim Bauen nach `static/pyodide/` kopiert |
+| Robot Framework | 7.5.1 (Wheel, reines Python) | `static/robot/`, Prüfsumme im Kurstest |
+| Monaco | 0.58 | `package.json` |
+| Node für Build und Tests | ab 22 | `package.json` (`engines`) |
+
+- **Browser:** Jede Pipeline testet die gebaute App in Chromium (Chrome, Edge) und als iPhone in WebKit (Safari); der Live-Check nach jedem Deploy ebenso. Firefox wird nicht automatisch getestet. Nötig sind WebAssembly, Web Worker als ES-Modul und `localStorage`; ohne Speicher warnt ein Banner.
+- **Grenzen der Laufzeit:** Ein Lauf bricht nach 5 s ab (Robot Framework 20 s), der Worker startet neu (etwa 2 s); der Code im Editor bleibt. Füllt Code den Speicher, kommt ein `MemoryError` mit deutschem Hinweis, Python läuft danach weiter. Meldet der Worker einen internen Fehler, startet er sicherheitshalber neu. Rekursion fängt der Runner als `RecursionError`, auch mit hochgesetztem Limit erholt sich die Laufzeit. Browser-Tests decken Endlosschleife, Speicherfresser, tiefe Rekursion, Robot-Timeout und einen Ladefehler von Robot Framework ab.
+- **Netzwerk aus dem eigenen Code:** Die Content Security Policy (`connect-src 'self'`) gilt für die Seite. Im Worker kann Code der Lernenden über Pyodide (`js.fetch`, `pyodide.http`) trotzdem Anfragen stellen. Das ist gewollt offen: Es ist der eigene Code im eigenen Browser, mit den Rechten der eigenen Sitzung. Lektionen brauchen kein Netzwerk.
 
 ## Entscheidungen
 
