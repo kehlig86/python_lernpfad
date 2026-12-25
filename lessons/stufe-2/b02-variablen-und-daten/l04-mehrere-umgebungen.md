@@ -145,6 +145,22 @@ Den Doppelpunkt schreibt man nur auf der Kommandozeile bei `--variablefile`. In 
 Unter `*** Settings ***` stehen Datei und Argument nebeneinander, getrennt durch mindestens zwei Leerzeichen.
 ```
 
+```robot probe
+*** Settings ***
+{wahl}
+
+*** Test Cases ***
+Probe
+    Should Be Equal    ${BASIS_URL}    https://qa.example.test
+```
+
+```python beilage umgebung.py
+UMGEBUNGEN = {"dev": {"BASIS_URL": "https://dev.example.test"}, "qa": {"BASIS_URL": "https://qa.example.test"}}
+
+def get_variables(umgebung="dev"):
+    return dict(UMGEBUNGEN[umgebung])
+```
+
 ## Die Umgebung wählen {id=die-umgebung-waehlen typ=luecke sprache=robot}
 
 **Aufgabe:** Der Test soll gegen QA laufen. Ersetze die Lücke so, dass die Variablendatei die Werte für `qa` liefert.

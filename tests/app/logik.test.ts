@@ -411,6 +411,15 @@ describe('Stufe 2: Frage und Übung auf dem eigenen Rechner', () => {
     expect(() => parseLektion(mit('Daten #1'), 't')).toThrow('in Anführungszeichen');
   });
 
+  it('probe in Fragen: genau einmal {wahl}, Beilagen nur mit probe (F83)', () => {
+    const mitProbe = (probe: string, beilage = '') => quelle(`${frage}\n\n\`\`\`robot probe\n${probe}\n\`\`\`\n${beilage}`);
+    expect(parseLektion(mitProbe('*** Test Cases ***\nT\n    {wahl}'), 't').schritte[0].probe).toContain('{wahl}');
+    expect(() => parseLektion(mitProbe('*** Test Cases ***\nT\n    Log    x'), 't')).toThrow('genau einmal {wahl}');
+    const beilage = '\n```python beilage umgebung.py\nX = 1\n```\n';
+    expect(parseLektion(mitProbe('*** Test Cases ***\nT\n    {wahl}', beilage), 't').schritte[0].beilagen.map((b) => b.name)).toEqual(['umgebung.py']);
+    expect(() => parseLektion(quelle(`${frage}\n${beilage}`), 't')).toThrow('probe');
+  });
+
   it('liest Antworten, Erklärungen und Selbstcheck', () => {
     const l = parseLektion(quelle(`${frage}\n\n${lokal}\n`), 't');
     const [f, u] = l.schritte;

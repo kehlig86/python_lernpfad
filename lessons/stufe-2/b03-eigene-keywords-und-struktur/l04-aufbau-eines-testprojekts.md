@@ -81,7 +81,7 @@ qa-bot
 `Variables    variablen/umgebung.py` macht aus `BENUTZER = "qa-bot"` die Variable `${BENUTZER}`. `Melde An` aus der Resource-Datei schreibt `qa-bot meldet sich an`.
 ```
 
-## Welcher Pfad stimmt? {id=welcher-pfad-stimmt typ=frage}
+## Welcher Pfad stimmt? {id=welcher-pfad-stimmt typ=frage datei=tests/login.resource}
 
 Die Testdatei liegt in `tests/login.robot`, die Keywords in `resources/login.resource`. Was steht in der Testdatei?
 
@@ -103,6 +103,26 @@ Ohne Ordner sucht Robot Framework die Datei neben der Testdatei, also in `tests/
 
 ```markdown erklaerung
 `..` heißt „eine Ebene höher“. Von `tests/login.robot` aus führt `../resources/login.resource` zum Projektordner und von dort in `resources/`.
+```
+
+```robot probe
+*** Settings ***
+{wahl}
+```
+
+```robot beilage tests.robot
+*** Settings ***
+Resource    tests/login.resource
+
+*** Test Cases ***
+Probe
+    Melde An
+```
+
+```robot beilage resources/login.resource
+*** Keywords ***
+Melde An
+    Log    angemeldet
 ```
 
 ## Was gehört ins Repository? {id=was-gehoert-ins-repository typ=frage niveau=einstieg,basis}

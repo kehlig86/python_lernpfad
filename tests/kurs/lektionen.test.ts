@@ -707,6 +707,30 @@ describe('Prüfungen lassen keine fest eingetragene Ausgabe durch (F39)', () => 
   });
 });
 
+describe('Antworten der Fragen mit Robot-Code (F83)', () => {
+  const fragen = lektionen.flatMap((l) => [...l.schritte, ...l.einstufung].filter((s) => s.typ === 'frage').map((s) => ({ l, s })));
+  const alsCode = (text: string) => text.replace(/^`|`$/g, '');
+
+  it('Fragen, deren Antworten ganze Robot-Zeilen sind, tragen eine probe', () => {
+    const ohne = fragen
+      .filter(({ s }) => !s.probe && s.wahlen.every((w) => /^`[^`]+`$/.test(w.text) && / {4}/.test(w.text)))
+      .map(({ l, s }) => `${l.id}/${s.slug}`);
+    expect(ohne).toEqual([]);
+  });
+
+  for (const { l, s } of fragen.filter(({ s }) => s.probe)) {
+    it(`${l.id}/${s.slug}: mit Robot Framework besteht nur die richtige Antwort`, () => {
+      const { dateien, datei } = laufDateien(s);
+      const ergebnis = s.wahlen.map((w) => {
+        const code = s.probe!.replace('{wahl}', alsCode(w.text));
+        const e: Ergebnis = JSON.parse(fuehreRobotAus(code, null, false, null, dateien ? JSON.stringify(dateien) : null, datei));
+        return [w.text, w.richtig, e.status === 'ok'];
+      });
+      expect(ergebnis.filter(([, richtig, gruen]) => richtig !== gruen)).toEqual([]);
+    });
+  }
+});
+
 describe('Funde in Prüfungen', () => {
   it('F2: „Fehlender Schlüssel“ benennt den Denkfehler, die Daten passend zu machen', () => {
     const dict = lektionen.find((l) => l.id === 's1-b02-l03')!;
