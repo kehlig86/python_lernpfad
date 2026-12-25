@@ -10,20 +10,25 @@ Die App läuft komplett im Browser. Python und Robot Framework kommen per Pyodid
 
 | Stufe | Inhalt | Stand |
 | --- | --- | --- |
-| 0 | Einstufung: Teil 1 mit 18 Aufgaben, etwa 30 Minuten, danach freiwillige Block-Checks | über Stufe 1 und 2, ab Stufe 1 Block 3 blockweise |
-| 1 | Python lesen und schreiben, 7 Blöcke, 37 Lektionen | alle 7 Blöcke fertig, je mit Mini-Projekt; im Pilot getestet werden Block 1 und 2 |
-| 2 | Robot Framework im Browser: 6 Blöcke, echtes Robot Framework in der App | im Umbau (Branch `stufe-2-browser`): umgebaute Blöcke im Format von Stufe 1 |
-| 3 | Lokal und im Team: Installation, Browser Library, pytest, Abschlussprojekt mit Pipeline | 2 Blöcke, Übungen auf dem eigenen Rechner mit Selbstcheck |
+| Einführung | 3 kurze Lektionen (je etwa 15 Minuten) für alle, die noch nie programmiert haben | fertig |
+| Einstufung | Teil 1 (Stufe 1, Block 1 und 2): 18 Aufgaben, etwa 30 Minuten; danach freiwillige Block-Checks je Block | Block-Checks für Stufe 1 Block 3 bis 7 und jeden Block von Stufe 2 |
+| 1 | Python lesen und schreiben: 7 Blöcke, 37 Lektionen | fertig, jeder Block mit Mini-Projekt; im Pilot getestet werden Block 1 und 2 |
+| 2 | Robot Framework im Browser: 6 Blöcke, 29 Lektionen, echtes Robot Framework 7.5.1 in der App | fertig, jeder Block mit Mini-Projekt; das von Block 6 ist der Abschluss, ein Web-Test für den Übungsshop |
+| 3 | Lokal und im Team: 2 Blöcke, 10 Lektionen. Installation, VS Code mit RobotCode, erster lokaler Lauf, Browser Library, pytest; Abschlussprojekt bis in die Pipeline | fertig, Übungen auf dem eigenen Rechner mit Selbstcheck |
+
+Offen ist der Fachreview: Stufe 1 Block 4 bis 7 vor dem Start im Team, Stufe 2 vor Tor 3.
 
 ## So lernt man damit
 
-- **Kleine Lektionen** von etwa 25 Minuten: Ausgabe vorhersagen, Code ändern, Fehler finden, selbst schreiben. In Stufe 1 endet jede mit „Wofür in Robot Framework?“.
-- **Drei Niveaus** (Einstieg, Basis, Sicher): Alle lernen dasselbe; das Niveau bestimmt, wie viel erklärt wird und wie viel man selbst schreibt.
-- **Einstufung** zu Beginn, freiwillig: Was schon sitzt, ist danach als überspringbar markiert, und jede Lektion startet auf dem passenden Niveau.
+- **Drei Wege zum Start:** mit der Einführung, direkt mit Lektion 1 oder mit der Einstufung.
+- **Kleine Lektionen** von 25 bis 40 Minuten: Ausgabe vorhersagen, Code ändern, Fehler finden, selbst schreiben. In Stufe 1 endet jede mit „Wofür in Robot Framework?“.
+- **Drei Niveaus** (Einstieg, Basis, Sicher) in Stufe 1 und 2: Alle lernen dasselbe; das Niveau bestimmt, wie viel erklärt wird und wie viel man selbst schreibt.
+- **Einstufung**, freiwillig: Teil 1 zu Beginn, danach ein Block-Check am Block, der an der Reihe ist („Kennst du das schon?“). Was schon sitzt, ist danach als überspringbar markiert, und jede Lektion startet auf dem passenden Niveau.
 - **Mini-Projekt** am Ende jedes Blocks: ein fremdes Skript lesen, reparieren und erweitern.
 - **Stufe 2** lehrt Robot Framework im Browser, im selben Format wie Stufe 1: echtes Robot Framework läuft in der App und prüft die Aufgaben. Web-Tests übt Block 6 mit einem Übungsbrowser und Selektor-Schritten an Übungsseiten.
 - **Stufe 3** wechselt auf den eigenen Rechner: einrichten, VS Code, der erste lokale Lauf, echte Browser Library, pytest, Pipeline; Übungen mit Selbstcheck. Am Ende steht ein eigener Test in der Pipeline des Teams.
 - **Wiederholungskarten** kommen in wachsenden Abständen wieder.
+- **Eigene Adressen:** Jede Ansicht hat einen Link (etwa `#/lektion/s2-b01-l01`). Browser-Zurück bleibt in der App, Neuladen öffnet dieselbe Ansicht.
 - **Fortschritt sichern**: oben rechts „Fortschritt“, dann „Sicherung exportieren“. Mit der Datei geht es auf einem anderen Gerät weiter. Für den Pilot oder eine Fehlermeldung gibt es dort „Für die Auswertung exportieren“ (mit Fehlerprotokoll und Browserangaben).
 
 ## Pilot
@@ -48,7 +53,7 @@ Zum Lernen muss niemand etwas installieren. Lokal starten braucht man nur, um Le
 | --- | --- |
 | `lessons/` | die Lektionen als Markdown, eine Datei pro Lektion, nach Stufe und Block |
 | `src/` | die App (React, TypeScript): `components/` Oberfläche, `lib/` Logik ohne Oberfläche, `auswertung/` die Seite „Pilot auswerten“ |
-| `static/` | wird unverändert ausgeliefert: Python-Runner, Worker der App und der Auswertung, Pyodide (beim Bauen kopiert) |
+| `static/` | wird unverändert ausgeliefert: Python-Runner, Worker der App und der Auswertung, `robot/` (Robot-Framework-Wheel und Übungsbrowser), Pyodide (beim Bauen kopiert) |
 | `tests/` | `kurs/` Lektionen und Kursregeln, `app/` App-Logik, `werkzeuge/` Pipelines, Doku und Auswertung, `e2e/` Browser-Tests |
 | `scripts/` | Pyodide kopieren, Pilot-Exporte auswerten, Gegenprobe des Übungsbrowsers mit der echten Browser Library |
 | `docs/` | die Dokumente aus der Tabelle oben |
@@ -64,5 +69,7 @@ Entstehen lokal und stehen in `.gitignore`: `dist/` (Build), `node_modules/`, `t
 
 - `input()` geht nicht; Aufgaben arbeiten mit festen Werten.
 - Der Fortschritt gilt pro Browser. Safari löscht Website-Daten nach sieben Tagen ohne Besuch; darum erinnert die App ans Sichern.
-- Das erste Laden holt etwa 13 MB Pyodide, danach kommt es aus dem Browser-Cache.
+- Nur ein Tab: Zwei offene Tabs überschreiben sich gegenseitig den Fortschritt.
+- Die erste Übung lädt etwa 13 MB Pyodide, der erste Robot-Schritt zusätzlich knapp 1 MB Robot Framework; danach kommt beides aus dem Browser-Cache.
+- Robot Framework im Browser: Browser Library und SeleniumLibrary gehen nicht, ebenso `[Timeout]` und die Bibliotheken `Process`, `Telnet`, `Dialogs` und `Screenshot`. Web-Tests übt Stufe 2 mit dem Übungsbrowser, einer Nachbildung einiger Keywords der Browser Library für Übungsseiten.
 - Stufe 3 braucht lokales Python: Die echte Browser Library, Dateien auf dem Rechner und die Pipeline gehen nicht im Browser.

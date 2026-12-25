@@ -18,10 +18,11 @@ Für den Pilot sammelt die App Messwerte, nur im Browser. Verschickt wird nichts
 
 ## Hinweise für Teilnehmende
 
-Diese zwei Sätze gehören in die Einladung zum Pilot:
+Dieser Satz gehört in die Einladung zum Pilot:
 
 - **Nur ein Tab:** Die App in einem einzigen Tab öffnen. Zwei offene Tabs überschreiben sich gegenseitig den Fortschritt.
-- **Nicht Browser-Zurück:** Zum Lernpfad über den Knopf oben rechts. Die Zurück-Taste des Browsers verlässt die App.
+
+Browser-Zurück verlässt die App nicht mehr (seit dem Hash-Routing, 25.12.); dafür braucht es keinen Hinweis mehr.
 
 ## Auswertung
 
