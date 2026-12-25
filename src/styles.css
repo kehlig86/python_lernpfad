@@ -1524,7 +1524,7 @@ kbd {
 .wahl-zeile {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 12px;
   padding: 20px 24px;
 }
 
@@ -1537,6 +1537,13 @@ kbd {
   background: #eaf4ee;
 }
 
+.wahl-zeile-inhalt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
 .start .wahl-zeile h3 {
   margin: 0;
   font-size: 19px;
@@ -1547,26 +1554,44 @@ kbd {
 .wahl-zeile p {
   margin: 0;
   font-size: 15px;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--tinte-2);
 }
 
-.wahl-zeile-fuss {
-  margin-top: 8px;
+.wahl-marke {
+  padding: 2px 10px;
+  border: 1px solid #b9d9c6;
+  border-radius: 999px;
+  background: var(--flaeche);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pass);
+}
+
+/* Dauer links, Knopf rechts; alle Knöpfe gleich breit, damit die Zeilen eine Kante bilden. */
+.wahl-zeile-aktion {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px 16px;
+}
+
+.wahl-zeile-aktion .knopf {
+  min-width: 15.5rem;
+  justify-content: center;
+}
+
+.wahl-dauer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 14px;
   color: var(--tinte-3);
 }
 
-.wahl-hinweis {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--tinte-2);
+.wahl-dauer svg {
+  flex: none;
 }
 
 /* Dein Weg, kurz: vier Punkte auf einer Linie. */
@@ -2993,9 +3018,13 @@ h1[tabindex='-1']:focus {
     padding: 18px;
   }
 
-  .wahl-zeile-fuss .knopf {
-    width: 100%;
-    justify-content: center;
+  .wahl-zeile-aktion {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .wahl-zeile-aktion .knopf {
+    min-width: 0;
   }
 
   .weg-bloecke,

@@ -157,7 +157,15 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg, drei Stuf
   await expect(wahl).toBeVisible();
   // Drei Wege als Sätze, der erste ist die Empfehlung für alle, die unsicher sind.
   await expect(page.locator('.wahl-zeile h3')).toHaveText(['„Code habe ich noch nie geschrieben.“', '„Ich habe schon Code gesehen, aber Python ist neu.“', '„Ich kenne Python schon etwas.“']);
-  await expect(page.locator('.wahl-zeile-haupt')).toContainText('3 Lektionen, je etwa 15 Minuten');
+  // Jede Zeile: Satz, eine kurze Zeile, Dauer und Knopf. Der erste Weg trägt die Empfehlung als Marke.
+  await expect(page.locator('.wahl-zeile-haupt .wahl-marke')).toHaveText('Im Zweifel hier starten');
+  await expect(page.locator('.wahl-zeile-haupt .wahl-dauer')).toHaveText('3 × 15 Minuten, überspringbar');
+  await expect(page.locator('.wahl-marke')).toHaveCount(1);
+  if (page.viewportSize()!.width > 820) {
+    // Breit stehen die Knöpfe bündig untereinander.
+    const rechts = await page.locator('.wahl-zeile .knopf').evaluateAll((k) => k.map((e) => Math.round(e.getBoundingClientRect().right)));
+    expect(new Set(rechts).size).toBe(1);
+  }
   await expect(page.getByRole('button', { name: 'Mit der Einführung starten' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Mit Lektion 1 starten' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Meinen Stand prüfen' })).toBeVisible();
