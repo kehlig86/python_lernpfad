@@ -1,6 +1,6 @@
 ---
 id: s1-b04-l06
-titel: Mini-Projekt: Eigenes Modul logtools.py
+titel: "Mini-Projekt: Eigenes Modul logtools.py"
 art: projekt
 stufe: 1
 block: 4

@@ -1,6 +1,6 @@
 ---
 id: s1-b06-l04
-titel: Mini-Projekt: Klasse für Testumgebungen
+titel: "Mini-Projekt: Klasse für Testumgebungen"
 art: projekt
 stufe: 1
 block: 6

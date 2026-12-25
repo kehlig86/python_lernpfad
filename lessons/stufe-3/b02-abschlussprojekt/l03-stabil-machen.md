@@ -1,6 +1,6 @@
 ---
 id: s3-b02-l03
-titel: Abschlussprojekt: Stabil machen
+titel: "Abschlussprojekt: Stabil machen"
 stufe: 3
 block: 2
 block_titel: Abschlussprojekt
@@ -31,10 +31,10 @@ Typische Ursachen und was hilft:
 
 | Ursache | Erkennst du an | Abhilfe |
 |---|---|---|
-| Zu frühes Prüfen | `TimeoutError` oder ein alter Wert in der Meldung | Auf einen Zustand warten, nie `Sleep` (Block 3) |
-| Wackeliger Selektor | `strict mode violation` oder falsches Element | Stabiles Attribut wie `data-test` (Block 3) |
-| Geteilte Testdaten | Rot nur nach einem bestimmten anderen Test | Eigene Daten anlegen und im Teardown entfernen (Block 4) |
-| Langsame Umgebung | Rot nur auf TEST oder in der Pipeline | Zeitlimit aus der Variablendatei (Block 4) |
+| Zu frühes Prüfen | `TimeoutError` oder ein alter Wert in der Meldung | Auf einen Zustand warten, nie `Sleep` (Stufe 2, Block 6) |
+| Wackeliger Selektor | `strict mode violation` oder falsches Element | Stabiles Attribut wie `data-testid` (Stufe 2, Block 6) |
+| Geteilte Testdaten | Rot nur nach einem bestimmten anderen Test | Eigene Daten anlegen und im Teardown entfernen (Stufe 2, Block 4) |
+| Langsame Umgebung | Rot nur auf TEST oder in der Pipeline | Zeitlimit aus der Variablendatei (Stufe 2, Block 2) |
 
 Zwei Schalter decken versteckte Abhängigkeiten auf: `--randomize tests` startet die Tests in zufälliger Reihenfolge, und ohne `headless=False` läuft der Browser unsichtbar wie in der Pipeline.
 
@@ -94,7 +94,7 @@ Tests dürfen sich nicht aufeinander verlassen. Jeder Test legt an, was er brauc
 
 ## Läufe auswerten {id=laeufe-auswerten typ=schreiben}
 
-Nach zehn Läufen willst du wissen, welcher Test wackelt. Jeder Lauf ist ein Dictionary mit Testname und Status. So eins liefert dein Skript für `output.xml` aus Block 1, wenn es statt der Zusammenfassung für jeden Test den Status zurückgibt.
+Nach zehn Läufen willst du wissen, welcher Test wackelt. Jeder Lauf ist ein Dictionary mit Testname und Status. Wie du so eins aus der `output.xml` eines Laufs liest, zeigt der nächste Schritt.
 
 **Aufgabe:** Schreib `einordnen(laeufe)`. Die Funktion gibt für jeden Test einen Text zurück: `stabil`, wenn er nie rot war, `kaputt`, wenn er immer rot war, sonst `wackelig`, jeweils mit `(<rot> von <läufe> rot)`. Gezählt werden nur die Läufe, in denen der Test vorkommt. Die Ausgabe:
 
@@ -277,8 +277,18 @@ Ein Test ist erst fertig, wenn er zuverlässig grün ist. Wackler behebst du an 
 Prüf, wie stabil dein Test ist:
 
 1. Lass deinen Test zehnmal laufen, mit der Schleife aus der Erklärung und `--variablefile variablen/umgebungen.py:dev`.
-2. Bau dein Skript für `output.xml` aus Block 1 so um, dass es für jeden Test den Status liefert. Lies damit die zehn `output.xml` und werte sie mit `einordnen` aus.
+2. Lies die zehn `output.xml` mit `status_aus` (unten) und werte die Liste mit `einordnen` aus.
 3. Ist ein Lauf rot, öffne dessen Log und Screenshot und such die Ursache in der Tabelle oben.
+
+Robot Framework bringt das Lesen der `output.xml` selbst mit. `status_aus` gibt für einen Lauf das Dictionary aus Testname und Status zurück:
+
+```python
+from robot.api import ExecutionResult
+
+def status_aus(pfad):
+    ergebnis = ExecutionResult(pfad)
+    return {test.name: test.status for test in ergebnis.suite.all_tests}
+```
 
 ```markdown selbstcheck
 - Es gibt zehn Ordner `ergebnisse/lauf1` bis `ergebnisse/lauf10`

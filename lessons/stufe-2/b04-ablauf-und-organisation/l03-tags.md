@@ -39,7 +39,7 @@ Export
 
 - `Test Tags` in `*** Settings ***` gibt jedem Test der Datei Tags, hier `stage`.
 - `[Tags]` im Test ergänzt eigene Tags. `Login` hat also `login`, `smoke` und `stage`.
-- Im Report und im Log stehen die Tags neben jedem Test; der Report zählt grüne und rote Tests pro Tag.
+- Im Report und im Log stehen die Tags neben jedem Test; der Report zählt grüne und rote Tests je Tag (im Abschnitt „Statistics by Tag“).
 
 Ausgewählt wird im Befehl:
 

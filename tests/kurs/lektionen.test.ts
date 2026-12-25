@@ -227,6 +227,15 @@ describe('Lehrplan', () => {
     }
   });
 
+  it('Stufe 3 verweist auf Blöcke mit Stufe („Stufe 2, Block 4“): Stufe 3 hat nur zwei Blöcke (F87)', () => {
+    for (const pfad of markdownDateien(join(WURZEL, 'lessons/stufe-3'))) {
+      const ohneStufe = readFileSync(pfad, 'utf8')
+        .split('\n')
+        .filter((z) => /\bBlock \d/.test(z.replace(/Stufe \d,? Block \d/g, '')));
+      expect(ohneStufe, relative(WURZEL, pfad)).toEqual([]);
+    }
+  });
+
   it('jede Lektion der Einführung liegt als Datei vor, in der Reihenfolge des Lehrplans', () => {
     const dateien = lektionen.filter((l) => l.einfuehrung).sort((a, b) => a.nummer - b.nummer);
     expect(dateien.map((l) => [l.id, l.titel])).toEqual(einfuehrungsPlan.map((l) => [l.id, l.titel]));
@@ -690,6 +699,11 @@ describe('Prüfungen lassen keine fest eingetragene Ausgabe durch (F39)', () => 
   it('aufrufe() zählt über den Syntaxbaum, Leerzeichen vor der Klammer und Kommentare stören nicht', () => {
     const check = 'pruefe(aufrufe("print") == 1, f"{aufrufe(\'print\')}")\npruefe(aufrufe("append") == 1, "append")';
     expect(lauf('x = []\nx.append (1)  # print(2)\nprint (x)', check).status).toBe('bestanden');
+  });
+
+  it('argumente() liest feste Werte der Aufrufe, positional und als Schlüsselwort (F78)', () => {
+    const check = 'a = argumente("warte_auf")\npruefe(a == [(["login"], {"sekunden": 30}), (["x", None], {})], repr(a))';
+    expect(lauf('def warte_auf(d, sekunden=30):\n    pass\nn = 5\nwarte_auf("login", sekunden=30)\nwarte_auf("x", n)\n', check).status).toBe('bestanden');
   });
 });
 

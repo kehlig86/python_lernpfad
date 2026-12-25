@@ -59,6 +59,8 @@ Schlüssel sind in JSON immer Texte. `json.dumps({1: "a"})` ergibt `{"1": "a"}`,
 Nicht alles lässt sich in JSON umwandeln: Ein Datum aus `datetime` oder ein Set führt zu einem `TypeError`. Dann wandelst du es vorher selbst in Text oder eine Liste um.
 
 Bibliotheken wie `requests` haben eine Abkürzung: `antwort.json()` ruft für dich `json.loads` auf den Text der Antwort auf.
+
+`dict(standard)` und `standard.copy()` kopieren flach. Stecken in den Standardwerten weitere Dictionaries, teilt die Kopie sie mit dem Original; dann hilft `copy.deepcopy(standard)`.
 ```
 
 ## Was gibt der Code aus? {id=was-gibt-der-code-aus typ=vorhersage}

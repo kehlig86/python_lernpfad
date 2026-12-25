@@ -1,6 +1,6 @@
 ---
 id: s1-b05-l06
-titel: Mini-Projekt: JSON-Konfiguration prüfen
+titel: "Mini-Projekt: JSON-Konfiguration prüfen"
 art: projekt
 stufe: 1
 block: 5

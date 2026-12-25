@@ -1,6 +1,6 @@
 ---
 id: s2-b04-l05
-titel: Mini-Projekt: Regressionslauf mit Tags und Daten
+titel: "Mini-Projekt: Regressionslauf mit Tags und Daten"
 art: projekt
 stufe: 2
 block: 4

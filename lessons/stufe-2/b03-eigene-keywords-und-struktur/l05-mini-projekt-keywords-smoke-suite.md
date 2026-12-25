@@ -1,6 +1,6 @@
 ---
 id: s2-b03-l05
-titel: Mini-Projekt: Keywords für die Smoke-Suite
+titel: "Mini-Projekt: Keywords für die Smoke-Suite"
 art: projekt
 stufe: 2
 block: 3

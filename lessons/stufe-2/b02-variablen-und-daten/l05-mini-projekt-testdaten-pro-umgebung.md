@@ -1,6 +1,6 @@
 ---
 id: s2-b02-l05
-titel: Mini-Projekt: Testdaten pro Umgebung
+titel: "Mini-Projekt: Testdaten pro Umgebung"
 art: projekt
 stufe: 2
 block: 2

@@ -88,36 +88,40 @@ Die Aktivierung gilt nur für das Terminal, in dem sie lief. Das Paket liegt in 
 `robot --version` antwortet mit einer Zeile wie dieser:
 
 ```text
-Robot Framework 7.1.1 (Python 3.12.3 on linux)
+Robot Framework 7.5.1 (Python 3.12.3 on linux)
 ```
 
 Ein Einrichtungsskript soll prüfen, ob mindestens Robot Framework 7 und Python 3.10 laufen.
 
-**Aufgabe:** Schreib `versionen(zeile)`. Sie gibt ein Tupel aus zwei Tupeln zurück: die Version von Robot Framework und die von Python, jeweils als Zahlen, also `((7, 1, 1), (3, 12, 3))` für die Zeile oben. Prüfe damit `ZEILE` und gib aus:
+**Aufgabe:** Schreib `versionen(zeile)`. Sie gibt ein Tupel aus zwei Tupeln zurück: die Version von Robot Framework und die von Python, jeweils als Zahlen, also `((7, 5, 1), (3, 12, 3))` für die Zeile oben. Prüfe damit `ZEILE` und gib aus:
 
 ```text
-Robot Framework (7, 1, 1), Python (3, 12, 3)
+Robot Framework (7, 5, 1), Python (3, 12, 3)
 passt: True
 ```
 
 `passt` ist wahr, wenn Robot Framework mindestens `(7, 0)` und Python mindestens `(3, 10)` ist.
 
 ```python start
-ZEILE = "Robot Framework 7.1.1 (Python 3.12.3 on linux)"
+ZEILE = "Robot Framework 7.5.1 (Python 3.12.3 on linux)"
 # Dein Code
 ```
 
 ```text tipp
-`zeile.split()` zerlegt an Leerzeichen: `['Robot', 'Framework', '7.1.1', '(Python', '3.12.3', 'on', 'linux)']`. Die Versionen stehen an Position 2 und 4.
+`zeile.split()` zerlegt an Leerzeichen: `['Robot', 'Framework', '7.5.1', '(Python', '3.12.3', 'on', 'linux)']`. Die Versionen stehen an Position 2 und 4.
 ```
 
 ```text tipp
-Aus `"7.1.1"` wird mit `tuple(int(teil) for teil in "7.1.1".split("."))` das Tupel `(7, 1, 1)`. Tupel vergleichst du direkt: `(7, 1, 1) >= (7, 0)` ist wahr.
+Aus `"7.5.1"` wird mit `tuple(int(teil) for teil in "7.5.1".split("."))` das Tupel `(7, 5, 1)`. Tupel vergleichst du direkt: `(7, 5, 1) >= (7, 0)` ist wahr.
+```
+
+```markdown hintergrund
+Für diese Zeile reichen Zahlen. Vorabversionen wie `7.5rc1` enthalten Buchstaben, dort scheitert `int()`. Ein Einrichtungsskript im Team nimmt darum besser `Version` aus dem Paket `packaging`: `Version("7.5rc1") < Version("7.5")` ist wahr.
 ```
 
 ```python check
 zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
-pruefe(zeilen == ["Robot Framework (7, 1, 1), Python (3, 12, 3)", "passt: True"], f"Die Ausgabe passt noch nicht: {zeilen}")
+pruefe(zeilen == ["Robot Framework (7, 5, 1), Python (3, 12, 3)", "passt: True"], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(versionen("Robot Framework 6.1 (Python 3.9.18 on win32)") == ((6, 1), (3, 9, 18)), "Auch Versionen mit zwei Teilen und andere Systeme sollen gehen.")
 alt = [z.strip() for z in nochmal(ZEILE="Robot Framework 7.0 (Python 3.8.10 on darwin)").ausgabe.splitlines() if z.strip()]
 pruefe(alt == ["Robot Framework (7, 0), Python (3, 8, 10)", "passt: False"], f"Mit Python 3.8 soll passt False sein: {alt}")
@@ -126,7 +130,7 @@ pruefe(neu == ["Robot Framework (8, 0), Python (4, 0, 1)", "passt: True"], f"Auc
 ```
 
 ```python loesung
-ZEILE = "Robot Framework 7.1.1 (Python 3.12.3 on linux)"
+ZEILE = "Robot Framework 7.5.1 (Python 3.12.3 on linux)"
 
 def als_tupel(text):
     return tuple(int(teil) for teil in text.split("."))
@@ -141,7 +145,7 @@ print("passt:", rf >= (7, 0) and py >= (3, 10))
 ```
 
 ```python falsch
-ZEILE = "Robot Framework 7.1.1 (Python 3.12.3 on linux)"
+ZEILE = "Robot Framework 7.5.1 (Python 3.12.3 on linux)"
 
 def versionen(zeile):
     teile = zeile.split()
@@ -153,7 +157,7 @@ print("passt:", rf >= "7.0" and py >= "3.10")
 ```
 
 ```python falsch
-ZEILE = "Robot Framework 7.1.1 (Python 3.12.3 on linux)"
+ZEILE = "Robot Framework 7.5.1 (Python 3.12.3 on linux)"
 
 def als_tupel(text):
     return tuple(int(teil) for teil in text.split("."))
@@ -168,7 +172,7 @@ print("passt:", rf[0] >= 7 and py[1] >= 10)
 ```
 
 ```python richtig
-ZEILE = "Robot Framework 7.1.1 (Python 3.12.3 on linux)"
+ZEILE = "Robot Framework 7.5.1 (Python 3.12.3 on linux)"
 
 def versionen(zeile):
     rf_text = zeile.split()[2]
@@ -208,7 +212,7 @@ robotframework==7.5.1
 Leg zum Schluss eine leere Datei `test.robot` im Ordner an. In den nächsten Lektionen füllst du sie.
 
 ```markdown selbstcheck
-- `robot --version` meldet Robot Framework 7.4 oder neuer
+- `robot --version` meldet Robot Framework 7.5.1 oder neuer
 - vor der Eingabezeile steht `(.venv)`
 - `requirements.txt` enthält `robotframework==` mit deiner Version
 ```

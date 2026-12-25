@@ -57,9 +57,9 @@ Gestartet wird mit `pip install pytest` und dann `pytest unittests/`. Am Ende st
 ```markdown hintergrund
 Eine Klassen-Library testest du, indem du im Test ein Objekt baust: `daten = Testdaten("x")`. Jeder Test bekommt so sein eigenes Objekt, wie bei Scope `TEST`.
 
-Viele ähnliche Fälle fasst `@pytest.mark.parametrize` zusammen, das Gegenstück zum Test Template aus Block 4. Meldungen aus `logging` prüft die Fixture `caplog`.
+Viele ähnliche Fälle fasst `@pytest.mark.parametrize` zusammen, das Gegenstück zum Test Template aus Stufe 2, Block 4. Meldungen aus `logging` prüft die Fixture `caplog`.
 
-Weil die Library nichts aus `robot` importiert (Lektion 2), braucht pytest für diese Tests kein Robot Framework.
+Weil die Library nichts aus `robot` importiert (Stufe 2, Block 5), braucht pytest für diese Tests kein Robot Framework.
 ```
 
 ## Was fehlt? {id=was-fehlt typ=frage}
@@ -124,7 +124,7 @@ Im Browser gibt es kein pytest. Die Funktion `starte_tests` unten macht im Klein
 Alle Tests müssen grün sein. Die Prüfung baut danach absichtlich Fehler in die Library ein, und deine Tests müssen jeden davon finden. Am Ende steht etwa `4 Tests, 4 bestanden`.
 
 ```python start
-# Die Library aus Lektion 1, nicht ändern
+# Die Library aus Stufe 2, Block 5, nicht ändern
 def _ist_bestellnummer(wort):
     teile = wort.split("-")
     return len(teile) == 3 and teile[0] == "B" and teile[1].isdigit() and teile[2].isdigit()
@@ -216,7 +216,7 @@ globals()["bestellnummer_aus_text"] = _original
 ```
 
 ```python loesung
-# Die Library aus Lektion 1, nicht ändern
+# Die Library aus Stufe 2, Block 5, nicht ändern
 def _ist_bestellnummer(wort):
     teile = wort.split("-")
     return len(teile) == 3 and teile[0] == "B" and teile[1].isdigit() and teile[2].isdigit()
@@ -262,7 +262,7 @@ starte_tests()
 ```
 
 ```python falsch
-# Die Library aus Lektion 1, nicht ändern
+# Die Library aus Stufe 2, Block 5, nicht ändern
 def _ist_bestellnummer(wort):
     teile = wort.split("-")
     return len(teile) == 3 and teile[0] == "B" and teile[1].isdigit() and teile[2].isdigit()
@@ -304,7 +304,7 @@ starte_tests()
 ```
 
 ```python falsch
-# Die Library aus Lektion 1, nicht ändern
+# Die Library aus Stufe 2, Block 5, nicht ändern
 def _ist_bestellnummer(wort):
     teile = wort.split("-")
     return len(teile) == 3 and teile[0] == "B" and teile[1].isdigit() and teile[2].isdigit()
@@ -350,7 +350,7 @@ starte_tests()
 ```
 
 ```python richtig
-# Die Library aus Lektion 1, nicht ändern
+# Die Library aus Stufe 2, Block 5, nicht ändern
 def _ist_bestellnummer(wort):
     teile = wort.split("-")
     return len(teile) == 3 and teile[0] == "B" and teile[1].isdigit() and teile[2].isdigit()
@@ -415,7 +415,7 @@ pip install pytest
 
 2. Leg `pyproject.toml` mit `pythonpath = ["libraries"]` an, wie in der Erklärung.
 3. Leg `unittests/test_bestellung.py` mit deinen vier Tests an. Die Ausnahme prüfst du jetzt mit `pytest.raises`.
-4. Schreib `unittests/test_testdaten.py` mit zwei Tests für die Klasse `Testdaten` aus Lektion 3.
+4. Schreib `unittests/test_testdaten.py` mit zwei Tests für die Klasse `Testdaten` aus Stufe 2, Block 5.
 5. Starte `pytest unittests/`. Bau dann absichtlich einen Fehler in `bestellung.py` ein, starte erneut und mach ihn wieder rückgängig.
 
 ```markdown selbstcheck

@@ -1,6 +1,6 @@
 ---
 id: s3-b02-l05
-titel: Abschlussprojekt: Review und Übergabe
+titel: "Abschlussprojekt: Review und Übergabe"
 stufe: 3
 block: 2
 block_titel: Abschlussprojekt

@@ -403,6 +403,14 @@ describe('Stufe 2: Frage und Übung auf dem eigenen Rechner', () => {
     '```',
   ].join('\n');
 
+  it('Frontmatter wie YAML: Text mit „: “ steht in Anführungszeichen, sonst Fehler (F89)', () => {
+    const lokal = '## Wo? {id=wo typ=info}\n\nText\n';
+    const mit = (titel: string) => kopf.replace('titel: Test', `titel: ${titel}`) + lokal;
+    expect(parseLektion(mit('"Mini-Projekt: Smoke-Suite"'), 't').titel).toBe('Mini-Projekt: Smoke-Suite');
+    expect(() => parseLektion(mit('Mini-Projekt: Smoke-Suite'), 't')).toThrow('in Anführungszeichen');
+    expect(() => parseLektion(mit('Daten #1'), 't')).toThrow('in Anführungszeichen');
+  });
+
   it('liest Antworten, Erklärungen und Selbstcheck', () => {
     const l = parseLektion(quelle(`${frage}\n\n${lokal}\n`), 't');
     const [f, u] = l.schritte;

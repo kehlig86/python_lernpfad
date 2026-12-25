@@ -1,6 +1,6 @@
 ---
 id: s1-b07-l04
-titel: Mini-Projekt: Fremdes Skript debuggen und einrichten
+titel: "Mini-Projekt: Fremdes Skript debuggen und einrichten"
 art: projekt
 stufe: 1
 block: 7
@@ -39,7 +39,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -71,7 +71,7 @@ def letzte_fehlschlaege(text):
 if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -104,7 +104,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -136,7 +136,7 @@ def letzte_fehlschlaege(text):
 if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -146,7 +146,7 @@ if __name__ == "__main__":
 ```text denkfehler
 WARNING keine virtuelle Umgebung aktiv
 DEBUG robotframework ok
-WARNING robotframework-browser 17.5.0 ist älter als 18.0
+WARNING robotframework-browser 20.6.0 ist älter als 21.0
 INFO Zuletzt fehlgeschlagen: ['suche']
 Probleme: 1
 ---
@@ -154,7 +154,7 @@ Das Logging ist ab `INFO` eingestellt. Die `DEBUG`-Meldung für `robotframework`
 ```
 
 ```text denkfehler
-WARNING robotframework-browser 17.5.0 ist älter als 18.0
+WARNING robotframework-browser 20.6.0 ist älter als 21.0
 INFO Zuletzt fehlgeschlagen: ['suche']
 Probleme: 1
 ---
@@ -173,26 +173,26 @@ Was gibt dieser Ausschnitt aus?
 def als_zahlen(version):
     return [int(teil) for teil in version.split(".")]
 
-print(als_zahlen("17.5.0") < als_zahlen("18.0"))
-print(als_zahlen("7.1.1") < als_zahlen("7.1"))
+print(als_zahlen("20.6.0") < als_zahlen("21.0"))
+print(als_zahlen("7.5.1") < als_zahlen("7.5"))
 ```
 
 ```text denkfehler
 True
 True
 ---
-`[7, 1, 1]` und `[7, 1]` stimmen in den ersten zwei Zahlen überein. Die längere Liste gilt dann als größer, also ist 7.1.1 nicht älter als 7.1.
+`[7, 5, 1]` und `[7, 5]` stimmen in den ersten zwei Zahlen überein. Die längere Liste gilt dann als größer, also ist 7.5.1 nicht älter als 7.5.
 ```
 
 ```text denkfehler
 False
 False
 ---
-17 ist kleiner als 18. Damit ist `[17, 5, 0]` kleiner als `[18, 0]`, egal was danach kommt.
+20 ist kleiner als 21. Damit ist `[20, 6, 0]` kleiner als `[21, 0]`, egal was danach kommt.
 ```
 
 ```markdown erklaerung
-17.5.0 ist älter als 18.0. 7.1.1 ist neuer als 7.1, weil die Liste bei gleichem Anfang länger ist.
+20.6.0 ist älter als 21.0. 7.5.1 ist neuer als 7.5, weil die Liste bei gleichem Anfang länger ist.
 ```
 
 ## Fehler finden: Absturz beim letzten Lauf {id=fehler-finden-absturz typ=bug}
@@ -210,7 +210,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -242,7 +242,7 @@ def letzte_fehlschlaege(text):
 if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -259,7 +259,7 @@ Die letzte Zeile lautet sinngemäß: `'str' object has no attribute 'read'`. Irg
 
 ```python check
 zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
-pruefe(zeilen == ['WARNING keine virtuelle Umgebung aktiv', 'WARNING robotframework-browser 17.5.0 ist älter als 18.0', "INFO Zuletzt fehlgeschlagen: ['suche']", 'Probleme: 1'], f"Die Ausgabe passt noch nicht: {zeilen}")
+pruefe(zeilen == ['WARNING keine virtuelle Umgebung aktiv', 'WARNING robotframework-browser 20.6.0 ist älter als 21.0', "INFO Zuletzt fehlgeschlagen: ['suche']", 'Probleme: 1'], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(letzte_fehlschlaege('{"tests": []}') == [], "Ohne Tests soll eine leere Liste herauskommen.")
 pruefe(letzte_fehlschlaege('{"tests": [{"name": "a", "status": "FAIL"}]}') == ["a"], "Fehlgeschlagene Tests sollen mit Namen erscheinen.")
 ```
@@ -273,7 +273,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -305,7 +305,7 @@ def letzte_fehlschlaege(text):
 if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -321,7 +321,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -353,7 +353,7 @@ def letzte_fehlschlaege(text):
 if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -369,7 +369,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -401,7 +401,7 @@ def letzte_fehlschlaege(text):
 if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -427,7 +427,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -459,7 +459,7 @@ def letzte_fehlschlaege(text):
 if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -476,7 +476,7 @@ Die neuen Zeilen gehören nach `print("Probleme:", probleme)`, eingerückt im St
 
 ```python check
 zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
-pruefe(zeilen == ['WARNING keine virtuelle Umgebung aktiv', 'WARNING robotframework-browser 17.5.0 ist älter als 18.0', "INFO Zuletzt fehlgeschlagen: ['suche']", 'Probleme: 1', 'ERROR Vorabcheck fehlgeschlagen'], f"Die Ausgabe passt noch nicht: {zeilen}")
+pruefe(zeilen == ['WARNING keine virtuelle Umgebung aktiv', 'WARNING robotframework-browser 20.6.0 ist älter als 21.0', "INFO Zuletzt fehlgeschlagen: ['suche']", 'Probleme: 1', 'ERROR Vorabcheck fehlgeschlagen'], f"Die Ausgabe passt noch nicht: {zeilen}")
 try:
     nochmal()
     exit_code = 0
@@ -484,7 +484,7 @@ except SystemExit as ende:
     exit_code = ende.code
 pruefe(exit_code == 1, f"Bei Problemen soll das Skript mit sys.exit(1) enden, nicht mit {exit_code!r}.")
 try:
-    gut = nochmal(ANFORDERUNGEN={"robotframework": "7.1"})
+    gut = nochmal(ANFORDERUNGEN={"robotframework": "7.5"})
     exit_code = 0
 except SystemExit as ende:
     exit_code = ende.code
@@ -501,7 +501,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -533,7 +533,7 @@ def letzte_fehlschlaege(text):
 if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -552,7 +552,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -584,7 +584,7 @@ def letzte_fehlschlaege(text):
 if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -602,7 +602,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -634,7 +634,7 @@ def letzte_fehlschlaege(text):
 if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -656,7 +656,7 @@ Robot Framework 7 braucht ein aktuelles Python. Der Vorabcheck soll auch die Pyt
 ```text
 WARNING keine virtuelle Umgebung aktiv
 INFO Python 3.14 ok
-WARNING robotframework-browser 17.5.0 ist älter als 18.0
+WARNING robotframework-browser 20.6.0 ist älter als 21.0
 INFO Zuletzt fehlgeschlagen: ['suche']
 Probleme: 1
 ```
@@ -670,7 +670,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -713,7 +713,7 @@ if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
     pruefe_python(sys.version_info[:2])
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -729,7 +729,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -766,7 +766,7 @@ if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
     # Ergänze: Aufruf von pruefe_python
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -782,7 +782,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -826,7 +826,7 @@ Den vollständigen Startteil findest du in der Vorhersage weiter oben. Die neue 
 import sys
 zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
 python_zeile = f"INFO Python {sys.version_info[0]}.{sys.version_info[1]} ok"
-pruefe(zeilen == ['WARNING keine virtuelle Umgebung aktiv'] + [python_zeile] + ['WARNING robotframework-browser 17.5.0 ist älter als 18.0', "INFO Zuletzt fehlgeschlagen: ['suche']", 'Probleme: 1'], f"Die Ausgabe passt noch nicht: {zeilen}")
+pruefe(zeilen == ['WARNING keine virtuelle Umgebung aktiv'] + [python_zeile] + ['WARNING robotframework-browser 20.6.0 ist älter als 21.0', "INFO Zuletzt fehlgeschlagen: ['suche']", 'Probleme: 1'], f"Die Ausgabe passt noch nicht: {zeilen}")
 import logging
 gesammelt = []
 class Sammler(logging.Handler):
@@ -849,7 +849,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -892,7 +892,7 @@ if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
     pruefe_python(sys.version_info[:2])
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -908,7 +908,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -951,7 +951,7 @@ if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
     pruefe_python(sys.version_info[:2])
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -967,7 +967,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -1010,7 +1010,7 @@ if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
     pruefe_python(sys.version_info[:2])
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -1026,7 +1026,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -1069,7 +1069,7 @@ if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
     pruefe_python(sys.version_info[:2])
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -1085,7 +1085,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -1129,7 +1129,7 @@ if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
     pruefe_python(sys.version_info[:2])
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -1153,8 +1153,8 @@ Die installierten Pakete stehen noch fest im Skript. In der Pipeline sollen sie 
 Ersetze im Startteil das feste Dictionary `installiert` durch `installiert = lies_freeze(FREEZE)` mit diesem Text:
 
 ```text
-robotframework==7.1.1
-RobotFramework_Browser==17.5.0
+robotframework==7.5.1
+RobotFramework_Browser==20.6.0
 -e git+https://example.com/libs.git#egg=teamlib
 requests==2.32.3
 ```
@@ -1170,7 +1170,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -1202,7 +1202,7 @@ def letzte_fehlschlaege(text):
 if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
-    installiert = {"robotframework": "7.1.1", "robotframework-browser": "17.5.0"}
+    installiert = {"robotframework": "7.5.1", "robotframework-browser": "20.6.0"}
     probleme = pruefe_pakete(installiert)
     letzter_lauf = '{"tests": [{"name": "login", "status": "PASS"}, {"name": "suche", "status": "FAIL"}]}'
     log.info("Zuletzt fehlgeschlagen: %s", letzte_fehlschlaege(letzter_lauf))
@@ -1219,8 +1219,8 @@ Prüfe `"==" not in zeile` vor dem Zerlegen. Sonst scheitert `name, version = ze
 
 ```python check
 zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
-pruefe(zeilen == ['WARNING keine virtuelle Umgebung aktiv', 'WARNING robotframework-browser 17.5.0 ist älter als 18.0', "INFO Zuletzt fehlgeschlagen: ['suche']", 'Probleme: 1'], f"Die Ausgabe des Startteils soll gleich bleiben: {zeilen}")
-pruefe(installiert == {"robotframework": "7.1.1", "robotframework-browser": "17.5.0", "requests": "2.32.3"}, f"installiert soll aus FREEZE kommen, ist aber {installiert!r}.")
+pruefe(zeilen == ['WARNING keine virtuelle Umgebung aktiv', 'WARNING robotframework-browser 20.6.0 ist älter als 21.0', "INFO Zuletzt fehlgeschlagen: ['suche']", 'Probleme: 1'], f"Die Ausgabe des Startteils soll gleich bleiben: {zeilen}")
+pruefe(installiert == {"robotframework": "7.5.1", "robotframework-browser": "20.6.0", "requests": "2.32.3"}, f"installiert soll aus FREEZE kommen, ist aber {installiert!r}.")
 import logging
 gesammelt = []
 class Sammler(logging.Handler):
@@ -1243,7 +1243,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -1291,8 +1291,8 @@ def lies_freeze(text):
 if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
-    FREEZE = """robotframework==7.1.1
-RobotFramework_Browser==17.5.0
+    FREEZE = """robotframework==7.5.1
+RobotFramework_Browser==20.6.0
 -e git+https://example.com/libs.git#egg=teamlib
 requests==2.32.3
 """
@@ -1312,7 +1312,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -1360,8 +1360,8 @@ def lies_freeze(text):
 if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
-    FREEZE = """robotframework==7.1.1
-RobotFramework_Browser==17.5.0
+    FREEZE = """robotframework==7.5.1
+RobotFramework_Browser==20.6.0
 -e git+https://example.com/libs.git#egg=teamlib
 requests==2.32.3
 """
@@ -1381,7 +1381,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -1426,8 +1426,8 @@ def lies_freeze(text):
 if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
-    FREEZE = """robotframework==7.1.1
-RobotFramework_Browser==17.5.0
+    FREEZE = """robotframework==7.5.1
+RobotFramework_Browser==20.6.0
 -e git+https://example.com/libs.git#egg=teamlib
 requests==2.32.3
 """
@@ -1447,7 +1447,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -1494,8 +1494,8 @@ def lies_freeze(text):
 if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
-    FREEZE = """robotframework==7.1.1
-RobotFramework_Browser==17.5.0
+    FREEZE = """robotframework==7.5.1
+RobotFramework_Browser==20.6.0
 -e git+https://example.com/libs.git#egg=teamlib
 requests==2.32.3
 """
@@ -1515,7 +1515,7 @@ import sys
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("vorabcheck")
 
-ANFORDERUNGEN = {"robotframework": "7.1", "robotframework-browser": "18.0"}
+ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
@@ -1561,8 +1561,8 @@ def lies_freeze(text):
 if __name__ == "__main__":
     if sys.prefix == sys.base_prefix:
         log.warning("keine virtuelle Umgebung aktiv")
-    FREEZE = """robotframework==7.1.1
-RobotFramework_Browser==17.5.0
+    FREEZE = """robotframework==7.5.1
+RobotFramework_Browser==20.6.0
 -e git+https://example.com/libs.git#egg=teamlib
 requests==2.32.3
 """

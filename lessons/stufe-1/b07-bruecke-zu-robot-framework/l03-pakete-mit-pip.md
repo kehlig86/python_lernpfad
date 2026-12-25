@@ -21,7 +21,7 @@ Robot Framework, die Browser-Library oder `requests` gehören nicht zu Python. D
 
 ```text
 python -m pip install robotframework           # neueste Version
-python -m pip install "robotframework==7.1.1"  # genau diese Version
+python -m pip install "robotframework==7.5.1"  # genau diese Version
 python -m pip list                             # was ist installiert?
 python -m pip show robotframework              # Version und Details
 python -m pip uninstall robotframework
@@ -40,16 +40,16 @@ Eine `requirements.txt` hat ein Paket pro Zeile, Kommentare beginnen mit `#`:
 
 ```text
 # Testwerkzeuge
-robotframework==7.1.1
-robotframework-browser>=18.0
+robotframework==7.5.1
+robotframework-browser>=21.0
 robotframework-requests~=0.9
 requests
 ```
 
 | Angabe | Bedeutung |
 | --- | --- |
-| `==7.1.1` | genau diese Version |
-| `>=18.0` | diese oder neuer |
+| `==7.5.1` | genau diese Version |
+| `>=21.0` | diese oder neuer |
 | `~=0.9` | verträglich: mindestens 0.9, aber unter 1.0 |
 | keine | irgendeine Version |
 
@@ -72,7 +72,7 @@ Firmen betreiben oft ein eigenes Paketverzeichnis. pip nutzt es mit `--index-url
 Ein Skript liest Zeilen einer `requirements.txt`. Was erscheint?
 
 ```python code
-zeilen = ["robotframework==7.1.1", "# Browser-Tests", "robotframework-browser>=18.0", "", "requests"]
+zeilen = ["robotframework==7.5.1", "# Browser-Tests", "robotframework-browser>=21.0", "", "requests"]
 pakete = {}
 for zeile in zeilen:
     zeile = zeile.strip()
@@ -90,7 +90,7 @@ print(list(pakete)[1])
 
 ```text denkfehler
 3
-7.1.1 beliebig
+7.5.1 beliebig
 robotframework-browser
 ---
 Das Skript zerlegt nur Zeilen mit `==`. Die Zeile mit `>=` landet unverändert als Schlüssel im Dictionary.
@@ -98,14 +98,14 @@ Das Skript zerlegt nur Zeilen mit `==`. Die Zeile mit `>=` landet unverändert a
 
 ```text denkfehler
 5
-7.1.1 beliebig
+7.5.1 beliebig
 # Browser-Tests
 ---
 Kommentare und leere Zeilen überspringt `continue`. Es bleiben drei Pakete.
 ```
 
 ```markdown erklaerung
-Drei Pakete. `robotframework` hat die Version `7.1.1`, `requests` keine. Der zweite Schlüssel ist die ganze Zeile `robotframework-browser>=18.0`, weil sie kein `==` enthält.
+Drei Pakete. `robotframework` hat die Version `7.5.1`, `requests` keine. Der zweite Schlüssel ist die ganze Zeile `robotframework-browser>=21.0`, weil sie kein `==` enthält.
 ```
 
 ## Versionen vergleichen {id=versionen-vergleichen typ=vorhersage niveau=einstieg}
@@ -195,6 +195,10 @@ for installiert, mindestens in pruefungen:
     print(installiert, ">=", mindestens, ":", not zu_alt(installiert, mindestens))
 ```
 
+```markdown hintergrund
+Die Zerlegung in Zahlen reicht für Versionen wie `7.5.1`. Vorabversionen wie `7.5rc1` enthalten Buchstaben, dort scheitert `int()`. Für echte Werkzeuge gibt es das Paket `packaging`, das auch pip verwendet: `Version("7.5rc1") < Version("7.5")` aus `packaging.version` ist wahr.
+```
+
 ```markdown merksatz
 Versionen sind keine Texte: Zerleg sie am Punkt in Zahlen und vergleiche die Listen. Dann ist 7.10 neuer als 7.9.
 ```
@@ -207,12 +211,12 @@ Ein Skript erzeugt aus den installierten Paketen eine `requirements.txt`. Für d
 
 ```text
 requests==2.32.3
-robotframework==7.1.1
-robotframework-browser==18.9.1
+robotframework==7.5.1
+robotframework-browser==21.1.0
 ```
 
 ```python start
-installiert = {"robotframework-browser": "18.9.1", "robotframework": "7.1.1", "requests": "2.32.3"}
+installiert = {"robotframework-browser": "21.1.0", "robotframework": "7.5.1", "requests": "2.32.3"}
 for name in installiert:
     print(f"{name}>={installiert[name]}")
 ```
@@ -227,25 +231,25 @@ Im f-String wird aus `>=` einfach `==`.
 
 ```python check
 zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
-pruefe(zeilen == ["requests==2.32.3", "robotframework==7.1.1", "robotframework-browser==18.9.1"], f"Die Ausgabe passt noch nicht: {zeilen}")
+pruefe(zeilen == ["requests==2.32.3", "robotframework==7.5.1", "robotframework-browser==21.1.0"], f"Die Ausgabe passt noch nicht: {zeilen}")
 fall = [z.strip() for z in nochmal(installiert={"b": "1.0", "a": "2.0"}).ausgabe.splitlines() if z.strip()]
 pruefe(fall == ["a==2.0", "b==1.0"], f"Mit anderen Paketen passt es nicht: {fall}")
 ```
 
 ```python loesung
-installiert = {"robotframework-browser": "18.9.1", "robotframework": "7.1.1", "requests": "2.32.3"}
+installiert = {"robotframework-browser": "21.1.0", "robotframework": "7.5.1", "requests": "2.32.3"}
 for name in sorted(installiert):
     print(f"{name}=={installiert[name]}")
 ```
 
 ```python falsch
-installiert = {"robotframework-browser": "18.9.1", "robotframework": "7.1.1", "requests": "2.32.3"}
+installiert = {"robotframework-browser": "21.1.0", "robotframework": "7.5.1", "requests": "2.32.3"}
 for name in sorted(installiert):
     print(f"{name}>={installiert[name]}")
 ```
 
 ```python falsch
-installiert = {"robotframework-browser": "18.9.1", "robotframework": "7.1.1", "requests": "2.32.3"}
+installiert = {"robotframework-browser": "21.1.0", "robotframework": "7.5.1", "requests": "2.32.3"}
 for name in installiert:
     print(f"{name}=={installiert[name]}")
 ```
@@ -258,16 +262,16 @@ Eine `requirements.txt` für Pipelines pinnt mit `==` und ist sortiert. So zeigt
 
 Für eine Prüfung vor dem Lauf soll das Skript die `requirements.txt` in ein Dictionary einlesen.
 
-**Aufgabe:** Schreib `lies_requirements(text)`. Sie gibt ein Dictionary von Paketname auf Versionsangabe zurück, die Versionsangabe mit Operator, also `"==7.1.1"`, oder `""`, wenn keine dasteht. Unterstützt werden `==`, `>=` und `~=`. Kommentare, auch hinter einem Paket, und leere Zeilen fallen weg. Leerzeichen um Namen und Versionen auch. Erwartet:
+**Aufgabe:** Schreib `lies_requirements(text)`. Sie gibt ein Dictionary von Paketname auf Versionsangabe zurück, die Versionsangabe mit Operator, also `"==7.5.1"`, oder `""`, wenn keine dasteht. Unterstützt werden `==`, `>=` und `~=`. Kommentare, auch hinter einem Paket, und leere Zeilen fallen weg. Leerzeichen um Namen und Versionen auch. Erwartet:
 
 ```text
-{'robotframework': '==7.1.1', 'robotframework-browser': '>=18.0', 'requests': '', 'robotframework-requests': '~=0.9'}
+{'robotframework': '==7.5.1', 'robotframework-browser': '>=21.0', 'requests': '', 'robotframework-requests': '~=0.9'}
 ```
 
 ```python start-einstieg
 REQUIREMENTS = """# Testwerkzeuge
-robotframework==7.1.1
-robotframework-browser>=18.0
+robotframework==7.5.1
+robotframework-browser>=21.0
 requests  # für API-Tests
 robotframework-requests~=0.9
 """
@@ -292,8 +296,8 @@ print(lies_requirements(REQUIREMENTS))
 
 ```python start
 REQUIREMENTS = """# Testwerkzeuge
-robotframework==7.1.1
-robotframework-browser>=18.0
+robotframework==7.5.1
+robotframework-browser>=21.0
 requests  # für API-Tests
 robotframework-requests~=0.9
 """
@@ -305,8 +309,8 @@ print(lies_requirements(REQUIREMENTS))
 
 ```python start-sicher
 REQUIREMENTS = """# Testwerkzeuge
-robotframework==7.1.1
-robotframework-browser>=18.0
+robotframework==7.5.1
+robotframework-browser>=21.0
 requests  # für API-Tests
 robotframework-requests~=0.9
 """
@@ -322,16 +326,16 @@ Probier die drei Operatoren der Reihe nach. Passt einer, trennst du die Zeile da
 ```
 
 ```python check
-pruefe(lies_requirements(REQUIREMENTS) == {"robotframework": "==7.1.1", "robotframework-browser": ">=18.0", "requests": "", "robotframework-requests": "~=0.9"}, f"lies_requirements(REQUIREMENTS) liefert {lies_requirements(REQUIREMENTS)!r}.")
+pruefe(lies_requirements(REQUIREMENTS) == {"robotframework": "==7.5.1", "robotframework-browser": ">=21.0", "requests": "", "robotframework-requests": "~=0.9"}, f"lies_requirements(REQUIREMENTS) liefert {lies_requirements(REQUIREMENTS)!r}.")
 pruefe(lies_requirements("a == 1.0\nb\n# c==2\n\n") == {"a": "==1.0", "b": ""}, "Leerzeichen um den Operator sollen verschwinden, Kommentarzeilen wegfallen.")
 pruefe(lies_requirements("") == {}, "Ein leerer Text ergibt ein leeres Dictionary.")
-pruefe("{'robotframework': '==7.1.1'" in ausgabe, "Gib das Ergebnis für REQUIREMENTS aus.")
+pruefe("{'robotframework': '==7.5.1'" in ausgabe, "Gib das Ergebnis für REQUIREMENTS aus.")
 ```
 
 ```python loesung
 REQUIREMENTS = """# Testwerkzeuge
-robotframework==7.1.1
-robotframework-browser>=18.0
+robotframework==7.5.1
+robotframework-browser>=21.0
 requests  # für API-Tests
 robotframework-requests~=0.9
 """
@@ -356,8 +360,8 @@ print(lies_requirements(REQUIREMENTS))
 
 ```python falsch
 REQUIREMENTS = """# Testwerkzeuge
-robotframework==7.1.1
-robotframework-browser>=18.0
+robotframework==7.5.1
+robotframework-browser>=21.0
 requests  # für API-Tests
 robotframework-requests~=0.9
 """
@@ -382,8 +386,8 @@ print(lies_requirements(REQUIREMENTS))
 
 ```python falsch
 REQUIREMENTS = """# Testwerkzeuge
-robotframework==7.1.1
-robotframework-browser>=18.0
+robotframework==7.5.1
+robotframework-browser>=21.0
 requests  # für API-Tests
 robotframework-requests~=0.9
 """
@@ -408,8 +412,8 @@ print(lies_requirements(REQUIREMENTS))
 
 ```python falsch
 REQUIREMENTS = """# Testwerkzeuge
-robotframework==7.1.1
-robotframework-browser>=18.0
+robotframework==7.5.1
+robotframework-browser>=21.0
 requests  # für API-Tests
 robotframework-requests~=0.9
 """
@@ -432,8 +436,8 @@ print(lies_requirements(REQUIREMENTS))
 
 ```python richtig
 REQUIREMENTS = """# Testwerkzeuge
-robotframework==7.1.1
-robotframework-browser>=18.0
+robotframework==7.5.1
+robotframework-browser>=21.0
 requests  # für API-Tests
 robotframework-requests~=0.9
 """
@@ -468,7 +472,7 @@ Vor dem Lauf soll das Skript melden, welche installierten Pakete nicht zu den An
 **Aufgabe:** Schreib `vergleiche(anforderungen, installiert)`. Beide sind Dictionaries: Anforderungen wie aus `lies_requirements`, installiert von Name auf Version. Geh die Anforderungen nach Namen sortiert durch und gib eine Liste der Probleme zurück:
 
 - nicht installiert: `pyyaml: fehlt`
-- bei `==`, andere Version: `robotframework: 7.0.1 statt 7.1.1`
+- bei `==`, andere Version: `robotframework: 7.0.1 statt 7.5.1`
 - bei `>=`, zu alt (als Zahlen verglichen): `name: 1.9 zu alt, mindestens 1.10`
 - ein anderer Operator: `robotframework-requests: ~=0.9 nicht prüfbar`
 - ohne Versionsangabe reicht, dass das Paket installiert ist.
@@ -477,13 +481,13 @@ Gib jedes Problem in einer eigenen Zeile aus, oder `Alles passt`, wenn es keine 
 
 ```text
 pyyaml: fehlt
-robotframework: 7.0.1 statt 7.1.1
+robotframework: 7.0.1 statt 7.5.1
 robotframework-requests: ~=0.9 nicht prüfbar
 ```
 
 ```python start
-anforderungen = {"robotframework": "==7.1.1", "robotframework-browser": ">=18.0", "requests": "", "robotframework-requests": "~=0.9", "pyyaml": ">=6.0"}
-installiert = {"robotframework": "7.0.1", "robotframework-browser": "18.9.1", "requests": "2.32.3", "robotframework-requests": "0.9.7"}
+anforderungen = {"robotframework": "==7.5.1", "robotframework-browser": ">=21.0", "requests": "", "robotframework-requests": "~=0.9", "pyyaml": ">=6.0"}
+installiert = {"robotframework": "7.0.1", "robotframework-browser": "21.1.0", "requests": "2.32.3", "robotframework-requests": "0.9.7"}
 # Dein Code
 ```
 
@@ -497,7 +501,7 @@ Für `>=` brauchst du den Zahlenvergleich aus der Fehleraufgabe: `[int(teil) for
 
 ```python check
 zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
-pruefe(zeilen == ["pyyaml: fehlt", "robotframework: 7.0.1 statt 7.1.1", "robotframework-requests: ~=0.9 nicht prüfbar"], f"Die Ausgabe passt noch nicht: {zeilen}")
+pruefe(zeilen == ["pyyaml: fehlt", "robotframework: 7.0.1 statt 7.5.1", "robotframework-requests: ~=0.9 nicht prüfbar"], f"Die Ausgabe passt noch nicht: {zeilen}")
 faelle = [
     (({"a": ">=1.10"}, {"a": "1.10"}), []),
     (({"a": ">=1.10"}, {"a": "1.9"}), ["a: 1.9 zu alt, mindestens 1.10"]),
@@ -513,8 +517,8 @@ pruefe(leer == ["Alles passt"], f"Ohne Probleme soll 'Alles passt' erscheinen, n
 ```
 
 ```python loesung
-anforderungen = {"robotframework": "==7.1.1", "robotframework-browser": ">=18.0", "requests": "", "robotframework-requests": "~=0.9", "pyyaml": ">=6.0"}
-installiert = {"robotframework": "7.0.1", "robotframework-browser": "18.9.1", "requests": "2.32.3", "robotframework-requests": "0.9.7"}
+anforderungen = {"robotframework": "==7.5.1", "robotframework-browser": ">=21.0", "requests": "", "robotframework-requests": "~=0.9", "pyyaml": ">=6.0"}
+installiert = {"robotframework": "7.0.1", "robotframework-browser": "21.1.0", "requests": "2.32.3", "robotframework-requests": "0.9.7"}
 
 def als_zahlen(version):
     return [int(teil) for teil in version.split(".")]
@@ -548,8 +552,8 @@ if not probleme:
 ```
 
 ```python falsch
-anforderungen = {"robotframework": "==7.1.1", "robotframework-browser": ">=18.0", "requests": "", "robotframework-requests": "~=0.9", "pyyaml": ">=6.0"}
-installiert = {"robotframework": "7.0.1", "robotframework-browser": "18.9.1", "requests": "2.32.3", "robotframework-requests": "0.9.7"}
+anforderungen = {"robotframework": "==7.5.1", "robotframework-browser": ">=21.0", "requests": "", "robotframework-requests": "~=0.9", "pyyaml": ">=6.0"}
+installiert = {"robotframework": "7.0.1", "robotframework-browser": "21.1.0", "requests": "2.32.3", "robotframework-requests": "0.9.7"}
 
 def vergleiche(anforderungen, installiert):
     probleme = []
@@ -580,8 +584,8 @@ if not probleme:
 ```
 
 ```python falsch
-anforderungen = {"robotframework": "==7.1.1", "robotframework-browser": ">=18.0", "requests": "", "robotframework-requests": "~=0.9", "pyyaml": ">=6.0"}
-installiert = {"robotframework": "7.0.1", "robotframework-browser": "18.9.1", "requests": "2.32.3", "robotframework-requests": "0.9.7"}
+anforderungen = {"robotframework": "==7.5.1", "robotframework-browser": ">=21.0", "requests": "", "robotframework-requests": "~=0.9", "pyyaml": ">=6.0"}
+installiert = {"robotframework": "7.0.1", "robotframework-browser": "21.1.0", "requests": "2.32.3", "robotframework-requests": "0.9.7"}
 
 def als_zahlen(version):
     return [int(teil) for teil in version.split(".")]
@@ -615,8 +619,8 @@ if not probleme:
 ```
 
 ```python falsch
-anforderungen = {"robotframework": "==7.1.1", "robotframework-browser": ">=18.0", "requests": "", "robotframework-requests": "~=0.9", "pyyaml": ">=6.0"}
-installiert = {"robotframework": "7.0.1", "robotframework-browser": "18.9.1", "requests": "2.32.3", "robotframework-requests": "0.9.7"}
+anforderungen = {"robotframework": "==7.5.1", "robotframework-browser": ">=21.0", "requests": "", "robotframework-requests": "~=0.9", "pyyaml": ">=6.0"}
+installiert = {"robotframework": "7.0.1", "robotframework-browser": "21.1.0", "requests": "2.32.3", "robotframework-requests": "0.9.7"}
 
 def als_zahlen(version):
     return [int(teil) for teil in version.split(".")]
@@ -647,8 +651,8 @@ if not probleme:
 ```
 
 ```python richtig
-anforderungen = {"robotframework": "==7.1.1", "robotframework-browser": ">=18.0", "requests": "", "robotframework-requests": "~=0.9", "pyyaml": ">=6.0"}
-installiert = {"robotframework": "7.0.1", "robotframework-browser": "18.9.1", "requests": "2.32.3", "robotframework-requests": "0.9.7"}
+anforderungen = {"robotframework": "==7.5.1", "robotframework-browser": ">=21.0", "requests": "", "robotframework-requests": "~=0.9", "pyyaml": ">=6.0"}
+installiert = {"robotframework": "7.0.1", "robotframework-browser": "21.1.0", "requests": "2.32.3", "robotframework-requests": "0.9.7"}
 
 def als_zahlen(version):
     return [int(teil) for teil in version.split(".")]
@@ -687,8 +691,8 @@ Eine Prüfung vor dem Lauf vergleicht Anforderung und Installation Paket für Pa
 Jedes Robot-Projekt hat eine `requirements.txt`. Sie legt fest, welche Libraries die Suite braucht:
 
 ```text
-robotframework==7.1.1
-robotframework-browser==18.9.1
+robotframework==7.5.1
+robotframework-browser==21.1.0
 robotframework-requests==0.9.7
 ```
 
@@ -712,7 +716,7 @@ print(zeile.split("#")[0].strip())
 ```
 
 ```python karte
-spez = ">=18.0"
+spez = ">=21.0"
 print(spez[:2], spez[2:])
 ```
 
@@ -747,13 +751,13 @@ Listen vergleicht Python Stelle für Stelle: 7 ist größer als 6, damit ist `[7
 def gepinnt(zeile):
     return ___ in zeile
 
-for zeile in ["robotframework==7.1.1", "requests>=2.0", "pyyaml"]:
+for zeile in ["robotframework==7.5.1", "requests>=2.0", "pyyaml"]:
     print(zeile, gepinnt(zeile))
 ```
 
 ```python check
 zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
-pruefe(zeilen == ["robotframework==7.1.1 True", "requests>=2.0 False", "pyyaml False"], f"Die Ausgabe passt noch nicht: {zeilen}")
+pruefe(zeilen == ["robotframework==7.5.1 True", "requests>=2.0 False", "pyyaml False"], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(gepinnt("a~=1.0") is False, "~= ist keine exakte Version.")
 ```
 
@@ -761,7 +765,7 @@ pruefe(gepinnt("a~=1.0") is False, "~= ist keine exakte Version.")
 def gepinnt(zeile):
     return "==" in zeile
 
-for zeile in ["robotframework==7.1.1", "requests>=2.0", "pyyaml"]:
+for zeile in ["robotframework==7.5.1", "requests>=2.0", "pyyaml"]:
     print(zeile, gepinnt(zeile))
 ```
 
@@ -769,7 +773,7 @@ for zeile in ["robotframework==7.1.1", "requests>=2.0", "pyyaml"]:
 def gepinnt(zeile):
     return "=" in zeile
 
-for zeile in ["robotframework==7.1.1", "requests>=2.0", "pyyaml"]:
+for zeile in ["robotframework==7.5.1", "requests>=2.0", "pyyaml"]:
     print(zeile, gepinnt(zeile))
 ```
 
@@ -777,6 +781,6 @@ for zeile in ["robotframework==7.1.1", "requests>=2.0", "pyyaml"]:
 def gepinnt(zeile):
     return ">=" in zeile
 
-for zeile in ["robotframework==7.1.1", "requests>=2.0", "pyyaml"]:
+for zeile in ["robotframework==7.5.1", "requests>=2.0", "pyyaml"]:
     print(zeile, gepinnt(zeile))
 ```

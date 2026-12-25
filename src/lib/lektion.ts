@@ -230,6 +230,11 @@ function parseFrontmatter(block: string, fehler: (m: string) => never): Record<s
       werte[schluessel] = wert.slice(1, -1).split(',').map((s) => s.trim()).filter(Boolean);
     } else if (/^\d+$/.test(wert)) {
       werte[schluessel] = Number(wert);
+    } else if (wert.length > 1 && wert.startsWith('"') && wert.endsWith('"')) {
+      werte[schluessel] = JSON.parse(wert) as string;
+    } else if (/:\s|\s#/.test(wert)) {
+      // In YAML beendet „: “ den Wert, „ #“ beginnt einen Kommentar; GitHub zeigt den Kopf sonst als Fehler (F89).
+      fehler(`Frontmatter "${schluessel}": Text mit „: “ oder „ #“ in Anführungszeichen setzen`);
     } else {
       werte[schluessel] = wert;
     }

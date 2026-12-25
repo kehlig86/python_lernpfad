@@ -112,9 +112,9 @@ Welche Zeile macht dasselbe wie `${umgebung}=    Set Variable    QA`?
 ```
 
 ```text wahl
-`VAR    ${umgebung}=    QA`
+`Set Variable    QA`
 ---
-Bei `VAR` steht kein `=` am Namen. Das `=` gehört zur Zuweisung eines Rückgabewerts.
+Ohne `${umgebung}=` davor speichert niemand den Rückgabewert. Das Keyword läuft, aber es entsteht keine Variable.
 ```
 
 ```text wahl
@@ -124,7 +124,7 @@ Auch bei `VAR` steht der Name in `${…}`. Das Zeichen davor legt die Art fest.
 ```
 
 ```markdown erklaerung
-`VAR    ${umgebung}    QA` legt die Variable an, ohne ein Keyword aufzurufen. Beide Zeilen gelten nur im aktuellen Test.
+`VAR    ${umgebung}    QA` legt die Variable an, ohne ein Keyword aufzurufen. Beide Zeilen gelten nur im aktuellen Test. Ein `=` am Namen ist bei `VAR` erlaubt (`VAR    ${umgebung}=    QA`), aber nicht nötig.
 ```
 
 ## Die Sitzung weitergeben {id=die-sitzung-weitergeben typ=luecke sprache=robot}
