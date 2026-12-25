@@ -53,7 +53,7 @@ Ein Ausschnitt ist eine neue Liste. Die alte bleibt unverändert.
 ```markdown hintergrund
 `neu = alt` legt keine Kopie an. Beide Namen zeigen danach auf dieselbe Liste, und ein `append` über `neu` ändert auch `alt`.
 
-Das passiert schnell mit Testdaten, die mehrere Tests teilen. Eine echte Kopie bekommst du mit `alt.copy()` oder `alt[:]`.
+Das passiert schnell mit Testdaten, die mehrere Tests teilen. Eine echte Kopie bekommst du mit `alt.copy()` oder `alt[:]`, für Listen aus Texten und Zahlen. Wie es bei Listen in Listen aussieht, zeigt Stufe 1, Block 4.
 ```
 
 ## Ein Name, zwei Listen? {id=ein-name-zwei-listen typ=vorhersage}

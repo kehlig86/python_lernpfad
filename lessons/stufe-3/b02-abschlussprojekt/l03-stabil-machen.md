@@ -274,13 +274,7 @@ Ein Test ist erst fertig, wenn er zuverlässig grün ist. Wackler behebst du an 
 
 ## Zehn Läufe {id=zehn-laeufe typ=lokal}
 
-Prüf, wie stabil dein Test ist:
-
-1. Lass deinen Test zehnmal laufen, mit der Schleife aus der Erklärung und `--variablefile variablen/umgebungen.py:dev`.
-2. Lies die zehn `output.xml` mit `status_aus` (unten) und werte die Liste mit `einordnen` aus.
-3. Ist ein Lauf rot, öffne dessen Log und Screenshot und such die Ursache in der Tabelle oben.
-
-Robot Framework bringt das Lesen der `output.xml` selbst mit. `status_aus` gibt für einen Lauf das Dictionary aus Testname und Status zurück:
+Robot Framework bringt das Lesen der `output.xml` selbst mit. `status_aus` gibt für einen Lauf das Dictionary aus Testname und Status zurück, so wie `einordnen` es erwartet:
 
 ```python
 from robot.api import ExecutionResult
@@ -289,6 +283,12 @@ def status_aus(pfad):
     ergebnis = ExecutionResult(pfad)
     return {test.name: test.status for test in ergebnis.suite.all_tests}
 ```
+
+Prüf damit, wie stabil dein Test ist:
+
+1. Lass deinen Test zehnmal laufen, mit der Schleife aus der Erklärung und `--variablefile variablen/umgebungen.py:dev`.
+2. Lies die zehn `output.xml` mit `status_aus` und werte die Liste mit `einordnen` aus.
+3. Ist ein Lauf rot, öffne dessen Log und Screenshot und such die Ursache in der Tabelle oben.
 
 ```markdown selbstcheck
 - Es gibt zehn Ordner `ergebnisse/lauf1` bis `ergebnisse/lauf10`
