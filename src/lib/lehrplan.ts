@@ -10,10 +10,23 @@ interface PlanLektion {
 }
 
 export interface PlanBlock {
+  /** Fach und Kennung: 1 Python, 2 Robot Framework im Browser, 3 lokal. Bestimmt nicht die Reihenfolge. */
   stufe: number;
   block: number;
+  /** Etappe, zu der der Block gehört; die Reihenfolge der Blöcke im Lehrplan ist die Lernreihenfolge. */
+  etappe: number;
   titel: string;
+  /** 2 bis 3 Sätze „Das kannst du jetzt“ für den Abschluss des Blocks. */
+  kannst: string[];
   lektionen: PlanLektion[];
+}
+
+export interface PlanEtappe {
+  nummer: number;
+  titel: string;
+  /** „für alle“ (Etappe 1) oder „Vertiefung“. */
+  art: string;
+  ziel: string;
 }
 
 /** Freiwillige Einführung vor Stufe 1: führt keine Konzepte ein. */
@@ -22,40 +35,35 @@ interface PlanEinfuehrung {
   lektionen: { id: string; titel: string }[];
 }
 
-export const lehrplan = roh as { konzepte: Record<string, string>; einfuehrung: PlanEinfuehrung; bloecke: PlanBlock[] };
+export const lehrplan = roh as { konzepte: Record<string, string>; einfuehrung: PlanEinfuehrung; etappen: PlanEtappe[]; bloecke: PlanBlock[] };
 
-export interface KursStand {
-  /** Blöcke der Stufe, deren Lektionen alle vorhanden sind. */
-  fertig: number[];
-  /** Blöcke mit einem Teil der Lektionen. */
-  teilweise: number[];
-  /** Blöcke ohne vorhandene Lektion. */
-  offen: number[];
+/** Etikett eines Blocks nach seinem Fach: So bleibt sichtbar, worum es geht, ohne Stufen-Nummern (F118). */
+export const ETIKETT: Record<number, string> = { 1: 'Python', 2: 'Robot Framework', 3: 'Lokal' };
+
+/** Position jeder Lektion in der Lernreihenfolge: Einführung zuerst, dann die Blöcke in Lehrplan-Reihenfolge. */
+const RANG = new Map<string, number>(
+  [...lehrplan.einfuehrung.lektionen, ...lehrplan.bloecke.flatMap((b) => b.lektionen)].map((l, i) => [l.id, i]),
+);
+
+/** Rang in der Lernreihenfolge; unbekannte Lektionen ganz ans Ende. */
+export function kursRang(id: string): number {
+  return RANG.get(id) ?? Number.MAX_SAFE_INTEGER;
 }
 
-/** Was von einer Stufe schon da ist, damit niemand den Stand für den ganzen Kurs hält. */
-export function kursStand(vorhanden: Lektion[], bloecke = lehrplan.bloecke, stufe = 1): KursStand {
-  const da = new Set(vorhanden.map((l) => l.id));
-  const stand: KursStand = { fertig: [], teilweise: [], offen: [] };
-  for (const b of bloecke.filter((b) => b.stufe === stufe)) {
-    const anzahl = b.lektionen.filter((l) => da.has(l.id)).length;
-    stand[anzahl === b.lektionen.length ? 'fertig' : anzahl > 0 ? 'teilweise' : 'offen'].push(b.block);
-  }
-  return stand;
+/** Block des Lehrplans zu Stufe und Blocknummer. */
+export function planBlock(stufe: number, block: number): PlanBlock | undefined {
+  return lehrplan.bloecke.find((b) => b.stufe === stufe && b.block === block);
 }
 
-/** "Block 1 und 2 sind bereit", "Alle 7 Blöcke sind bereit". */
-export function bereitText(bereit: number[], gesamt: number): string {
-  if (bereit.length === gesamt) return `Alle ${gesamt} Blöcke sind bereit`;
-  return `${bloeckeText(bereit)} ${bereit.length === 1 ? 'ist' : 'sind'} bereit`;
+/** Etappe einer Lektion (über ihren Block); undefined für die Einführung. */
+export function etappeVon(l: { stufe: number; block: number }): PlanEtappe | undefined {
+  const b = planBlock(l.stufe, l.block);
+  return b && lehrplan.etappen.find((e) => e.nummer === b.etappe);
 }
 
-/** [1] → "Block 1", [1, 2] → "Block 1 und 2", [3, 4, 5] → "Block 3 bis 5", [1, 2, 4] → "Block 1, 2 und 4". */
-export function bloeckeText(nummern: number[]): string {
-  if (nummern.length >= 3 && nummern.every((n, i) => i === 0 || n === nummern[i - 1] + 1)) {
-    return `Block ${nummern[0]} bis ${nummern.at(-1)}`;
-  }
-  return `Block ${nummern.length > 1 ? `${nummern.slice(0, -1).join(', ')} und ${nummern.at(-1)}` : nummern[0]}`;
+/** Blöcke einer Etappe in Lernreihenfolge. */
+export function etappenBloecke(nummer: number): PlanBlock[] {
+  return lehrplan.bloecke.filter((b) => b.etappe === nummer);
 }
 
 /**

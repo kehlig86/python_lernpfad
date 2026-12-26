@@ -486,7 +486,7 @@ Server-Adresse protokollieren
     Log    ${SERVER}[name]:${SERVER}[port]
 ```
 
-Genau so legst du später die Konfiguration pro Umgebung ab, also DEV, INT und PROD, in Resource-Dateien. Und die Python-Libraries, die du in Stufe 2 schreibst, bekommen solche Dictionaries als Parameter.
+Genau so legst du später die Konfiguration pro Umgebung ab, also DEV, INT und PROD, in Resource-Dateien. Und die Python-Libraries, die du im Block „Eigene Python-Libraries“ schreibst, bekommen solche Dictionaries als Parameter.
 
 ## Wiederholung {typ=karten}
 

@@ -249,7 +249,7 @@ Eine Regel gehört in die Funktion. Änderst du sie dort, profitiert jeder Aufru
 
 ## Funktion für den Status {id=funktion-fuer-den-status typ=schreiben}
 
-Aus Block 3 kennst du die Regel für den Status einer Testumgebung: rot bei Fehlern, gelb bei mehr als 600 Sekunden, sonst grün. Jetzt soll sie als Funktion wiederverwendbar sein.
+Aus dem Block „Ablaufsteuerung“ kennst du die Regel für den Status einer Testumgebung: rot bei Fehlern, gelb bei mehr als 600 Sekunden, sonst grün. Jetzt soll sie als Funktion wiederverwendbar sein.
 
 **Aufgabe:** Schreib die Funktion `status_fuer(fehler, laufzeit)`, die `"rot"`, `"gelb"` oder `"grün"` **zurückgibt**. Darunter rufst du sie zweimal auf und gibst die Ergebnisse aus: `print(status_fuer(0, 420))` und `print(status_fuer(2, 420))`.
 
@@ -363,7 +363,7 @@ Eine Funktion mit `return` lässt sich überall wiederverwenden und für sich pr
 
 ## Herausforderung: Antwortzeiten als Funktion {id=herausforderung-antwortzeiten-funktion typ=schreiben niveau=sicher}
 
-Die Auswertung der Antwortzeiten aus Block 3 soll in zwei Funktionen wandern.
+Die Auswertung der Antwortzeiten aus dem Block „Ablaufsteuerung“ soll in zwei Funktionen wandern.
 
 **Aufgabe:** Schreib zwei Funktionen:
 
@@ -505,7 +505,7 @@ Adresse bauen
     Should Be Equal    ${url}    https://int.example.com
 ```
 
-`[Arguments]` entspricht den Parametern, `RETURN` dem `return`. Und das Wichtigste für später: Jede Python-Funktion in einer Datei, die Robot einbindet, wird automatisch zum Keyword. Aus `def url_fuer(host):` wird in Robot `Url Fuer`. Genau so baust du in Stufe 2 eigene Keywords in Python.
+`[Arguments]` entspricht den Parametern, `RETURN` dem `return`. Und das Wichtigste für später: Jede Python-Funktion in einer Datei, die Robot einbindet, wird automatisch zum Keyword. Aus `def url_fuer(host):` wird in Robot `Url Fuer`. Genau so baust du im Block „Eigene Python-Libraries“ eigene Keywords in Python.
 
 ## Wiederholung {typ=karten}
 

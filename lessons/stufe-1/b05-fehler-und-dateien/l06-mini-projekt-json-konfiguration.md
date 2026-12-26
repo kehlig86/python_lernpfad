@@ -24,7 +24,7 @@ Vor jedem Nachtlauf soll ein kleines Werkzeug prüfen, ob die Konfigurationsdate
 2. **Den Startteil lesen.** Er legt drei Beispieldateien an und prüft sie, dazu eine, die fehlt.
 3. **Erst vorhersagen, dann ändern.**
 
-Alles in diesem Werkzeug kennst du aus Block 1 bis 5.
+Alles in diesem Werkzeug kennst du aus den bisherigen Python-Lektionen.
 
 ## Das Werkzeug lesen {id=das-werkzeug-lesen typ=info}
 

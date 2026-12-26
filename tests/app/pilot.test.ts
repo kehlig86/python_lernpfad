@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { allgemeinesNiveau, auswerten, einstufungsAufgaben } from '../../src/lib/einstufung';
 import { exportDaten, importiereFortschritt, istNeu, leererFortschritt, MAX_EINSTUFUNGS_LAEUFE, type EinstufungsLauf, type Fortschritt } from '../../src/lib/fortschritt';
 import { fortschrittReducer } from '../../src/lib/fortschrittReducer';
-import { bereitText, bloeckeText, kursStand, lehrplan } from '../../src/lib/lehrplan';
 import { parseLektion, type Lektion } from '../../src/lib/lektion';
 import { istRauschen, ladeProtokoll, leereProtokoll, MAX_EINTRAEGE, protokolliere } from '../../src/lib/protokoll';
 import { LEERLAUF_MS, TAKT_MS, Zeitmesser } from '../../src/lib/zeit';
@@ -258,23 +257,3 @@ describe('Vorschlag fürs allgemeine Niveau nach der Einstufung', () => {
   });
 });
 
-describe('Kursstand auf der Startseite', () => {
-  it('beschreibt Blöcke lesbar', () => {
-    expect(bloeckeText([1])).toBe('Block 1');
-    expect(bloeckeText([1, 2])).toBe('Block 1 und 2');
-    expect(bloeckeText([3, 4, 5, 6, 7])).toBe('Block 3 bis 7');
-    expect(bloeckeText([1, 2, 4])).toBe('Block 1, 2 und 4');
-    expect(bereitText([1, 2], 7)).toBe('Block 1 und 2 sind bereit');
-    expect(bereitText([3], 7)).toBe('Block 3 ist bereit');
-    expect(bereitText([1, 2, 3, 4, 5, 6, 7], 7)).toBe('Alle 7 Blöcke sind bereit');
-  });
-
-  it('ordnet die Blöcke des Lehrplans nach vorhandenen Lektionen ein', () => {
-    const block1 = lehrplan.bloecke.find((b) => b.stufe === 1 && b.block === 1)!;
-    const vorhanden = block1.lektionen.map((l) => ({ id: l.id }) as Lektion).concat([listen]);
-    const stand = kursStand(vorhanden);
-    expect(stand.fertig).toEqual([1]);
-    expect(stand.teilweise).toEqual([2]);
-    expect(stand.offen).toEqual([3, 4, 5, 6, 7]);
-  });
-});

@@ -17,7 +17,7 @@ ziele:
 
 ## Ab jetzt auf deinem Rechner {id=ab-jetzt-auf-deinem-rechner typ=info}
 
-In Stufe 1 und 2 lief alles in der App: Python und Robot Framework im Browser, Web-Tests mit dem Übungsbrowser. Für die Tests des Teams braucht Robot Framework einen echten Rechner: Es startet echte Browser, liest und schreibt Dateien und legt Berichte ab. Stufe 3 wechselt darum zwischen drei Arten von Schritten:
+Bisher lief alles in der App: Python und Robot Framework im Browser, Web-Tests mit dem Übungsbrowser. Für die Tests des Teams braucht Robot Framework einen echten Rechner: Es startet echte Browser, liest und schreibt Dateien und legt Berichte ab. Diese Etappe wechselt darum zwischen drei Arten von Schritten:
 
 - **Fragen** zu Robot-Code und Werkzeugen: Du liest und sagst, was passiert.
 - **Python im Browser** wie bisher, wo es um Python-Teile geht.
@@ -28,7 +28,7 @@ Du brauchst dafür:
 | Was | Wofür |
 | --- | --- |
 | Python 3.10 oder neuer | Robot Framework ist ein Python-Paket |
-| eine venv pro Projekt | damit Versionen sich nicht in die Quere kommen (Stufe 1, Block 7) |
+| eine venv pro Projekt | damit Versionen sich nicht in die Quere kommen („Brücke zu Robot Framework“) |
 | `robotframework` aus PyPI | das Werkzeug selbst |
 | VS Code mit der Erweiterung **RobotCode** | Farben, Vervollständigung und Fehler direkt im Editor |
 
@@ -193,7 +193,7 @@ Versionen vergleichst du als Zahlen-Tupel. Als Text wäre Python 3.9 „neuer“
 
 ## Installieren auf deinem Rechner {id=installieren-auf-deinem-rechner typ=lokal}
 
-Leg dir einen Übungsordner an, den du durch ganz Stufe 3 benutzt. Im Terminal, im Ordner `robot-lernen`:
+Leg dir einen Übungsordner an, den du durch die ganze Etappe 4 benutzt. Im Terminal, im Ordner `robot-lernen`:
 
 ```text
 python -m venv .venv

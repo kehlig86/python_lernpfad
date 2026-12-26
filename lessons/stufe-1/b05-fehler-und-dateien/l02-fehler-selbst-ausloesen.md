@@ -57,7 +57,7 @@ Wer im `except`-Block einen neuen Fehler auslöst, sieht in der Meldung beide Fe
 
 Ein `raise` ganz ohne Fehlerart im `except`-Block reicht den gefangenen Fehler unverändert weiter. Das nutzt man, um etwas zu protokollieren und den Fehler trotzdem nicht zu verschlucken.
 
-Größere Projekte definieren eigene Fehlerarten wie `KonfigFehler`. Dafür braucht es Klassen, die in Block 6 kommen.
+Größere Projekte definieren eigene Fehlerarten wie `KonfigFehler`. Dafür braucht es Klassen, die im Block „Klassen“ kommen.
 ```
 
 ## Was gibt der Code aus? {id=was-gibt-der-code-aus typ=vorhersage}

@@ -8,7 +8,7 @@ nummer: 1
 dauer_min: 35
 version: 2
 fuehrt_ein: [rf-kontrollfluss]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit, rf-umgebungen, rf-keywords, rf-argumente, rf-resources, rf-projekt]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit, rf-umgebungen, rf-keywords, rf-argumente, rf-resources, rf-projekt]
 ziele:
   - Mit FOR über Listen und Zahlenbereiche laufen
   - Mit IF, ELSE IF und ELSE Schritte nur unter Bedingungen ausführen
@@ -51,7 +51,7 @@ Umgebungen prüfen
 ```markdown hintergrund
 `BREAK` beendet eine Schleife, `CONTINUE` springt zum nächsten Durchlauf. `WHILE    ${bedingung}` wiederholt, solange die Bedingung gilt; nach 10 000 Durchläufen bricht Robot Framework ab.
 
-In Tests sind Schleifen und Bedingungen sparsam am besten. Gehört Logik in die Tests, liegt sie meist besser in einem Keyword oder in einer Python-Library (Block 5).
+In Tests sind Schleifen und Bedingungen sparsam am besten. Gehört Logik in die Tests, liegt sie meist besser in einem Keyword oder in einer Python-Library (Block „Eigene Python-Libraries“).
 ```
 
 ## Was zeigt die Konsole? {id=was-zeigt-die-konsole typ=vorhersage sprache=robot}

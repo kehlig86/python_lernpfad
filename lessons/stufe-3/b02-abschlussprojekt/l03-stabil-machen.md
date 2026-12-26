@@ -31,10 +31,10 @@ Typische Ursachen und was hilft:
 
 | Ursache | Erkennst du an | Abhilfe |
 |---|---|---|
-| Zu frühes Prüfen | `TimeoutError` oder ein alter Wert in der Meldung | Auf einen Zustand warten, nie `Sleep` (Stufe 2, Block 6) |
-| Wackeliger Selektor | `strict mode violation` oder falsches Element | Stabiles Attribut wie `data-testid` (Stufe 2, Block 6) |
-| Geteilte Testdaten | Rot nur nach einem bestimmten anderen Test | Eigene Daten anlegen und im Teardown entfernen (Stufe 2, Block 4) |
-| Langsame Umgebung | Rot nur auf TEST oder in der Pipeline | Zeitlimit aus der Variablendatei (Stufe 2, Block 2) |
+| Zu frühes Prüfen | `TimeoutError` oder ein alter Wert in der Meldung | Auf einen Zustand warten, nie `Sleep` („Web-Tests verstehen“) |
+| Wackeliger Selektor | `strict mode violation` oder falsches Element | Stabiles Attribut wie `data-testid` („Web-Tests verstehen“) |
+| Geteilte Testdaten | Rot nur nach einem bestimmten anderen Test | Eigene Daten anlegen und im Teardown entfernen („Ablauf und Organisation“) |
+| Langsame Umgebung | Rot nur auf TEST oder in der Pipeline | Zeitlimit aus der Variablendatei („Variablen und Daten“) |
 
 Zwei Schalter decken versteckte Abhängigkeiten auf: `--randomize tests` startet die Tests in zufälliger Reihenfolge, und ohne `headless=False` läuft der Browser unsichtbar wie in der Pipeline.
 

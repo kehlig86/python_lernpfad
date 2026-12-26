@@ -273,7 +273,8 @@ Muster für Block 4 bis 7:
 - ein neues Konzept pro Schritt
 - höchstens 3 Sätze, dann Code
 - jedes Fachwort beim ersten Auftreten erklären
-- nur Konzepte aus früheren Lektionen benutzen (prüft `npm test`)
+- nur Konzepte aus früheren Lektionen benutzen, in der Lernreihenfolge des Lehrplans, also nach Etappen (prüft `npm test`)
+- Verweise auf andere Blöcke nennen den Titel, nicht die Position: „im Block „Ablaufsteuerung““ statt „Block 3“ oder „Stufe 1“. Die App zeigt Etappen und Blöcke ohne Nummern; `npm test` lehnt „Stufe N“ und „Block N“ im Text ab (F116)
 - Einstieg-Lücken: mindestens eine Lücke pro Aufgabe verlangt Nachdenken (welcher Schlüssel?), nicht nur Abschreiben aus der Aufgabe
 
 ## Definition of Done

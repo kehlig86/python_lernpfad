@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Entwurf Stufe 1. Reihenfolge = Lernreihenfolge. fuehrt_ein: Konzepte, die diese Lektion neu einführt. Jeder Block endet mit einem Mini-Projekt (art: projekt, fuehrt_ein leer): fremden Code lesen und erweitern. Die Tests prüfen, dass jede Lektion nur Konzepte aus früheren Lektionen plus ihre eigenen nutzt.",
+  "_hinweis": "Reihenfolge der Blöcke = Lernreihenfolge, gegliedert in Etappen (etappe). Etappe 1 ist der Mindeststand für alle, danach Vertiefungen. stufe und block bleiben als Fach und Kennung (Lektions-IDs), sie bestimmen nicht die Reihenfolge. fuehrt_ein: Konzepte, die diese Lektion neu einführt. kannst: 2 bis 3 Sätze für den Abschluss des Blocks. Jeder Block endet mit einem Mini-Projekt (art: projekt, fuehrt_ein leer). Die Tests prüfen, dass jede Lektion nur Konzepte aus früheren Lektionen plus ihre eigenen nutzt.",
   "konzepte": {
     "print": "Ausgabe mit print()",
     "strings": "Strings (Text)",
@@ -101,11 +101,43 @@
       }
     ]
   },
+  "etappen": [
+    {
+      "nummer": 1,
+      "titel": "Grundlagen",
+      "art": "für alle",
+      "ziel": "Du verstehst, wo ein Robot-Test bricht, und reparierst einfache Fehler selbst."
+    },
+    {
+      "nummer": 2,
+      "titel": "Tests schreiben",
+      "art": "Vertiefung",
+      "ziel": "Du schreibst und strukturierst Tests für die Suite, auch Web-Tests."
+    },
+    {
+      "nummer": 3,
+      "titel": "Libraries in Python",
+      "art": "Vertiefung",
+      "ziel": "Du baust eigene Keywords in Python."
+    },
+    {
+      "nummer": 4,
+      "titel": "Lokal und im Team",
+      "art": "Vertiefung",
+      "ziel": "Du schreibst einen echten Test für die Teamsuite, lokal und in der Pipeline."
+    }
+  ],
   "bloecke": [
     {
       "stufe": 1,
       "block": 1,
+      "etappe": 1,
       "titel": "Wie Python tickt",
+      "kannst": [
+        "Kurzen Python-Code lesen und vorhersagen, was er ausgibt",
+        "Einen Syntaxfehler an der gemeldeten Zeile finden und reparieren",
+        "Text in Zahlen umwandeln, wenn ein Wert als Text ankommt"
+      ],
       "lektionen": [
         {
           "id": "s1-b01-l01",
@@ -154,7 +186,13 @@
     {
       "stufe": 1,
       "block": 2,
+      "etappe": 1,
       "titel": "Datenstrukturen",
+      "kannst": [
+        "Testdaten in Listen und Dictionaries lesen und ändern",
+        "Einen KeyError oder IndexError deuten: Was fehlt wo?",
+        "Testdaten pro Umgebung sauber ablegen"
+      ],
       "lektionen": [
         {
           "id": "s1-b02-l01",
@@ -206,9 +244,62 @@
       ]
     },
     {
+      "stufe": 2,
+      "block": 1,
+      "etappe": 1,
+      "titel": "Erste Tests",
+      "kannst": [
+        "Im Log den Schritt finden, an dem ein Test gebrochen ist",
+        "Einen Robot-Test lesen, starten und das Ergebnis ablesen",
+        "Einfache Fehler in Tests selbst reparieren"
+      ],
+      "lektionen": [
+        {
+          "id": "s2-b01-l01",
+          "titel": "Der erste Test",
+          "fuehrt_ein": [
+            "rf-testfall"
+          ]
+        },
+        {
+          "id": "s2-b01-l02",
+          "titel": "Keywords aus Libraries",
+          "fuehrt_ein": [
+            "rf-libraries"
+          ]
+        },
+        {
+          "id": "s2-b01-l03",
+          "titel": "Tests starten",
+          "fuehrt_ein": [
+            "rf-ausfuehren"
+          ]
+        },
+        {
+          "id": "s2-b01-l04",
+          "titel": "Log und Report lesen",
+          "fuehrt_ein": [
+            "rf-log"
+          ]
+        },
+        {
+          "id": "s2-b01-l05",
+          "titel": "Mini-Projekt: Smoke-Suite lesen und reparieren",
+          "art": "projekt",
+          "fuehrt_ein": []
+        }
+      ]
+    },
+    {
       "stufe": 1,
       "block": 3,
+      "etappe": 2,
       "titel": "Ablaufsteuerung",
+      "kannst": [
+        "Bedingungen und Schleifen lesen und schreiben",
+        "Logzeilen zählen und auswerten",
+        "Mit assert prüfen, ob ein Ergebnis stimmt"
+      ],
       "lektionen": [
         {
           "id": "s1-b03-l01",
@@ -262,7 +353,12 @@
     {
       "stufe": 1,
       "block": 4,
+      "etappe": 2,
       "titel": "Funktionen und Module",
+      "kannst": [
+        "Eigene Funktionen mit Parametern und Rückgabewert schreiben",
+        "Module importieren und Code in eigene Module auslagern"
+      ],
       "lektionen": [
         {
           "id": "s1-b04-l01",
@@ -309,9 +405,202 @@
       ]
     },
     {
+      "stufe": 2,
+      "block": 2,
+      "etappe": 2,
+      "titel": "Variablen und Daten",
+      "kannst": [
+        "Variablen, Listen und Dictionaries in Robot Framework nutzen",
+        "Werte pro Umgebung in Variablendateien ablegen",
+        "Erkennen, wo eine Variable gilt und woher ihr Wert kommt"
+      ],
+      "lektionen": [
+        {
+          "id": "s2-b02-l01",
+          "titel": "Variablen",
+          "fuehrt_ein": [
+            "rf-variablen"
+          ]
+        },
+        {
+          "id": "s2-b02-l02",
+          "titel": "Listen und Dictionaries",
+          "fuehrt_ein": [
+            "rf-listen-dicts"
+          ]
+        },
+        {
+          "id": "s2-b02-l03",
+          "titel": "VAR und Gültigkeit",
+          "fuehrt_ein": [
+            "rf-gueltigkeit"
+          ]
+        },
+        {
+          "id": "s2-b02-l04",
+          "titel": "Mehrere Umgebungen",
+          "fuehrt_ein": [
+            "rf-umgebungen"
+          ]
+        },
+        {
+          "id": "s2-b02-l05",
+          "titel": "Mini-Projekt: Testdaten pro Umgebung",
+          "art": "projekt",
+          "fuehrt_ein": []
+        }
+      ]
+    },
+    {
+      "stufe": 2,
+      "block": 3,
+      "etappe": 2,
+      "titel": "Eigene Keywords und Struktur",
+      "kannst": [
+        "Eigene Keywords mit Argumenten und Rückgabewert schreiben",
+        "Keywords in Resource-Dateien auslagern und einbinden",
+        "Ein Testprojekt übersichtlich aufbauen"
+      ],
+      "lektionen": [
+        {
+          "id": "s2-b03-l01",
+          "titel": "Eigene Keywords",
+          "fuehrt_ein": [
+            "rf-keywords"
+          ]
+        },
+        {
+          "id": "s2-b03-l02",
+          "titel": "Argumente und RETURN",
+          "fuehrt_ein": [
+            "rf-argumente"
+          ]
+        },
+        {
+          "id": "s2-b03-l03",
+          "titel": "Resource-Dateien",
+          "fuehrt_ein": [
+            "rf-resources"
+          ]
+        },
+        {
+          "id": "s2-b03-l04",
+          "titel": "Aufbau eines Testprojekts",
+          "fuehrt_ein": [
+            "rf-projekt"
+          ]
+        },
+        {
+          "id": "s2-b03-l05",
+          "titel": "Mini-Projekt: Keywords für die Smoke-Suite",
+          "art": "projekt",
+          "fuehrt_ein": []
+        }
+      ]
+    },
+    {
+      "stufe": 2,
+      "block": 4,
+      "etappe": 2,
+      "titel": "Ablauf und Organisation",
+      "kannst": [
+        "Setup und Teardown für unabhängige Tests nutzen",
+        "Tests mit Tags auswählen und datengetrieben ausführen",
+        "Erwartete Fehler mit TRY abfangen"
+      ],
+      "lektionen": [
+        {
+          "id": "s2-b04-l01",
+          "titel": "IF, FOR und TRY",
+          "fuehrt_ein": [
+            "rf-kontrollfluss"
+          ]
+        },
+        {
+          "id": "s2-b04-l02",
+          "titel": "Setup und Teardown",
+          "fuehrt_ein": [
+            "rf-setup"
+          ]
+        },
+        {
+          "id": "s2-b04-l03",
+          "titel": "Tags",
+          "fuehrt_ein": [
+            "rf-tags"
+          ]
+        },
+        {
+          "id": "s2-b04-l04",
+          "titel": "Datengetriebene Tests",
+          "fuehrt_ein": [
+            "rf-daten"
+          ]
+        },
+        {
+          "id": "s2-b04-l05",
+          "titel": "Mini-Projekt: Regressionslauf mit Tags und Daten",
+          "art": "projekt",
+          "fuehrt_ein": []
+        }
+      ]
+    },
+    {
+      "stufe": 2,
+      "block": 6,
+      "etappe": 2,
+      "titel": "Web-Tests verstehen",
+      "kannst": [
+        "Web-Tests mit der Browser Library lesen",
+        "Stabile Selektoren in den DevTools finden",
+        "Auf Zustände warten, statt mit Sleep zu raten"
+      ],
+      "lektionen": [
+        {
+          "id": "s2-b06-l01",
+          "titel": "Tests mit der Browser Library lesen",
+          "fuehrt_ein": [
+            "rf-browser"
+          ]
+        },
+        {
+          "id": "s2-b06-l02",
+          "titel": "DevTools",
+          "fuehrt_ein": [
+            "rf-devtools"
+          ]
+        },
+        {
+          "id": "s2-b06-l03",
+          "titel": "Stabile Selektoren",
+          "fuehrt_ein": [
+            "rf-selektoren"
+          ]
+        },
+        {
+          "id": "s2-b06-l04",
+          "titel": "Warten statt schlafen",
+          "fuehrt_ein": [
+            "rf-warten"
+          ]
+        },
+        {
+          "id": "s2-b06-l05",
+          "titel": "Abschluss: Ein Web-Test für den Shop",
+          "art": "projekt",
+          "fuehrt_ein": []
+        }
+      ]
+    },
+    {
       "stufe": 1,
       "block": 5,
+      "etappe": 3,
       "titel": "Fehler und Dateien",
+      "kannst": [
+        "Fehler abfangen und selbst mit raise melden",
+        "Dateien und JSON lesen und schreiben"
+      ],
       "lektionen": [
         {
           "id": "s1-b05-l01",
@@ -360,7 +649,12 @@
     {
       "stufe": 1,
       "block": 6,
+      "etappe": 3,
       "titel": "Klassen",
+      "kannst": [
+        "Klassen mit Attributen und Methoden lesen und schreiben",
+        "Entscheiden, wann sich eine Klasse lohnt"
+      ],
       "lektionen": [
         {
           "id": "s1-b06-l01",
@@ -395,7 +689,12 @@
     {
       "stufe": 1,
       "block": 7,
+      "etappe": 3,
       "titel": "Brücke zu Robot Framework",
+      "kannst": [
+        "Fehler systematisch eingrenzen, mit Logging statt print",
+        "Pakete in einer virtuellen Umgebung verwalten"
+      ],
       "lektionen": [
         {
           "id": "s1-b07-l01",
@@ -428,172 +727,13 @@
     },
     {
       "stufe": 2,
-      "block": 1,
-      "titel": "Erste Tests",
-      "lektionen": [
-        {
-          "id": "s2-b01-l01",
-          "titel": "Der erste Test",
-          "fuehrt_ein": [
-            "rf-testfall"
-          ]
-        },
-        {
-          "id": "s2-b01-l02",
-          "titel": "Keywords aus Libraries",
-          "fuehrt_ein": [
-            "rf-libraries"
-          ]
-        },
-        {
-          "id": "s2-b01-l03",
-          "titel": "Tests starten",
-          "fuehrt_ein": [
-            "rf-ausfuehren"
-          ]
-        },
-        {
-          "id": "s2-b01-l04",
-          "titel": "Log und Report lesen",
-          "fuehrt_ein": [
-            "rf-log"
-          ]
-        },
-        {
-          "id": "s2-b01-l05",
-          "titel": "Mini-Projekt: Smoke-Suite lesen und reparieren",
-          "art": "projekt",
-          "fuehrt_ein": []
-        }
-      ]
-    },
-    {
-      "stufe": 2,
-      "block": 2,
-      "titel": "Variablen und Daten",
-      "lektionen": [
-        {
-          "id": "s2-b02-l01",
-          "titel": "Variablen",
-          "fuehrt_ein": [
-            "rf-variablen"
-          ]
-        },
-        {
-          "id": "s2-b02-l02",
-          "titel": "Listen und Dictionaries",
-          "fuehrt_ein": [
-            "rf-listen-dicts"
-          ]
-        },
-        {
-          "id": "s2-b02-l03",
-          "titel": "VAR und Gültigkeit",
-          "fuehrt_ein": [
-            "rf-gueltigkeit"
-          ]
-        },
-        {
-          "id": "s2-b02-l04",
-          "titel": "Mehrere Umgebungen",
-          "fuehrt_ein": [
-            "rf-umgebungen"
-          ]
-        },
-        {
-          "id": "s2-b02-l05",
-          "titel": "Mini-Projekt: Testdaten pro Umgebung",
-          "art": "projekt",
-          "fuehrt_ein": []
-        }
-      ]
-    },
-    {
-      "stufe": 2,
-      "block": 3,
-      "titel": "Eigene Keywords und Struktur",
-      "lektionen": [
-        {
-          "id": "s2-b03-l01",
-          "titel": "Eigene Keywords",
-          "fuehrt_ein": [
-            "rf-keywords"
-          ]
-        },
-        {
-          "id": "s2-b03-l02",
-          "titel": "Argumente und RETURN",
-          "fuehrt_ein": [
-            "rf-argumente"
-          ]
-        },
-        {
-          "id": "s2-b03-l03",
-          "titel": "Resource-Dateien",
-          "fuehrt_ein": [
-            "rf-resources"
-          ]
-        },
-        {
-          "id": "s2-b03-l04",
-          "titel": "Aufbau eines Testprojekts",
-          "fuehrt_ein": [
-            "rf-projekt"
-          ]
-        },
-        {
-          "id": "s2-b03-l05",
-          "titel": "Mini-Projekt: Keywords für die Smoke-Suite",
-          "art": "projekt",
-          "fuehrt_ein": []
-        }
-      ]
-    },
-    {
-      "stufe": 2,
-      "block": 4,
-      "titel": "Ablauf und Organisation",
-      "lektionen": [
-        {
-          "id": "s2-b04-l01",
-          "titel": "IF, FOR und TRY",
-          "fuehrt_ein": [
-            "rf-kontrollfluss"
-          ]
-        },
-        {
-          "id": "s2-b04-l02",
-          "titel": "Setup und Teardown",
-          "fuehrt_ein": [
-            "rf-setup"
-          ]
-        },
-        {
-          "id": "s2-b04-l03",
-          "titel": "Tags",
-          "fuehrt_ein": [
-            "rf-tags"
-          ]
-        },
-        {
-          "id": "s2-b04-l04",
-          "titel": "Datengetriebene Tests",
-          "fuehrt_ein": [
-            "rf-daten"
-          ]
-        },
-        {
-          "id": "s2-b04-l05",
-          "titel": "Mini-Projekt: Regressionslauf mit Tags und Daten",
-          "art": "projekt",
-          "fuehrt_ein": []
-        }
-      ]
-    },
-    {
-      "stufe": 2,
       "block": 5,
+      "etappe": 3,
       "titel": "Eigene Python-Libraries",
+      "kannst": [
+        "Eigene Keywords in Python schreiben und in Tests nutzen",
+        "Verständliche Meldungen und Fehler aus einer Library liefern"
+      ],
       "lektionen": [
         {
           "id": "s2-b05-l01",
@@ -625,50 +765,15 @@
       ]
     },
     {
-      "stufe": 2,
-      "block": 6,
-      "titel": "Web-Tests verstehen",
-      "lektionen": [
-        {
-          "id": "s2-b06-l01",
-          "titel": "Tests mit der Browser Library lesen",
-          "fuehrt_ein": [
-            "rf-browser"
-          ]
-        },
-        {
-          "id": "s2-b06-l02",
-          "titel": "DevTools",
-          "fuehrt_ein": [
-            "rf-devtools"
-          ]
-        },
-        {
-          "id": "s2-b06-l03",
-          "titel": "Stabile Selektoren",
-          "fuehrt_ein": [
-            "rf-selektoren"
-          ]
-        },
-        {
-          "id": "s2-b06-l04",
-          "titel": "Warten statt schlafen",
-          "fuehrt_ein": [
-            "rf-warten"
-          ]
-        },
-        {
-          "id": "s2-b06-l05",
-          "titel": "Abschluss: Ein Web-Test für den Shop",
-          "art": "projekt",
-          "fuehrt_ein": []
-        }
-      ]
-    },
-    {
       "stufe": 3,
       "block": 1,
+      "etappe": 4,
       "titel": "Auf dem eigenen Rechner",
+      "kannst": [
+        "Robot Framework und die Browser Library lokal einrichten",
+        "Tests im Terminal starten und Log und Report lesen",
+        "Eigene Libraries mit pytest testen"
+      ],
       "lektionen": [
         {
           "id": "s3-b01-l01",
@@ -710,7 +815,12 @@
     {
       "stufe": 3,
       "block": 2,
+      "etappe": 4,
       "titel": "Abschlussprojekt",
+      "kannst": [
+        "Einen echten Test für die Teamsuite planen, schreiben und stabilisieren",
+        "Den Test in die Pipeline bringen und im Review übergeben"
+      ],
       "lektionen": [
         {
           "id": "s3-b02-l01",

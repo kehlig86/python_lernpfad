@@ -24,7 +24,7 @@ Ein Kollege hat ein kleines Skript für den nächtlichen Testlauf geschrieben. E
 2. **Werte verfolgen.** Wo entsteht eine Variable, wo wird sie benutzt, welchen Typ hat sie?
 3. **Erst verstehen, dann ändern.** Sag vorher, was passieren wird, und prüfe es dann.
 
-Alles in diesem Skript kennst du aus Block 1. Neu ist nur, dass es länger ist.
+Alles in diesem Skript kennst du aus diesem Block. Neu ist nur, dass es länger ist.
 
 ## Das Skript lesen {id=das-skript-lesen typ=info}
 

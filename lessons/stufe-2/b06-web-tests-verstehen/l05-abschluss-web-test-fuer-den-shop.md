@@ -9,7 +9,7 @@ nummer: 5
 dauer_min: 45
 version: 1
 fuehrt_ein: []
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit, rf-umgebungen, rf-keywords, rf-argumente, rf-resources, rf-projekt, rf-kontrollfluss, rf-setup, rf-tags, rf-daten, rf-python-library, rf-library-meldungen, rf-library-klasse, rf-browser, rf-devtools, rf-selektoren, rf-warten]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit, rf-umgebungen, rf-keywords, rf-argumente, rf-resources, rf-projekt, rf-kontrollfluss, rf-setup, rf-tags, rf-daten, rf-browser, rf-devtools, rf-selektoren, rf-warten]
 ziele:
   - Eine Web-Testsuite mit Resource-Datei, Setup, Teardown und Tags lesen und erklären
   - Einen fragilen Selektor in einem Keyword finden und stabil machen
@@ -18,7 +18,7 @@ ziele:
 
 ## Die Shop-Suite {id=die-shop-suite typ=info niveau=einstieg}
 
-Zum Abschluss von Stufe 2 liegt eine Web-Testsuite vor dir, wie sie im Team aussieht. Alles aus Stufe 2 steckt drin: eine Resource-Datei mit Keywords (Block 3), Setup, Teardown und Tags (Block 4), stabile Selektoren und Warten statt Schlafen (Block 6).
+Zum Abschluss der Robot-Blöcke im Browser liegt eine Web-Testsuite vor dir, wie sie im Team aussieht. Alles aus den Robot-Blöcken steckt drin: eine Resource-Datei mit Keywords (Block „Eigene Keywords und Struktur“), Setup, Teardown und Tags (Block „Ablauf und Organisation“), stabile Selektoren und Warten statt Schlafen (Block „Web-Tests verstehen“).
 
 ```robot
 *** Settings ***
@@ -71,7 +71,7 @@ Warenkorb
 
 Lies zuerst die Einstellungen in `tests.robot`, dann die Keywords in `shop.resource`. Frag dich bei jedem Schritt: Welche Seite ist offen, welches Element ist gemeint, und worauf wartet der Test?
 
-Auf deinem Rechner (Stufe 3) ersetzt du in `shop.resource` nur `Library    Uebungsbrowser` durch `Library    Browser` und die Dateinamen hinter `New Page` durch echte Adressen.
+Auf deinem Rechner (Etappe 4) ersetzt du in `shop.resource` nur `Library    Uebungsbrowser` durch `Library    Browser` und die Dateinamen hinter `New Page` durch echte Adressen.
 
 ## Was passiert bei einem roten Test? {id=was-passiert-bei-einem-roten-test typ=frage}
 
@@ -970,7 +970,7 @@ Warenkorb Prüfen
 ```
 
 ```markdown merksatz
-Ein Keyword mit Argumenten und stabilen Selektoren prüft viele Seiten. Das ist das Handwerkszeug für Stufe 3.
+Ein Keyword mit Argumenten und stabilen Selektoren prüft viele Seiten. Das ist das Handwerkszeug für Etappe 4.
 ```
 
 ## Wiederholung {typ=karten}

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { istHolprig, schrittStand } from '../lib/ablauf';
 import type { LektionStand, SchrittStand } from '../lib/fortschritt';
 import { ANTWORT_TYPEN, mitNiveau, NIVEAUS, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
+import { planBlock } from '../lib/lehrplan';
+import type { Meilenstein } from '../lib/lernweg';
 import { NIVEAU_INFO, niveauVorschlag } from '../lib/niveau';
 
 /** Wie es nach einer Lektion der Einführung weitergeht. */
@@ -29,6 +31,8 @@ interface Props {
   einfuehrung?: EinfuehrungWeiter;
   /** Im Kurs: die nächste offene Lektion, als Hauptknopf (F96). */
   kursWeiter?: { lektion: Lektion; onOeffne: (id: string) => void };
+  /** Letzte Lektion eines geschafften Blocks: Die Karte „Block geschafft“ ersetzt den Abschluss (F119). */
+  meilenstein?: Meilenstein | null;
 }
 
 /**
@@ -133,9 +137,76 @@ function EinfuehrungGeschafft({ lektion, schritte, stand, sicherungFaellig, onEx
   );
 }
 
+/**
+ * Block geschafft (F119): ersetzt den Abschluss der letzten Lektion im Block. Was man jetzt kann, steht als 2 bis 3 Sätze
+ * im Lehrplan; ist damit die Etappe erreicht, wird die Karte zum Etappen-Abschluss mit dem Angebot der nächsten Etappe.
+ */
+function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilenstein }) {
+  const { lektion, schritte, stand, niveau, onZuSchritt, onNiveau, onLernpfad, sicherungFaellig, onExport, kursWeiter } = props;
+  const { block, etappe, etappeGeschafft, naechsteEtappe } = meilenstein;
+  const vorschlag = mitNiveau(lektion) ? niveauVorschlag(niveau, schritte, stand) : null;
+  const naechste = kursWeiter?.lektion;
+  const naechsterBlock = naechste && planBlock(naechste.stufe, naechste.block);
+  return (
+    <div className={etappeGeschafft ? 'abschluss abschluss-meilenstein abschluss-etappe' : 'abschluss abschluss-meilenstein'}>
+      <p className="abschluss-ort">
+        {etappeGeschafft ? `Etappe ${etappe.etappe.nummer}: ${etappe.etappe.titel}` : `Etappe ${etappe.etappe.nummer}: ${etappe.fertig} von ${etappe.gesamt} Lektionen`}
+      </p>
+      <h1 ref={(h) => h?.focus({ preventScroll: true })} tabIndex={-1}>
+        {etappeGeschafft ? `Etappe ${etappe.etappe.nummer} geschafft` : 'Block geschafft'}
+      </h1>
+      <p className="abschluss-lead">{etappeGeschafft ? etappe.etappe.ziel : block.titel}</p>
+
+      <section className="lernziele lernziele-erreicht" aria-label="Das kannst du jetzt">
+        <h2>Das kannst du jetzt</h2>
+        <ul>
+          {block.kannst.map((k) => (
+            <li key={k}>{k}</li>
+          ))}
+        </ul>
+      </section>
+
+      {naechsteEtappe && (
+        <section className="abschluss-naechste-etappe" aria-labelledby="naechste-etappe-titel">
+          <h2 id="naechste-etappe-titel">
+            Als Vertiefung: Etappe {naechsteEtappe.nummer}, {naechsteEtappe.titel}
+          </h2>
+          <p>{naechsteEtappe.ziel}</p>
+        </section>
+      )}
+
+      {vorschlag && (
+        <section className="vorschlag">
+          <p>Willst du die nächsten Lektionen auf {NIVEAU_INFO[vorschlag].name} machen?</p>
+          <button type="button" className="knopf knopf-hell" onClick={() => onNiveau(vorschlag)}>
+            Auf {NIVEAU_INFO[vorschlag].name} umstellen
+          </button>
+        </section>
+      )}
+      <KartenHinweis lektion={lektion} schritte={schritte} stand={stand} />
+      {/* Eine erreichte Etappe ist ein guter Moment zum Sichern, auch wenn die Sicherung noch nicht fällig wäre. */}
+      <Sichern faellig={sicherungFaellig || etappeGeschafft} onExport={onExport} />
+      <div className="abschluss-knoepfe">
+        {naechste && (
+          <button type="button" className="knopf knopf-weiter" onClick={() => kursWeiter?.onOeffne(naechste.id)}>
+            {naechsterBlock && naechsterBlock !== block ? `Weiter mit „${naechsterBlock.titel}“` : `Nächste Lektion: ${naechste.titel}`}
+          </button>
+        )}
+        <button type="button" className={naechste ? 'knopf knopf-hell' : 'knopf knopf-weiter'} onClick={onLernpfad}>
+          Zum Lernpfad
+        </button>
+        <button type="button" className="knopf knopf-hell" onClick={() => onZuSchritt(0)}>
+          Lektion von vorn ansehen
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function Abschluss(props: Props) {
-  const { lektion, schritte, stand, niveau, onZuSchritt, onNiveau, onLernpfad, sicherungFaellig, onExport, einfuehrung, kursWeiter } = props;
+  const { lektion, schritte, stand, niveau, onZuSchritt, onNiveau, onLernpfad, sicherungFaellig, onExport, einfuehrung, kursWeiter, meilenstein } = props;
   if (einfuehrung && !einfuehrung.naechste) return <EinfuehrungGeschafft {...props} weiter={einfuehrung} />;
+  if (meilenstein) return <BlockGeschafft {...props} meilenstein={meilenstein} />;
   // Die Einführung hat kein Niveau: kein Vorschlag, eins höher oder tiefer zu gehen.
   const vorschlag = mitNiveau(lektion) ? niveauVorschlag(niveau, schritte, stand) : null;
   const naechste = einfuehrung?.naechste ?? kursWeiter?.lektion;

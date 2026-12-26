@@ -22,7 +22,7 @@ Jetzt füllst du das Gerüst. Dabei hilft eine klare Aufteilung:
 
 - Die **Testdatei** in `tests/06__abschluss/` enthält nur fachliche Schritte, so wie im Plan.
 - Die **Resource-Datei** in `resources/` enthält die Keywords und oben die Selektoren als Variablen.
-- **Adressen und Zeitlimits** kommen aus der Variablendatei aus Stufe 2, Block 2, das **Passwort** aus einer Umgebungsvariable.
+- **Adressen und Zeitlimits** kommen aus der Variablendatei aus „Variablen und Daten“, das **Passwort** aus einer Umgebungsvariable.
 
 So sieht das für die Anmeldung auf der Übungsseite aus:
 
@@ -60,7 +60,7 @@ Die Meldung zeigt jedes Mal das nächste `Noch nicht umgesetzt`, bis der Test gr
 ```markdown hintergrund
 Jedes Keyword endet am besten mit einer Prüfung, dass es seine Arbeit getan hat, wie `Get Element States … contains visible` oben. Scheitert der Test später, zeigt das Log dann genau, in welchem Schritt es klemmt.
 
-Brauchst du Logik, die in Robot-Code umständlich wäre, etwa eine Nummer aus einem Text holen, schreib sie in eine Library wie in Stufe 2, Block 5 und teste sie mit pytest wie in Stufe 3, Block 1.
+Brauchst du Logik, die in Robot-Code umständlich wäre, etwa eine Nummer aus einem Text holen, schreib sie in eine Library wie in „Eigene Python-Libraries“ und teste sie mit pytest wie in „Auf dem eigenen Rechner“.
 ```
 
 ## Wohin gehört der Selektor? {id=wohin-gehoert-der-selektor typ=frage}
@@ -342,7 +342,7 @@ Arbeite mit `headless=False` in `New Browser`, solange du schreibst. So siehst d
 ```
 
 ```text tipp
-Klemmt ein Schritt, öffne `ergebnisse/log.html` und klapp das rote Keyword auf. Der Screenshot im Teardown (Stufe 2, Block 4) zeigt, was die Seite in dem Moment angezeigt hat.
+Klemmt ein Schritt, öffne `ergebnisse/log.html` und klapp das rote Keyword auf. Der Screenshot im Teardown („Ablauf und Organisation“) zeigt, was die Seite in dem Moment angezeigt hat.
 ```
 
 ```markdown merksatz

@@ -44,7 +44,7 @@ export function AusfuehrenKnopf({ pyZustand, laeuft, onClick, text = 'Ausführen
   return (
     <button type="button" className="knopf knopf-ausfuehren" onClick={onClick} disabled={!bereit || laeuft || gesperrt}>
       {pyZustand === 'laedt' || pyZustand === 'aus' ? 'Python lädt …' : laeuft ? 'Läuft …' : text}
-      {bereit && !laeuft && !gesperrt && <kbd className="kbd-dunkel">{AUSFUEHREN_TASTE}+Enter</kbd>}
+      {bereit && !laeuft && !gesperrt && <kbd className="kbd-dunkel nur-tastatur">{AUSFUEHREN_TASTE}+Enter</kbd>}
     </button>
   );
 }

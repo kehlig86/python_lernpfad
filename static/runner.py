@@ -180,13 +180,32 @@ def _wertfehler(exc):
     return text
 
 
+def _syntax_hinweis(exc):
+    """Häufige Syntaxfehler am Anfang gezielt benennen (F105), sonst der allgemeine Hinweis. Immer mit „Syntaxfehler in Zeile N“ vorn:
+    daran erkennt das Protokoll „Der Code startet nicht“."""
+    meldung = exc.msg or ""
+    zeile = f"Zeile {exc.lineno}"
+    if re.search(r"invalid character '[„“”‚‘’«»]'", meldung):
+        return (f"Syntaxfehler in {zeile}: schräge Anführungszeichen, etwa aus Word oder Teams. Python kennt nur gerade: "
+                "Tippe \" oder ' im Editor neu.")
+    if meldung.startswith("unterminated string literal") or meldung.startswith("unterminated triple-quoted string"):
+        return f"Syntaxfehler in {zeile}: Am Ende eines Textes fehlt das Anführungszeichen. Anfang und Ende müssen zusammenpassen."
+    treffer = re.match(r"'([(\[{])' was never closed", meldung)
+    if treffer:
+        zu = {"(": ")", "[": "]", "{": "}"}[treffer.group(1)]
+        return f"Syntaxfehler in {zeile}: Die schließende Klammer {zu} fehlt. Jede öffnende Klammer braucht eine schließende."
+    if "Maybe you meant '==' or ':=' instead of '='" in meldung:
+        return f"Syntaxfehler in {zeile}: = statt ==. Zum Vergleichen schreibst du zwei Gleichheitszeichen."
+    return f"Syntaxfehler in {zeile}. Prüfe Klammern, Doppelpunkte und Anführungszeichen."
+
+
 def _hinweis(exc):
     """Kurzer deutscher Hinweis zur Ausnahme. Der echte Traceback wird zusätzlich angezeigt."""
     if isinstance(exc, IndentationError):
         return (f"Die Einrückung stimmt nicht (Zeile {exc.lineno}). "
                 "Python nutzt Einrückung statt Klammern: 4 Leerzeichen pro Ebene.")
     if isinstance(exc, SyntaxError):
-        return f"Syntaxfehler in Zeile {exc.lineno}. Prüfe Klammern, Doppelpunkte und Anführungszeichen."
+        return _syntax_hinweis(exc)
     # UnboundLocalError ist eine Sonderform von NameError, hat aber kein exc.name: zuerst prüfen.
     if isinstance(exc, UnboundLocalError):
         treffer = re.search(r"local variable '(\w+)'", str(exc))

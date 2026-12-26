@@ -383,7 +383,7 @@ Langsame Antworten finden
     Length Should Be    ${langsam}    1
 ```
 
-Lange Python-Ausdrücke in Tests sind aber schwer zu lesen. Gehört so etwas zu mehreren Tests, schreibst du es besser als eigenes Keyword in Python. Das lernst du in Stufe 2.
+Lange Python-Ausdrücke in Tests sind aber schwer zu lesen. Gehört so etwas zu mehreren Tests, schreibst du es besser als eigenes Keyword in Python. Das lernst du im Block „Eigene Python-Libraries“.
 
 ## Wiederholung {typ=karten}
 

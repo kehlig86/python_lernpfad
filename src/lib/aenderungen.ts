@@ -12,6 +12,14 @@ export interface Aenderung {
 
 const AENDERUNGEN: Aenderung[] = [
   {
+    datum: '2026-12-26',
+    punkte: [
+      'Der Lernpfad ist jetzt in Etappen gegliedert.',
+      'Etappe 1: die Grundlagen für alle, mit Robot-Tests.',
+      'Nach jedem Block siehst du, was du jetzt kannst.',
+    ],
+  },
+  {
     datum: '2026-12-25',
     punkte: [
       'Stufe 2: Robot Framework komplett im Browser.',

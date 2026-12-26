@@ -49,7 +49,7 @@ robot-tests:
 ```
 
 - `$ROBOT_IMAGE` steht für das Image, das euer Team für Browser-Tests nutzt. Die Browser Library nennt in ihrer Dokumentation fertige Images.
-- `pytest` läuft vor `robot`: Ist die Library kaputt, ist der Job nach Sekunden rot (Stufe 3, Block 1).
+- `pytest` läuft vor `robot`: Ist die Library kaputt, ist der Job nach Sekunden rot („Auf dem eigenen Rechner“).
 - `robot` endet mit der Anzahl roter Tests als Exit-Code. Alles außer 0 macht den Job rot.
 - `--xunit xunit.xml` schreibt zusätzlich eine Datei, aus der GitLab eine Testübersicht im Merge Request baut.
 - `artifacts` hebt den Ordner `ergebnisse/` mit Log und Report auf.

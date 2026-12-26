@@ -51,7 +51,7 @@ def lade_bestellung(nummer):
 In der App siehst du die Meldungen nach einem Lauf in der Log-Ansicht unter jedem Schritt.
 
 ```markdown hintergrund
-Robot Framework bringt mit `from robot.api import logger` eine eigene Schnittstelle mit. `logger.console("…")` schreibt sofort in die Konsole. Eine Library, die nur `logging` nutzt, läuft dafür auch ohne Robot Framework, etwa in pytest-Tests (Stufe 3).
+Robot Framework bringt mit `from robot.api import logger` eine eigene Schnittstelle mit. `logger.console("…")` schreibt sofort in die Konsole. Eine Library, die nur `logging` nutzt, läuft dafür auch ohne Robot Framework, etwa in pytest-Tests (Etappe 4).
 
 Ebenfalls in `robot.api` stecken besondere Exceptions: `SkipExecution` markiert den Test als übersprungen, `ContinuableFailure` lässt den Test weiterlaufen und meldet den Fehler am Ende, `FatalError` stoppt den ganzen Lauf.
 ```

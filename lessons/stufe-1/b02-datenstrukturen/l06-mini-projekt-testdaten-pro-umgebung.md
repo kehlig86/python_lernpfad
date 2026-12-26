@@ -24,7 +24,7 @@ Die Kollegin, die die Testdaten für den Nachtlauf pflegt, wechselt ins andere T
 2. **Ebenen verfolgen.** Von außen nach innen: erst die Umgebung, dann das Feld.
 3. **Erst vorhersagen, dann ändern.** Sag vorher, was herauskommt, und prüfe es dann.
 
-Alles in diesem Skript kennst du aus Block 1 und 2. Neu ist nur, dass alles zusammenkommt.
+Alles in diesem Skript kennst du aus den bisherigen Python-Lektionen. Neu ist nur, dass alles zusammenkommt.
 
 ## Das Skript lesen {id=das-skript-lesen typ=info}
 

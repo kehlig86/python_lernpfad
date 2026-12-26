@@ -2,6 +2,8 @@
 // Die Einführung (art: einfuehrung) steht vor Stufe 1, zählt aber nur für alle, die sie angefangen haben.
 import { istUeberspringbar } from './einstufung';
 import type { Fortschritt } from './fortschritt';
+import { LEKTIONEN_PRO_WOCHE } from './kurs';
+import { etappeVon, lehrplan, planBlock, type PlanBlock, type PlanEtappe } from './lehrplan';
 import type { Lektion } from './lektion';
 
 /** Lektionen der Einführung, in Reihenfolge. */
@@ -44,26 +46,60 @@ export function naechsteLektion(f: Fortschritt, lektionen: Lektion[]): Lektion |
   return weg.find((l) => istOffen(l) && !istUeberspringbar(l, f.einstufung, lektionen)) ?? weg.find(istOffen);
 }
 
+export interface EtappenStand {
+  etappe: PlanEtappe;
+  gesamt: number;
+  fertig: number;
+  /** Nicht abgeschlossen, aber laut Einstufung überspringbar. */
+  perEinstufung: number;
+  /** Jede Lektion abgeschlossen oder laut Einstufung überspringbar. */
+  erreicht: boolean;
+}
+
 export interface LernpfadStand {
   gesamt: number;
   fertig: number;
   ueberspringbar: number;
-  proStufe: { stufe: number; gesamt: number; fertig: number }[];
+  proEtappe: EtappenStand[];
 }
 
-/** Gesamtfortschritt über Stufe 1 bis 3, ohne Einführung (F53): abgeschlossen, überspringbar und pro Stufe. */
+/**
+ * Stand einer Etappe, berechnet aus den Lektionsständen statt gespeichert: So braucht es keine Migration.
+ * Überspringbare Lektionen zählen für „erreicht“ mit, im Export getrennt ausgewiesen.
+ */
+export function etappenStand(nummer: number, f: Fortschritt, lektionen: Lektion[]): EtappenStand {
+  const etappe = lehrplan.etappen.find((e) => e.nummer === nummer)!;
+  const drin = kursLektionen(lektionen).filter((l) => etappeVon(l)?.nummer === nummer);
+  const fertig = drin.filter((l) => !!f.lektionen[l.id]?.abgeschlossenAm);
+  const perEinstufung = drin.filter((l) => !f.lektionen[l.id]?.abgeschlossenAm && istUeberspringbar(l, f.einstufung, lektionen));
+  return {
+    etappe,
+    gesamt: drin.length,
+    fertig: fertig.length,
+    perEinstufung: perEinstufung.length,
+    erreicht: drin.length > 0 && fertig.length + perEinstufung.length === drin.length,
+  };
+}
+
+/** Gesamtfortschritt ohne Einführung (F53): abgeschlossen, überspringbar und pro Etappe. */
 export function lernpfadStand(f: Fortschritt, lektionen: Lektion[]): LernpfadStand {
   const kurs = kursLektionen(lektionen);
   const fertig = (l: Lektion) => !!f.lektionen[l.id]?.abgeschlossenAm;
-  const stufen = [...new Set(kurs.map((l) => l.stufe))].sort((a, b) => a - b);
   return {
     gesamt: kurs.length,
     fertig: kurs.filter(fertig).length,
     ueberspringbar: kurs.filter((l) => !fertig(l) && istUeberspringbar(l, f.einstufung, lektionen)).length,
-    proStufe: stufen.map((stufe) => {
-      const in_stufe = kurs.filter((l) => l.stufe === stufe);
-      return { stufe, gesamt: in_stufe.length, fertig: in_stufe.filter(fertig).length };
-    }),
+    proEtappe: lehrplan.etappen.map((e) => etappenStand(e.nummer, f, lektionen)),
+  };
+}
+
+/** Umfang einer Etappe: Lektionen, Minuten und Wochen bei drei Lektionen pro Woche. */
+export function etappenUmfang(nummer: number, lektionen: Lektion[]): { lektionen: number; minuten: number; wochen: number } {
+  const drin = kursLektionen(lektionen).filter((l) => etappeVon(l)?.nummer === nummer);
+  return {
+    lektionen: drin.length,
+    minuten: drin.reduce((m, l) => m + l.dauerMin, 0),
+    wochen: Math.ceil(drin.length / LEKTIONEN_PRO_WOCHE),
   };
 }
 
@@ -75,4 +111,32 @@ export function wiederholungEmpfohlen(l: Lektion, f: Fortschritt, mitFaelligenKa
   const stand = f.lektionen[l.id];
   if (!stand?.abgeschlossenAm) return false;
   return mitFaelligenKarten.has(l.id) || Object.values(stand.schritte).some((s) => s.mitLoesung);
+}
+
+export interface Meilenstein {
+  block: PlanBlock;
+  /** Stand der Etappe des Blocks. */
+  etappe: EtappenStand;
+  /** Letzter Block der Etappe und die Etappe erreicht: Die Karte wird zum Etappen-Abschluss. */
+  etappeGeschafft: boolean;
+  /** Nächste Etappe, beim Etappen-Abschluss. */
+  naechsteEtappe?: PlanEtappe;
+}
+
+/**
+ * Block-Meilenstein nach einer Lektion (F119): Sie ist die letzte ihres Blocks, und jede Lektion des Blocks ist
+ * abgeschlossen oder laut Einstufung überspringbar. Dann ersetzt die Karte „Block geschafft“ den Lektionsabschluss.
+ */
+export function meilensteinNach(lektion: Lektion, f: Fortschritt, lektionen: Lektion[]): Meilenstein | null {
+  if (lektion.einfuehrung) return null;
+  const block = planBlock(lektion.stufe, lektion.block);
+  if (!block || block.lektionen.at(-1)?.id !== lektion.id) return null;
+  const imBlock = lektionen.filter((l) => l.stufe === lektion.stufe && l.block === lektion.block);
+  const geschafft = imBlock.every((l) => f.lektionen[l.id]?.abgeschlossenAm || istUeberspringbar(l, f.einstufung, lektionen));
+  if (!geschafft) return null;
+  const etappe = etappenStand(block.etappe, f, lektionen);
+  const letzterDerEtappe = lehrplan.bloecke.filter((b) => b.etappe === block.etappe).at(-1) === block;
+  const etappeGeschafft = etappe.erreicht && letzterDerEtappe;
+  const naechsteEtappe = etappeGeschafft ? lehrplan.etappen.find((e) => e.nummer === block.etappe + 1) : undefined;
+  return { block, etappe, etappeGeschafft, naechsteEtappe };
 }

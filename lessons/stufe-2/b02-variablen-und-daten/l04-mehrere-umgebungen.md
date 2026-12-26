@@ -8,7 +8,7 @@ nummer: 4
 dauer_min: 35
 version: 2
 fuehrt_ein: [rf-umgebungen]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit]
 ziele:
   - Werte pro Umgebung in einer Variablendatei in Python ablegen
   - Die Umgebung unter *** Settings *** oder mit --variablefile auswählen
@@ -17,7 +17,7 @@ ziele:
 
 ## Eine Datei für alle Umgebungen {id=eine-datei-fuer-alle-umgebungen typ=info}
 
-Dieselben Tests sollen gegen DEV und QA laufen. Was sich unterscheidet, sind Adressen, Zeitlimits und Zugangsdaten. Das gehört nicht in die Tests, sondern in eine **Variablendatei**. Eine Python-Datei mit einer Funktion `get_variables` reicht, und Python kannst du aus Stufe 1:
+Dieselben Tests sollen gegen DEV und QA laufen. Was sich unterscheidet, sind Adressen, Zeitlimits und Zugangsdaten. Das gehört nicht in die Tests, sondern in eine **Variablendatei**. Eine Python-Datei mit einer Funktion `get_variables` reicht, und Python kennst du aus den Python-Blöcken:
 
 ```python
 # umgebung.py
@@ -43,7 +43,7 @@ Einzelne Werte überschreibst du zusätzlich mit `--variable TIMEOUT:30s`. In de
 ```markdown hintergrund
 Ohne `get_variables` wird jede Variable der Python-Datei in Großbuchstaben eine Robot-Variable: `BASIS_URL = "https://qa.example.test"` ergibt `${BASIS_URL}`. Eine Variablendatei darf auch JSON sein: `--variablefile qa.json`.
 
-Passwörter gehören in keine Datei im Repository. Sie kommen aus Umgebungsvariablen, die die Pipeline als geheime Variable setzt: `%{TESTPASS}` liest die Umgebungsvariable `TESTPASS`. Seit Robot Framework 7.4 gibt es dafür den Typ `Secret`: `${PASSWORT: Secret}    %{TESTPASS}`. `Log` schreibt dann nur `<secret>` ins Log. Das übst du auf deinem Rechner in Stufe 3.
+Passwörter gehören in keine Datei im Repository. Sie kommen aus Umgebungsvariablen, die die Pipeline als geheime Variable setzt: `%{TESTPASS}` liest die Umgebungsvariable `TESTPASS`. Seit Robot Framework 7.4 gibt es dafür den Typ `Secret`: `${PASSWORT: Secret}    %{TESTPASS}`. `Log` schreibt dann nur `<secret>` ins Log. Das übst du auf deinem Rechner in Etappe 4.
 ```
 
 ## Was zeigt die Konsole? {id=was-zeigt-die-konsole typ=vorhersage sprache=robot}

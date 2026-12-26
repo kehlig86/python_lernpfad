@@ -50,7 +50,7 @@ assert len(fehler) == 2, "zwei Fehler erwartet"
 ```
 
 ```markdown hintergrund
-Warum `.get(level, 0)` statt `zaehler[level] + 1`? Beim ersten Auftreten gibt es den Schlüssel noch nicht, `zaehler[level]` würde mit einem `KeyError` abbrechen. Für Fortgeschrittene gibt es `collections.Counter`, der genau das erledigt; dafür brauchst du `import`, das kommt in Block 4.
+Warum `.get(level, 0)` statt `zaehler[level] + 1`? Beim ersten Auftreten gibt es den Schlüssel noch nicht, `zaehler[level]` würde mit einem `KeyError` abbrechen. Für Fortgeschrittene gibt es `collections.Counter`, der genau das erledigt; dafür brauchst du `import`, das kommt im Block „Funktionen und Module“.
 
 `assert` ist für Prüfungen gedacht, nicht für die Logik eines Programms: Python kann alle `assert`-Zeilen beim Start abschalten. In Tests ist es aber genau das Richtige, und Werkzeuge wie pytest bauen darauf auf.
 ```

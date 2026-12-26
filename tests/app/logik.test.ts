@@ -25,11 +25,11 @@ import {
   weiterpruefenNach,
   type Antwort,
 } from '../../src/lib/einstufung';
-import { fehlendesVorwissen, lehrplan } from '../../src/lib/lehrplan';
+import { etappeVon, fehlendesVorwissen, lehrplan } from '../../src/lib/lehrplan';
 import { lektionen as alleLektionen } from '../../src/lib/lektionen';
 import { importiereFortschritt, leererFortschritt, type Fortschritt, type LektionStand } from '../../src/lib/fortschritt';
 import { fortschrittReducer } from '../../src/lib/fortschrittReducer';
-import { einfuehrungsLektionen, ersteLektion, lernpfadStand, naechsteLektion, offeneEinfuehrung, wiederholungEmpfohlen } from '../../src/lib/lernweg';
+import { einfuehrungsLektionen, ersteLektion, etappenStand, lernpfadStand, meilensteinNach, naechsteLektion, offeneEinfuehrung, wiederholungEmpfohlen } from '../../src/lib/lernweg';
 import { mitNiveau, parseLektion, sichtbareSchritte } from '../../src/lib/lektion';
 import { lektionsNiveau, niveauVorschlag } from '../../src/lib/niveau';
 import { faelligeKarten, heute, kartenAnlegen, kartenBewerten, plusTage } from '../../src/lib/wiederholung';
@@ -506,8 +506,10 @@ describe('Stufe 2: Frage und Übung auf dem eigenen Rechner', () => {
     expect(s2.length).toBeGreaterThan(0);
     expect(s2.filter((l) => l.block === 1).every((l) => mitNiveau(l))).toBe(true);
     expect(alleLektionen.filter((l) => l.stufe === 3).every((l) => !mitNiveau(l))).toBe(true);
-    const letzteStufe1 = alleLektionen.filter((l) => l.stufe === 1).at(-1)!;
-    expect(alleLektionen.indexOf(s2[0])).toBe(alleLektionen.indexOf(letzteStufe1) + 1);
+    // Lernreihenfolge nach Etappen: „Erste Tests“ folgt direkt auf „Datenstrukturen“ (Stufe 1 Block 2).
+    const letzteBlock2 = alleLektionen.filter((l) => l.stufe === 1 && l.block === 2).at(-1)!;
+    expect(alleLektionen.indexOf(s2[0])).toBe(alleLektionen.indexOf(letzteBlock2) + 1);
+    expect(alleLektionen.indexOf(alleLektionen.find((l) => l.id === 's1-b03-l01')!)).toBe(alleLektionen.indexOf(s2.filter((l) => l.block === 1).at(-1)!) + 1);
   });
 });
 
@@ -541,13 +543,15 @@ describe('Einstufung blockweise: Teil 1, danach Block-Checks', () => {
     expect(blockSitzt(3, alleLektionen, blockErgebnis(3, (i) => (i < 2 ? 'sicher' : 'einstieg')))).toBe(false);
   });
 
-  it('weiterprüfen nur, wenn der letzte Block sitzt; nach Block 7 ist Schluss', () => {
-    expect(naechsterBlockCheck(2, alleLektionen)).toBe(3);
-    expect(naechsterBlockCheck(7, alleLektionen)).toBeNull();
+  it('weiterprüfen nur, wenn der letzte Block sitzt; der nächste Block folgt der Lernreihenfolge über die Stufen', () => {
+    // Nach Teil 1 kommt „Erste Tests“ (Robot Framework), danach „Ablaufsteuerung“ (Python).
+    expect(naechsterBlockCheck(2, alleLektionen)).toEqual({ stufe: 2, block: 1 });
+    expect(naechsterBlockCheck(1, alleLektionen, 2)).toEqual({ stufe: 1, block: 3 });
+    expect(naechsterBlockCheck(7, alleLektionen)).toEqual({ stufe: 2, block: 5 });
+    expect(naechsterBlockCheck(5, alleLektionen, 2)).toBeNull();
     expect(weiterpruefenNach([1, 2], alleLektionen, blockErgebnis(2, () => 'einstieg'))).toBeNull();
-    expect(weiterpruefenNach([1, 2], alleLektionen, blockErgebnis(2, () => 'basis'))).toBe(3);
-    expect(weiterpruefenNach([6], alleLektionen, blockErgebnis(6, () => 'sicher'))).toBe(7);
-    expect(weiterpruefenNach([7], alleLektionen, blockErgebnis(7, () => 'sicher'))).toBeNull();
+    expect(weiterpruefenNach([1, 2], alleLektionen, blockErgebnis(2, () => 'basis'))).toEqual({ stufe: 2, block: 1 });
+    expect(weiterpruefenNach([6], alleLektionen, blockErgebnis(6, () => 'sicher'))).toEqual({ stufe: 1, block: 7 });
   });
 
   it('Block-Check im Lernpfad: nicht für Teil 1, nicht nach dem Prüfen, nicht wenn der Block schon angefangen ist', () => {
@@ -615,9 +619,9 @@ describe('Einstufung blockweise in Stufe 2: jeder Block ist ein Block-Check', ()
     expect(blockCheckAnbieten(1, alleLektionen, f)).toBe(false);
     const angefangen: Fortschritt = { ...f, lektionen: { 's2-b01-l01': { version: 2, schritte: {} } as LektionStand } };
     expect(blockCheckAnbieten(1, alleLektionen, angefangen, 2)).toBe(false);
-    expect(naechsterBlockCheck(1, alleLektionen, 2)).toBe(2);
-    expect(naechsterBlockCheck(6, alleLektionen, 2)).toBeNull();
-    expect(weiterpruefenNach([2], alleLektionen, blockErgebnis(2, () => 'basis'), 2)).toBe(3);
+    expect(naechsterBlockCheck(1, alleLektionen, 2)).toEqual({ stufe: 1, block: 3 });
+    expect(naechsterBlockCheck(6, alleLektionen, 2)).toEqual({ stufe: 1, block: 5 });
+    expect(weiterpruefenNach([2], alleLektionen, blockErgebnis(2, () => 'basis'), 2)).toEqual({ stufe: 2, block: 3 });
     expect(weiterpruefenNach([2], alleLektionen, blockErgebnis(2, () => 'einstieg'), 2)).toBeNull();
   });
 
@@ -626,7 +630,8 @@ describe('Einstufung blockweise in Stufe 2: jeder Block ist ein Block-Check', ()
     expect(empfohlenerStart(alleLektionen, ergebnis)?.stufe).toBe(1);
     expect(empfohlenerStart(alleLektionen, ergebnis, { stufe: 2, block: 1 })?.id).toBe('s2-b01-l01');
     const block1Sicher = blockErgebnis(1, () => 'sicher');
-    expect(empfohlenerStart(alleLektionen, block1Sicher, { stufe: 2, block: 1 })?.id).toBe('s2-b02-l01');
+    // Nach „Erste Tests“ geht es in der Lernreihenfolge mit „Ablaufsteuerung“ weiter.
+    expect(empfohlenerStart(alleLektionen, block1Sicher, { stufe: 2, block: 1 })?.id).toBe('s1-b03-l01');
   });
 
   it('Ersparnis und Name des Blocks', () => {
@@ -636,8 +641,8 @@ describe('Einstufung blockweise in Stufe 2: jeder Block ist ein Block-Check', ()
       minuten: block4.reduce((m, l) => m + l.dauerMin, 0),
     });
     expect(ersparnis([4], alleLektionen, blockErgebnis(4, () => 'sicher'))).toEqual({ lektionen: 0, minuten: 0 });
-    expect(blockName(3)).toBe('Block 3');
-    expect(blockName(3, 2)).toBe('Stufe 2, Block 3');
+    expect(blockName(3)).toBe('„Ablaufsteuerung“');
+    expect(blockName(3, 2)).toBe('„Eigene Keywords und Struktur“');
   });
 });
 
@@ -647,15 +652,48 @@ describe('Lernpfad: Gesamtfortschritt und Wiederholung empfohlen (F53, O8)', () 
     { schritte: {}, version: 1, abgeschlossenAm: '2026-12-20T10:00:00Z', ...extra } as LektionStand,
   ];
 
-  it('zählt abgeschlossene Lektionen über alle Stufen ohne Einführung, dazu pro Stufe', () => {
-    const f: Fortschritt = { ...leererFortschritt(), lektionen: Object.fromEntries([fertig('e-l01'), fertig('s1-b01-l01'), fertig('s2-b01-l01')]) };
+  it('zählt abgeschlossene Lektionen ohne Einführung, dazu pro Etappe; Stufe 2 Block 1 gehört zu Etappe 1', () => {
+    const f: Fortschritt = { ...leererFortschritt(), lektionen: Object.fromEntries([fertig('e-l01'), fertig('s1-b01-l01'), fertig('s2-b01-l01'), fertig('s1-b04-l01')]) };
     const stand = lernpfadStand(f, alleLektionen);
     const kurs = alleLektionen.filter((l) => !l.einfuehrung);
     expect(stand.gesamt).toBe(kurs.length);
-    expect(stand.fertig).toBe(2);
-    expect(stand.proStufe.map((s) => [s.stufe, s.fertig])).toEqual([[1, 1], [2, 1], [3, 0]]);
-    expect(stand.proStufe.reduce((n, s) => n + s.gesamt, 0)).toBe(kurs.length);
+    expect(stand.fertig).toBe(3);
+    expect(stand.proEtappe.map((s) => [s.etappe.nummer, s.fertig])).toEqual([[1, 2], [2, 1], [3, 0], [4, 0]]);
+    expect(stand.proEtappe.reduce((n, s) => n + s.gesamt, 0)).toBe(kurs.length);
+    expect(stand.proEtappe[0]).toMatchObject({ gesamt: 16, erreicht: false, perEinstufung: 0 });
     expect(stand.ueberspringbar).toBe(0);
+  });
+
+  it('Etappe erreicht: jede Lektion abgeschlossen oder laut Einstufung überspringbar, getrennt gezählt', () => {
+    const etappe1 = alleLektionen.filter((l) => !l.einfuehrung && etappeVon(l)?.nummer === 1);
+    const python = etappe1.filter((l) => l.stufe === 1);
+    const sicher = Object.fromEntries(python.flatMap((l) => l.fuehrtEin).map((k) => [k, 'sicher' as const]));
+    const robot = etappe1.filter((l) => l.stufe === 2);
+    const f: Fortschritt = { ...leererFortschritt(), einstufung: sicher, lektionen: Object.fromEntries(robot.map((l) => fertig(l.id))) };
+    expect(etappenStand(1, f, alleLektionen)).toMatchObject({ gesamt: etappe1.length, fertig: robot.length, perEinstufung: python.length, erreicht: true });
+    expect(etappenStand(1, { ...f, einstufung: {} }, alleLektionen).erreicht).toBe(false);
+  });
+
+  it('Block-Meilenstein nur nach der letzten Lektion eines geschafften Blocks; mit der Etappe die nächste als Vertiefung', () => {
+    const block = alleLektionen.filter((l) => l.stufe === 2 && l.block === 1);
+    const letzte = block.at(-1)!;
+    const teils: Fortschritt = { ...leererFortschritt(), lektionen: Object.fromEntries([fertig(letzte.id)]) };
+    expect(meilensteinNach(letzte, teils, alleLektionen)).toBeNull();
+    const ganz: Fortschritt = { ...leererFortschritt(), lektionen: Object.fromEntries(block.map((l) => fertig(l.id))) };
+    expect(meilensteinNach(block[0], ganz, alleLektionen)).toBeNull();
+    const m = meilensteinNach(letzte, ganz, alleLektionen)!;
+    expect(m.block.titel).toBe('Erste Tests');
+    expect(m.block.kannst.length).toBeGreaterThanOrEqual(2);
+    expect(m.naechsteEtappe).toBeUndefined();
+    expect(m.etappeGeschafft).toBe(false);
+    // Sind auch die Python-Blöcke der Etappe geschafft, ist Etappe 1 erreicht: Angebot der Vertiefung.
+    const etappe1 = alleLektionen.filter((l) => !l.einfuehrung && etappeVon(l)?.nummer === 1);
+    const alle: Fortschritt = { ...leererFortschritt(), lektionen: Object.fromEntries(etappe1.map((l) => fertig(l.id))) };
+    expect(meilensteinNach(letzte, alle, alleLektionen)).toMatchObject({ etappe: { erreicht: true }, etappeGeschafft: true, naechsteEtappe: { nummer: 2 } });
+    // Ein früherer Block derselben Etappe bleibt „Block geschafft“, auch wenn die Etappe schon erreicht ist.
+    const block2 = alleLektionen.filter((l) => l.stufe === 1 && l.block === 2).at(-1)!;
+    expect(meilensteinNach(block2, alle, alleLektionen)).toMatchObject({ etappeGeschafft: false });
+    expect(meilensteinNach(block2, alle, alleLektionen)?.naechsteEtappe).toBeUndefined();
   });
 
   it('empfiehlt eine Wiederholung bei fälligen Karten oder Musterlösung, nur für abgeschlossene Lektionen', () => {

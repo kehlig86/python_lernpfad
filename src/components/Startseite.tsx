@@ -6,13 +6,13 @@ import { ablauf } from '../lib/ablauf';
 import { geschaetzteMinuten, type EinstufungsAufgabe, type EinstufungsStufe } from '../lib/einstufung';
 import { istNeu, sicherungFaellig, type Fortschritt } from '../lib/fortschritt';
 import { ZIELBILD } from '../lib/kurs';
-import { lehrplan } from '../lib/lehrplan';
-import { einfuehrungsLektionen, ersteLektion, naechsteLektion } from '../lib/lernweg';
+import { planBlock } from '../lib/lehrplan';
+import { einfuehrungsLektionen, ersteLektion, etappenStand, naechsteLektion } from '../lib/lernweg';
 import { mitNiveau, sichtbareSchritte, type Lektion } from '../lib/lektion';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
 import { angelegteKarten, faelligeKarten } from '../lib/wiederholung';
 import { ImportKnopf } from './ImportKnopf';
-import { einfuehrungsDauer, StufenDetails, WegFortschritt, WegKurz } from './Weg';
+import { einfuehrungsDauer, EtappenDetails, WegFortschritt, WegKurz } from './Weg';
 
 interface Props {
   fortschritt: Fortschritt;
@@ -90,9 +90,9 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
         <div className="start-held-text">
           <h1>Von null zum eigenen Robot-Test</h1>
           <p className="start-lead">
-            Am Ende schreibst, startest und reparierst du die Robot-Tests deines Teams selbst. Der Lernpfad führt dich dahin: erst
-            Python, die Sprache hinter Robot Framework, dann Robot Framework, bis zu deinem ersten echten Test für die Testsuite des
-            Teams.
+            Am Ende schreibst, startest und reparierst du die Robot-Tests deines Teams selbst. Zuerst kommen die Grundlagen, die alle im
+            Team brauchen: verstehen, wo ein Test bricht. Danach gehst du so tief, wie du willst, bis zu deinem ersten echten Test für
+            die Testsuite des Teams.
           </p>
           <ul className="start-fakten">
             <li>
@@ -100,7 +100,7 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
                 <rect x="3" y="4" width="18" height="13" rx="2" />
                 <path d="M8 21h8M12 17v4" />
               </svg>
-              Stufe 1 und 2 komplett im Browser, nichts zu installieren
+              Etappe 1 bis 3 komplett im Browser, nichts zu installieren
             </li>
             <li>
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -199,7 +199,7 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
         <WegKurz lektionen={lektionen} einstufungMinuten={einstufung ? geschaetzteMinuten(einstufung) : null} />
       </div>
 
-      <StufenDetails fortschritt={fortschritt} lektionen={lektionen} onOeffne={onOeffne} />
+      <EtappenDetails fortschritt={fortschritt} lektionen={lektionen} onOeffne={onOeffne} />
 
       <p className="start-fuss">
         Dein Fortschritt liegt nur in diesem Browser. Sichere ihn unter „Fortschritt“, bevor du das Gerät wechselst.
@@ -225,12 +225,13 @@ function WeiterKarte({ fortschritt, lektionen, onOeffne }: Pick<Props, 'fortschr
   const niveau = lektionsNiveau(lektion, fortschritt);
   const schritte = sichtbareSchritte(lektion, niveau);
   const { aktivIndex, erledigt } = ablauf(schritte, stand);
-  // Ort mit Stufe (F104): Block 1 gibt es in jeder Stufe.
-  const block = lehrplan.bloecke.find((b) => b.stufe === lektion.stufe && b.block === lektion.block);
+  // Ort mit Block-Titel statt Stufen-Nummern (F104, F118), dazu der Stand der Etappe als Marke.
+  const block = planBlock(lektion.stufe, lektion.block);
   const nr = (block?.lektionen.findIndex((p) => p.id === lektion.id) ?? -1) + 1;
   const ort = lektion.einfuehrung
     ? `Einführung, Lektion ${lektion.nummer} von ${einfuehrungsLektionen(lektionen).length}`
-    : `Stufe ${lektion.stufe}, Block ${lektion.block}, Lektion ${nr}`;
+    : `${block?.titel}, Lektion ${nr} von ${block?.lektionen.length}`;
+  const etappe = !lektion.einfuehrung && block ? etappenStand(block.etappe, fortschritt, lektionen) : null;
   const begonnen = !!stand;
   return (
     <div className="weiter-karte">
@@ -239,6 +240,11 @@ function WeiterKarte({ fortschritt, lektionen, onOeffne }: Pick<Props, 'fortschr
       </p>
       <h1>{lektion.titel}</h1>
       <p className="weiter-fakten">
+        {etappe && (
+          <span className="weiter-etappe">
+            Etappe {etappe.etappe.nummer}: {etappe.fertig} von {etappe.gesamt}
+          </span>
+        )}
         <span>{ort}</span>
         <span className="weiter-dauer">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

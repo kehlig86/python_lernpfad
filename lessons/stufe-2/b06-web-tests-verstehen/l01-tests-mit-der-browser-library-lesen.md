@@ -8,7 +8,7 @@ nummer: 1
 dauer_min: 35
 version: 1
 fuehrt_ein: [rf-browser]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit, rf-umgebungen, rf-keywords, rf-argumente, rf-resources, rf-projekt, rf-kontrollfluss, rf-setup, rf-tags, rf-daten, rf-python-library, rf-library-meldungen, rf-library-klasse]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit, rf-umgebungen, rf-keywords, rf-argumente, rf-resources, rf-projekt, rf-kontrollfluss, rf-setup, rf-tags, rf-daten]
 ziele:
   - Einen Web-Test mit der Browser Library lesen und sagen, was er im Browser tut
   - Mit Get Text, Get Title und Get Element Count Werte lesen und mit Operatoren prüfen
@@ -50,7 +50,7 @@ Der **Selektor** sagt, welches Element gemeint ist: `id=benutzer` ist das Elemen
 
 Die `Get …`-Keywords lesen einen Wert. Ohne Operator geben sie ihn zurück (`${summe}=    Get Text    id=summe`). Mit einem Operator prüfen sie gleich: `==` gleich, `!=` ungleich, `contains` enthält, `^=` beginnt mit, `$=` endet mit.
 
-**In der App** gibt es keinen Browser, den Robot Framework steuern könnte. Hier steht darum `Library    Uebungsbrowser`: eine kleine Nachbildung mit denselben Keywords, die Übungsseiten aus `.html`-Dateien neben dem Test lädt. `New Page` nimmt den Dateinamen am Ende der Adresse. Auf deinem Rechner (Stufe 3) tauschst du nur die Zeile mit der Library.
+**In der App** gibt es keinen Browser, den Robot Framework steuern könnte. Hier steht darum `Library    Uebungsbrowser`: eine kleine Nachbildung mit denselben Keywords, die Übungsseiten aus `.html`-Dateien neben dem Test lädt. `New Page` nimmt den Dateinamen am Ende der Adresse. Auf deinem Rechner (Etappe 4) tauschst du nur die Zeile mit der Library.
 
 ```markdown hintergrund
 Der Übungsbrowser kann nur einen Teil der Browser Library: die Keywords dieser Lektion, `Wait For Elements State`, `Get Attribute`, `Set Browser Timeout` und `Take Screenshot` (nur ein Eintrag im Log). Selektoren mit `css=`, `id=` und Text, kein XPath. Die echte Library hat über hundert Keywords, etwa für Dateien, Tabs und Netzwerk.

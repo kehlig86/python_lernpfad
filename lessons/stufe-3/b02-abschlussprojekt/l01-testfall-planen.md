@@ -26,7 +26,7 @@ In diesem Block baust du einen echten Test für die Suite deines Teams, Schritt 
 4. **In die Pipeline**: Der Test läuft automatisch
 5. **Review und Übergabe**: Jemand anderes kann den Test lesen, starten und pflegen
 
-Ohne Zugang zur Anwendung des Teams nimmst du die Übungsseiten der Lern-App: dieselben Seiten wie in Stufe 2, Block 6, jetzt im echten Browser, unter `https://kehlig86.github.io/python_lernpfad/uebung/`. Als `BASIS_URL` trägst du die Anmeldeseite ein, `…/uebung/anmeldung.html`. Dort begrüßt die Seite nach dem Anmelden mit „Willkommen im Shop“ statt mit dem Namen; plane deinen Testfall danach. Alles andere bleibt gleich.
+Ohne Zugang zur Anwendung des Teams nimmst du die Übungsseiten der Lern-App: dieselben Seiten wie in „Web-Tests verstehen“, jetzt im echten Browser, unter `https://kehlig86.github.io/python_lernpfad/uebung/`. Als `BASIS_URL` trägst du die Anmeldeseite ein, `…/uebung/anmeldung.html`. Dort begrüßt die Seite nach dem Anmelden mit „Willkommen im Shop“ statt mit dem Namen; plane deinen Testfall danach. Alles andere bleibt gleich.
 
 Für den ersten automatisierten Test eignet sich ein Testfall, der
 
@@ -329,11 +329,11 @@ robot --outputdir ergebnisse tests/06__abschluss/
 ```
 
 ```text tipp
-Zum Schreiben der Datei: `with open(pfad, "w", encoding="utf-8") as datei:` und dann `datei.write("\n".join(zeilen) + "\n")`, wie in Stufe 1, Block 5.
+Zum Schreiben der Datei: `with open(pfad, "w", encoding="utf-8") as datei:` und dann `datei.write("\n".join(zeilen) + "\n")`, wie in „Fehler und Dateien“.
 ```
 
 ```text tipp
-Der Lauf hält beim ersten roten Keyword an. Meldet er später `Variable '${PASSWORT}' not found.`, leg die Variable wie in Stufe 2, Block 2 mit `${PASSWORT: Secret}    %{TESTPASS}` an.
+Der Lauf hält beim ersten roten Keyword an. Meldet er später `Variable '${PASSWORT}' not found.`, leg die Variable wie in „Variablen und Daten“ mit `${PASSWORT: Secret}    %{TESTPASS}` an.
 ```
 
 ```markdown merksatz

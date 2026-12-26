@@ -45,7 +45,7 @@ Startseite zeigt Titel
     Get Text    h1    ==    Example Domain
 ```
 
-Das ist derselbe Aufbau wie mit dem Übungsbrowser in Stufe 2. Aus `Library    Uebungsbrowser` wird `Library    Browser`, und hinter `New Page` steht die Adresse einer echten Seite statt einer Übungsdatei. Die Keywords, Selektoren und Prüfoperatoren bleiben gleich, dazu kommen viele weitere.
+Das ist derselbe Aufbau wie mit dem Übungsbrowser in der App. Aus `Library    Uebungsbrowser` wird `Library    Browser`, und hinter `New Page` steht die Adresse einer echten Seite statt einer Übungsdatei. Die Keywords, Selektoren und Prüfoperatoren bleiben gleich, dazu kommen viele weitere.
 
 `headless=False` zeigt das Browserfenster, praktisch beim Schreiben eines Tests. In der Pipeline läuft der Browser unsichtbar, das ist der Standard. `Get Title    ==    Example Domain` holt den Titel und prüft ihn gleich: Das `==` ist ein **Prüfoperator** der Browser Library.
 

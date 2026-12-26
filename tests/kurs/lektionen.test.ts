@@ -47,7 +47,8 @@ interface Ergebnis {
 interface Lehrplan {
   konzepte: Record<string, string>;
   einfuehrung: { titel: string; lektionen: { id: string; titel: string }[] };
-  bloecke: { stufe: number; block: number; titel: string; lektionen: { id: string; titel: string; art?: 'projekt'; fuehrt_ein: string[] }[] }[];
+  etappen: { nummer: number; titel: string; art: string; ziel: string }[];
+  bloecke: { stufe: number; block: number; etappe: number; titel: string; kannst: string[]; lektionen: { id: string; titel: string; art?: 'projekt'; fuehrt_ein: string[] }[] }[];
 }
 
 const WURZEL = join(__dirname, '../..');
@@ -191,6 +192,24 @@ describe('Lehrplan', () => {
     expect(eingefuehrt.filter((k) => !(k in lehrplan.konzepte)), 'fehlt in "konzepte"').toEqual([]);
   });
 
+  it('Etappen: jeder Block gehört zu einer, die Reihenfolge der Blöcke steigt mit den Etappen, Etappe 1 endet mit Robot-Tests', () => {
+    const nummern = lehrplan.etappen.map((e) => e.nummer);
+    expect(nummern).toEqual(nummern.map((_, i) => i + 1));
+    const folge = lehrplan.bloecke.map((b) => b.etappe);
+    expect(folge.every((e, i) => nummern.includes(e) && (i === 0 || e >= folge[i - 1])), folge.join(',')).toBe(true);
+    for (const e of lehrplan.etappen) expect(lehrplan.bloecke.some((b) => b.etappe === e.nummer), `Etappe ${e.nummer} ohne Block`).toBe(true);
+    // Der Mindeststand für alle schließt mit dem Lesen von Log und Report: Etappe 1 enthält „Erste Tests“.
+    expect(lehrplan.bloecke.filter((b) => b.etappe === 1).at(-1)).toMatchObject({ stufe: 2, block: 1 });
+  });
+
+  it('jeder Block hat 2 bis 3 Sätze „Das kannst du jetzt“, je höchstens 80 Zeichen (F119)', () => {
+    for (const b of lehrplan.bloecke) {
+      expect(b.kannst.length, b.titel).toBeGreaterThanOrEqual(2);
+      expect(b.kannst.length, b.titel).toBeLessThanOrEqual(3);
+      for (const k of b.kannst) expect(k.length, k).toBeLessThanOrEqual(80);
+    }
+  });
+
   it('jeder Block von Stufe 1 endet mit genau einem Mini-Projekt, das keine neuen Konzepte einführt', () => {
     for (const block of lehrplan.bloecke.filter((b) => b.stufe === 1)) {
       const projekte = block.lektionen.filter((l) => l.art === 'projekt');
@@ -248,13 +267,23 @@ describe('Lehrplan', () => {
     expect(ohneBlock).toEqual([]);
   });
 
-  it('Stufe 3 verweist auf Blöcke mit Stufe („Stufe 2, Block 4“): Stufe 3 hat nur zwei Blöcke (F87)', () => {
-    for (const pfad of markdownDateien(join(WURZEL, 'lessons/stufe-3'))) {
-      const ohneStufe = readFileSync(pfad, 'utf8')
-        .split('\n')
-        .filter((z) => /\bBlock \d/.test(z.replace(/Stufe \d,? Block \d/g, '')));
-      expect(ohneStufe, relative(WURZEL, pfad)).toEqual([]);
-    }
+  it('Verweise nennen Block-Titel statt Positionen („Stufe 2“, „Block 4“): Die App zeigt Etappen und Blöcke ohne Nummern (F87, F116)', () => {
+    const verweise = [...markdownDateien(join(WURZEL, 'lessons/stufe-1')), ...markdownDateien(join(WURZEL, 'lessons/stufe-2')), ...markdownDateien(join(WURZEL, 'lessons/stufe-3'))]
+      .flatMap((pfad) =>
+        readFileSync(pfad, 'utf8')
+          .split('\n')
+          .filter((z) => !/^(stufe|block|block_titel):/.test(z) && /\bStufe [0-3]\b|\bBlock \d/.test(z))
+          .map((z) => `${relative(WURZEL, pfad)}: ${z.slice(0, 80)}`),
+      );
+    expect(verweise).toEqual([]);
+  });
+
+  it('jeder Block-Titel, auf den eine Lektion mit „Block „…““ verweist, steht im Lehrplan (F116)', () => {
+    const titel = new Set(lehrplan.bloecke.map((b) => b.titel));
+    const fremd = [...markdownDateien(join(WURZEL, 'lessons/stufe-1')), ...markdownDateien(join(WURZEL, 'lessons/stufe-2')), ...markdownDateien(join(WURZEL, 'lessons/stufe-3'))]
+      .flatMap((pfad) => [...readFileSync(pfad, 'utf8').matchAll(/Block „([^“]+)“/g)].map((m) => m[1]))
+      .filter((t) => !titel.has(t));
+    expect(fremd).toEqual([]);
   });
 
   it('jede Lektion der Einführung liegt als Datei vor, in der Reihenfolge des Lehrplans', () => {
@@ -923,6 +952,14 @@ describe('runner.py', () => {
     expect(e.traceback).toContain('<dein_code>');
     expect(e.traceback).toContain('KeyError');
     expect(e.traceback).not.toContain('runner.py');
+  });
+
+  it('benennt häufige Syntaxfehler gezielt: schräge Anführungszeichen, fehlendes Schlusszeichen, offene Klammer, = statt == (F105)', () => {
+    expect(lauf('print(„Anmelden“)').meldung).toBe('Syntaxfehler in Zeile 1: schräge Anführungszeichen, etwa aus Word oder Teams. Python kennt nur gerade: Tippe " oder \' im Editor neu.');
+    expect(lauf('print("a")\nprint("Test fertig)').meldung).toBe('Syntaxfehler in Zeile 2: Am Ende eines Textes fehlt das Anführungszeichen. Anfang und Ende müssen zusammenpassen.');
+    expect(lauf('print("Test bestanden"').meldung).toBe('Syntaxfehler in Zeile 1: Die schließende Klammer ) fehlt. Jede öffnende Klammer braucht eine schließende.');
+    expect(lauf('port = 1\nif port = 8443:\n    print(1)').meldung).toBe('Syntaxfehler in Zeile 2: = statt ==. Zum Vergleichen schreibst du zwei Gleichheitszeichen.');
+    expect(lauf('print(1))').meldung).toMatch(/^Syntaxfehler in Zeile 1\. Prüfe Klammern/);
   });
 
   it('erklärt UnboundLocalError mit dem Namen statt „None ist nicht definiert“', () => {
