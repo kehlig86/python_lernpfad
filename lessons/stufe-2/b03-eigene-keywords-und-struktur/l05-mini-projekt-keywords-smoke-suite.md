@@ -9,7 +9,7 @@ nummer: 5
 dauer_min: 40
 version: 1
 fuehrt_ein: []
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit, rf-umgebungen, rf-keywords, rf-argumente, rf-resources, rf-projekt]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit, rf-umgebungen, rf-keywords, rf-argumente, rf-resources, rf-projekt]
 ziele:
   - Eine Suite mit eigener Resource-Datei lesen und ihre Ausgabe vorhersagen
   - Einen Fehler in einem fremden Keyword finden
@@ -18,7 +18,7 @@ ziele:
 
 ## Die Suite mit Keywords {id=die-suite-mit-keywords typ=info niveau=einstieg}
 
-Die Smoke-Suite aus Block 1 hat ein Kollege umgebaut: Die Prüfungen stecken jetzt in Keywords in `smoke.resource`, die Tests in `tests.robot` lesen sich wie eine Checkliste. Alles aus diesem Block steckt drin: eigene Keywords mit `[Documentation]`, `[Arguments]` und `RETURN`, Variablen und Libraries in der Resource-Datei.
+Die Smoke-Suite aus dem Block „Erste Tests“ hat ein Kollege umgebaut: Die Prüfungen stecken jetzt in Keywords in `smoke.resource`, die Tests in `tests.robot` lesen sich wie eine Checkliste. Alles aus diesem Block steckt drin: eigene Keywords mit `[Documentation]`, `[Arguments]` und `RETURN`, Variablen und Libraries in der Resource-Datei.
 
 Lies zuerst die Tests, dann die Keywords. Frag dich bei jedem Aufruf: Welche Werte gehen hinein, was kommt heraus?
 

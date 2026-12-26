@@ -73,7 +73,10 @@ export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft 
             </>
           ) : (
             <span>
-              Noch nicht ausgeführt. <kbd>{AUSFUEHREN_TASTE}</kbd> + <kbd>Enter</kbd> führt den Code aus.
+              Noch nicht ausgeführt.{' '}
+              <span className="nur-tastatur">
+                <kbd>{AUSFUEHREN_TASTE}</kbd> + <kbd>Enter</kbd> führt den Code aus.
+              </span>
             </span>
           )}
         </div>

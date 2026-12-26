@@ -9,7 +9,7 @@ process.env.TZ = 'Europe/Berlin';
 
 const WURZEL = join(__dirname, '../..');
 const lehrplan = JSON.parse(readFileSync(join(WURZEL, 'lessons/lehrplan.json'), 'utf8')) as {
-  bloecke: { block: number; lektionen: { fuehrt_ein: string[] }[] }[];
+  bloecke: { stufe: number; block: number; lektionen: { fuehrt_ein: string[] }[] }[];
 };
 
 let py: PyodideInterface;
@@ -42,7 +42,7 @@ with contextlib.redirect_stdout(aus), contextlib.redirect_stderr(fehler):
   return { code, aus, fehler };
 }
 
-const alleKonzepteBis2 = lehrplan.bloecke.filter((b) => b.block <= 2).flatMap((b) => b.lektionen.flatMap((l) => l.fuehrt_ein));
+const alleKonzepteBis2 = lehrplan.bloecke.filter((b) => b.stufe === 1 && b.block <= 2).flatMap((b) => b.lektionen.flatMap((l) => l.fuehrt_ein));
 const lauf = (aktivSek: number, ende: string, antworten: string[]) => ({
   begonnenAm: '2027-01-11T09:00:00.000Z',
   aktivSek,
@@ -206,6 +206,15 @@ describe('Auswertungsskript', () => {
     expect(zeile).toContain('Mini-Projekt: Konfig-Skript lesen und erweitern');
     expect(zeile).toContain('Mini-Projekt: Testdaten pro Umgebung');
     expect(zeile).not.toContain('if');
+  });
+
+  it('zeigt den Stand der Etappen pro Person, Überspringbares getrennt, und wer Etappe 1 erreicht hat', () => {
+    const { aus } = aufruf({ 'anna.json': anna });
+    const zeile = aus.split('\n').find((z) => z.startsWith('- Etappen:'))!;
+    // Anna hat Block 1 und 2 laut Einstufung sicher: Sie zählen für Etappe 1 als überspringbar, „Erste Tests“ fehlt noch.
+    expect(zeile).toMatch(/^- Etappen: 1: \d+ von 16 \(\+11 laut Einstufung\); 2: /);
+    expect(zeile).not.toContain('erreicht');
+    expect(aus).toContain('- Etappe 1 (Grundlagen) erreicht: 0 von 1');
   });
 
   it('meldet eine zu lange Einstufung und überspringt unbrauchbare Dateien', () => {

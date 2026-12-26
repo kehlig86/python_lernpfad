@@ -457,7 +457,7 @@ Alle Umgebungen prüfen
     END
 ```
 
-`IN` geht eine Liste durch wie `for ... in`, `IN RANGE 1 4` zählt 1, 2, 3 wie `range(1, 4)`. Schleifen in Tests sind sparsam einzusetzen: Ein Test, der zehn Dinge prüft, sagt bei Rot nicht, welches davon kaputt ist. In Stufe 2 lernst du dafür datengetriebene Tests.
+`IN` geht eine Liste durch wie `for ... in`, `IN RANGE 1 4` zählt 1, 2, 3 wie `range(1, 4)`. Schleifen in Tests sind sparsam einzusetzen: Ein Test, der zehn Dinge prüft, sagt bei Rot nicht, welches davon kaputt ist. Dafür gibt es datengetriebene Tests, mehr im Block „Ablauf und Organisation“.
 
 ## Wiederholung {typ=karten}
 

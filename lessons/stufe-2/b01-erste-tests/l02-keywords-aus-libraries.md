@@ -8,7 +8,7 @@ nummer: 2
 dauer_min: 30
 version: 2
 fuehrt_ein: [rf-libraries]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, rf-testfall]
 ziele:
   - Libraries einbinden und ihre Keywords nutzen
   - Argumente mit Position und mit Namen übergeben und Rückgabewerte speichern
@@ -23,7 +23,7 @@ Jedes Keyword stammt aus einer **Library**. Drei Sorten gibt es:
 | --- | --- | --- |
 | BuiltIn | `Log`, `Should Be Equal`, `Set Variable`, `Get Length` | nie nötig, ist immer da |
 | Standard-Libraries, kommen mit Robot Framework | `Collections`, `String`, `DateTime`, `OperatingSystem` | `Library    Collections` |
-| externe Libraries | `Browser`, `RequestsLibrary` | erst installieren (Stufe 3), dann `Library    Browser` |
+| externe Libraries | `Browser`, `RequestsLibrary` | erst installieren (Etappe 4), dann `Library    Browser` |
 
 ```robot
 *** Settings ***
@@ -46,7 +46,7 @@ Umgebungen prüfen
 ```markdown hintergrund
 Robot Framework sucht Keywords ohne Rücksicht auf Groß- und Kleinschreibung, Leerzeichen und Unterstriche: `get_from_list` findet `Get From List`. Gibt es denselben Namen in zwei Libraries, schreibst du den Namen der Library davor: `Collections.Get From List`.
 
-Libraries sind Python-Code. `Get From List` ist eine Funktion `get_from_list` in der Library `Collections`. Genau so schreibst du in Block 5 deine eigenen Keywords.
+Libraries sind Python-Code. `Get From List` ist eine Funktion `get_from_list` in der Library `Collections`. Genau so schreibst du im Block „Eigene Python-Libraries“ deine eigenen Keywords.
 
 Im Browser laufen BuiltIn, Collections, String, DateTime, XML und OperatingSystem. `Process`, `Telnet`, `Dialogs` und `Screenshot` brauchen einen echten Rechner.
 ```

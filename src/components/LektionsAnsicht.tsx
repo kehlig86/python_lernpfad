@@ -3,7 +3,7 @@ import { ABSCHLUSS, ablauf, schrittStand } from '../lib/ablauf';
 import type { Fortschritt } from '../lib/fortschritt';
 import type { Aktion, StandAenderung } from '../lib/fortschrittReducer';
 import { istAufgabe, mitNiveau, NIVEAUS, sichtbareSchritte, startFuer, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
-import { fehlendesVorwissen } from '../lib/lehrplan';
+import { etappeVon, fehlendesVorwissen } from '../lib/lehrplan';
 import { lektionen } from '../lib/lektionen';
 import { lektionsNiveau, NIVEAU_INFO, standardNiveau } from '../lib/niveau';
 import { protokolliere } from '../lib/protokoll';
@@ -11,7 +11,7 @@ import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
 import { faelligeKarten } from '../lib/wiederholung';
 import { useAktiveZeit } from '../lib/zeit';
 import { beobachteSchmal, istSchmal, merkeSeiteEingeklappt, seiteEingeklapptGemerkt } from '../lib/ansicht';
-import { einfuehrungsLektionen, ersteLektion, naechsteLektion } from '../lib/lernweg';
+import { einfuehrungsLektionen, ersteLektion, meilensteinNach, naechsteLektion } from '../lib/lernweg';
 import { Abschluss, type EinfuehrungWeiter } from './Abschluss';
 import { AufgabeSchritt, FrageSchritt, InfoSchritt, LokalSchritt, VorhersageSchritt } from './Schritte';
 import { SelektorSchritt } from './SelektorSchritt';
@@ -175,7 +175,7 @@ export default function LektionsAnsicht(props: Props) {
             <span className="lektion-ort">
               {lektion.einfuehrung
                 ? `Einführung, Lektion ${lektion.nummer} von ${einfuehrung.length}`
-                : `Stufe ${lektion.stufe}, Block ${lektion.block}: ${lektion.blockTitel}`}
+                : `Etappe ${etappeVon(lektion)?.nummer ?? ''}: ${lektion.blockTitel}`}
             </span>
             <span className="lektion-titel">{lektion.titel}</span>
             <span className="lektion-meta">ca. {lektion.dauerMin} Min</span>
@@ -267,6 +267,7 @@ export default function LektionsAnsicht(props: Props) {
             onExport={onExport}
             einfuehrung={einfuehrungWeiter}
             kursWeiter={naechsteImKurs && { lektion: naechsteImKurs, onOeffne }}
+            meilenstein={zeigeAbschluss ? meilensteinNach(lektion, fortschritt, lektionen) : null}
           />
         ) : (
           <>

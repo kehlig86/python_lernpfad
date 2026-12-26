@@ -47,7 +47,7 @@ print(float("2.5") * 2) # 5.0
 
 `+` macht bei Zahlen eine Rechnung und hängt bei Text zusammen. Text und Zahl mischen geht nicht: `"8443" + 1` bricht mit einem `TypeError` ab.
 
-`bool()` macht aus einem Wert `True` oder `False`: Leerer Text und `0` ergeben `False`, alles andere `True`.
+`bool()` macht aus einem Wert `True` oder `False`: Leerer Text und `0` ergeben `False`, Text mit Inhalt und andere Zahlen `True`.
 
 ```markdown hintergrund
 In Python ist **alles ein Objekt**: jede Zahl, jeder Text, sogar `True`. Ein Objekt weiß, zu welcher Klasse es gehört. Darum zeigt `type()` etwas wie `<class 'int'>`.

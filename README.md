@@ -18,8 +18,18 @@ Die App läuft komplett im Browser. Python und Robot Framework kommen per Pyodid
 
 Fachreview: Stufe 1 Block 4 bis 7 ist bestanden (25.12.2026), die Befunde sind umgesetzt. Offen ist die Freigabe von Stufe 2 vor Tor 3.
 
+Die Lernreihenfolge folgt vier **Etappen** (seit 26.12.2026). Die Stufen oben sind das Fach, nicht die Reihenfolge:
+
+| Etappe | Blöcke | Lektionen |
+| --- | --- | --- |
+| 1 Grundlagen, für alle | Python Block 1 und 2, Robot Framework „Erste Tests“ | 16, dazu die Einführung |
+| 2 Tests schreiben | Python Block 3 und 4, Robot Framework Block 2, 3, 4 und 6 | 32 |
+| 3 Libraries in Python | Python Block 5 bis 7, Robot Framework Block 5 | 18 |
+| 4 Lokal und im Team | Stufe 3 | 10 |
+
 ## So lernt man damit
 
+- **Etappen:** Etappe 1 ist der Mindeststand für alle im Team: verstehen, wo ein Robot-Test bricht, und einfache Fehler selbst reparieren. Danach folgen Vertiefungen. Nach jedem Block zeigt eine Karte „Block geschafft“, was man jetzt kann.
 - **Drei Wege zum Start:** mit der Einführung, direkt mit Lektion 1 oder mit der Einstufung.
 - **Kleine Lektionen** von 25 bis 40 Minuten: Ausgabe vorhersagen, Code ändern, Fehler finden, selbst schreiben. In Stufe 1 endet jede mit „Wofür in Robot Framework?“.
 - **Drei Niveaus** (Einstieg, Basis, Sicher) in Stufe 1 und 2: Alle lernen dasselbe; das Niveau bestimmt, wie viel erklärt wird und wie viel man selbst schreibt.

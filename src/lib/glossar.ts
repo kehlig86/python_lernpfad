@@ -83,6 +83,7 @@ export const GLOSSAR: GlossarEintrag[] = [
   { begriff: 'Pipeline', bereich: 'robot', lektion: 's3-b02-l04', auch: ['CI', 'GitHub Actions', 'GitLab CI'], erklaerung: 'Ein automatischer Ablauf, der bei jeder Änderung die Tests startet, etwa in GitHub Actions oder GitLab CI.' },
 
   // In dieser App
+  { begriff: 'Etappe', bereich: 'app', auch: ['Grundlagen', 'Vertiefung', 'Block geschafft'], erklaerung: 'Ein Abschnitt des Lernpfads aus mehreren Blöcken. Etappe 1 sind die Grundlagen für alle im Team, danach folgen Vertiefungen.' },
   { begriff: 'Niveau', bereich: 'app', auch: ['Einstieg', 'Basis', 'Sicher'], erklaerung: 'Einstieg, Basis oder Sicher: wie viel eine Lektion erklärt und wie viel du selbst schreibst. Gelernt wird auf jedem Niveau dasselbe.' },
   { begriff: 'Einstufung', bereich: 'app', auch: ['Block-Check', 'Meinen Stand prüfen'], erklaerung: 'Freiwillige Aufgaben zu Beginn und je Block (Block-Check). Was schon sitzt, ist danach als überspringbar markiert.' },
   { begriff: 'Werkbank', bereich: 'app', lektion: 'e-l02', auch: ['Editor'], erklaerung: 'Der Bereich mit dem Code-Editor. Dort führst du Code aus und siehst das Ergebnis.' },

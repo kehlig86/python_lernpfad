@@ -8,7 +8,7 @@ nummer: 4
 dauer_min: 30
 version: 2
 fuehrt_ein: [rf-log]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, rf-testfall, rf-libraries, rf-ausfuehren]
 ziele:
   - Im Log ablesen, welcher Schritt mit welchen Werten lief und wo ein Test scheiterte
   - Mit Log, Log Many und level=WARN eigene Meldungen schreiben
@@ -47,7 +47,7 @@ Anmeldung protokollieren
 ```markdown hintergrund
 Die Stufen von unten nach oben: `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`. Normal zeigt das Log ab `INFO`. Mit `robot --loglevel DEBUG tests.robot` erscheinen auch `DEBUG`-Meldungen.
 
-`log.html` und `report.html` öffnest du auf deinem Rechner im Browser (Stufe 3). In der App zeigt das Log unter der Konsole dieselben Informationen.
+`log.html` und `report.html` öffnest du auf deinem Rechner im Browser (Etappe 4). In der App zeigt das Log unter der Konsole dieselben Informationen.
 ```
 
 ## Wo steht der Wert? {id=wo-steht-der-wert typ=frage}

@@ -24,7 +24,7 @@ Ein Kollege hat ein Skript geschrieben, das vor jedem Testlauf prüft, ob alles 
 2. **Bei einem Absturz den Traceback von unten lesen.** Letzte Zeile, dann die Zeile im eigenen Code.
 3. **Klein ändern und erneut ausführen.**
 
-Dieses Skript verbindet alles aus Block 7: Logging, venv-Prüfung und Paketversionen.
+Dieses Skript verbindet alles aus diesem Block: Logging, venv-Prüfung und Paketversionen.
 
 ## Das Skript lesen {id=das-skript-lesen typ=info}
 
@@ -1598,7 +1598,7 @@ Vorabcheck ist grün
     Should Be Equal As Integers    ${ergebnis.rc}    0    msg=${ergebnis.stderr}
 ```
 
-`${ergebnis.rc}` ist der Exit-Code, `${ergebnis.stderr}` enthält die Log-Meldungen des Skripts. Schlägt der Test fehl, steht in der Meldung genau, was der Vorabcheck bemängelt hat. Damit hast du den Bogen von Python zu Robot Framework geschlagen: In Stufe 2 geht es mit Robot Framework selbst weiter.
+`${ergebnis.rc}` ist der Exit-Code, `${ergebnis.stderr}` enthält die Log-Meldungen des Skripts. Schlägt der Test fehl, steht in der Meldung genau, was der Vorabcheck bemängelt hat. Damit hast du den Bogen von Python zu Robot Framework geschlagen: Im Block „Eigene Python-Libraries“ schreibst du als Nächstes eigene Keywords in Python.
 
 ## Wiederholung {typ=karten}
 

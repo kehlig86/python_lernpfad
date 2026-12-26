@@ -1,3 +1,4 @@
+import { kursRang } from './lehrplan';
 import { parseLektion, type Lektion } from './lektion';
 
 // Alle Lektionen werden beim Build eingebunden. Neue Lektion = neue .md-Datei unter lessons/.
@@ -9,4 +10,5 @@ const dateien = import.meta.glob('../../lessons/**/*.md', {
 
 export const lektionen: Lektion[] = Object.entries(dateien)
   .map(([pfad, roh]) => parseLektion(roh, pfad.replace('../../', '')))
-  .sort((a, b) => a.stufe - b.stufe || a.block - b.block || a.nummer - b.nummer);
+  // Lernreihenfolge aus dem Lehrplan (Etappen), nicht nach Stufe: Stufe 2 Block 1 gehört zu Etappe 1.
+  .sort((a, b) => kursRang(a.id) - kursRang(b.id));

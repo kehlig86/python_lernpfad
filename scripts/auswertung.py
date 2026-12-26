@@ -107,6 +107,7 @@ def plan_aus(roh):
             "titel": f'{einfuehrung["titel"]}: {lektion["titel"]}',
             "stufe": 0,
             "block": 0,
+            "etappe": 0,
             "projekt": False,
             "fuehrt_ein": [],
         }
@@ -116,6 +117,7 @@ def plan_aus(roh):
                 "titel": lektion["titel"],
                 "stufe": block["stufe"],
                 "block": block["block"],
+                "etappe": block.get("etappe", 0),
                 "projekt": lektion.get("art") == "projekt",
                 "fuehrt_ein": lektion["fuehrt_ein"],
             }
@@ -137,6 +139,18 @@ def ueberspringbar(einstufung, plan):
         if ok:
             ids.append(lid)
     return ids
+
+
+def etappen(daten, plan, frei):
+    """Stand pro Etappe wie in der App: abgeschlossen, dazu laut Einstufung überspringbar; erreicht, wenn alles eins davon ist."""
+    fertig = {lid for lid, st in (daten.get("lektionen") or {}).items() if st.get("abgeschlossenAm")}
+    stand = []
+    for nummer in sorted({i["etappe"] for i in plan.values() if i["etappe"]}):
+        ids = [lid for lid, i in plan.items() if i["etappe"] == nummer]
+        f = sum(1 for lid in ids if lid in fertig)
+        e = sum(1 for lid in ids if lid not in fertig and lid in frei)
+        stand.append({"nummer": nummer, "gesamt": len(ids), "fertig": f, "per_einstufung": e, "erreicht": f + e == len(ids)})
+    return stand
 
 
 def titel(lid, plan):
@@ -245,6 +259,7 @@ def teilnehmer(name, daten, plan):
 
     protokoll = daten.get("protokoll") or []
     umgebung = daten.get("umgebung") or {}
+    frei = ueberspringbar(daten.get("einstufung") or {}, plan)
     return {
         "name": name,
         "startweg": daten.get("startweg"),
@@ -254,7 +269,8 @@ def teilnehmer(name, daten, plan):
         "fenster": umgebung.get("fenster", "unbekannt"),
         "einstufung": laeufe,
         "eingestuft": bool(daten.get("eingestuftAm")),
-        "ueberspringbar": ueberspringbar(daten.get("einstufung") or {}, plan),
+        "ueberspringbar": frei,
+        "etappen": etappen(daten, plan, frei),
         "lektionen": lektionen,
         "haenger": haenger,
         "themen": themenvergleich(daten, plan),
@@ -368,6 +384,8 @@ def bericht(a, plan, mit_code=False):
         )
         if g["einstufung_zu_lang"]:
             z.append(f"- Einstufung über {EINSTUFUNG_GRENZE_MIN} Min: {', '.join(g['einstufung_zu_lang'])}")
+    erreicht = sum(1 for t in a["personen"] if t["etappen"] and t["etappen"][0]["erreicht"])
+    z.append(f"- Etappe 1 (Grundlagen) erreicht: {erreicht} von {g['anzahl']}")
     if g["praxisproben"]:
         z.append(f"- Mini-Projekte abgeschlossen: {g['praxisproben']}, davon ohne Tipps und Musterlösung: {g['praxisproben_ohne_hilfe']}")
     z.append("")
@@ -433,6 +451,13 @@ def bericht(a, plan, mit_code=False):
             for th in t["themen"]:
                 z.append(f"| {_zelle(th['titel'])} | {th['aufgaben']} | {th['vorher']} | {th['nachher']} |")
             z.append("")
+        if t["etappen"]:
+            z.append("- Etappen: " + "; ".join(
+                f"{e['nummer']}: {e['fertig']} von {e['gesamt']}"
+                + (f" (+{e['per_einstufung']} laut Einstufung)" if e["per_einstufung"] else "")
+                + (", erreicht" if e["erreicht"] else "")
+                for e in t["etappen"]
+            ))
         if t["praxisproben"]:
             z.append("- Mini-Projekte: " + "; ".join(f"{p['titel']}: {p['hilfe']}" for p in t["praxisproben"]))
         if t["eingestuft"]:

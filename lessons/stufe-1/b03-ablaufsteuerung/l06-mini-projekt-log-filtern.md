@@ -24,7 +24,7 @@ Ein Kollege hat ein Skript geschrieben, das jeden Morgen das Log des Nachtlaufs 
 2. **Eine Zeile durchspielen.** Nimm eine Logzeile und verfolge sie durch alle Abschnitte.
 3. **Erst vorhersagen, dann ändern.** Sag vorher, was herauskommt, und prüfe es dann.
 
-Alles in diesem Skript kennst du aus Block 1 bis 3. Neu ist nur, dass alles zusammenkommt.
+Alles in diesem Skript kennst du aus den bisherigen Python-Lektionen. Neu ist nur, dass alles zusammenkommt.
 
 ## Das Skript lesen {id=das-skript-lesen typ=info}
 

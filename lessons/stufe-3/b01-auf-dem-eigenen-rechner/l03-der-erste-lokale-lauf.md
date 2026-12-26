@@ -38,7 +38,7 @@ robot --outputdir ergebnisse tests/
 ```
 
 - `--outputdir` (kurz `-d`) legt den Ordner für die drei Dateien fest. Fehlt er, legt Robot Framework ihn an.
-- `tests/` statt einer Datei startet alle `.robot`-Dateien im Ordner und darunter, wie in Stufe 2 bei Testprojekten.
+- `tests/` statt einer Datei startet alle `.robot`-Dateien im Ordner und darunter, wie bei den Testprojekten im Block „Eigene Keywords und Struktur“.
 - Alles, was du in der App im Befehl hattest, geht hier genauso: `--test`, `--include`, `--exclude`, `--variable`.
 
 Die Ergebnisse gehören nicht ins Repository. Eine Datei `.gitignore` im Projektordner sagt Git, was es auslassen soll:

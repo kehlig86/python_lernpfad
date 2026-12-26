@@ -8,7 +8,7 @@ nummer: 1
 dauer_min: 30
 version: 2
 fuehrt_ein: [rf-testfall]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt]
 ziele:
   - Den Aufbau einer .robot-Datei mit Abschnitt, Testfällen und Keywords lesen
   - Trennzeichen richtig setzen und erklären, warum ein einzelnes Leerzeichen nicht trennt

@@ -1,7 +1,7 @@
 // Einstufungstest (Stufe 0): Aufgaben kommen aus den Lektionsdateien (Abschnitte mit zweck=einstufung).
 // Ergebnis pro Lektion -> Niveau für jedes Konzept, das die Lektion einführt. Gespeichert in fortschritt.einstufung.
 import type { EinstufungsAntwort, Fortschritt } from './fortschritt';
-import type { PlanBlock } from './lehrplan';
+import { kursRang, lehrplan, planBlock, type PlanBlock } from './lehrplan';
 import { NIVEAUS, type Lektion, type Niveau, type Schritt } from './lektion';
 
 /**
@@ -15,9 +15,15 @@ const EINSTUFUNG_BLOECKE = TEIL_1;
 /** Stufen mit Einstufung. Stufe 3 läuft auf dem eigenen Rechner und hat keine. */
 export type EinstufungsStufe = 1 | 2;
 
-/** „Block 3“ in Stufe 1 (so im Pilot getestet), „Stufe 2, Block 3“ in Stufe 2. */
+/** Ein Block mit Einstufung, eindeutig über Stufe (Fach) und Nummer. */
+export interface BlockSchluessel {
+  stufe: EinstufungsStufe;
+  block: number;
+}
+
+/** Name eines Blocks für Texte: sein Titel in Anführungszeichen. Nummern sagen seit den Etappen nichts mehr (F118). */
 export function blockName(block: number, stufe: EinstufungsStufe = 1): string {
-  return stufe === 1 ? `Block ${block}` : `Stufe ${stufe}, Block ${block}`;
+  return `„${planBlock(stufe, block)?.titel ?? `Block ${block}`}“`;
 }
 
 export interface EinstufungsAufgabe {
@@ -125,8 +131,9 @@ export function empfohlenerStart(
   einstufung: Fortschritt['einstufung'],
   ab?: { stufe: number; block: number },
 ): Lektion | undefined {
-  const vorher = (l: Lektion) => !!ab && (l.stufe < ab.stufe || (l.stufe === ab.stufe && l.block < ab.block));
-  return lektionen.find((l) => !l.einfuehrung && !vorher(l) && !istUeberspringbar(l, einstufung, lektionen));
+  const imBlock = ab ? lektionen.filter((l) => l.stufe === ab.stufe && l.block === ab.block).map((l) => kursRang(l.id)) : [];
+  const abRang = imBlock.length ? Math.min(...imBlock) : -1;
+  return lektionen.find((l) => !l.einfuehrung && kursRang(l.id) >= abRang && !istUeberspringbar(l, einstufung, lektionen));
 }
 
 /**
@@ -201,10 +208,17 @@ function blockCheckMoeglich(block: number, lektionen: Lektion[], stufe: Einstufu
   return !(stufe === 1 && TEIL_1.includes(block)) && einstufungsAufgaben(lektionen, [block], stufe).length > 0;
 }
 
-/** Nächster Block nach `block` in derselben Stufe, für den es einen Block-Check gibt; null nach dem letzten. */
-export function naechsterBlockCheck(block: number, lektionen: Lektion[], stufe: EinstufungsStufe = 1): number | null {
-  const bloecke = [...new Set(lektionen.filter((l) => l.stufe === stufe && !l.einfuehrung).map((l) => l.block))].sort((a, b) => a - b);
-  return bloecke.find((b) => b > block && blockCheckMoeglich(b, lektionen, stufe)) ?? null;
+/**
+ * Nächster Block nach `block` in der Lernreihenfolge (Etappen), für den es einen Block-Check gibt; null nach dem letzten.
+ * Über die Stufen hinweg: Nach Teil 1 kommt „Erste Tests“ (Robot Framework), danach „Ablaufsteuerung“ (Python).
+ */
+export function naechsterBlockCheck(block: number, lektionen: Lektion[], stufe: EinstufungsStufe = 1): BlockSchluessel | null {
+  const reihe = lehrplan.bloecke;
+  const ab = reihe.findIndex((b) => b.stufe === stufe && b.block === block);
+  for (const b of reihe.slice(ab + 1)) {
+    if ((b.stufe === 1 || b.stufe === 2) && blockCheckMoeglich(b.block, lektionen, b.stufe)) return { stufe: b.stufe, block: b.block };
+  }
+  return null;
 }
 
 /**
@@ -216,7 +230,7 @@ export function weiterpruefenNach(
   lektionen: Lektion[],
   einstufung: Fortschritt['einstufung'],
   stufe: EinstufungsStufe = 1,
-): number | null {
+): BlockSchluessel | null {
   const letzter = Math.max(...bloecke);
   if (!blockSitzt(letzter, lektionen, einstufung, stufe)) return null;
   return naechsterBlockCheck(letzter, lektionen, stufe);

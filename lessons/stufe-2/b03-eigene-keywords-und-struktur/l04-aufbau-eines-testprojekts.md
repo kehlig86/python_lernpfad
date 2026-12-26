@@ -8,7 +8,7 @@ nummer: 4
 dauer_min: 30
 version: 2
 fuehrt_ein: [rf-projekt]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit, rf-umgebungen, rf-keywords, rf-argumente, rf-resources]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit, rf-umgebungen, rf-keywords, rf-argumente, rf-resources]
 ziele:
   - Ein Testprojekt in Ordner für Tests, Resource-Dateien und Variablen gliedern
   - Pfade zu Resource- und Variablendateien relativ zur einbindenden Datei schreiben
@@ -24,7 +24,7 @@ projekt/
 ├── tests/          Testdateien (.robot), gern in Unterordnern pro Bereich
 ├── resources/      Keywords (.resource)
 ├── variablen/      Variablendateien (.py)
-├── libraries/      eigene Python-Libraries (Block 5)
+├── libraries/      eigene Python-Libraries (Block „Eigene Python-Libraries“)
 └── results/        output.xml, log.html, report.html
 ```
 
@@ -35,9 +35,9 @@ projekt/
 In der App liegt `tests.robot` ganz oben, die anderen Dateien in ihren Ordnern daneben. Darum heißt es hier `resources/login.resource` ohne `../`.
 
 ```markdown hintergrund
-In der Pipeline (Stufe 3) sieht der Start meist so aus: `robot --outputdir results --variablefile variablen/umgebung.py:qa tests`. Den Ordner `results/` lädt die Pipeline danach als Artefakt hoch.
+In der Pipeline (Etappe 4) sieht der Start meist so aus: `robot --outputdir results --variablefile variablen/umgebung.py:qa tests`. Den Ordner `results/` lädt die Pipeline danach als Artefakt hoch.
 
-Eine Datei `__init__.robot` in einem Testordner gilt für die ganze Suite dieses Ordners, etwa für ein gemeinsames Setup. Mehr zu Setups in Block 4.
+Eine Datei `__init__.robot` in einem Testordner gilt für die ganze Suite dieses Ordners, etwa für ein gemeinsames Setup. Mehr zu Setups im Block „Ablauf und Organisation“.
 ```
 
 ## Was zeigt die Konsole? {id=was-zeigt-die-konsole typ=vorhersage sprache=robot}

@@ -24,7 +24,7 @@ Das Team pflegt seine Testumgebungen bisher in verstreuten Dictionaries. Ein Kol
 2. **Den Startteil lesen.** Er lädt drei Umgebungen aus JSON und fragt sie ab.
 3. **Erst vorhersagen, dann ändern.**
 
-Alles in diesem Modul kennst du aus Block 1 bis 6.
+Alles in diesem Modul kennst du aus den bisherigen Python-Lektionen.
 
 ## Das Modul lesen {id=das-modul-lesen typ=info}
 

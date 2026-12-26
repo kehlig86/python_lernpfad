@@ -87,13 +87,13 @@ RobotCode unterstützt den Sprung zur Definition auch in `.robot`- und `.resourc
 ```
 
 ```markdown erklaerung
-Mit `F12` folgst du einem Test bis in seine Keywords. Das hilft beim Lesen fremder Suiten, so wie in den Mini-Projekten von Stufe 2.
+Mit `F12` folgst du einem Test bis in seine Keywords. Das hilft beim Lesen fremder Suiten, so wie in den Robot-Mini-Projekten.
 ```
 
 ## VS Code auf deinem Rechner {id=vs-code-auf-deinem-rechner typ=lokal}
 
 1. Richte VS Code ein wie in der Erklärung: Python, RobotCode, Ordner `robot-lernen`, Interpreter aus `.venv`.
-2. Schreib in `test.robot` einen Test aus Stufe 2, Block 1, etwa:
+2. Schreib in `test.robot` einen Test aus „Erste Tests“, etwa:
 
 ```robot
 *** Test Cases ***

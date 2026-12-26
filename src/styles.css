@@ -1599,7 +1599,8 @@ kbd {
   color: var(--tinte-2);
 }
 
-.wahl-marke {
+.wahl-marke,
+.etappe-marke {
   padding: 2px 10px;
   border: 1px solid #b9d9c6;
   border-radius: 999px;
@@ -1954,6 +1955,42 @@ kbd {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
+/* Etappen haben 2 bis 6 Blöcke: höchstens drei pro Zeile, damit die Titel nicht in Silben brechen. */
+.weg-bloecke-2,
+.weg-bloecke-3,
+.weg-bloecke-5 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.weg-bloecke-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Fach eines Blocks (F118): Python, Robot Framework oder Lokal, statt „Stufe 2, Block 1“. */
+.block-etikett {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 7px;
+  border: 1px solid var(--linie);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+  vertical-align: 1px;
+  color: var(--tinte-2);
+  white-space: nowrap;
+}
+
+.block-etikett-2 {
+  border-color: #c7d7ee;
+  color: var(--blau);
+}
+
+.weg-block .block-etikett {
+  display: table;
+  margin: 0 0 4px;
+}
+
 .weg-block {
   padding: 8px 10px 10px;
   border: 1px dashed #b8c2cc;
@@ -2074,8 +2111,45 @@ kbd {
   color: var(--tinte-2);
 }
 
+.weiter-etappe {
+  padding: 1px 9px;
+  border: 1px solid #b9d9c6;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pass);
+}
+
 .weiter-balken {
   align-self: stretch;
+}
+
+/* Etappe 1 in der Zeitleiste: das erste Ziel, mit Marke über dem Titel. */
+.zeitleiste-ziel-erst .etappe-marke {
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+/* Block geschafft (F119): ersetzt den Lektionsabschluss; die erreichte Etappe bekommt einen deutlichen Rahmen. */
+.abschluss-etappe > h1 {
+  color: var(--pass);
+}
+
+.abschluss-naechste-etappe {
+  margin: 20px 0;
+  padding: 14px 18px;
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  background: var(--flaeche);
+}
+
+.abschluss-naechste-etappe h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.abschluss-naechste-etappe p {
+  margin: 0;
 }
 
 .weiter-seite {
@@ -3331,6 +3405,10 @@ h1[tabindex='-1']:focus {
   }
 
   .weg-bloecke,
+  .weg-bloecke-2,
+  .weg-bloecke-3,
+  .weg-bloecke-4,
+  .weg-bloecke-5,
   .weg-bloecke-6 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -3902,4 +3980,11 @@ h1[tabindex='-1']:focus {
 .selektor-zeile input:focus-visible {
   outline: 2px solid var(--gelb);
   outline-offset: 1px;
+}
+
+/* Tastenkürzel nur, wo es eine Tastatur gibt: Auf dem Handy führt der Knopf aus (F56). */
+@media (hover: none) and (pointer: coarse) {
+  .nur-tastatur {
+    display: none;
+  }
 }

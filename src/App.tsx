@@ -336,7 +336,7 @@ export function App() {
             onUebernehmen={({ konzepte, niveau, startId, weiterMit }) => {
               dispatch({ typ: 'einstufung', konzepte, niveau });
               setHinweis({ text: 'Einstufung übernommen.', art: 'ok' });
-              if (weiterMit) setAnsicht({ art: 'einstufung', bloecke: [weiterMit], stufe: ansicht.stufe, direkt: true });
+              if (weiterMit) setAnsicht({ art: 'einstufung', bloecke: [weiterMit.block], stufe: weiterMit.stufe, direkt: true });
               else if (startId) oeffneLektion(startId);
               else zumStart();
             }}

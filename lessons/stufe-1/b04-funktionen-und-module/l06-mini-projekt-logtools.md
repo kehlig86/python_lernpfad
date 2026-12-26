@@ -24,7 +24,7 @@ Die Auswertung des Nachtlaufs ist gewachsen. Eine Kollegin hat sie deshalb in ei
 2. **Den Startteil lesen.** Er zeigt, wie das Modul gedacht ist, und ist sein kleiner Selbsttest.
 3. **Erst vorhersagen, dann ändern.** Sag vorher, was herauskommt, und prüfe es dann.
 
-Alles in diesem Modul kennst du aus Block 1 bis 4.
+Alles in diesem Modul kennst du aus den bisherigen Python-Lektionen.
 
 ## Das Modul lesen {id=das-modul-lesen typ=info}
 
@@ -84,7 +84,7 @@ if __name__ == "__main__":
 - Der **Startteil** lädt Beispielzeilen, filtert die Fehler und gibt einen kurzen Bericht aus.
 
 ```markdown hintergrund
-Warum hier Dictionaries statt Tupel wie im Mini-Projekt von Block 3? Ein Modul wird von vielen genutzt. `e["dienst"]` versteht jeder, `e[2]` nur, wer die Reihenfolge kennt. Und kommt später ein fünfter Teil dazu, bleiben alle bisherigen Zugriffe gültig.
+Warum hier Dictionaries statt Tupel wie im Mini-Projekt aus dem Block „Ablaufsteuerung“? Ein Modul wird von vielen genutzt. `e["dienst"]` versteht jeder, `e[2]` nur, wer die Reihenfolge kennt. Und kommt später ein fünfter Teil dazu, bleiben alle bisherigen Zugriffe gültig.
 
 In `pro_dienst` steht eine Comprehension ohne eckige Klammern direkt im Aufruf von `Counter`: ein Generator-Ausdruck. Er liefert die Dienste einzeln, ohne erst eine Liste anzulegen.
 ```

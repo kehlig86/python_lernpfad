@@ -8,7 +8,7 @@ nummer: 3
 dauer_min: 30
 version: 1
 fuehrt_ein: [rf-gueltigkeit]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts]
 ziele:
   - Variablen im Test mit VAR anlegen, auch Listen und Dictionaries
   - Erklären, warum eine Variable aus einem Test im nächsten fehlt
@@ -39,7 +39,7 @@ Profil öffnen
 ```markdown hintergrund
 `VAR` gibt es seit Robot Framework 7. Davor schrieb man `Set Test Variable`, `Set Suite Variable` und `Set Global Variable`; die Keywords gibt es weiterhin, und in älteren Tests triffst du sie oft: `Set Suite Variable    ${SITZUNG}    abc-123` entspricht `VAR    ${SITZUNG}    abc-123    scope=SUITE`.
 
-Tests, die voneinander abhängen, sind heikel: Läuft „Profil öffnen“ allein (`robot --test "Profil öffnen" tests.robot`), fehlt die Sitzung. Für Vorbereitungen gibt es Setups, mehr dazu in Block 4.
+Tests, die voneinander abhängen, sind heikel: Läuft „Profil öffnen“ allein (`robot --test "Profil öffnen" tests.robot`), fehlt die Sitzung. Für Vorbereitungen gibt es Setups, mehr dazu im Block „Ablauf und Organisation“.
 ```
 
 ## Was zeigt die Konsole? {id=was-zeigt-die-konsole typ=vorhersage sprache=robot}

@@ -8,7 +8,7 @@ nummer: 2
 dauer_min: 30
 version: 2
 fuehrt_ein: [rf-setup]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit, rf-umgebungen, rf-keywords, rf-argumente, rf-resources, rf-projekt, rf-kontrollfluss]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit, rf-umgebungen, rf-keywords, rf-argumente, rf-resources, rf-projekt, rf-kontrollfluss]
 ziele:
   - Vorbereitung und Aufräumen mit Suite- und Test-Setup und -Teardown trennen
   - Vorhersagen, in welcher Reihenfolge Setups, Tests und Teardowns laufen
@@ -48,7 +48,7 @@ Räume Auf
 Ein Teardown läuft **immer**, auch wenn der Test rot war. Scheitert darin ein Schritt, laufen die übrigen trotzdem weiter. Scheitert dagegen das Suite Setup, laufen die Tests gar nicht erst: Sie sind alle rot mit `Parent suite setup failed`.
 
 ```markdown hintergrund
-`Run Keyword If Test Failed` gibt es nur im Test Teardown. Ein Bildschirmfoto bei jedem roten Test ist im Log viel wert; bei grünen Tests bläht es das Log nur auf. In Block 6 steht dort `Take Screenshot` aus der Browser Library.
+`Run Keyword If Test Failed` gibt es nur im Test Teardown. Ein Bildschirmfoto bei jedem roten Test ist im Log viel wert; bei grünen Tests bläht es das Log nur auf. Im Block „Web-Tests verstehen“ steht dort `Take Screenshot` aus der Browser Library.
 
 `${TEST NAME}` und `${TEST MESSAGE}` sind eingebaute Variablen: der Name des laufenden Tests und seine Fehlermeldung.
 

@@ -8,7 +8,7 @@ nummer: 3
 dauer_min: 25
 version: 2
 fuehrt_ein: [rf-tags]
-braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv, pip, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit, rf-umgebungen, rf-keywords, rf-argumente, rf-resources, rf-projekt, rf-kontrollfluss, rf-setup]
+braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, rf-testfall, rf-libraries, rf-ausfuehren, rf-log, rf-variablen, rf-listen-dicts, rf-gueltigkeit, rf-umgebungen, rf-keywords, rf-argumente, rf-resources, rf-projekt, rf-kontrollfluss, rf-setup]
 ziele:
   - Tests mit Test Tags und [Tags] markieren
   - Mit --include und --exclude Tests nach Tags auswählen
@@ -55,7 +55,7 @@ Ausgewählt wird im Befehl:
 ```markdown hintergrund
 Gute Tags beschreiben, **wann** ein Test laufen soll (`smoke`, `nightly`) oder **was** er prüft (`login`, `export`), nicht wer ihn geschrieben hat. Eine kleine, feste Liste von Tags im Team hält die Auswahl verlässlich.
 
-In der Pipeline (Stufe 3) steht genau so ein Befehl: `robot --include smoke tests/` nach jedem Commit, `robot tests/` jede Nacht.
+In der Pipeline (Etappe 4) steht genau so ein Befehl: `robot --include smoke tests/` nach jedem Commit, `robot tests/` jede Nacht.
 ```
 
 ## Welche Tests laufen? {id=welche-tests-laufen typ=frage}
