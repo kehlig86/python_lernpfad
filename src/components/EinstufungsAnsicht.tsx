@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   abbruchAnbieten,
-  allgemeinesNiveau,
   auswerten,
+  haeufigstesNiveau,
   blockName,
   dauerText,
   einfuehrungEmpfohlen,
@@ -273,14 +273,14 @@ export default function EinstufungsAnsicht(props: Props) {
   // Verlassen ohne Übernehmen oder Verwerfen (Kopfzeile, Lernpfad): zählt als abgebrochen.
   useEffect(() => () => melden('abgebrochen'), []);
 
-  // Ergebnis übernehmen, auf Wunsch mit dem vorgeschlagenen allgemeinen Niveau und direkt in der Startlektion.
-  // Ein Block-Check ändert das allgemeine Niveau nicht: Es gilt für alles, was noch nicht geprüft ist.
+  // Ergebnis übernehmen, auf Wunsch direkt in der Startlektion. Was die Einstufung nicht geprüft hat, läuft auf Einstieg
+  // (F129, Beschluss 27.12.): Teil 1 schlägt höchstens vor, ein höheres allgemeines Niveau auf Einstieg zurückzusetzen.
+  // Ein Block-Check ändert das allgemeine Niveau nicht.
   const uebernehmen = (auswertung: Auswertung, start?: Lektion, weiterMit?: BlockSchluessel | null) => {
-    const vorschlag = allgemeinesNiveau(auswertung);
     melden('uebernommen');
     onUebernehmen({
       konzepte: auswertung.konzepte,
-      ...(teil1 && vorschlag !== allgemein && niveauUebernehmen && { niveau: vorschlag }),
+      ...(teil1 && allgemein !== 'einstieg' && niveauUebernehmen && { niveau: 'einstieg' as const }),
       ...(start && { startId: start.id }),
       ...(weiterMit && { weiterMit }),
     });
@@ -550,12 +550,12 @@ export default function EinstufungsAnsicht(props: Props) {
 
   if (phase === 'ergebnis') {
     const auswertung = auswerten(aufgaben, antworten);
-    const vorschlag = allgemeinesNiveau(auswertung);
-    const anders = vorschlag !== allgemein;
+    const anders = allgemein !== 'einstieg';
     const mitEinfuehrung = einfuehrung && einfuehrungEmpfohlen(auswertung) ? einfuehrung : null;
     const start = mitEinfuehrung ?? empfohlenerStart(lektionen, auswertung.konzepte);
     const proben = praxisproben(lektionen, auswertung.konzepte);
-    const vorneAn = vorschlag === 'einstieg';
+    // Meist neu: Die Person startet vorne, auf Einstieg.
+    const vorneAn = haeufigstesNiveau(auswertung) === 'einstieg';
     const weiterMit = mitEinfuehrung ? null : weiterpruefenNach(bloecke, lektionen, gesamt(auswertung));
     const startTitel = mitEinfuehrung ? `Einführung, Lektion ${mitEinfuehrung.nummer}: ${mitEinfuehrung.titel}` : (start?.titel ?? '');
     // F106: Der Satz zum Niveau bezieht sich auf die empfohlene Lektion. Ist sie teilweise bekannt, läuft sie auf Basis.
@@ -583,15 +583,15 @@ export default function EinstufungsAnsicht(props: Props) {
               <label className="einstufung-niveau-wahl">
                 <input type="checkbox" checked={niveauUebernehmen} onChange={(e) => setNiveauUebernehmen(e.target.checked)} />
                 <span>
-                  Allgemeines Niveau auf <strong>{NIVEAU_INFO[vorschlag].name}</strong> setzen, bisher {NIVEAU_INFO[allgemein].name}.
+                  Allgemeines Niveau auf <strong>Einstieg</strong> setzen, bisher {NIVEAU_INFO[allgemein].name}.
                 </span>
               </label>
             ) : (
               <p className="einstufung-niveau-text">
-                Dein allgemeines Niveau <strong>{NIVEAU_INFO[allgemein].name}</strong> passt zu deinem Ergebnis.
+                Was die Einstufung nicht geprüft hat, läuft auf <strong>Einstieg</strong>.
               </p>
             )}
-            <p className="abschluss-hinweis">Es gilt für alles, was die Einstufung nicht abdeckt. Pro Lektion kannst du es ändern.</p>
+            <p className="abschluss-hinweis">Das gilt auch für Robot Framework, bis ein Block-Check etwas anderes zeigt. Pro Lektion kannst du das Niveau ändern.</p>
           </div>
           <ErgebnisKnoepfe
             mitStart={!!start}

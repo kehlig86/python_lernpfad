@@ -184,8 +184,6 @@ function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilen
         </section>
       )}
       <KartenHinweis lektion={lektion} schritte={schritte} stand={stand} />
-      {/* Eine erreichte Etappe ist ein guter Moment zum Sichern, auch wenn die Sicherung noch nicht fällig wäre. */}
-      <Sichern faellig={sicherungFaellig || etappeGeschafft} onExport={onExport} />
       <div className="abschluss-knoepfe">
         {naechste && (
           <button type="button" className="knopf knopf-weiter" onClick={() => kursWeiter?.onOeffne(naechste.id)}>
@@ -199,6 +197,8 @@ function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilen
           Lektion von vorn ansehen
         </button>
       </div>
+      {/* Eine erreichte Etappe ist ein guter Moment zum Sichern, auch wenn die Sicherung noch nicht fällig wäre. */}
+      <Sichern faellig={sicherungFaellig || etappeGeschafft} onExport={onExport} />
     </div>
   );
 }
@@ -255,7 +255,6 @@ export function Abschluss(props: Props) {
         })}
       </ol>
       <KartenHinweis lektion={lektion} schritte={schritte} stand={stand} />
-      <Sichern faellig={sicherungFaellig} onExport={onExport} />
       <div className="abschluss-knoepfe">
         {naechste && (
           <button type="button" className="knopf knopf-weiter" onClick={() => oeffne?.(naechste.id)}>
@@ -269,6 +268,7 @@ export function Abschluss(props: Props) {
           Lektion von vorn ansehen
         </button>
       </div>
+      <Sichern faellig={sicherungFaellig} onExport={onExport} />
     </div>
   );
 }

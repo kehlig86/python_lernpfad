@@ -4,7 +4,7 @@ Eine Lektion ist eine Markdown-Datei mit Frontmatter. Schritte sind Abschnitte, 
 
 ## Ablauf
 
-1. Lektion in `lessons/lehrplan.json` eintragen (falls noch nicht da).
+1. Lektion in `lessons/lehrplan.json` eintragen (falls noch nicht da), mit `dauer_min` wie im Frontmatter.
 2. Datei unter `lessons/stufe-<n>/<block>/` anlegen. Die App findet sie automatisch.
 3. `npm test` laufen lassen (lokal oder im Pull Request). Was ein Mensch zusätzlich prüft, steht unter „Definition of Done“.
 
@@ -153,7 +153,7 @@ Stufe 2 lehrt Robot Framework von null, komplett im Browser. Die Lektionen liege
 | `code_roh` | Inhalt der Editor-Datei mit Kommentaren |
 | `pruefe` | wie bei Python-Aufgaben |
 
-Prüf, was ausgeführt wurde, nicht was im Text steht: `benutzt()` und `fest_gewartet()` statt `"Sleep" not in code`. Eine Textsuche lässt sich umgehen (`Evaluate    time.sleep(2)    modules=time`, `Sl${EMPTY}eep`) und lehnt richtige Lösungen ab, wenn ein Kommentar das Wort nennt. Bekannte Umgehungen gehören als `falsch`-Block in die Aufgabe, gerade bei Einstufungsaufgaben: Dort führt eine bestandene Umgehung zu einer falschen Empfehlung zum Überspringen.
+Prüf, was ausgeführt wurde, nicht was im Text steht: `benutzt()` und `fest_gewartet()` statt `"Sleep" not in code`. Eine Textsuche lässt sich umgehen (`Evaluate    time.sleep(2)    modules=time`, `Sl${EMPTY}eep`) und lehnt richtige Lösungen ab, wenn ein Kommentar das Wort nennt. Bekannte Umgehungen gehören als `falsch`-Block in die Aufgabe, gerade bei Einstufungsaufgaben: Dort führt eine bestandene Umgehung zu einer falschen Empfehlung zum Überspringen. „Der Test ist grün“ allein reicht nicht: Prüf auch, dass das Gelernte ausgeführt wurde und die Prüfung im Test noch steht (etwa `benutzt(t, "Get Text")`). Sonst besteht, wer die Prüfzeile löscht oder ein `Sleep` einbaut (F122).
 
 ````markdown
 ## Dein erster Test im Browser {id=erster-test-im-browser typ=schreiben sprache=robot}
@@ -273,7 +273,7 @@ Muster für Block 4 bis 7:
 - ein neues Konzept pro Schritt
 - höchstens 3 Sätze, dann Code
 - jedes Fachwort beim ersten Auftreten erklären
-- nur Konzepte aus früheren Lektionen benutzen, in der Lernreihenfolge des Lehrplans, also nach Etappen (prüft `npm test`)
+- nur Konzepte aus früheren Lektionen benutzen, in der Lernreihenfolge des Lehrplans, also nach Etappen (prüft `npm test`, auch in Python-Beilagen und `.py`-Dateien im Editor)
 - Verweise auf andere Blöcke nennen den Titel, nicht die Position: „im Block „Ablaufsteuerung““ statt „Block 3“ oder „Stufe 1“. Die App zeigt Etappen und Blöcke ohne Nummern; `npm test` lehnt „Stufe N“ und „Block N“ im Text ab (F116)
 - Einstieg-Lücken: mindestens eine Lücke pro Aufgabe verlangt Nachdenken (welcher Schlüssel?), nicht nur Abschreiben aus der Aufgabe
 
@@ -307,7 +307,7 @@ Eine Lektion ist fertig, wenn alle Punkte stimmen. „Test“ heißt: `npm test`
 
 Die Pipeline lässt eine Lektion nur durch, wenn all das stimmt:
 
-- Lehrplan: jedes Konzept wird genau einmal eingeführt; jeder Block endet mit einem Mini-Projekt (`art: projekt`, Titel „Mini-Projekt: …“, keine neuen Konzepte). Jede Lektionsdatei passt zum Lehrplan: Titel (ein Untertitel nach dem Lehrplan-Titel ist erlaubt, keine Anführungszeichen), Stufe, Block, Blocktitel und `fuehrt_ein`.
+- Lehrplan: jedes Konzept wird genau einmal eingeführt; jeder Block endet mit einem Mini-Projekt (`art: projekt`, Titel „Mini-Projekt: …“, keine neuen Konzepte). Jede Lektionsdatei passt zum Lehrplan: Titel (ein Untertitel nach dem Lehrplan-Titel ist erlaubt, keine Anführungszeichen), Stufe, Block, Blocktitel, `fuehrt_ein` und `dauer_min` (die Pilot-Auswertung misst dagegen). Kein Quelltext unter `src/` vergleicht Lektionen nach Stufe oder Block; die Reihenfolge kommt allein aus dem Lehrplan (`kursRang`, F150).
 - Titel (Konvention, nicht geprüft): Ein Fachwort im Titel bekommt einen kurzen Zusatz nach Gedankenstrich, der sagt, worum es geht: „Comprehensions – Listen in einer Zeile bauen“. Der Doppelpunkt steht nur nach einer Art: „Mini-Projekt: …“, „Abschluss: …“, „Abschlussprojekt: …“. Führt eine Lektion einen neuen Fachbegriff ein, bekommt er einen Eintrag in `src/lib/glossar.ts` mit `lektion:` auf diese Lektion; `npm test` prüft, dass die Lektion existiert.
 - `braucht` enthält nur Konzepte aus früheren Lektionen.
 - Aller gezeigte Code (Beispiele, Startcode, Lösung, Karten, Einstufungsaufgaben) und jede `richtig`-Lösung nutzt nur `braucht` + `fuehrt_ein`. Erkannt per AST: Schleifen, Funktionen, if, Dictionaries, f-Strings usw. Methoden nur grob. Absichtlich kaputter Startcode (Syntaxfehler) wird übersprungen; die Musterlösung daneben wird geprüft.

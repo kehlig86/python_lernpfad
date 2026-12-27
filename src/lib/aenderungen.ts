@@ -12,6 +12,14 @@ export interface Aenderung {
 
 const AENDERUNGEN: Aenderung[] = [
   {
+    datum: '2026-12-27',
+    punkte: [
+      'Robot-Konsole und Log lassen sich besser lesen.',
+      'Code im Text zeigt jetzt jedes Leerzeichen.',
+      'Code auf dem Handy wird umbrochen statt abgeschnitten.',
+    ],
+  },
+  {
     datum: '2026-12-26',
     punkte: [
       'Der Lernpfad ist jetzt in Etappen gegliedert.',
@@ -22,7 +30,7 @@ const AENDERUNGEN: Aenderung[] = [
   {
     datum: '2026-12-25',
     punkte: [
-      'Stufe 2: Robot Framework komplett im Browser.',
+      'Robot Framework läuft komplett im Browser.',
       'Glossar oben rechts für Fachbegriffe.',
       '„Dein Weg“ zeigt deinen Gesamtfortschritt.',
     ],

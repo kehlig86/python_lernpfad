@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Reihenfolge der Blöcke = Lernreihenfolge, gegliedert in Etappen (etappe). Etappe 1 ist der Mindeststand für alle, danach Vertiefungen. stufe und block bleiben als Fach und Kennung (Lektions-IDs), sie bestimmen nicht die Reihenfolge. fuehrt_ein: Konzepte, die diese Lektion neu einführt. kannst: 2 bis 3 Sätze für den Abschluss des Blocks. Jeder Block endet mit einem Mini-Projekt (art: projekt, fuehrt_ein leer). Die Tests prüfen, dass jede Lektion nur Konzepte aus früheren Lektionen plus ihre eigenen nutzt.",
+  "_hinweis": "Reihenfolge der Blöcke = Lernreihenfolge, gegliedert in Etappen (etappe). Etappe 1 sind die Grundlagen für alle, danach Vertiefungen. stufe und block bleiben als Fach und Kennung (Lektions-IDs), sie bestimmen nicht die Reihenfolge. fuehrt_ein: Konzepte, die diese Lektion neu einführt. kannst: 2 bis 3 Sätze für den Abschluss des Blocks. dauer_min wie in der Lektion (für die Pilot-Auswertung). Jeder Block endet mit einem Mini-Projekt (art: projekt, fuehrt_ein leer). Die Tests prüfen, dass jede Lektion nur Konzepte aus früheren Lektionen plus ihre eigenen nutzt.",
   "konzepte": {
     "print": "Ausgabe mit print()",
     "strings": "Strings (Text)",
@@ -89,15 +89,18 @@
     "lektionen": [
       {
         "id": "e-l01",
-        "titel": "Was ist ein Programm?"
+        "titel": "Was ist ein Programm?",
+        "dauer_min": 15
       },
       {
         "id": "e-l02",
-        "titel": "Die Werkbank"
+        "titel": "Die Werkbank",
+        "dauer_min": 15
       },
       {
         "id": "e-l03",
-        "titel": "Fehler sind normal"
+        "titel": "Fehler sind normal",
+        "dauer_min": 15
       }
     ]
   },
@@ -142,6 +145,7 @@
         {
           "id": "s1-b01-l01",
           "titel": "Ausgabe und Kommentare",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "print",
             "strings",
@@ -151,6 +155,7 @@
         {
           "id": "s1-b01-l02",
           "titel": "Variablen und Zahlen",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "variablen",
             "zahlen",
@@ -160,6 +165,7 @@
         {
           "id": "s1-b01-l03",
           "titel": "Datentypen",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "bool",
             "type",
@@ -170,6 +176,7 @@
         {
           "id": "s1-b01-l04",
           "titel": "Strings",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "methoden",
             "f-strings"
@@ -178,6 +185,7 @@
         {
           "id": "s1-b01-l05",
           "titel": "Mini-Projekt: Konfig-Skript lesen und erweitern",
+          "dauer_min": 30,
           "art": "projekt",
           "fuehrt_ein": []
         }
@@ -197,6 +205,7 @@
         {
           "id": "s1-b02-l01",
           "titel": "Listen",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "listen",
             "index",
@@ -207,6 +216,7 @@
         {
           "id": "s1-b02-l02",
           "titel": "Listen ändern und ausschneiden",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "listen-aendern",
             "slicing"
@@ -215,6 +225,7 @@
         {
           "id": "s1-b02-l03",
           "titel": "Dictionaries",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "dict",
             "get"
@@ -223,6 +234,7 @@
         {
           "id": "s1-b02-l04",
           "titel": "Tupel und Sets",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "tupel",
             "sets"
@@ -231,6 +243,7 @@
         {
           "id": "s1-b02-l05",
           "titel": "Welche Struktur wann?",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "verschachtelt"
           ]
@@ -238,6 +251,7 @@
         {
           "id": "s1-b02-l06",
           "titel": "Mini-Projekt: Testdaten pro Umgebung",
+          "dauer_min": 30,
           "art": "projekt",
           "fuehrt_ein": []
         }
@@ -257,6 +271,7 @@
         {
           "id": "s2-b01-l01",
           "titel": "Der erste Test",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "rf-testfall"
           ]
@@ -264,6 +279,7 @@
         {
           "id": "s2-b01-l02",
           "titel": "Keywords aus Libraries",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "rf-libraries"
           ]
@@ -271,6 +287,7 @@
         {
           "id": "s2-b01-l03",
           "titel": "Tests starten",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "rf-ausfuehren"
           ]
@@ -278,6 +295,7 @@
         {
           "id": "s2-b01-l04",
           "titel": "Log und Report lesen",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "rf-log"
           ]
@@ -285,6 +303,7 @@
         {
           "id": "s2-b01-l05",
           "titel": "Mini-Projekt: Smoke-Suite lesen und reparieren",
+          "dauer_min": 40,
           "art": "projekt",
           "fuehrt_ein": []
         }
@@ -304,6 +323,7 @@
         {
           "id": "s1-b03-l01",
           "titel": "Entscheidungen mit if",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "vergleiche",
             "bool-logik",
@@ -314,6 +334,7 @@
         {
           "id": "s1-b03-l02",
           "titel": "for-Schleifen",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "for",
             "range"
@@ -322,6 +343,7 @@
         {
           "id": "s1-b03-l03",
           "titel": "while und break",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "while",
             "schleifen-steuerung"
@@ -330,6 +352,7 @@
         {
           "id": "s1-b03-l04",
           "titel": "Zählen und Sammeln",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "zaehlmuster",
             "assert"
@@ -338,6 +361,7 @@
         {
           "id": "s1-b03-l05",
           "titel": "Comprehensions",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "comprehensions"
           ]
@@ -345,6 +369,7 @@
         {
           "id": "s1-b03-l06",
           "titel": "Mini-Projekt: Log-Einträge nach Level filtern",
+          "dauer_min": 30,
           "art": "projekt",
           "fuehrt_ein": []
         }
@@ -363,6 +388,7 @@
         {
           "id": "s1-b04-l01",
           "titel": "Funktionen definieren",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "funktionen",
             "return"
@@ -371,6 +397,7 @@
         {
           "id": "s1-b04-l02",
           "titel": "Parameter und Standardwerte",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "parameter"
           ]
@@ -378,6 +405,7 @@
         {
           "id": "s1-b04-l03",
           "titel": "Gültigkeitsbereich",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "scope"
           ]
@@ -385,6 +413,7 @@
         {
           "id": "s1-b04-l04",
           "titel": "Module importieren",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "module"
           ]
@@ -392,6 +421,7 @@
         {
           "id": "s1-b04-l05",
           "titel": "Eigene Module",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "eigene-module"
           ]
@@ -399,6 +429,7 @@
         {
           "id": "s1-b04-l06",
           "titel": "Mini-Projekt: Eigenes Modul logtools.py",
+          "dauer_min": 30,
           "art": "projekt",
           "fuehrt_ein": []
         }
@@ -418,6 +449,7 @@
         {
           "id": "s2-b02-l01",
           "titel": "Variablen",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "rf-variablen"
           ]
@@ -425,6 +457,7 @@
         {
           "id": "s2-b02-l02",
           "titel": "Listen und Dictionaries",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "rf-listen-dicts"
           ]
@@ -432,6 +465,7 @@
         {
           "id": "s2-b02-l03",
           "titel": "VAR und Gültigkeit",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "rf-gueltigkeit"
           ]
@@ -439,6 +473,7 @@
         {
           "id": "s2-b02-l04",
           "titel": "Mehrere Umgebungen",
+          "dauer_min": 35,
           "fuehrt_ein": [
             "rf-umgebungen"
           ]
@@ -446,6 +481,7 @@
         {
           "id": "s2-b02-l05",
           "titel": "Mini-Projekt: Testdaten pro Umgebung",
+          "dauer_min": 40,
           "art": "projekt",
           "fuehrt_ein": []
         }
@@ -465,6 +501,7 @@
         {
           "id": "s2-b03-l01",
           "titel": "Eigene Keywords",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "rf-keywords"
           ]
@@ -472,6 +509,7 @@
         {
           "id": "s2-b03-l02",
           "titel": "Argumente und RETURN",
+          "dauer_min": 35,
           "fuehrt_ein": [
             "rf-argumente"
           ]
@@ -479,6 +517,7 @@
         {
           "id": "s2-b03-l03",
           "titel": "Resource-Dateien",
+          "dauer_min": 35,
           "fuehrt_ein": [
             "rf-resources"
           ]
@@ -486,6 +525,7 @@
         {
           "id": "s2-b03-l04",
           "titel": "Aufbau eines Testprojekts",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "rf-projekt"
           ]
@@ -493,6 +533,7 @@
         {
           "id": "s2-b03-l05",
           "titel": "Mini-Projekt: Keywords für die Smoke-Suite",
+          "dauer_min": 40,
           "art": "projekt",
           "fuehrt_ein": []
         }
@@ -512,6 +553,7 @@
         {
           "id": "s2-b04-l01",
           "titel": "IF, FOR und TRY",
+          "dauer_min": 35,
           "fuehrt_ein": [
             "rf-kontrollfluss"
           ]
@@ -519,6 +561,7 @@
         {
           "id": "s2-b04-l02",
           "titel": "Setup und Teardown",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "rf-setup"
           ]
@@ -526,6 +569,7 @@
         {
           "id": "s2-b04-l03",
           "titel": "Tags",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "rf-tags"
           ]
@@ -533,6 +577,7 @@
         {
           "id": "s2-b04-l04",
           "titel": "Datengetriebene Tests",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "rf-daten"
           ]
@@ -540,6 +585,7 @@
         {
           "id": "s2-b04-l05",
           "titel": "Mini-Projekt: Regressionslauf mit Tags und Daten",
+          "dauer_min": 40,
           "art": "projekt",
           "fuehrt_ein": []
         }
@@ -559,6 +605,7 @@
         {
           "id": "s2-b06-l01",
           "titel": "Tests mit der Browser Library lesen",
+          "dauer_min": 35,
           "fuehrt_ein": [
             "rf-browser"
           ]
@@ -566,6 +613,7 @@
         {
           "id": "s2-b06-l02",
           "titel": "DevTools",
+          "dauer_min": 35,
           "fuehrt_ein": [
             "rf-devtools"
           ]
@@ -573,6 +621,7 @@
         {
           "id": "s2-b06-l03",
           "titel": "Stabile Selektoren",
+          "dauer_min": 40,
           "fuehrt_ein": [
             "rf-selektoren"
           ]
@@ -580,6 +629,7 @@
         {
           "id": "s2-b06-l04",
           "titel": "Warten statt schlafen",
+          "dauer_min": 35,
           "fuehrt_ein": [
             "rf-warten"
           ]
@@ -587,6 +637,7 @@
         {
           "id": "s2-b06-l05",
           "titel": "Abschluss: Ein Web-Test für den Shop",
+          "dauer_min": 45,
           "art": "projekt",
           "fuehrt_ein": []
         }
@@ -605,6 +656,7 @@
         {
           "id": "s1-b05-l01",
           "titel": "Fehler abfangen",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "exceptions"
           ]
@@ -612,6 +664,7 @@
         {
           "id": "s1-b05-l02",
           "titel": "Fehler selbst auslösen",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "raise"
           ]
@@ -619,6 +672,7 @@
         {
           "id": "s1-b05-l03",
           "titel": "Dateien lesen",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "dateien",
             "with"
@@ -627,6 +681,7 @@
         {
           "id": "s1-b05-l04",
           "titel": "Dateien schreiben",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "dateien-schreiben"
           ]
@@ -634,6 +689,7 @@
         {
           "id": "s1-b05-l05",
           "titel": "JSON",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "json"
           ]
@@ -641,6 +697,7 @@
         {
           "id": "s1-b05-l06",
           "titel": "Mini-Projekt: JSON-Konfiguration prüfen",
+          "dauer_min": 30,
           "art": "projekt",
           "fuehrt_ein": []
         }
@@ -659,6 +716,7 @@
         {
           "id": "s1-b06-l01",
           "titel": "Klassen und Objekte",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "klassen"
           ]
@@ -666,6 +724,7 @@
         {
           "id": "s1-b06-l02",
           "titel": "Methoden und Zustand",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "self",
             "zustand"
@@ -674,6 +733,7 @@
         {
           "id": "s1-b06-l03",
           "titel": "Wann lohnt sich eine Klasse?",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "klassen-design"
           ]
@@ -681,6 +741,7 @@
         {
           "id": "s1-b06-l04",
           "titel": "Mini-Projekt: Klasse für Testumgebungen",
+          "dauer_min": 30,
           "art": "projekt",
           "fuehrt_ein": []
         }
@@ -693,12 +754,13 @@
       "titel": "Brücke zu Robot Framework",
       "kannst": [
         "Fehler systematisch eingrenzen, mit Logging statt print",
-        "Pakete in einer virtuellen Umgebung verwalten"
+        "Erklären, wofür eine venv und pip da sind und Versionen lesen"
       ],
       "lektionen": [
         {
           "id": "s1-b07-l01",
           "titel": "Debugging",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "debugging"
           ]
@@ -706,6 +768,7 @@
         {
           "id": "s1-b07-l02",
           "titel": "Virtuelle Umgebungen",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "venv"
           ]
@@ -713,6 +776,7 @@
         {
           "id": "s1-b07-l03",
           "titel": "Pakete mit pip",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "pip"
           ]
@@ -720,6 +784,7 @@
         {
           "id": "s1-b07-l04",
           "titel": "Mini-Projekt: Fremdes Skript debuggen und einrichten",
+          "dauer_min": 30,
           "art": "projekt",
           "fuehrt_ein": []
         }
@@ -738,6 +803,7 @@
         {
           "id": "s2-b05-l01",
           "titel": "Die erste eigene Library",
+          "dauer_min": 35,
           "fuehrt_ein": [
             "rf-python-library"
           ]
@@ -745,6 +811,7 @@
         {
           "id": "s2-b05-l02",
           "titel": "Meldungen und Fehler aus Libraries",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "rf-library-meldungen"
           ]
@@ -752,6 +819,7 @@
         {
           "id": "s2-b05-l03",
           "titel": "Library als Klasse",
+          "dauer_min": 35,
           "fuehrt_ein": [
             "rf-library-klasse"
           ]
@@ -759,6 +827,7 @@
         {
           "id": "s2-b05-l04",
           "titel": "Mini-Projekt: Eine Library für den Warenkorb",
+          "dauer_min": 40,
           "art": "projekt",
           "fuehrt_ein": []
         }
@@ -778,6 +847,7 @@
         {
           "id": "s3-b01-l01",
           "titel": "Robot Framework installieren",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "rf-installation"
           ]
@@ -785,6 +855,7 @@
         {
           "id": "s3-b01-l02",
           "titel": "VS Code und RobotCode",
+          "dauer_min": 25,
           "fuehrt_ein": [
             "rf-vscode"
           ]
@@ -792,6 +863,7 @@
         {
           "id": "s3-b01-l03",
           "titel": "Der erste lokale Lauf",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "rf-lokaler-lauf"
           ]
@@ -799,6 +871,7 @@
         {
           "id": "s3-b01-l04",
           "titel": "Browser Library einrichten",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "rf-browser-einrichten"
           ]
@@ -806,6 +879,7 @@
         {
           "id": "s3-b01-l05",
           "titel": "Libraries mit pytest testen",
+          "dauer_min": 30,
           "fuehrt_ein": [
             "rf-pytest"
           ]
@@ -825,30 +899,35 @@
         {
           "id": "s3-b02-l01",
           "titel": "Abschlussprojekt: Testfall planen",
+          "dauer_min": 40,
           "art": "projekt",
           "fuehrt_ein": []
         },
         {
           "id": "s3-b02-l02",
           "titel": "Abschlussprojekt: Test schreiben",
+          "dauer_min": 40,
           "art": "projekt",
           "fuehrt_ein": []
         },
         {
           "id": "s3-b02-l03",
           "titel": "Abschlussprojekt: Stabil machen",
+          "dauer_min": 40,
           "art": "projekt",
           "fuehrt_ein": []
         },
         {
           "id": "s3-b02-l04",
           "titel": "Abschlussprojekt: In die Pipeline",
+          "dauer_min": 40,
           "art": "projekt",
           "fuehrt_ein": []
         },
         {
           "id": "s3-b02-l05",
           "titel": "Abschlussprojekt: Review und Übergabe",
+          "dauer_min": 40,
           "art": "projekt",
           "fuehrt_ein": []
         }

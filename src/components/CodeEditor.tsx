@@ -57,6 +57,9 @@ export function CodeEditor({ wert, label, sprache = 'python', nurLesen, fehlerZe
       overviewRulerLanes: 0,
       hideCursorInOverviewRuler: true,
       renderLineHighlight: nurLesen ? 'none' : 'line',
+      // Lesecode umbrechen: Auf dem Handy wäre sonst genau der gefragte Teil rechts abgeschnitten (F130).
+      wordWrap: nurLesen ? 'on' : 'off',
+      wrappingIndent: 'indent',
       padding: { top: 12, bottom: 12 },
       scrollbar: { alwaysConsumeMouseWheel: false },
       // Achtung: .haupt ist ein Container (container-type) und damit Bezugsrahmen für position: fixed.
@@ -75,11 +78,19 @@ export function CodeEditor({ wert, label, sprache = 'python', nurLesen, fehlerZe
     editorRef.current = editor;
 
     const passeHoeheAn = () => {
+      if (nurLesen) {
+        // Umgebrochene Zeilen zählen mit: die Höhe kommt aus dem Inhalt, nicht aus der Zeilenzahl.
+        element.style.height = `${Math.min(editor.getContentHeight(), 26 * ZEILENHOEHE + POLSTER)}px`;
+        return;
+      }
       const zeilen = editor.getModel()?.getLineCount() ?? 1;
-      const sichtbar = Math.min(Math.max(zeilen, nurLesen ? 1 : 10), 26);
+      const sichtbar = Math.min(Math.max(zeilen, 10), 26);
       element.style.height = `${sichtbar * ZEILENHOEHE + POLSTER}px`;
     };
     passeHoeheAn();
+    const groesse = editor.onDidContentSizeChange(() => {
+      if (nurLesen) passeHoeheAn();
+    });
 
     const aenderung = editor.onDidChangeModelContent(() => {
       passeHoeheAn();
@@ -105,6 +116,7 @@ export function CodeEditor({ wert, label, sprache = 'python', nurLesen, fehlerZe
 
     return () => {
       aenderung.dispose();
+      groesse.dispose();
       editor.dispose();
       editorRef.current = null;
     };

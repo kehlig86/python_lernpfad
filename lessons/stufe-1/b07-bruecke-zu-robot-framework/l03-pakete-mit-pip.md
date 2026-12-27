@@ -10,7 +10,7 @@ version: 1
 fuehrt_ein: [pip]
 braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging, venv]
 ziele:
-  - Pakete mit pip installieren, auflisten und in einer requirements.txt festhalten
+  - Erklären, wie pip Pakete installiert und eine requirements.txt sie festhält
   - Versionsangaben wie ==, >= und ~= lesen und Versionen richtig vergleichen
   - Prüfen, ob die installierten Pakete zu den Anforderungen passen
 ---
@@ -26,6 +26,8 @@ python -m pip list                             # was ist installiert?
 python -m pip show robotframework              # Version und Details
 python -m pip uninstall robotframework
 ```
+
+Im Browser läuft pip nicht. Installiert wird auf deinem Rechner in Etappe 4, in der Lektion „Robot Framework installieren“. Hier lernst du, was die Befehle tun und wie du Versionen liest.
 
 Damit alle im Team und die Pipeline dieselben Pakete haben, stehen sie in einer Datei `requirements.txt` im Repository:
 

@@ -162,7 +162,7 @@ export function AuswertungsSeite() {
           <button type="button" className="knopf knopf-hell" onClick={() => auswahl.current?.click()}>
             Dateien auswählen
           </button>
-          <p className="ablage-hinweis">Eine oder mehrere .json-Dateien aus „Fortschritt“ → „Exportieren“.</p>
+          <p className="ablage-hinweis">Eine oder mehrere .json-Dateien aus „Fortschritt“ → „Für die Auswertung exportieren“.</p>
           <input
             ref={auswahl}
             type="file"

@@ -11,7 +11,7 @@ fuehrt_ein: [venv]
 braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, vergleiche, bool-logik, if, einrueckung, for, range, while, schleifen-steuerung, zaehlmuster, assert, comprehensions, funktionen, return, parameter, scope, module, eigene-module, exceptions, raise, dateien, with, dateien-schreiben, json, klassen, self, zustand, klassen-design, debugging]
 ziele:
   - Erklären, warum jedes Projekt eine eigene virtuelle Umgebung bekommt
-  - Eine venv anlegen, aktivieren und ihr Python gezielt aufrufen, auf Windows und Linux
+  - Erklären, wie man eine venv anlegt, aktiviert und ihr Python aufruft, auf Windows und Linux
   - Aus Python heraus prüfen, ob eine venv aktiv ist
 ---
 
@@ -29,7 +29,7 @@ python -m pip install robotframework
 deactivate                        # wieder zum System-Python
 ```
 
-Nach dem Aktivieren steht `(.venv)` vor der Eingabezeile, und `python` meint das Python der venv. In der Werkbank im Browser kannst du keine Befehle im Terminal ausführen. Die Aufgaben üben darum die Logik dahinter in Python.
+Nach dem Aktivieren steht `(.venv)` vor der Eingabezeile, und `python` meint das Python der venv. In der Werkbank im Browser kannst du keine Befehle im Terminal ausführen. Die Aufgaben üben darum die Logik dahinter in Python. Eingerichtet wird die venv auf deinem Rechner in Etappe 4, in der Lektion „Robot Framework installieren“.
 
 ## Was eine venv ist {id=was-eine-venv-ist typ=info}
 

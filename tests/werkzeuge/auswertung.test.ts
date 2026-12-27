@@ -118,8 +118,8 @@ describe('Auswertungsskript', () => {
     expect(aus).toContain('- Startweg: Einstufung: 1, direkt mit Lektion 1: 1');
     expect(aus).toContain('- Einstufung: Median 32 Min, längste 32 Min (Ziel um 30, bis 40 in Ordnung): im Rahmen');
     // Dauer nur aus abgeschlossenen Lektionen; das Mini-Projekt ist bei Anna nur angefangen.
-    expect(aus).toContain('| Ausgabe und Kommentare | 1 | 40 Min | 40 Min | 0 | zu lang |');
-    expect(aus).toContain('| Mini-Projekt: Testdaten pro Umgebung | 0 | – | – | 1 |  |');
+    expect(aus).toContain('| Ausgabe und Kommentare | 25 Min | 1 | 40 Min | 40 Min | 0 | zu lang |');
+    expect(aus).toContain('| Mini-Projekt: Testdaten pro Umgebung | 30 Min | 0 | – | – | 1 |  |');
   });
 
   it('führt die Einführung als eigenen Startweg und ihre Lektionen vor Stufe 1', () => {
@@ -138,7 +138,7 @@ describe('Auswertungsskript', () => {
     const { code, aus } = aufruf({ 'cleo.json': cleo });
     expect(code).toBe(0);
     expect(aus).toContain('- Startweg: Einführung: 1');
-    expect(aus).toContain('| Einführung: Was ist ein Programm? | 1 | 14 Min | 14 Min | 0 |  |');
+    expect(aus).toContain('| Einführung: Was ist ein Programm? | 15 Min | 1 | 14 Min | 14 Min | 0 |  |');
     // Die Einführung ist nie überspringbar, auch nicht bei voller Einstufung.
     const { aus: mitEinstufung } = aufruf({ 'cleo.json': { ...cleo, einstufung: Object.fromEntries(alleKonzepteBis2.map((k) => [k, 'sicher'])) } });
     expect(mitEinstufung).not.toMatch(/[Üü]berspringbar[^\n]*Einführung/);
