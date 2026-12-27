@@ -27,7 +27,8 @@ LEHRPLAN = Path(__file__).resolve().parent.parent / "lessons" / "lehrplan.json"
 # Ziele aus dem Plan (Abnahmekriterien des Pilots)
 EINSTUFUNG_ZIEL_MIN = 30
 EINSTUFUNG_GRENZE_MIN = 40
-LEKTION_GRENZE_MIN = 30
+# Eine Lektion gilt als zu lang, wenn sie im Mittel deutlich über ihrer geplanten Dauer (dauer_min) liegt (F134).
+LEKTION_FAKTOR = 1.5
 
 # Ab hier gilt ein Schritt als Hänger
 HAENGER_SEK = 10 * 60
@@ -105,6 +106,7 @@ def plan_aus(roh):
     for lektion in einfuehrung["lektionen"]:
         plan[lektion["id"]] = {
             "titel": f'{einfuehrung["titel"]}: {lektion["titel"]}',
+            "dauer_min": lektion.get("dauer_min"),
             "stufe": 0,
             "block": 0,
             "etappe": 0,
@@ -115,6 +117,7 @@ def plan_aus(roh):
         for lektion in block["lektionen"]:
             plan[lektion["id"]] = {
                 "titel": lektion["titel"],
+                "dauer_min": lektion.get("dauer_min"),
                 "stufe": block["stufe"],
                 "block": block["block"],
                 "etappe": block.get("etappe", 0),
@@ -317,14 +320,16 @@ def auswerten(dateien, plan):
         nur_angesehen = [l for l in liste if l["status"] == "angesehen"]
         if fertig or angefangen:
             mittel = round(statistics.mean(l["sek"] for l in fertig) / 60) if fertig else None
+            geplant = plan[lid].get("dauer_min")
             lektionen.append({
                 "id": lid,
                 "titel": titel(lid, plan),
+                "geplant": geplant,
                 "abgeschlossen": len(fertig),
                 "mittel": mittel,
                 "max": max(l["minuten"] for l in fertig) if fertig else None,
                 "angefangen": len(angefangen),
-                "zu_lang": mittel is not None and mittel > LEKTION_GRENZE_MIN,
+                "zu_lang": mittel is not None and geplant is not None and mittel > geplant * LEKTION_FAKTOR,
             })
         if nur_angesehen:
             angesehen.append((lid, len(nur_angesehen)))
@@ -391,20 +396,22 @@ def bericht(a, plan, mit_code=False):
     z.append("")
 
     if g["lektionen"] or g["angesehen"]:
-        z += [f"### Aktive Zeit pro Lektion (Ziel im Mittel höchstens {LEKTION_GRENZE_MIN} Min)", ""]
+        z += ["### Aktive Zeit pro Lektion (Ziel: im Mittel nahe der geplanten Dauer)", ""]
     if g["lektionen"]:
         z += [
             "Mittel und längste: aktive Zeit bis zum Abschluss. Angefangen: mindestens ein Schritt erledigt "
-            f"oder ab {ANGESEHEN_SEK // 60} Min aktiv, aber nicht abgeschlossen.",
+            f"oder ab {ANGESEHEN_SEK // 60} Min aktiv, aber nicht abgeschlossen. "
+            f"Zu lang: im Mittel mehr als das {str(LEKTION_FAKTOR).replace('.', ',')}-Fache der geplanten Dauer.",
             "",
-            "| Lektion | Abgeschlossen | Mittel | Längste | Angefangen | Ziel |",
-            "| --- | --- | --- | --- | --- | --- |",
+            "| Lektion | Geplant | Abgeschlossen | Mittel | Längste | Angefangen | Ziel |",
+            "| --- | --- | --- | --- | --- | --- | --- |",
         ]
         for l in g["lektionen"]:
             mittel = f"{l['mittel']} Min" if l["mittel"] is not None else "–"
             laengste = f"{l['max']} Min" if l["max"] is not None else "–"
+            geplant = f"{l['geplant']} Min" if l["geplant"] is not None else "–"
             z.append(
-                f"| {_zelle(l['titel'])} | {l['abgeschlossen']} | {mittel} | {laengste} | {l['angefangen']} | "
+                f"| {_zelle(l['titel'])} | {geplant} | {l['abgeschlossen']} | {mittel} | {laengste} | {l['angefangen']} | "
                 f"{'zu lang' if l['zu_lang'] else ''} |"
             )
         z.append("")

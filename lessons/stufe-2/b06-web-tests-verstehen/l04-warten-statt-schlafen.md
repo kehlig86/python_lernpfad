@@ -200,6 +200,9 @@ Die Ladeanzeige wird aus der Seite entfernt. Der Zustand dafür ist das Gegentei
 ```python check
 rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
+pruefe(not fest_gewartet(), "Ohne Sleep: Warte auf den Zustand der Ladeanzeige.")
+pruefe(benutzt(tests[0], "Wait For Elements State"), "Warte mit Wait For Elements State, bis die Ladeanzeige weg ist.")
+pruefe(benutzt(tests[0], "Get Text"), "Die Prüfung mit Get Text gehört dazu: Sie zeigt, dass wirklich geladen wurde.")
 ```
 
 ```robot loesung
@@ -224,6 +227,29 @@ Laden abwarten
     Click    id=laden
     Wait For Elements State    css=.ladeanzeige    hidden
     Get Text    id=status    ==    2 Bestellungen geladen
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=3s
+
+*** Test Cases ***
+Laden abwarten
+    New Page    bestellungen.html
+    Click    id=laden
+    Sleep    2s
+    Get Text    id=status    ==    2 Bestellungen geladen
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=3s
+
+*** Test Cases ***
+Laden abwarten
+    New Page    bestellungen.html
+    Click    id=laden
+    Wait For Elements State    css=.ladeanzeige    detached
 ```
 
 ```robot falsch
@@ -600,6 +626,7 @@ Status nach dem Laden
 rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 pruefe(not fest_gewartet(), "Ohne Sleep: Warte auf einen Zustand.")
+pruefe(benutzt(tests[0], "Get Text"), "Die Prüfung mit Get Text gehört dazu: Sie zeigt, dass wirklich geladen wurde.")
 ```
 
 ```robot loesung
@@ -637,6 +664,17 @@ Status nach dem Laden
     Click    id=laden
     Evaluate    time.sleep(2)    modules=time
     Get Text    id=status    ==    2 Bestellungen geladen
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=3s
+
+*** Test Cases ***
+Status nach dem Laden
+    New Page    bestellungen.html
+    Click    id=laden
+    Wait For Elements State    css=.ladeanzeige    detached
 ```
 
 ```robot falsch

@@ -123,13 +123,18 @@ describe('Erinnerung zum Sichern', () => {
   const mit = (extra: Partial<Fortschritt>, erledigt = true): Fortschritt => ({
     version: 2,
     geaendertAm: '2026-12-10T12:00:00Z',
-    lektionen: { a: { schritte: { x: { erledigt, versuche: 1 } } } },
+    lektionen: { a: { schritte: { x: { erledigt, versuche: 1 } }, ...(erledigt && { abgeschlossenAm: '2026-12-10T11:00:00Z' }) } },
     ...extra,
   });
   const jetzt = new Date('2026-12-10T12:00:00Z');
 
   it('schweigt, solange noch nichts geschafft ist', () => {
     expect(sicherungFaellig(mit({}, false), jetzt)).toBe(false);
+  });
+
+  it('schweigt bei erledigten Schritten ohne abgeschlossene Lektion (F131)', () => {
+    const f: Fortschritt = { version: 2, geaendertAm: '2026-12-10T12:00:00Z', lektionen: { a: { schritte: { x: { erledigt: true, versuche: 1 } } } } };
+    expect(sicherungFaellig(f, jetzt)).toBe(false);
   });
 
   it('erinnert, wenn Geschafftes in keinem Export steckt', () => {

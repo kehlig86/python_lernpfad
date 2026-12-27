@@ -1,5 +1,5 @@
 // Unit-Tests für die App-Logik ohne Browser: Ablauf, Reducer, Wiederholung, Niveau, Einstufung.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ABSCHLUSS, ablauf, istHolprig } from '../../src/lib/ablauf';
@@ -25,7 +25,7 @@ import {
   weiterpruefenNach,
   type Antwort,
 } from '../../src/lib/einstufung';
-import { etappeVon, fehlendesVorwissen, lehrplan } from '../../src/lib/lehrplan';
+import { etappeVon, fehlendesVorwissen, kursRang, lehrplan } from '../../src/lib/lehrplan';
 import { lektionen as alleLektionen } from '../../src/lib/lektionen';
 import { importiereFortschritt, leererFortschritt, type Fortschritt, type LektionStand } from '../../src/lib/fortschritt';
 import { fortschrittReducer } from '../../src/lib/fortschrittReducer';
@@ -705,5 +705,35 @@ describe('Lernpfad: Gesamtfortschritt und Wiederholung empfohlen (F53, O8)', () 
     expect(wiederholungEmpfohlen(l, mitLoesung, new Set())).toBe(true);
     const offen: Fortschritt = { ...leererFortschritt(), lektionen: { [l.id]: { schritte: { a: { erledigt: true, versuche: 2, mitLoesung: true } }, version: 1 } as LektionStand } };
     expect(wiederholungEmpfohlen(l, offen, new Set([l.id]))).toBe(false);
+  });
+});
+
+describe('Lernreihenfolge nur aus dem Lehrplan (F150)', () => {
+  // Die Reihenfolge steht allein im Array von lessons/lehrplan.json. Wer nach Stufe oder Block sortiert oder vergleicht,
+  // bricht die Etappen still: Stufe 2 Block 1 gehört zu Etappe 1, Stufe 1 Block 5 erst zu Etappe 3.
+  const quellen = (ordner: string): string[] =>
+    readdirSync(ordner, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? quellen(join(ordner, e.name)) : /\.tsx?$/.test(e.name) ? [join(ordner, e.name)] : [],
+    );
+  const VERGLEICH = /\b\w+\.(stufe|block)\s*(-|<=?|>=?)\s*\w+\.(stufe|block)\b/;
+
+  it('kein Quelltext vergleicht Lektionen nach Stufe oder Block', () => {
+    const funde = quellen(join(__dirname, '../../src')).flatMap((pfad) =>
+      readFileSync(pfad, 'utf8')
+        .split('\n')
+        .map((zeile, i) => ({ zeile, i }))
+        .filter(({ zeile }) => VERGLEICH.test(zeile) && !zeile.trim().startsWith('//'))
+        .map(({ i, zeile }) => `${pfad.split('/src/')[1]}:${i + 1}: ${zeile.trim()}`),
+    );
+    expect(funde, 'Reihenfolge über kursRang() aus dem Lehrplan bestimmen').toEqual([]);
+  });
+
+  it('die App führt die Lektionen in der Reihenfolge des Lehrplans', () => {
+    const plan = JSON.parse(readFileSync(join(__dirname, '../../lessons/lehrplan.json'), 'utf8')) as {
+      einfuehrung: { lektionen: { id: string }[] };
+      bloecke: { lektionen: { id: string }[] }[];
+    };
+    const erwartet = [...plan.einfuehrung.lektionen, ...plan.bloecke.flatMap((b) => b.lektionen)].map((l) => l.id);
+    expect([...erwartet].sort((a, b) => kursRang(a) - kursRang(b))).toEqual(erwartet);
   });
 });

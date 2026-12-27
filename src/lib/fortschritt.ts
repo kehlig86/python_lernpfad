@@ -326,11 +326,12 @@ export function istNeu(f: Fortschritt): boolean {
 const SICHERN_NACH_TAGEN = 7;
 
 /**
- * Erinnerung zum Sichern: Es gibt erledigte Schritte, und sie stecken in keinem Export,
+ * Erinnerung zum Sichern: Es gibt eine abgeschlossene Lektion, und sie steckt in keinem Export,
  * oder der letzte Export ist mindestens eine Woche alt und seitdem hat sich etwas geändert.
+ * Erst ab der ersten abgeschlossenen Lektion, damit die Erinnerung nicht schon im ersten Schritt stört (F131).
  */
 export function sicherungFaellig(f: Fortschritt, jetzt = new Date()): boolean {
-  const etwasGeschafft = Object.values(f.lektionen).some((l) => Object.values(l.schritte).some((s) => s.erledigt));
+  const etwasGeschafft = Object.values(f.lektionen).some((l) => !!l.abgeschlossenAm);
   if (!etwasGeschafft) return false;
   if (!f.gesichertAm) return true;
   const gesichert = Date.parse(f.gesichertAm);

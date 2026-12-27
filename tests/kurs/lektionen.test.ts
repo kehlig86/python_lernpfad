@@ -46,9 +46,9 @@ interface Ergebnis {
 }
 interface Lehrplan {
   konzepte: Record<string, string>;
-  einfuehrung: { titel: string; lektionen: { id: string; titel: string }[] };
+  einfuehrung: { titel: string; lektionen: { id: string; titel: string; dauer_min: number }[] };
   etappen: { nummer: number; titel: string; art: string; ziel: string }[];
-  bloecke: { stufe: number; block: number; etappe: number; titel: string; kannst: string[]; lektionen: { id: string; titel: string; art?: 'projekt'; fuehrt_ein: string[] }[] }[];
+  bloecke: { stufe: number; block: number; etappe: number; titel: string; kannst: string[]; lektionen: { id: string; titel: string; dauer_min: number; art?: 'projekt'; fuehrt_ein: string[] }[] }[];
 }
 
 const WURZEL = join(__dirname, '../..');
@@ -78,8 +78,15 @@ function bekanntVor(id: string): Set<string> {
 function gezeigterCode(lektion: Lektion): { wo: string; code: string }[] {
   return [...lektion.schritte, ...lektion.einstufung].flatMap((s) => {
     const beispiele = [...`${s.text}\n${s.hintergrund ?? ''}`.matchAll(/```python\n([\s\S]*?)\n```/g)].map((m) => m[1]);
-    // Robot-Code prüfen die Robot-Läufe; die Konzept-Analyse gilt für Python.
-    if (s.sprache === 'robot') return beispiele.map((code) => ({ wo: `${s.titel} (Beispiel)`, code }));
+    // Robot-Code prüfen die Robot-Läufe; die Konzept-Analyse gilt für Python: Beispiele, Python-Beilagen
+    // (Variablendateien, Libraries) und eine .py-Datei im Editor (F150).
+    if (s.sprache === 'robot') {
+      const pyBeilagen = s.beilagen.filter((b) => b.name.endsWith('.py')).map((b) => ({ wo: `${s.titel} (Beilage ${b.name})`, code: b.inhalt }));
+      const pyEditor = s.datei.endsWith('.py')
+        ? [...alleStarts(s), ...(s.loesung ? [s.loesung] : []), ...s.richtig].map((code) => ({ wo: `${s.titel} (${s.datei})`, code }))
+        : [];
+      return [...beispiele.map((code) => ({ wo: `${s.titel} (Beispiel)`, code })), ...pyBeilagen, ...pyEditor];
+    }
     const teile = [
       ...beispiele.map((code) => ({ wo: 'Beispiel', code })),
       ...(s.code ? [{ wo: 'code', code: s.code }] : []),
@@ -325,6 +332,7 @@ function einfuehrungsRegeln(lektion: Lektion) {
     const plan = einfuehrungsPlan.find((l) => l.id === lektion.id);
     expect(plan, `${lektion.id} fehlt in lessons/lehrplan.json unter "einfuehrung"`).toBeDefined();
     expect(lektion.nummer).toBe(einfuehrungsPlan.indexOf(plan!) + 1);
+    expect(plan!.dauer_min, 'dauer_min wie in der Lektion').toBe(lektion.dauerMin);
     expect([lektion.stufe, lektion.block, lektion.projekt]).toEqual([0, 0, false]);
     expect(lektion.fuehrtEin).toEqual([]);
     expect(lektion.braucht).toEqual([]);
@@ -379,10 +387,12 @@ for (const lektion of lektionen) {
 function planRegeln(lektion: Lektion) {
   const plan = planLektionen.find((l) => l.id === lektion.id);
 
-  it('steht im Lehrplan mit denselben neuen Konzepten', () => {
+  it('steht im Lehrplan mit denselben neuen Konzepten und derselben Dauer', () => {
     expect(plan, `${lektion.id} fehlt in lessons/lehrplan.json`).toBeDefined();
     expect([...lektion.fuehrtEin].sort()).toEqual([...plan!.fuehrt_ein].sort());
     expect(lektion.projekt, 'art: projekt wie im Lehrplan').toBe(plan!.art === 'projekt');
+    // Die Pilot-Auswertung misst gegen dauer_min aus dem Lehrplan (F134).
+    expect(plan!.dauer_min, 'dauer_min wie in der Lektion').toBe(lektion.dauerMin);
   });
 
   it('braucht nur Konzepte aus früheren Lektionen', () => {

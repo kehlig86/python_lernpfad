@@ -2,6 +2,10 @@
 
 Für den Pilot sammelt die App Messwerte, nur im Browser. Verschickt wird nichts; Teilnehmende geben ihre Exportdatei selbst weiter.
 
+## Umfang
+
+Der Pilot testet **Etappe 1 „Grundlagen“** komplett: die Einführung, Python Block 1 und 2 und „Erste Tests“ mit Robot Framework (16 Lektionen plus Einführung, etwa 6 Wochen bei drei Lektionen pro Woche). Alles danach ist sichtbar und klickbar, gehört aber nicht zur Auswertung. Eine Frage ist, ob die Karten „Block geschafft“ und „Etappe 1 geschafft“ beim Weitermachen helfen; Tor 1 prüft vorher einen Robot-Lauf auf dem Firmenrechner.
+
 ## Was die App misst
 
 - **Aktive Zeit pro Schritt** (`aktivSek`, dazu `begonnenAm` und `erledigtAm` im Schrittstand): zählt nur, solange die Seite sichtbar ist und in den letzten zwei Minuten getippt, geklickt oder gescrollt wurde. Ein über Nacht offener Tab verfälscht nichts.
@@ -18,7 +22,9 @@ Für den Pilot sammelt die App Messwerte, nur im Browser. Verschickt wird nichts
 
 ## Hinweise für Teilnehmende
 
-Für die Einladung braucht es keine Warnhinweise mehr zur Bedienung:
+In die Einladung gehört dieser Satz: „Die Exportdatei enthält deinen Code und deine Fehlversuche. Nur ich sehe sie, sie dient nur dazu, den Kurs zu verbessern.“
+
+Warnhinweise zur Bedienung braucht es nicht mehr:
 
 - Mehrere Tabs gleichen sich ab (seit 25.12.): Jeder Tab übernimmt, was der andere speichert, und meldet das einmal.
 - Browser-Zurück bleibt in der App (Hash-Routing, 25.12.).
@@ -50,9 +56,9 @@ python3 scripts/auswertung.py pilot-daten/ > pilot-daten/bericht.md   # alle .js
 python3 scripts/auswertung.py pilot-daten/anna.json --code             # Fehlversuche mit Code
 ```
 
-- **Gesamt:** Startwege, Dauer der Einstufung (Median, längste; Ziel um 30, bis 40 Minuten), Dauer pro Lektion (aktive Zeit bis zum Abschluss, Mittel und längste; Ziel im Mittel höchstens 30 Minuten), wie viele eine Lektion nur angefangen haben, Schritte mit Hängern (ab 10 Minuten, ab 4 Versuchen oder mit Musterlösung), häufigste Fehlversuche nach Schritt mit ihren Meldungen, App-Fehler, abgeschlossene Mini-Projekte und wie viele davon ohne Tipps und Musterlösung.
+- **Gesamt:** wie viele Etappe 1 erreicht haben, Startwege, Dauer der Einstufung (Median, längste; Ziel um 30, bis 40 Minuten), Dauer pro Lektion (aktive Zeit bis zum Abschluss, Mittel und längste, neben der geplanten Dauer `dauer_min`; „zu lang“ ab dem 1,5-Fachen), wie viele eine Lektion nur angefangen haben, Schritte mit Hängern (ab 10 Minuten, ab 4 Versuchen oder mit Musterlösung), häufigste Fehlversuche nach Schritt mit ihren Meldungen, App-Fehler, abgeschlossene Mini-Projekte und wie viele davon ohne Tipps und Musterlösung.
 - **Angefangen und nur angesehen:** Angefangen ist eine Lektion mit mindestens einem erledigten Schritt oder ab 1 Minute aktiver Zeit. Darunter gilt sie als nur angesehen; sie steht getrennt und zählt in keine Dauer.
-- **Pro Person:** Startweg und Umgebung (Browser kurz, z. B. „Chrome 150, macOS“), jeder Einstufungs-Durchgang, bei mehreren der Vergleich pro Thema (erster gegen letzter Durchgang, nur Aufgaben aus beiden; ein Signal, weil er auch Wiedererkennen misst), Mini-Projekte mit der Hilfe dafür (ohne Hilfe, mit Tipps, mit Musterlösung; ohne Hilfe ist der Nachweis, dass der Block im Zusammenhang sitzt), was laut Einstufung überspringbar ist, Zeit und Stand pro Lektion, Hänger, jeder Fehlversuch mit Meldung (mit `--code` samt Code), App-Fehler.
+- **Pro Person:** Stand pro Etappe (abgeschlossen, dazu laut Einstufung überspringbar, „erreicht“), Startweg und Umgebung (Browser kurz, z. B. „Chrome 150, macOS“), jeder Einstufungs-Durchgang, bei mehreren der Vergleich pro Thema (erster gegen letzter Durchgang, nur Aufgaben aus beiden; ein Signal, weil er auch Wiedererkennen misst), Mini-Projekte mit der Hilfe dafür (ohne Hilfe, mit Tipps, mit Musterlösung; ohne Hilfe ist der Nachweis, dass der Block im Zusammenhang sitzt), was laut Einstufung überspringbar ist, Zeit und Stand pro Lektion, Hänger, jeder Fehlversuch mit Meldung (mit `--code` samt Code), App-Fehler.
 - **Uhrzeiten** stehen in der Ortszeit des auswertenden Rechners bzw. Browsers; der Bericht nennt den Abstand zu UTC. Im Export stehen sie in UTC.
 - Unbrauchbare Dateien werden gemeldet und übersprungen.
 - Tests: `tests/werkzeuge/auswertung.test.ts` führt das Skript in Pyodide aus, auch den Einstieg der Seite (`auswertung_fuer_seite`); `tests/e2e/auswertung.spec.ts` prüft die Seite im Browser.

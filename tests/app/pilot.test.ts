@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { allgemeinesNiveau, auswerten, einstufungsAufgaben } from '../../src/lib/einstufung';
+import { haeufigstesNiveau, auswerten, einstufungsAufgaben } from '../../src/lib/einstufung';
 import { exportDaten, importiereFortschritt, istNeu, leererFortschritt, MAX_EINSTUFUNGS_LAEUFE, type EinstufungsLauf, type Fortschritt } from '../../src/lib/fortschritt';
 import { fortschrittReducer } from '../../src/lib/fortschrittReducer';
 import { parseLektion, type Lektion } from '../../src/lib/lektion';
@@ -245,15 +245,15 @@ describe('Export und Import', () => {
   });
 });
 
-describe('Vorschlag fürs allgemeine Niveau nach der Einstufung', () => {
+describe('Häufigstes Niveau nach der Einstufung', () => {
   const aufgaben = einstufungsAufgaben([ausgabe, listen]);
   const alle = (antwort: 'richtig' | 'falsch' | 'offen', lektion: Lektion) =>
     Object.fromEntries(aufgaben.filter((a) => a.lektion === lektion).map((a) => [a.schluessel, antwort]));
 
   it('nimmt das häufigste Ergebnis, bei Gleichstand das niedrigere', () => {
-    expect(allgemeinesNiveau(auswerten(aufgaben, { ...alle('richtig', ausgabe), ...alle('richtig', listen) }))).toBe('sicher');
-    expect(allgemeinesNiveau(auswerten(aufgaben, { ...alle('richtig', ausgabe), ...alle('offen', listen) }))).toBe('einstieg');
-    expect(allgemeinesNiveau(auswerten(aufgaben, {}))).toBe('einstieg');
+    expect(haeufigstesNiveau(auswerten(aufgaben, { ...alle('richtig', ausgabe), ...alle('richtig', listen) }))).toBe('sicher');
+    expect(haeufigstesNiveau(auswerten(aufgaben, { ...alle('richtig', ausgabe), ...alle('offen', listen) }))).toBe('einstieg');
+    expect(haeufigstesNiveau(auswerten(aufgaben, {}))).toBe('einstieg');
   });
 });
 

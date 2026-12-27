@@ -296,8 +296,8 @@ test('Fortschritt zurücksetzen: erst nach Rückfrage, danach alles leer', async
   await mitFortschritt(page, bisQa, { niveau: 'basis', zuletzt: LEKTION, einstufung: { print: 'sicher' } });
   await page.goto('./');
   await expect(page.locator('.weiter-karte h1')).toHaveText('Dictionaries – nachschlagen statt zählen');
-  // Geschafftes ohne Sicherung: Punkt am Fortschritt, für Screenreader ausgeschrieben.
-  await expect(nav(page, 'Fortschritt')).toHaveAccessibleName('Fortschritt, noch nicht gesichert');
+  // Erledigte Schritte, aber noch keine abgeschlossene Lektion: noch kein Punkt am Fortschritt (F131).
+  await expect(nav(page, 'Fortschritt')).toHaveAccessibleName('Fortschritt');
   await expect(nav(page, 'Fortschritt')).not.toHaveAttribute('aria-current');
   await nav(page, 'Fortschritt').click();
   await expect(page.getByRole('heading', { level: 1, name: 'Dein Fortschritt' })).toBeVisible();
@@ -389,7 +389,7 @@ test('Einstufung: Ergebnis übernehmen, Bekanntes ist überspringbar', async ({ 
   await expect(page.getByRole('region', { name: 'Kannst du schon, überspringbar' }).locator('.einstufung-zeile', { hasText: 'Ausgabe und Kommentare' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Neu für dich' }).locator('.einstufung-zeile', { hasText: 'Dictionaries' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Neu für dich' })).toContainText('Niveau Einstieg');
-  // Vorschlag fürs allgemeine Niveau: meist neu -> Einstieg. Hier abgewählt, Basis bleibt.
+  // Ungeprüftes läuft auf Einstieg (F129): Vorschlag, Basis auf Einstieg zurückzusetzen. Hier abgewählt, Basis bleibt.
   // Block 2 sitzt nicht: kein Angebot, weiterzuprüfen. So bleibt Teil 1 für alle ohne Python-Vorwissen, wie er ist.
   await expect(page.locator('.einstufung-weiter')).toHaveCount(0);
   const vorschlag = page.getByRole('checkbox', { name: 'Allgemeines Niveau auf Einstieg setzen, bisher Basis.' });
@@ -450,7 +450,7 @@ test('Einstufung: nach drei Themen ohne Treffer Angebot, mit der Einführung zu 
   await expect(page.getByRole('region', { name: 'Neu für dich' }).locator('.einstufung-zeile')).toHaveCount(9);
   // „Niveau Einstieg“ steht einmal an der Gruppe, nicht an jeder Zeile.
   await expect(page.locator('.einstufung-ergebnis').getByText('Niveau Einstieg', { exact: true })).toHaveCount(1);
-  await expect(page.locator('.einstufung-allgemein')).toContainText('Dein allgemeines Niveau Einstieg passt zu deinem Ergebnis.');
+  await expect(page.locator('.einstufung-allgemein')).toContainText('Was die Einstufung nicht geprüft hat, läuft auf Einstieg.');
 
   // Übernehmen und starten: direkt in die Einführung, ohne Niveau-Wahl.
   await page.getByRole('button', { name: 'Übernehmen und starten' }).click();
@@ -1185,11 +1185,18 @@ test('Stufe 2: Befehl unter dem Editor wählt Tests aus, das Log zeigt jeden Sch
   await expect(befehl).toHaveValue('robot tests.robot');
   await expect(await ausfuehren(page)).toHaveText('FAIL');
   await expect(page.locator('.werkbank .protokoll')).toContainText('3 tests, 2 passed, 1 failed');
+  // F121: Die Konsole bricht nicht um, und bei einem roten Test ist das Log offen.
+  await expect(page.locator('.werkbank pre.robot-konsole')).toHaveCSS('white-space', 'pre');
+  await expect(page.locator('.werkbank .robot-log')).toHaveAttribute('open', '');
+  // F120: Code im Text behält mehrere Leerzeichen.
+  await expect(page.locator('.prosa code').first()).toHaveCSS('white-space', 'pre-wrap');
   // Nur den Befehl ändern, Enter startet den Lauf.
   await befehl.fill('robot --test Abmelden tests.robot');
   await befehl.press('Enter');
   await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('PASS', { timeout: 20_000 });
   await expect(page.locator('.werkbank .protokoll')).toContainText('1 test, 1 passed, 0 failed');
+  // Alles grün: Das Log ist zu und lässt sich aufklappen.
+  await expect(page.locator('.werkbank .robot-log')).not.toHaveAttribute('open', '');
   await page.getByText('Log: jeder Schritt mit Argumenten und Meldungen').click();
   await expect(page.locator('.robot-log-test')).toHaveCount(1);
   await expect(page.locator('.robot-log-test')).toContainText('Abmelden');

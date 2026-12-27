@@ -104,10 +104,10 @@ export function auswerten(aufgaben: EinstufungsAufgabe[], antworten: Record<stri
 }
 
 /**
- * Vorschlag für das allgemeine Niveau, das für Lektionen ohne Einstufung gilt (Mini-Projekte, spätere Blöcke):
- * das häufigste Ergebnis der eingestuften Lektionen, bei Gleichstand das niedrigere.
+ * Häufigstes Ergebnis der eingestuften Lektionen, bei Gleichstand das niedrigere. Bestimmt nur die Überschrift des
+ * Ergebnisses; das allgemeine Niveau für Ungeprüftes bleibt Einstieg (F129).
  */
-export function allgemeinesNiveau(auswertung: Auswertung): Niveau {
+export function haeufigstesNiveau(auswertung: Auswertung): Niveau {
   const anzahl = NIVEAUS.map((n) => auswertung.lektionen.filter((e) => e.niveau === n).length);
   return NIVEAUS[anzahl.indexOf(Math.max(...anzahl))];
 }

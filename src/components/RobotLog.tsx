@@ -36,11 +36,11 @@ function Schritt({ schritt }: { schritt: RobotSchritt }) {
   );
 }
 
-/** Aufklappbares Log unter der Konsole. */
+/** Aufklappbares Log unter der Konsole. Ist ein Test rot, ist es offen: Dort sieht man, an welchem Schritt er bricht (F121). */
 export function RobotLog({ tests }: { tests: RobotTest[] }) {
   if (!tests.length) return null;
   return (
-    <details className="protokoll-block robot-log">
+    <details className="protokoll-block robot-log" open={tests.some((t) => t.status === 'FAIL')}>
       <summary>Log: jeder Schritt mit Argumenten und Meldungen</summary>
       {tests.map((t) => (
         <section key={t.name} className="robot-log-test" aria-label={`Test ${t.name}`}>

@@ -708,12 +708,12 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
             sys.stdout = sys.stderr = konsole
             try:
                 rc = run_cli(["--outputdir", ROBOT_ARBEIT, "--output", ausgabe_xml, "--log", "NONE", "--report", "NONE",
-                              "--consolecolors", "off", "--consolewidth", "64", *optionen, datei], exit=False)
+                              "--consolecolors", "off", "--consolewidth", "56", *optionen, datei], exit=False)
             except SystemExit as exc:  # unbekannte Option: Robot beendet sich trotz exit=False
                 rc = exc.code
         else:
             rc = robot_run(datei, outputdir=ROBOT_ARBEIT, output=ausgabe_xml, log="NONE", report="NONE",
-                           stdout=konsole, stderr=konsole, consolecolors="off", consolewidth=64,
+                           stdout=konsole, stderr=konsole, consolecolors="off", consolewidth=56,
                            console="none" if nur_ausgabe else "verbose")
     finally:
         sys.__stdout__, sys.__stderr__ = echt

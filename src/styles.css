@@ -799,6 +799,8 @@ kbd {
 
 .prosa code {
   font: 400 0.9em/1 var(--mono);
+  /* Mehrere Leerzeichen sichtbar lassen: Robot Framework trennt mit mindestens zwei (F120). */
+  white-space: pre-wrap;
   padding: 0.15em 0.35em;
   border-radius: 4px;
   background: #e1e6eb;
@@ -1256,6 +1258,20 @@ kbd {
   font: 400 13.5px/1.55 var(--mono);
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+.protokoll-block pre.robot-konsole {
+  /* Robot-Konsole nicht umbrechen: Spalten und Trennlinien bleiben lesbar, schmale Felder scrollen seitlich (F121).
+     Ein heller Schatten am Rand zeigt, dass es seitlich weitergeht (Scroll-Schatten, nur Hintergrund). */
+  max-height: 520px;
+  white-space: pre;
+  word-break: normal;
+  background:
+    linear-gradient(to right, #121a22 30%, rgb(18 26 34 / 0)) left center / 40px 100% no-repeat local,
+    linear-gradient(to left, #121a22 30%, rgb(18 26 34 / 0)) right center / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(255 255 255 / 0.28), transparent) left center / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(255 255 255 / 0.28), transparent) right center / 14px 100% no-repeat scroll,
+    #121a22;
 }
 
 .traceback pre {
@@ -2206,18 +2222,17 @@ kbd {
 }
 
 .sichern-hinweis {
+  /* Neutral wie der Kasten am Lektionsende (F131). */
   margin: 0;
   padding: 16px 20px;
-  border: 1px solid #ecd9a6;
+  border: 1px solid var(--linie);
   border-radius: 12px;
-  background: #fdf6e3;
+  background: #fff;
   font-size: 15px;
   line-height: 1.5;
-  color: #5c4300;
 }
 
 .sichern-hinweis .knopf-link {
-  color: #5c4300;
   font-weight: 500;
 }
 
@@ -2988,12 +3003,13 @@ button.pfad-zeile:hover {
 
 
 .sichern {
+  /* Neutral und unter den Knöpfen: Die Erinnerung soll den Erfolg nicht übertönen (F131). */
   max-width: 68ch;
-  margin: 0 0 24px;
+  margin: 24px 0 0;
   padding: 12px 16px;
-  border-left: 3px solid var(--gelb);
-  border-radius: 0 8px 8px 0;
-  background: #fdf1d2;
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  background: #fff;
 }
 
 .sichern h2 {

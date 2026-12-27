@@ -97,7 +97,7 @@ export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft 
       {ergebnis.ausgabe && (
         <div className="protokoll-block">
           <h3>Ausgabe</h3>
-          <pre>{ergebnis.ausgabe}</pre>
+          <pre className={ergebnis.log ? 'robot-konsole' : undefined}>{ergebnis.ausgabe}</pre>
         </div>
       )}
       {ergebnis.log && <RobotLog tests={ergebnis.log} />}
