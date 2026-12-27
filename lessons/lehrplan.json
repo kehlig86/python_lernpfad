@@ -295,7 +295,7 @@
         {
           "id": "s2-b01-l04",
           "titel": "Log und Report lesen",
-          "dauer_min": 30,
+          "dauer_min": 35,
           "fuehrt_ein": [
             "rf-log"
           ]

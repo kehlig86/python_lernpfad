@@ -388,6 +388,7 @@ Welches Merkmal hat nur der Knopf „Anmelden“? Schau in `anmeldung.html`.
 rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 pruefe("css=.btn\n" not in code + "\n", "css=.btn trifft zwei Knöpfe. Nimm ein eindeutiges Merkmal.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung
@@ -686,6 +687,7 @@ Zur Kasse
 rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 pruefe("Zur Kasse" in code, "Die Prüfung des Texts bleibt.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung

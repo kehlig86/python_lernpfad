@@ -411,9 +411,13 @@ export default function EinstufungsAnsicht(props: Props) {
                     Zur Einführung
                   </button>
                 </div>
+                {/* Wie die Startseite: Code gesehen, Python neu -> Lektion 1 (F135). */}
                 <div className="einsteiger-zeile">
                   <h3>Code ja, Python nein?</h3>
-                  <p>Klick bei Unbekanntem auf „Weiß ich nicht“. Nach drei unbekannten Themen kannst du aufhören.</p>
+                  <p>Dann starte direkt mit Lektion 1: Sie beginnt bei den Grundlagen von Python.</p>
+                  <button type="button" className="knopf knopf-hell" onClick={props.onLektion1}>
+                    Mit Lektion 1 starten
+                  </button>
                 </div>
               </aside>
             )}
@@ -421,8 +425,8 @@ export default function EinstufungsAnsicht(props: Props) {
               <aside className="einsteiger-kasten" aria-labelledby="einsteiger-titel">
                 <h2 id="einsteiger-titel">Ganz neu bei Python?</h2>
                 <p>
-                  Dann musst du hier nichts beweisen. Klick bei allem, was du nicht kennst, auf „Weiß ich nicht“. Nach drei unbekannten
-                  Themen kannst du aufhören.
+                  Dann musst du hier nichts beweisen. Klick bei allem, was du nicht kennst, auf „Weiß ich nicht“. Ist in den ersten drei
+                  Themen nichts bekannt, bietet die Einstufung an aufzuhören.
                 </p>
                 <p>{STARTEN_OHNE_NACHTEIL}</p>
                 <div>

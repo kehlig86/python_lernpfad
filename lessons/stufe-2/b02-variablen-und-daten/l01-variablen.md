@@ -211,6 +211,7 @@ t = test("Rolle prüfen")
 pruefe(t is not None, "Der Test soll weiter „Rolle prüfen“ heißen.")
 pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}")
 pruefe("admin ist Administrator" in ausgabe, "In der Konsole soll „admin ist Administrator“ stehen.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung
@@ -282,6 +283,7 @@ robot --variable UMGEBUNG:QA tests.robot
 pruefe("${UMGEBUNG}    DEV" in code, "Lass die Datei, wie sie ist: In *** Variables *** bleibt DEV.")
 t = test("Läuft gegen QA")
 pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}. Setze die Umgebung im Befehl mit --variable.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung
@@ -427,6 +429,7 @@ pruefe(t is not None, "Der Test soll „Nächste Version“ heißen.")
 pruefe(benutzt(t, "Evaluate"), "Berechne die nächste Unterversion mit Evaluate.")
 pruefe("${7}" in code and "${5}" in code, "MAJOR und MINOR sollen Zahlen sein: ${7} und ${5}.")
 pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung

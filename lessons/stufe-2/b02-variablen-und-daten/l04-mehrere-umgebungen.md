@@ -255,6 +255,7 @@ pruefe("Variables" not in code, "Lass die Testdatei, wie sie ist, und wähle die
 pruefe("umgebung.py:qa" in befehl, "Wähle im Befehl die Umgebung qa: --variablefile umgebung.py:qa")
 t = test("Gegen QA")
 pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung

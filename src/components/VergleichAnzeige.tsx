@@ -19,7 +19,16 @@ export function VergleichAnzeige({ vergleich, ergebnis, vorhersage, erklaerung, 
   return (
     <section className="protokoll" aria-live="polite">
       <div className="protokoll-leiste">
-        {notiert ? <span className="chip chip-neutral">NOTIERT</span> : <StatusChip status={vergleich.richtig ? 'bestanden' : 'nicht_bestanden'} />}
+        {/* Eine Schätzung ist kein Testergebnis: daneben heißt DANEBEN, nicht rotes FAIL (F136). */}
+        {notiert ? (
+          <span className="chip chip-neutral">NOTIERT</span>
+        ) : vergleich.richtig ? (
+          <StatusChip status="bestanden" />
+        ) : (
+          <span className="chip chip-warn" title="Vorhersage weicht ab">
+            DANEBEN
+          </span>
+        )}
         <span className="protokoll-titel">
           {vergleich.richtig ? 'Vorhersage stimmt' : notiert ? 'Nicht ganz. Das Thema kommt in der Lektion dran.' : 'Vorhersage weicht ab'}
         </span>

@@ -1,8 +1,10 @@
 // „Dein Fortschritt“: sichern, laden, Fehlerprotokoll einsehen, zurücksetzen. Eigene Seite statt Startseiten-Ende,
 // damit die Startseite sich ums Lernen kümmert.
 import { useState } from 'react';
+import { dauerText } from '../lib/einstufung';
 import { istNeu, sicherungFaellig, type Fortschritt, type SpeicherSchutz } from '../lib/fortschritt';
 import type { Lektion } from '../lib/lektion';
+import { lernpfadStand } from '../lib/lernweg';
 import { ladeProtokoll, type ProtokollEintrag } from '../lib/protokoll';
 import { ImportKnopf } from './ImportKnopf';
 
@@ -50,6 +52,34 @@ function ProtokollEinblick({ eintraege, lektionen }: { eintraege: ProtokollEintr
   );
 }
 
+/** Lernstand oben auf der Seite (F127): je Etappe abgeschlossen von allen, dazu die aktive Lernzeit. */
+function DeinStand({ fortschritt, lektionen }: { fortschritt: Fortschritt; lektionen: Lektion[] }) {
+  const stand = lernpfadStand(fortschritt, lektionen);
+  const sekunden = Object.values(fortschritt.lektionen).reduce(
+    (summe, l) => summe + Object.values(l.schritte).reduce((s, st) => s + (st.aktivSek ?? 0), 0),
+    0,
+  );
+  return (
+    <section className="fortschritt-box dein-stand" aria-labelledby="stand-titel">
+      <h2 id="stand-titel">Dein Stand</h2>
+      <ul className="stand-liste">
+        {stand.proEtappe.map((e) => (
+          <li key={e.etappe.nummer} className={e.erreicht ? 'stand-etappe erreicht' : 'stand-etappe'}>
+            <span className="stand-name">
+              Etappe {e.etappe.nummer}: {e.etappe.titel}
+            </span>
+            <span className="stand-wert">
+              {e.erreicht ? '✓ geschafft' : `${e.fertig} von ${e.gesamt} Lektionen`}
+              {!e.erreicht && e.perEinstufung > 0 && `, ${e.perEinstufung} überspringbar`}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {sekunden >= 60 && <p className="stand-zeit">Aktive Lernzeit bisher: {dauerText(sekunden / 60)}</p>}
+    </section>
+  );
+}
+
 interface Props {
   fortschritt: Fortschritt;
   lektionen: Lektion[];
@@ -71,6 +101,8 @@ export function FortschrittSeite({ fortschritt, lektionen, onExport, onExportAus
     <div className="fortschritt-seite">
       <h1>Dein Fortschritt</h1>
       <p className="seite-lead">Er liegt nur in diesem Browser. Mit einer Sicherung als Datei geht nichts verloren, und du kannst auf einem anderen Gerät weitermachen.</p>
+
+      {!neu && <DeinStand fortschritt={fortschritt} lektionen={lektionen} />}
 
       <section className="fortschritt-box" aria-labelledby="sichern-titel">
         <div className="box-kopf">

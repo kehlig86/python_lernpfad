@@ -134,6 +134,7 @@ Zwischen `robot` und `tests.robot` steht die Option `--test` mit dem Namen des T
 pruefe("Suche" in code and "Anmelden" in code, "Lass die anderen Tests stehen und wähle nur im Befehl aus.")
 pruefe([t["name"] for t in tests] == ["Abmelden"], f"Es sollen nur Abmelden laufen. Gelaufen sind: {[t['name'] for t in tests]}. Wähle den Test im Befehl mit --test aus.")
 pruefe(tests[0]["status"] == "PASS", f"Abmelden ist rot: {tests[0]['message']}")
+pruefe(code.count("Should Be Equal") == 2, "Lass den Code, wie er ist, auch die Prüfungen: Ändere nur den Befehl.")
 ```
 
 ```robot loesung
@@ -197,6 +198,7 @@ Ein Name mit Leerzeichen steht in Anführungszeichen. Oder du nimmst `*`: `--tes
 pruefe([t["name"] for t in tests] == ["Anmelden als Admin"], f"Es soll genau „Anmelden als Admin“ laufen. Gelaufen sind: {[t['name'] for t in tests]}.")
 pruefe(tests[0]["status"] == "PASS", f"Der Test ist rot: {tests[0]['message']}")
 pruefe(test("Anmelden als Admin") is not None, "Der Testname bleibt „Anmelden als Admin“.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung

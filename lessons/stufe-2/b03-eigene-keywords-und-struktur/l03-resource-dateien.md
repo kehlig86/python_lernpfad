@@ -374,6 +374,7 @@ pruefe(t is not None, "Der Test soll „Admin meldet sich an“ heißen.")
 pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
 pruefe("${ADMIN}" in code, "Melde den Benutzer ${ADMIN} aus daten.resource an.")
 pruefe(benutzt(t, "Melde An"), "Nutze Melde An aus login.resource.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung

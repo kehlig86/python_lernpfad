@@ -27,7 +27,7 @@ Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in e
 | Adresse | `src/lib/route.ts` | Ansicht ↔ Hash (`#/lektion/<id>`, `#/fortschritt`, `#/einstufung/stufe-2/block-3`); Browser-Zurück bleibt in der App, mit offenen Einstufungs-Antworten fragt sie erst |
 | Kursinhalt | `src/lib/kurs.ts` | Zielbild, Nutzen und Blöcke von Stufe 1 und 2 für die Startseite |
 | Startseite | `src/components/Startseite.tsx`, `Weg.tsx` | erster Besuch und Rückkehr, „Dein Weg“ |
-| Dein Fortschritt | `src/components/FortschrittSeite.tsx` | Sicherung und Export für die Auswertung, importieren, Fehlerprotokoll, zurücksetzen |
+| Dein Fortschritt | `src/components/FortschrittSeite.tsx` | oben der Stand je Etappe und die aktive Lernzeit (F127), darunter Sicherung und Export für die Auswertung, importieren, Fehlerprotokoll, zurücksetzen |
 | Kopf | `src/components/Kopf.tsx` | Marke, Glossar-Knopf und Navigation (Lernpfad, Fortschritt) als Knopfgruppe |
 | Glossar | `src/lib/glossar.ts`, `src/components/Glossar.tsx` | Fachbegriffe mit Erklärung und Lektion, Suche; Flyout rechts, aus jeder Ansicht |
 | Änderungsnotiz | `src/lib/aenderungen.ts` | was sich für Teilnehmende geändert hat; Wiederkehrende sehen neue Einträge auf der Startseite, bis „Gelesen“ (eigener Speicherschlüssel, kein Lernstand) |

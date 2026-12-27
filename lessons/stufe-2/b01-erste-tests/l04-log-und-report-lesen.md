@@ -5,12 +5,12 @@ stufe: 2
 block: 1
 block_titel: Erste Tests
 nummer: 4
-dauer_min: 30
+dauer_min: 35
 version: 2
 fuehrt_ein: [rf-log]
 braucht: [print, strings, kommentare, variablen, zahlen, rechnen, bool, type, typumwandlung, objekte, methoden, f-strings, listen, index, len, in, listen-aendern, slicing, dict, get, tupel, sets, verschachtelt, rf-testfall, rf-libraries, rf-ausfuehren]
 ziele:
-  - Im Log ablesen, welcher Schritt mit welchen Werten lief und wo ein Test scheiterte
+  - Im Log ablesen, welcher Schritt mit welchen Werten lief und wo ein Test scheiterte, auch in einem eigenen Keyword
   - Mit Log, Log Many und level=WARN eigene Meldungen schreiben
   - Mit Set Test Message eine Meldung für den Report setzen
 ---
@@ -209,6 +209,124 @@ Werte protokollieren
 Argumente landen der Reihe nach in den Parametern eines Keywords. Für mehrere Meldungen auf einmal gibt es `Log Many`.
 ```
 
+## Der Bruch liegt eine Ebene tiefer {id=bruch-eine-ebene-tiefer typ=bug sprache=robot}
+
+Tests im Team rufen meist eigene Keywords auf, und die rufen wieder Keywords aus Libraries auf. Ist so ein Test rot, steht die Meldung am eigenen Keyword. Die Ursache liegt in einem Schritt darin: Im Log klappst du das Keyword auf, darunter ist genau ein Schritt rot. Eigene Keywords schreibst du erst in Etappe 2, hier liest du eins. `[Arguments]` nimmt den Wert entgegen, den der Test übergibt, hier als `${erwartet}`.
+
+**Aufgabe:** Starte den Test und such im Log den roten Schritt im Keyword `Prüfe Seitentitel`. Repariere ihn so, dass das Keyword mit dem Wert vergleicht, den der Test übergibt. Den Test selbst musst du nicht ändern.
+
+```robot start
+*** Test Cases ***
+Anmeldung prüfen
+    Prüfe Seitentitel    Anmeldung
+
+*** Keywords ***
+Prüfe Seitentitel
+    [Arguments]    ${erwartet}
+    ${titel}=    Set Variable    Anmeldung
+    Should Be Equal    ${titel}    Login
+```
+
+```text tipp
+Im Log steht unter `Prüfe Seitentitel` der rote Schritt `Should Be Equal` mit den Argumenten `${titel}` und `Login`. Der Test übergibt aber `Anmeldung`.
+```
+
+```text tipp
+Statt des festen Werts `Login` gehört das Argument `${erwartet}` in den Vergleich.
+```
+
+```python check
+t = test("Anmeldung prüfen")
+pruefe(t is not None, "Der Test soll weiter „Anmeldung prüfen“ heißen.")
+pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}")
+pruefe(benutzt(t, "Prüfe Seitentitel"), "Der Test ruft weiter das Keyword Prüfe Seitentitel auf.")
+pruefe(not ungeprueft(), "Im Keyword soll weiter verglichen werden: Lass Should Be Equal stehen.")
+pruefe(any("${erwartet}" in a for a in argumente(t, "Should Be Equal")), "Vergleiche mit dem Wert aus dem Test: Nimm ${erwartet} statt eines festen Werts.")
+```
+
+```robot loesung
+*** Test Cases ***
+Anmeldung prüfen
+    Prüfe Seitentitel    Anmeldung
+
+*** Keywords ***
+Prüfe Seitentitel
+    [Arguments]    ${erwartet}
+    ${titel}=    Set Variable    Anmeldung
+    Should Be Equal    ${titel}    ${erwartet}
+```
+
+```robot richtig
+*** Test Cases ***
+Anmeldung prüfen
+    Prüfe Seitentitel    Anmeldung
+
+*** Keywords ***
+Prüfe Seitentitel
+    [Arguments]    ${erwartet}
+    ${titel}=    Set Variable    Anmeldung
+    Should Be Equal    ${erwartet}    ${titel}
+```
+
+```robot falsch
+*** Test Cases ***
+Anmeldung prüfen
+    Prüfe Seitentitel    Anmeldung
+
+*** Keywords ***
+Prüfe Seitentitel
+    [Arguments]    ${erwartet}
+    ${titel}=    Set Variable    Anmeldung
+    Should Be Equal    ${titel}    Anmeldung
+```
+
+```robot falsch
+*** Test Cases ***
+Anmeldung prüfen
+    Prüfe Seitentitel    Anmeldung
+
+*** Keywords ***
+Prüfe Seitentitel
+    [Arguments]    ${erwartet}
+    ${titel}=    Set Variable    Anmeldung
+```
+
+```markdown merksatz
+Steht die Meldung an einem eigenen Keyword, klapp es im Log auf: Der rote Schritt darin zeigt, was wirklich verglichen wurde.
+```
+
+## Eine Meldung aus dem Browser {id=meldung-aus-dem-browser typ=frage}
+
+Bei Web-Tests kommen die Meldungen oft von der Browser Library. Sie sind länger, das Muster bleibt: Was wurde versucht, und woran ist es gescheitert? Ein Test im Team ist rot mit dieser Meldung:
+
+```text
+TimeoutError: locator.click: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator('id=kasse')
+```
+
+Was ist passiert?
+
+```text wahl-richtig
+Der Klick auf `id=kasse` hat 10 Sekunden auf das Element gewartet, und es kam nicht.
+```
+
+```text wahl
+Der Browser ist abgestürzt.
+---
+Dann käme eine andere Meldung. `waiting for locator('id=kasse')` heißt: Der Browser lief und hat nach dem Element gesucht.
+```
+
+```text wahl
+Der Test braucht einfach mehr Zeit.
+---
+Erst prüfen, ob es `id=kasse` auf der Seite überhaupt noch gibt. Oft hat sich der Selektor geändert, dann hilft mehr Zeit nicht.
+```
+
+```markdown erklaerung
+Lies solche Meldungen von oben: `locator.click` ist der Schritt, `Timeout 10000ms exceeded` der Grund, `waiting for locator('id=kasse')` das gesuchte Element. Häufige Ursachen: Der Selektor passt nicht mehr, oder das Element lädt später. Wie du das untersuchst, zeigt Etappe 2 in „Web-Tests verstehen“.
+```
+
 ## Ein Test, der sich erklärt {id=ein-test-der-sich-erklaert typ=schreiben sprache=robot}
 
 **Aufgabe:** Schreib den Test `Umgebung protokollieren`. Er speichert `INT` in `${umgebung}`, schreibt mit `Log` die Meldung `Umgebung: INT` (mit der Variablen), prüft mit `Should Be Equal`, dass `${umgebung}` den Wert `INT` hat, und setzt mit `Set Test Message` die Meldung `Geprüft auf INT`.
@@ -250,8 +368,7 @@ texte = [m["text"] for m in meldungen(t)]
 pruefe("Umgebung: INT" in texte, f"Im Log fehlt die Meldung „Umgebung: INT“. Im Log stehen: {texte}")
 pruefe(benutzt(t, "Should Be Equal"), "Prüfe die Umgebung mit Should Be Equal.")
 pruefe(t["message"] == "Geprüft auf INT", f"Die Meldung des Tests soll „Geprüft auf INT“ sein, sie ist „{t['message']}“.")
-log_zeilen = [z for z in code.splitlines() if z.strip().split("  ")[0] == "Log"]
-pruefe(any("${umgebung}" in z for z in log_zeilen), "Setze in die Meldung von Log die Variable ${umgebung} ein, nicht den festen Text.")
+pruefe(any("${umgebung}" in " ".join(a) for a in argumente(t, "Log")), "Setze in die Meldung von Log die Variable ${umgebung} ein, nicht den festen Text.")
 ```
 
 ```robot loesung
@@ -270,6 +387,24 @@ Umgebung protokollieren
     Log    Umgebung: ${umgebung}    level=INFO
     Should Be Equal    ${umgebung}    INT
     Set Test Message    Geprüft auf INT
+```
+
+```robot richtig
+*** Test Cases ***
+Umgebung protokollieren
+    ${umgebung}=    Set Variable    INT
+    BuiltIn.Log    Umgebung: ${umgebung}
+    should be equal    ${umgebung}    INT
+    Set Test Message    Geprüft auf ${umgebung}
+```
+
+```robot richtig
+*** Test Cases ***
+Umgebung protokollieren
+	${umgebung}=	Set Variable	INT
+	log	Umgebung: ${umgebung}
+	Should Be Equal	${umgebung}	INT
+	Set Test Message	Geprüft auf ${umgebung}
 ```
 
 ```robot falsch

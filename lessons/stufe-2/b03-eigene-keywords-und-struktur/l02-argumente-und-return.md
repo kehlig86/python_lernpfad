@@ -228,6 +228,7 @@ Das Keyword braucht ein zweites Argument mit Standardwert.
 ```python check
 pruefe(len(tests) == 2 and all(t["status"] == "PASS" for t in tests), f"Beide Tests sollen grün sein: {[(t['name'], t['message']) for t in tests if t['status'] != 'PASS']}")
 pruefe("anna    \n" not in code and "Melde An    anna\n" in code and "Melde An    ben    admin" in code, "Lass die Tests, wie sie sind, und ändere nur das Keyword.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung
@@ -322,6 +323,7 @@ for t in tests:
     pruefe(t["status"] == "PASS", f"„{t['name']}“ ist rot: {t['message']}")
 pruefe("[Arguments]" in code and "RETURN" in code, "Das Keyword braucht [Arguments] und RETURN.")
 pruefe("${domain}=example.com" in code.replace(" ", ""), "domain bekommt den Standardwert example.com.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung
@@ -414,6 +416,7 @@ t = test("Rolle als Satz")
 pruefe(t is not None and t["status"] == "PASS", f"Der Test ist rot: {t['message'] if t else ''}")
 pruefe("anna: tester" in ausgabe, "In der Konsole soll „anna: tester“ stehen.")
 pruefe("Benutzer ${name} Hat Rolle ${rolle}" in code, "Das Keyword heißt Benutzer ${name} Hat Rolle ${rolle}.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung

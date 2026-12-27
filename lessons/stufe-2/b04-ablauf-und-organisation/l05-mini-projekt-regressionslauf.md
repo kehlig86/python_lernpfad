@@ -142,7 +142,8 @@ Ab zehn Stück gibt es Rabatt. Zählt zehn selbst dazu?
 
 ```python check
 pruefe(len(tests) == 3 and all(t["status"] == "PASS" for t in tests), f"Alle drei Tests sollen grün sein: {[(t['name'], t['message']) for t in tests if t['status'] != 'PASS']}")
-pruefe("10       10       90" in code, "Die Tabelle bleibt: Rabatt ab zehn kostet 90.")
+pruefe("10    10    90" in code, "Die Tabelle bleibt: Rabatt ab zehn kostet 90.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung
@@ -257,6 +258,7 @@ pruefe("smoke" in test("Drei Artikel")["tags"] and "rabatt" in test("Rabatt ab z
 pruefe("Test Template" in code, "Nutze Test Template.")
 faelle = code.split("*** Test Cases ***")[1].split("*** Keywords ***")[0]
 pruefe("Bestellung Sollte Kosten" not in faelle, "In den Tests steht kein Aufruf mehr: Das Template ruft das Keyword auf.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung
@@ -438,6 +440,7 @@ f, r = test("Fünf Artikel"), test("Rabatt ab zwanzig")
 pruefe(f is not None and r is not None, "Die Tests sollen „Fünf Artikel“ und „Rabatt ab zwanzig“ heißen.")
 pruefe("smoke" in f["tags"] and "rabatt" in r["tags"], "Fünf Artikel bekommt smoke, Rabatt ab zwanzig bekommt rabatt.")
 pruefe("5 Stück: 50 Euro" in ausgabe and "20 Stück: 180 Euro" in ausgabe, "Die neuen Fälle sollen mit 5 und 20 Stück laufen.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung

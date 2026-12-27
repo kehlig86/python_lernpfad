@@ -144,16 +144,18 @@ Stufe 2 lehrt Robot Framework von null, komplett im Browser. Die Lektionen liege
 | `benutzt(t, keyword)` | ob Test `t` das Keyword aufruft, verglichen wie in Robot Framework |
 | `fest_gewartet(t=None)` | ob Test `t` (ohne `t`: irgendein Test) fest gewartet hat: ausgeführtes `Sleep`, auch über `Run Keyword`, oder `Evaluate` mit `sleep` |
 | `meldungen(t)` | alle Log-Meldungen von Test `t` in Reihenfolge, je `{"stufe": "INFO", "text": …}` |
+| `argumente(t, keyword)` | Argumente jedes ausgeführten Aufrufs von `keyword` in Test `t`, wie geschrieben (Variablen nicht eingesetzt); `log`, `Log` und `BuiltIn.Log` zählen gleich |
+| `ungeprueft()` | Namen der grünen Tests, die keine Prüfung ausgeführt haben (Keyword mit „Should“, `Wait For …`, `Wait Until …`, `Run Keyword And Expect Error`, `Get …` mit Vergleich), auch in eigenen Keywords und Templates |
 | `befehl`, `optionen` | Kommandozeile des Laufs und die Optionen zwischen `robot` und `tests.robot` (siehe `befehl` unten) |
 | `ausgabe` | Konsolenausgabe von `robot` |
 | `fehler` | Meldungen beim Einlesen der Datei (etwa ein unbekannter Abschnitt) |
 | `rc` | Rückgabewert von `robot`: Zahl der roten Tests |
 | `ergebnis` | das `robot.api.ExecutionResult` für alles Weitere |
-| `code` | Inhalt der Editor-Datei; in `.robot` und `.resource` ohne Kommentare (`#` am Zeilenanfang oder als neue Zelle) |
+| `code` | Inhalt der Editor-Datei; in `.robot` und `.resource` ohne Kommentare (`#` am Zeilenanfang oder als neue Zelle) und mit genau vier Leerzeichen zwischen Zellen (Tabs und längere Abstände werden vereinheitlicht) |
 | `code_roh` | Inhalt der Editor-Datei mit Kommentaren |
 | `pruefe` | wie bei Python-Aufgaben |
 
-Prüf, was ausgeführt wurde, nicht was im Text steht: `benutzt()` und `fest_gewartet()` statt `"Sleep" not in code`. Eine Textsuche lässt sich umgehen (`Evaluate    time.sleep(2)    modules=time`, `Sl${EMPTY}eep`) und lehnt richtige Lösungen ab, wenn ein Kommentar das Wort nennt. Bekannte Umgehungen gehören als `falsch`-Block in die Aufgabe, gerade bei Einstufungsaufgaben: Dort führt eine bestandene Umgehung zu einer falschen Empfehlung zum Überspringen. „Der Test ist grün“ allein reicht nicht: Prüf auch, dass das Gelernte ausgeführt wurde und die Prüfung im Test noch steht (etwa `benutzt(t, "Get Text")`). Sonst besteht, wer die Prüfzeile löscht oder ein `Sleep` einbaut (F122).
+Prüf, was ausgeführt wurde, nicht was im Text steht: `benutzt()` und `fest_gewartet()` statt `"Sleep" not in code`. Eine Textsuche lässt sich umgehen (`Evaluate    time.sleep(2)    modules=time`, `Sl${EMPTY}eep`) und lehnt richtige Lösungen ab, wenn ein Kommentar das Wort nennt. Bekannte Umgehungen gehören als `falsch`-Block in die Aufgabe, gerade bei Einstufungsaufgaben: Dort führt eine bestandene Umgehung zu einer falschen Empfehlung zum Überspringen. „Der Test ist grün“ allein reicht nicht: Prüf auch, dass das Gelernte ausgeführt wurde und die Prüfung im Test noch steht (etwa `benutzt(t, "Get Text")`). Sonst besteht, wer die Prüfzeile löscht oder ein `Sleep` einbaut (F122). Bei Aufgaben zum Reparieren, Ändern und Schreiben prüft `npm test` das: Die Musterlösung ohne ihre Prüfzeilen darf nicht bestehen (F123). Meist reicht `pruefe(not ungeprueft(), …)`. Für Argumente eines Keywords `argumente()` statt Textsuche (F125).
 
 ````markdown
 ## Dein erster Test im Browser {id=erster-test-im-browser typ=schreiben sprache=robot}
