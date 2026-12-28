@@ -1244,6 +1244,7 @@ kbd {
   padding: 0 16px 14px;
 }
 
+.protokoll-block h2,
 .protokoll-block h3,
 .protokoll-block summary {
   margin: 12px 0 6px;
@@ -3311,6 +3312,7 @@ h1[tabindex='-1']:focus {
   background: var(--werkbank-2);
 }
 
+.denkfehler h2,
 .denkfehler h3 {
   margin: 0 0 4px;
   font-size: 13px;
@@ -3340,6 +3342,7 @@ h1[tabindex='-1']:focus {
   background: var(--werkbank-2);
 }
 
+.merksatz h2,
 .merksatz h3 {
   margin: 0 0 4px;
   font-size: 13px;
@@ -4048,4 +4051,44 @@ h1[tabindex='-1']:focus {
   .nur-tastatur {
     display: none;
   }
+}
+
+/* Einstufung: Fortschritt über die Aufgaben (U8). */
+.einstufung-balken {
+  height: 4px;
+  max-width: 68ch;
+  margin: 8px 0 0;
+  border-radius: 2px;
+  background: var(--linie);
+  overflow: hidden;
+}
+
+.einstufung-balken span {
+  display: block;
+  height: 100%;
+  background: var(--blau);
+  transition: width 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .einstufung-balken span {
+    transition: none;
+  }
+}
+
+/* Bilanz auf der Karte „Block geschafft“ (U10). */
+.abschluss-bilanz {
+  margin: -8px 0 20px;
+  color: var(--tinte-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bilder in Lektionen (F126): volle Spaltenbreite, mit Rahmen, damit ein Ausschnitt aus log.html als Bild erkennbar ist. */
+.prosa img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px 0 16px;
+  border: 1px solid var(--linie);
+  border-radius: 8px;
 }

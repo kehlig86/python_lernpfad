@@ -188,9 +188,8 @@ export function EtappenDetails({ fortschritt, lektionen, onOeffne }: WegProps) {
               <h3>
                 Etappe {e.nummer}: {e.titel}
               </h3>
-              <span className="weg-meta">
-                {e.nummer === 1 ? 'Für alle' : 'Vertiefung'}, {umfangText(e.nummer, lektionen)} bei drei Lektionen pro Woche
-              </span>
+              {/* Umfang und Ziel stehen schon im Zeitstrahl darüber; hier nur, was neu ist (U14). */}
+              <span className="weg-meta">{e.nummer === 1 ? 'Für alle' : 'Vertiefung'}</span>
             </div>
             <div className="weg-spalten">
               <div>
@@ -201,16 +200,16 @@ export function EtappenDetails({ fortschritt, lektionen, onOeffne }: WegProps) {
                   ))}
                 </ul>
               </div>
-              <p className="weg-warum">
-                <strong>Ziel:</strong> {e.ziel}
-                {e.nummer === 1 && (
-                  <>
-                    {' '}
-                    <strong>Warum zuerst Python?</strong> {WARUM_PYTHON}
-                  </>
-                )}
-                {ETAPPEN_HINWEIS[e.nummer] && ` ${ETAPPEN_HINWEIS[e.nummer]}`}
-              </p>
+              {(e.nummer === 1 || ETAPPEN_HINWEIS[e.nummer]) && (
+                <p className="weg-warum">
+                  {e.nummer === 1 && (
+                    <>
+                      <strong>Warum zuerst Python?</strong> {WARUM_PYTHON}
+                    </>
+                  )}
+                  {ETAPPEN_HINWEIS[e.nummer]}
+                </p>
+              )}
             </div>
             <ul className={`weg-bloecke weg-bloecke-${bloecke.length}`} aria-label={`Blöcke von Etappe ${e.nummer}`}>
               {bloecke.map((b) => (

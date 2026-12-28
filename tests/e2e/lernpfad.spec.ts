@@ -207,7 +207,8 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg in Etappen
   await expect(nav(page, 'Lernpfad')).toHaveAttribute('aria-current', 'page');
   await expect(nav(page, 'Fortschritt')).toHaveAccessibleName('Fortschritt');
   await expect(page.locator('.kopf .py-status')).toHaveCount(0);
-  await page.waitForTimeout(1500);
+  // Warten, bis keine Anfragen mehr laufen, statt fester Zeit (F138).
+  await page.waitForLoadState('networkidle');
   expect(anfragen.filter((u) => u.includes('pyodide'))).toEqual([]);
   expect(anfragen.filter((u) => /\/editor[-.]/.test(u))).toEqual([]);
 });
@@ -387,7 +388,7 @@ test('Einstufung: Ergebnis übernehmen, Bekanntes ist überspringbar', async ({ 
   await expect(page.getByRole('heading', { name: 'Du startest am Anfang, genau richtig' })).toBeVisible();
   await expect(page.getByText('Empfohlener Start: Variablen und Zahlen')).toBeVisible();
   // Oben die Empfehlung mit Knöpfen, darunter die Themen nach Stand gruppiert (F99).
-  await expect(page.locator('.ergebnis-karte').getByRole('button', { name: 'Nur übernehmen' })).toBeVisible();
+  await expect(page.locator('.ergebnis-karte').getByRole('button', { name: 'Übernehmen, zum Lernpfad' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Kannst du schon, überspringbar' }).locator('.einstufung-zeile', { hasText: 'Ausgabe und Kommentare' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Neu für dich' }).locator('.einstufung-zeile', { hasText: 'Dictionaries' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Neu für dich' })).toContainText('Niveau Einstieg');
@@ -397,7 +398,7 @@ test('Einstufung: Ergebnis übernehmen, Bekanntes ist überspringbar', async ({ 
   const vorschlag = page.getByRole('checkbox', { name: 'Allgemeines Niveau auf Einstieg setzen, bisher Basis.' });
   await expect(vorschlag).toBeChecked();
   await vorschlag.uncheck();
-  await page.getByRole('button', { name: 'Nur übernehmen' }).click();
+  await page.getByRole('button', { name: 'Übernehmen, zum Lernpfad' }).click();
 
   await expect(page.getByText('Einstufung übernommen.')).toBeVisible();
   await expect(page.locator('.weg-niveau')).toContainText('Allgemeines Niveau: Basis.');
@@ -867,6 +868,9 @@ test('Lektion abschließen legt Wiederholungskarten an', async ({ page }) => {
   await expect(page.locator('.sicherung')).toHaveCount(0);
   await nav(page, 'Lernpfad').click();
   await page.getByRole('button', { name: 'Jetzt wiederholen' }).click();
+  // Vor dem Antworten: nicht wissen und aufhören geht (U13).
+  await expect(page.getByRole('button', { name: 'Weiß ich nicht' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Wiederholung beenden' })).toBeVisible();
   await page.locator('.vorhersage textarea').fill('gelb');
   await page.getByRole('button', { name: 'Vergleichen' }).click();
   await expect(page.locator('.protokoll-titel')).toHaveText('Vorhersage stimmt');
@@ -962,7 +966,7 @@ test('Pilot: Fehlversuch im Fehlerprotokoll, Export mit Protokoll und Zeit pro S
   await fuelleLuecke(page, 5, 0, '"wartung"');
   await fuelleLuecke(page, 6, 2, '"INT"');
   await expect(await ausfuehren(page)).toHaveText('FAIL');
-  // Aktive Zeit zählt ganze Sekunden: etwas verweilen, dann bestehen und weiter.
+  // Aktive Zeit zählt ganze Sekunden: Hier muss wirklich Zeit vergehen, eine Bedingung gibt es dafür nicht.
   await page.waitForTimeout(2500);
   await page.getByRole('button', { name: 'Code zurücksetzen' }).click();
   await fuelleLuecke(page, 5, 0, '"wartung"');
@@ -1393,7 +1397,7 @@ test('Block-Check „Eigene Python-Libraries“: mit .py-Datei und Beilagen lös
   await expect(page.locator('.einstufung-allgemein')).toHaveCount(0);
   // Danach folgt nur noch Etappe 4 auf dem eigenen Rechner, ohne Block-Check: kein Angebot weiterzuprüfen.
   await expect(page.locator('.einstufung-weiter')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Nur übernehmen' }).click();
+  await page.getByRole('button', { name: 'Übernehmen, zum Lernpfad' }).click();
   const gespeichert = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).einstufung, SPEICHER);
   expect(gespeichert[blockLektionen(5, 2)[0].fuehrtEin[0]]).not.toBeUndefined();
 });
@@ -1580,6 +1584,7 @@ test('Zwei Tabs: Jeder übernimmt den Stand des anderen, keiner überschreibt ih
     await seite.bringToFront();
     await seite.goto(`./#/lektion/${id}`);
     await expect(seite.locator('.schritt-kopf h1')).toBeVisible();
+    // Lernzeit braucht vergehende Zeit (ganze Sekunden), keine Bedingung.
     await seite.waitForTimeout(2500);
     await seite.locator('.schritt-kopf h1').click();
     await seite.goto('./#/');

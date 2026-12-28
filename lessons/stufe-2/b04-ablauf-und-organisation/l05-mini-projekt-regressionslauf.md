@@ -606,7 +606,7 @@ pruefe(t is not None and t["status"] == "PASS", f"Der Test ist rot: {t['message'
 for z in ["20 Euro: Versand 5", "50 Euro: Versand 0", "80 Euro: Versand 0"]:
     pruefe(z in ausgabe, f"In der Konsole fehlt „{z}“.")
 pruefe("IF" in code and "ELSE" in code, "Berechne die Kosten mit IF und ELSE.")
-pruefe("Should Be Equal As Integers" in code, "Vergleiche mit Should Be Equal As Integers.")
+pruefe(steht_im_code("Should Be Equal As Integers"), "Vergleiche mit Should Be Equal As Integers.")
 ```
 
 ```robot loesung

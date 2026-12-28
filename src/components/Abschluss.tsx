@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { istHolprig, schrittStand } from '../lib/ablauf';
+import { dauerText } from '../lib/einstufung';
 import type { LektionStand, SchrittStand } from '../lib/fortschritt';
 import { ANTWORT_TYPEN, mitNiveau, NIVEAUS, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
 import { planBlock } from '../lib/lehrplan';
@@ -156,6 +157,12 @@ function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilen
         {etappeGeschafft ? `Etappe ${etappe.etappe.nummer} geschafft` : 'Block geschafft'}
       </h1>
       <p className="abschluss-lead">{etappeGeschafft ? etappe.etappe.ziel : block.titel}</p>
+      {meilenstein.bilanz.lektionen > 0 && (
+        <p className="abschluss-bilanz">
+          {meilenstein.bilanz.lektionen === 1 ? '1 Lektion' : `${meilenstein.bilanz.lektionen} Lektionen`}
+          {meilenstein.bilanz.aktivMin >= 1 && `, ${dauerText(meilenstein.bilanz.aktivMin)} aktive Lernzeit`}
+        </p>
+      )}
 
       <section className="lernziele lernziele-erreicht" aria-label="Das kannst du jetzt">
         <h2>Das kannst du jetzt</h2>
@@ -194,7 +201,7 @@ function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilen
           Zum Lernpfad
         </button>
         <button type="button" className="knopf knopf-hell" onClick={() => onZuSchritt(0)}>
-          Lektion von vorn ansehen
+          {lektion.projekt ? 'Mini-Projekt von vorn' : 'Lektion von vorn ansehen'}
         </button>
       </div>
       {/* Eine erreichte Etappe ist ein guter Moment zum Sichern, auch wenn die Sicherung noch nicht fällig wäre. */}

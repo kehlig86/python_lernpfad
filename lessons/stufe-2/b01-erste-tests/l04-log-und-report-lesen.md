@@ -213,6 +213,10 @@ Argumente landen der Reihe nach in den Parametern eines Keywords. Für mehrere M
 
 Tests im Team rufen meist eigene Keywords auf, und die rufen wieder Keywords aus Libraries auf. Ist so ein Test rot, steht die Meldung am eigenen Keyword. Die Ursache liegt in einem Schritt darin: Im Log klappst du das Keyword auf, darunter ist genau ein Schritt rot. Eigene Keywords schreibst du erst in Etappe 2, hier liest du eins. `[Arguments]` nimmt den Wert entgegen, den der Test übergibt, hier als `${erwartet}`.
 
+So sieht derselbe Test im echten `log.html` aus, wenn er auf deinem Rechner läuft (Etappe 4, hier ohne Zeitangaben). Der Test und das eigene Keyword sind rot, darunter ist genau ein Schritt rot: `Should Be Equal` mit `Anmeldung != Login`. Grün davor ist `Set Variable`, das lief durch.
+
+![Ausschnitt aus log.html ohne Zeitangaben: Test „Anmeldung prüfen“ rot, darin das Keyword „Prüfe Seitentitel“ rot, darin „Set Variable“ grün und „Should Be Equal“ rot mit der Meldung Anmeldung != Login](bilder/log-html-verschachtelt.png)
+
 **Aufgabe:** Starte den Test und such im Log den roten Schritt im Keyword `Prüfe Seitentitel`. Repariere ihn so, dass das Keyword mit dem Wert vergleicht, den der Test übergibt. Den Test selbst musst du nicht ändern.
 
 ```robot start

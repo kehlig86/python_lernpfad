@@ -15,7 +15,7 @@
 //   Einführung: steht im Lehrplan unter "einfuehrung", führt nichts ein, zeigt nur Konzepte von Lektion 1,
 //               kein Niveau, keine Einstufung, mindestens eine Aufgabe, Robot-Schritt am Ende, Karten
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { loadPyodide } from 'pyodide';
@@ -748,6 +748,18 @@ function aufgabenPruefen(lektion: Lektion) {
   }
 }
 
+describe('Bilder in Lektionen (F126)', () => {
+  const bilder = markdownDateien(join(WURZEL, 'lessons')).flatMap((datei) =>
+    [...readFileSync(datei, 'utf8').matchAll(/!\[([^\]]*)\]\(([^)\s]+)\)/g)].map((m) => ({ datei: relative(WURZEL, datei), alt: m[1], pfad: m[2] })),
+  );
+  it('es gibt mindestens ein Bild', () => expect(bilder.length).toBeGreaterThan(0));
+  it.each(bilder)('$datei: $pfad liegt unter static/, mit Alternativtext', ({ alt, pfad }) => {
+    expect(pfad, 'relativ zur App, ohne fremde Hosts').toMatch(/^bilder\/[\w-]+\.(png|jpg|svg)$/);
+    expect(existsSync(join(WURZEL, 'static', pfad))).toBe(true);
+    expect(alt.length, 'Alternativtext beschreibt, was zu sehen ist').toBeGreaterThan(30);
+  });
+});
+
 describe('Robot-Code im Fließtext: von Robot Framework fehlerfrei eingelesen (F49)', () => {
   // Skizzen im Text (Wofür in Robot Framework?, Hintergrund, Stufe 3) laufen nicht: Sie nutzen Keywords und Libraries des Teams
   // oder zeigen absichtlich einen Fehler. Eingelesen werden müssen sie trotzdem fehlerfrei: Abschnitte, Settings, keine leeren Tests.
@@ -840,6 +852,26 @@ describe('runner.py: Robot Framework im Browser', () => {
     expect(e.status, e.meldung).toBe('bestanden');
     expect(e.ausgabe).toContain('2 tests, 1 passed, 1 failed');
     expect(e.ausgabe).not.toContain('/tmp/');
+  });
+
+  it('sperrt Optionen, die Dateien umleiten oder Code laden, auch abgekürzt (T8)', () => {
+    const lauf = (befehl: string) => JSON.parse(fuehreRobotAus(zwei, 'pruefe(True)', false, befehl, null, 'tests.robot')) as Ergebnis;
+    for (const befehl of ['robot --listen x tests.robot', 'robot --PreRunMod x tests.robot', 'robot -dergebnis tests.robot', 'robot --output x.xml tests.robot']) {
+      expect(lauf(befehl).meldung, befehl).toMatch(/geht in der App nicht/);
+    }
+    expect(lauf('robot --loglevel DEBUG tests.robot').meldung ?? '').not.toMatch(/geht in der App nicht/);
+  });
+
+  it('wertet unerwartete Fehler im Prüf-Code als nicht bestanden, mit klarer Meldung (F124)', () => {
+    const e = laufRobot(zwei, 'pruefe(test("Gibt es nicht")["status"] == "PASS")');
+    expect(e.status).toBe('nicht_bestanden');
+    expect(e.meldung).toMatch(/passt noch nicht zur Aufgabe/);
+  });
+
+  it('erkennt Tests ohne ausgeführte Prüfung und liest Argumente wie Robot (F123, F125)', () => {
+    const code = '*** Test Cases ***\nOhne\n    Log    nur ein Log\n\nMit\n    ${x}=    Set Variable    1\n    BuiltIn.Should Be Equal    ${x}    1\n';
+    const e = laufRobot(code, 'pruefe(ungeprueft() == ["Ohne"], str(ungeprueft()))\npruefe(argumente(test("Mit"), "should be equal") == [["${x}", "1"]], str(argumente(test("Mit"), "should be equal")))');
+    expect(e.status, e.meldung).toBe('bestanden');
   });
 
   it('meldet Lücken, fehlende Tests und gescheiterte Prüfungen', () => {

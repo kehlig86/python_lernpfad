@@ -12,6 +12,7 @@ npm run dev          # http://localhost:5173, Auswertung unter /auswertung.html
 npm test             # Lehrplan, Lektionen und App-Logik prüfen (Vitest + Pyodide)
 npm run lint:unused  # ungenutzte Dateien, Exporte und Abhängigkeiten finden (knip)
 npm run build        # Ausgabe in dist/
+npm run check:bundle # Größe der Startseite nach dem Build (Grenze 450 KB gzip)
 npm run preview      # gebaute Seite lokal ansehen
 ```
 
@@ -23,6 +24,7 @@ npm run preview      # gebaute Seite lokal ansehen
 | --- | --- | --- |
 | Unit- und Kurstests | `npm test` | alles unter `tests/` außer `e2e/`, siehe nächste Tabelle |
 | Ungenutzter Code | `npm run lint:unused` | Dateien, Exporte und Abhängigkeiten, die niemand nutzt |
+| Größe der Startseite | `npm run check:bundle` | Haupt-Bundle nach dem Build unter 450 KB gzip (F137) |
 | Oberfläche im Browser | `npm run test:e2e` | die gebaute Seite in Chrome, in Pipelines zusätzlich als iPhone |
 | Live-Check | siehe unten | die ausgelieferte Seite |
 

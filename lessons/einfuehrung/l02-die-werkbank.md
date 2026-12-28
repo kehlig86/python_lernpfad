@@ -20,7 +20,7 @@ ziele:
 
 Jede Lektion besteht aus kleinen Schritten. Bei einer Aufgabe steht links der Text und rechts die **Werkbank**: oben der **Editor**, in dem du Code schreibst, darunter die Knöpfe und das **Protokoll**.
 
-- **Ausführen** startet deinen Code und prüft ihn gleich. Schneller geht es mit `Strg` + `Enter`, auf dem Mac mit `⌘` + `Enter`.
+- **Ausführen** startet deinen Code und prüft ihn gleich. Schneller geht es mit `Strg` + `Enter`, auf dem Mac mit `⌘` + `Enter`. Im Editor rückt `Tab` ein; mit `Esc` kommst du aus dem Editor heraus.
 - Im Protokoll steht, was dein Code ausgibt und ob die Aufgabe gelöst ist: **PASS** heißt gelöst, **FAIL** heißt noch nicht.
 - Erst nach einem PASS geht es zum nächsten Schritt. Wie oft du vorher ausführst, ist egal.
 

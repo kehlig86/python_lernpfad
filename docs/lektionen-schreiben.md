@@ -127,6 +127,8 @@ Verlangt eine Aufgabe mehrere Dinge, steht nach „**Aufgabe:**“ nur der Auftr
 
 Neben den Pflicht-Blöcken aus der Tabelle braucht jede Aufgabe mindestens ein `falsch` (typische falsche Lösung, die die Prüfung ablehnen muss) und ein `merksatz` (erscheint nach dem PASS). Schreibaufgaben brauchen zusätzlich mindestens ein `richtig`: eine andere richtige Lösung, so wie Lernende sie schreiben (neu zuweisen wie `name = name.upper()`, Zwischenvariable, andere Schreibweise). Die Prüfung muss sie annehmen; Lernende sehen sie nie. Optional: `start-einstieg`, `start-sicher`, beliebig viele `tipp`. Bei allen Typen außer `robot`: `hintergrund`.
 
+Bilder sind selten und nur dort, wo Lernende etwas sonst nicht sehen können, etwa einen Ausschnitt aus einem echten `log.html`. Sie liegen unter `static/bilder/` und stehen im Text als Bild-Markdown mit Alternativtext und dem Pfad `bilder/name.png`. Der Alternativtext beschreibt, was zu sehen ist (mehr als 30 Zeichen); `npm test` prüft Pfad, Datei und Text (F126). Bilder klein halten (PNG mit wenigen Farben, unter 100 KB).
+
 ## Mini-Projekte
 
 Mini-Projekte am Blockende tragen `art: projekt` im Frontmatter (und im Lehrplan); der Titel beginnt mit „Mini-Projekt:“, entscheidend ist aber `art`.
@@ -145,6 +147,7 @@ Stufe 2 lehrt Robot Framework von null, komplett im Browser. Die Lektionen liege
 | `fest_gewartet(t=None)` | ob Test `t` (ohne `t`: irgendein Test) fest gewartet hat: ausgeführtes `Sleep`, auch über `Run Keyword`, oder `Evaluate` mit `sleep` |
 | `meldungen(t)` | alle Log-Meldungen von Test `t` in Reihenfolge, je `{"stufe": "INFO", "text": …}` |
 | `argumente(t, keyword)` | Argumente jedes ausgeführten Aufrufs von `keyword` in Test `t`, wie geschrieben (Variablen nicht eingesetzt); `log`, `Log` und `BuiltIn.Log` zählen gleich |
+| `steht_im_code(keyword)` | ob `keyword` im Editor-Code steht, so wie Robot den Namen liest (Groß- und Kleinschreibung, Leerzeichen, Unterstriche und `BuiltIn.` egal); für Keywords, die nicht laufen, etwa in einem Teardown |
 | `ungeprueft()` | Namen der grünen Tests, die keine Prüfung ausgeführt haben (Keyword mit „Should“, `Wait For …`, `Wait Until …`, `Run Keyword And Expect Error`, `Get …` mit Vergleich), auch in eigenen Keywords und Templates |
 | `befehl`, `optionen` | Kommandozeile des Laufs und die Optionen zwischen `robot` und `tests.robot` (siehe `befehl` unten) |
 | `ausgabe` | Konsolenausgabe von `robot` |

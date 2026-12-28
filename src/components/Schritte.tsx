@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { SchrittStand } from '../lib/fortschritt';
 import type { StandAenderung } from '../lib/fortschrittReducer';
 import { editorSprache, laufDateien, startFuer, type Niveau, type Schritt, type Vergleich } from '../lib/lektion';
@@ -172,7 +172,8 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
     if (robot) pyRunner.robotVorbereiten();
   }, [robot]);
 
-  const ausfuehren = async (aktuellerCode = code) => {
+  const editorWert = useRef<(() => string) | null>(null);
+  const ausfuehren = async (aktuellerCode = editorWert.current?.() ?? code) => {
     if (laeuft || pyZustand !== 'bereit') return;
     setLaeuft(true);
     try {
@@ -230,6 +231,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
               }
             }}
             onAusfuehren={(aktuell) => void ausfuehren(aktuell)}
+            aktuell={editorWert}
           />
           <Beilagen beilagen={schritt.beilagen} />
           {befehl !== undefined && (

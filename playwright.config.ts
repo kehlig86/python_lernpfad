@@ -12,7 +12,10 @@ const MIT_IPHONE = !!(process.env.CI || process.env.PW_WEBKIT);
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 120_000,
-  // Obergrenze für den ganzen Lauf in Pipelines (normal 1 bis 2 Minuten; live mit Warten auf den neuen Stand länger).
+  // Jeder Test hat eigenen Browser-Kontext und eigenen Speicher: Tests einer Datei laufen parallel (F138).
+  fullyParallel: true,
+  workers: process.env.CI ? 2 : undefined,
+  // Obergrenze für den ganzen Lauf in Pipelines (parallel etwa 3 bis 5 Minuten; live mit Warten auf den neuen Stand länger).
   globalTimeout: process.env.CI ? (LIVE ? 14 : 10) * 60_000 : 0,
   expect: { timeout: 20_000 },
   retries: LIVE ? 2 : process.env.CI ? 1 : 0,
