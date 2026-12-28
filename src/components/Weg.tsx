@@ -269,7 +269,7 @@ function BlockKarte({ titel, block, verfuegbar, fortschritt, onOeffne, spaeter =
         {titel}
         {etikett && <Etikett block={block} />}
       </span>
-      <span className={alle ? 'block-stand block-stand-fertig' : 'block-stand'}>{alle ? '✓ Block geschafft' : `${fertig} von ${block.lektionen.length}`}</span>
+      <span className={alle ? 'block-stand block-stand-fertig' : 'block-stand'}>{alle ? (etikett ? '✓ Block geschafft' : '✓ erledigt') : `${fertig} von ${block.lektionen.length}`}</span>
     </>
   );
   return alle || spaeter ? (

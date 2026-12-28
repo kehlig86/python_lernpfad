@@ -1220,6 +1220,14 @@ kbd {
   line-height: 1.5;
 }
 
+.protokoll-meldung code {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--werkbank-2);
+  font: 400 0.92em var(--mono);
+  white-space: pre-wrap;
+}
+
 .meldung-pass {
   border-left-color: var(--pass-chip);
 }
@@ -2461,6 +2469,43 @@ kbd {
 
 .fortschritt-seite .abschluss-knoepfe {
   margin-bottom: 14px;
+}
+
+.dein-stand h2 {
+  margin: 0 0 10px;
+}
+
+.stand-liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stand-etappe {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--linie);
+}
+
+.stand-etappe:last-child {
+  border-bottom: 0;
+}
+
+.stand-etappe.erreicht .stand-wert {
+  color: var(--pass);
+  font-weight: 500;
+}
+
+.stand-wert {
+  font-variant-numeric: tabular-nums;
+}
+
+.stand-zeit {
+  margin: 10px 0 0;
+  color: var(--tinte-2);
 }
 
 .fortschritt-box h2 {

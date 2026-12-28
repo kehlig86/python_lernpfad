@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ABSCHLUSS, ablauf, schrittStand } from '../lib/ablauf';
 import type { Fortschritt } from '../lib/fortschritt';
 import type { Aktion, StandAenderung } from '../lib/fortschrittReducer';
-import { istAufgabe, mitNiveau, NIVEAUS, sichtbareSchritte, startFuer, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
+import { ANTWORT_TYPEN, istAufgabe, mitNiveau, NIVEAUS, sichtbareSchritte, startFuer, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
 import { etappeVon, fehlendesVorwissen } from '../lib/lehrplan';
 import { lektionen } from '../lib/lektionen';
 import { lektionsNiveau, NIVEAU_INFO, standardNiveau } from '../lib/niveau';
@@ -175,7 +175,8 @@ export default function LektionsAnsicht(props: Props) {
             <span className="lektion-ort">
               {lektion.einfuehrung
                 ? `Einführung, Lektion ${lektion.nummer} von ${einfuehrung.length}`
-                : `Etappe ${etappeVon(lektion)?.nummer ?? ''}: ${lektion.blockTitel}`}
+                : // Etappe › Block: „Etappe 1: …“ trägt sonst den Titel der Etappe (F132).
+                  `Etappe ${etappeVon(lektion)?.nummer ?? ''} · Block „${lektion.blockTitel}“`}
             </span>
             <span className="lektion-titel">{lektion.titel}</span>
             <span className="lektion-meta">ca. {lektion.dauerMin} Min</span>
@@ -226,7 +227,15 @@ export default function LektionsAnsicht(props: Props) {
                       <span className="schritt-titel">{s.titel}</span>
                       <span className="schritt-typ">
                         {typName(s, niveau)}
-                        {st.erledigt ? ', erledigt' : zu ? ', gesperrt' : s.niveaus ? ', Zusatzschritt' : ''}
+                        {st.erledigt
+                          ? ANTWORT_TYPEN.includes(s.typ) && !st.vorhersageRichtig
+                            ? ', erledigt, daneben'
+                            : ', erledigt'
+                          : zu
+                            ? ', gesperrt'
+                            : s.niveaus
+                              ? ', freiwillig'
+                              : ''}
                       </span>
                     </span>
                   </button>

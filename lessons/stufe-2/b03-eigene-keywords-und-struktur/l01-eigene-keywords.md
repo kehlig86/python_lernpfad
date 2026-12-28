@@ -296,6 +296,7 @@ for t in tests:
     pruefe(t["status"] == "PASS", f"„{t['name']}“ ist rot: {t['message']}")
 pruefe(ausgabe.count("Umgebung geprüft") == 2, "Jeder Test soll „Umgebung geprüft“ in die Konsole schreiben, über das Keyword.")
 pruefe("*** Keywords ***" in code, "Das Keyword steht unter *** Keywords ***.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung

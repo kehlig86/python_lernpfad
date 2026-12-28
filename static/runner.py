@@ -199,6 +199,16 @@ def _syntax_hinweis(exc):
     return f"Syntaxfehler in {zeile}. Prüfe Klammern, Doppelpunkte und Anführungszeichen."
 
 
+def _meintest_du(exc):
+    """Pythons eigener Vorschlag („Did you mean: 'print'?“), sonst None (F133)."""
+    try:
+        text = "".join(traceback.TracebackException.from_exception(exc).format_exception_only())
+    except Exception:
+        return None
+    treffer = re.search(r"Did you mean: '([^']+)'", text)
+    return treffer.group(1) if treffer else None
+
+
 def _hinweis(exc):
     """Kurzer deutscher Hinweis zur Ausnahme. Der echte Traceback wird zusätzlich angezeigt."""
     if isinstance(exc, IndentationError):
@@ -213,6 +223,9 @@ def _hinweis(exc):
         return (f"{name} wird gelesen, bevor die Funktion ihr einen Wert gibt. Weil die Funktion {name} etwas zuweist, "
                 "gilt der Name in der ganzen Funktion als lokal, auch in den Zeilen davor.")
     if isinstance(exc, NameError):
+        vorschlag = _meintest_du(exc)
+        if vorschlag:
+            return f"`{exc.name}` ist nicht definiert. Meintest du `{vorschlag}`?"
         return f"`{exc.name}` ist nicht definiert. Tippfehler, oder wird der Name erst später angelegt?"
     if isinstance(exc, KeyError):
         schluessel = exc.args[0] if exc.args else "?"
@@ -385,7 +398,10 @@ def fuehre_aus(code, check=None):
     except SystemExit:
         pass
     except Exception as exc:
-        return _ergebnis("fehler", puffer.wert(), _hinweis(exc), _traceback(exc), _zeile(exc))
+        # Laufzeitfehler nennen die Zeile vorn, wie Syntaxfehler (F133).
+        zeile = _zeile(exc)
+        meldung = f"Zeile {zeile}: {_hinweis(exc)}" if zeile else _hinweis(exc)
+        return _ergebnis("fehler", puffer.wert(), meldung, _traceback(exc), zeile)
     ausgabe = puffer.wert()
 
     if not check:
@@ -453,6 +469,17 @@ def _normiert(name):
 _KOMMENTAR = re.compile(r"(?:^|(?<=  )|(?<=\t))#.*$", re.M)
 
 
+def _trenner_einheitlich(code):
+    """Trenner zwischen Zellen wie Robot sie liest: zwei oder mehr Leerzeichen oder Tabs werden genau vier (F125).
+    Prüf-Code, der im Text sucht, lehnt so keine Lösung mit Tab oder mehr Leerzeichen ab."""
+    zeilen = []
+    for zeile in code.split("\n"):
+        einzug = re.match(r"[ \t]*", zeile).group(0)
+        rest = re.sub(r"(?<=\S)(?: {2,}|\t)[ \t]*(?=\S)", "    ", zeile[len(einzug):])
+        zeilen.append(einzug.replace("\t", "    ") + rest)
+    return "\n".join(zeilen)
+
+
 def _ohne_kommentare(code):
     """Robot-Code ohne Kommentare: Ein Kommentar beginnt mit # am Zeilenanfang oder in einer neuen Zelle
     (nach zwei Leerzeichen oder Tab). So stolpern Text-Prüfungen nicht über „# statt Sleep“."""
@@ -471,6 +498,35 @@ def _feste_pausen(element):
                 gefunden.append(f"{teil.name}    {teil.args[0]}")
         gefunden.extend(_feste_pausen(teil))
     return gefunden
+
+
+_VERGLEICHE = {"==", "!=", "<", ">", "<=", ">=", "*=", "^=", "$=", "contains", "not contains", "matches", "validate",
+               "then", "equal", "should be", "inequal", "should not be", "starts", "ends"}
+
+
+def _ist_pruefung(teil):
+    """Ist ein ausgeführtes Keyword eine Prüfung? Should im Namen, Wait For/Until, Expect Error, Get mit Vergleich."""
+    # Name mit Leerzeichen, ohne Library davor; Unterstriche wie Leerzeichen (should_be_equal).
+    name = " ".join(str(teil.name).split(".")[-1].replace("_", " ").lower().split())
+    if "should" in name.split() or name.startswith(("wait for", "wait until")) or name == "run keyword and expect error":
+        return True
+    return name.startswith("get ") and any(str(a).strip().lower() in _VERGLEICHE for a in teil.args)
+
+
+def _pruefungen_in(element):
+    """Ausgeführte Prüfungen eines Tests, auch in eigenen Keywords, Templates, FOR, IF und TRY (F123)."""
+    anzahl = 0
+    for teil in getattr(element, "body", []):
+        if getattr(teil, "type", "") == "KEYWORD" and getattr(teil, "status", "") != "NOT RUN" and _ist_pruefung(teil):
+            anzahl += 1
+        anzahl += _pruefungen_in(teil)
+    return anzahl
+
+
+def _sagt_dasselbe(meldung, hinweis):
+    """Erklärt die Meldung der Lektion schon dasselbe wie der allgemeine Hinweis? Dann nur einmal sagen (F133)."""
+    lang = lambda text: {w.lower() for w in re.findall(r"\w{9,}", text)}
+    return bool(lang(meldung) & lang(hinweis))
 
 
 def _keywords_in(element):
@@ -687,7 +743,8 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
     for name in weitere | {datei: code}:
         if name.endswith(".py"):
             sys.modules.pop(name[:-3].split("/")[-1], None)
-    datei = os.path.join(ROBOT_ARBEIT, "tests.robot")
+    # Eigene Variable für den Startpfad: `datei` bleibt der Name der Datei im Editor (F124).
+    start_datei = os.path.join(ROBOT_ARBEIT, "tests.robot")
     konsole = io.StringIO()
     ausgabe_xml = os.path.join(ROBOT_ARBEIT, "output.xml")
     # Log To Console schreibt nach sys.__stdout__, nicht nach stdout=: für die Dauer des Laufs umlenken.
@@ -708,11 +765,11 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
             sys.stdout = sys.stderr = konsole
             try:
                 rc = run_cli(["--outputdir", ROBOT_ARBEIT, "--output", ausgabe_xml, "--log", "NONE", "--report", "NONE",
-                              "--consolecolors", "off", "--consolewidth", "56", *optionen, datei], exit=False)
+                              "--consolecolors", "off", "--consolewidth", "56", *optionen, start_datei], exit=False)
             except SystemExit as exc:  # unbekannte Option: Robot beendet sich trotz exit=False
                 rc = exc.code
         else:
-            rc = robot_run(datei, outputdir=ROBOT_ARBEIT, output=ausgabe_xml, log="NONE", report="NONE",
+            rc = robot_run(start_datei, outputdir=ROBOT_ARBEIT, output=ausgabe_xml, log="NONE", report="NONE",
                            stdout=konsole, stderr=konsole, consolecolors="off", consolewidth=56,
                            console="none" if nur_ausgabe else "verbose")
     finally:
@@ -756,6 +813,28 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
     def benutzt(t, keyword):
         return t is not None and _normiert(keyword) in {_normiert(k) for k in t["keywords"]}
 
+    def argumente(t, keyword):
+        """Argumente jedes ausgeführten Aufrufs von keyword in Test t, wie geschrieben (Variablen nicht eingesetzt).
+        Der Name zählt wie in Robot Framework: log, Log und BuiltIn.Log sind dasselbe Keyword (F125)."""
+        name = t["name"] if isinstance(t, dict) else t
+        ziel = _normiert(keyword)
+        aufrufe = []
+
+        def sammle(element):
+            for teil in getattr(element, "body", []):
+                if getattr(teil, "type", "") == "KEYWORD" and getattr(teil, "status", "") != "NOT RUN":
+                    if _normiert(teil.name).split(".")[-1] == ziel:
+                        aufrufe.append([str(a) for a in teil.args])
+                sammle(teil)
+        for x in ergebnis.suite.all_tests:
+            if _normiert(x.name) == _normiert(name):
+                sammle(x)
+        return aufrufe
+
+    def ungeprueft():
+        """Namen der grünen Tests, die keine Prüfung ausgeführt haben (F123): Wer die Prüfzeilen löscht, fällt hier auf."""
+        return [x.name for x in ergebnis.suite.all_tests if x.status == "PASS" and not _pruefungen_in(x)]
+
     def fest_gewartet(t=None):
         """Hat der Test (ohne t: irgendein Test) mit einer festen Pause gewartet? Zählt ausgeführte Keywords, nicht Text."""
         auswahl = [x for x in ergebnis.suite.all_tests if t is None or _normiert(x.name) == _normiert(t["name"] if isinstance(t, dict) else t)]
@@ -776,16 +855,27 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
         return gesammelt
 
     robot_datei = datei.endswith((".robot", ".resource"))
-    namensraum = {"tests": tests, "test": test, "benutzt": benutzt, "fest_gewartet": fest_gewartet, "meldungen": meldungen,
+    namensraum = {"tests": tests, "test": test, "benutzt": benutzt, "fest_gewartet": fest_gewartet, "ungeprueft": ungeprueft, "argumente": argumente, "meldungen": meldungen,
                   "ausgabe": ausgabe, "fehler": fehler, "rc": rc, "ergebnis": ergebnis,
-                  "code": _ohne_kommentare(code) if robot_datei else code, "code_roh": code, "pruefe": pruefe, "befehl": befehl or "robot tests.robot",
+                  "code": _trenner_einheitlich(_ohne_kommentare(code)) if robot_datei else code, "code_roh": code, "pruefe": pruefe, "befehl": befehl or "robot tests.robot",
                   "optionen": optionen}
     try:
         exec(compile(check, DATEI_CHECK, "exec"), namensraum)
     except (PruefungFehlgeschlagen, AssertionError) as exc:
         meldung = str(exc) or "Das Ergebnis stimmt noch nicht."
         hinweis = _robot_hinweis(fehler + [t["message"] for t in tests if t["status"] == "FAIL"])
-        if hinweis and hinweis not in meldung:
+        if hinweis and hinweis not in meldung and not _sagt_dasselbe(meldung, hinweis):
             meldung = f"{meldung} {hinweis}"
         return _ergebnis("nicht_bestanden", ausgabe, meldung, "\n".join(fehler), log=log)
+    except Exception as exc:
+        # Prüf-Code scheitert an einer unerwarteten Lösung (fehlender Test, anderer Aufbau, Python-Fehler in einer
+        # Beilage): nicht bestanden mit klarer Meldung statt „Interner Fehler“ und Worker-Neustart (F124).
+        rot = [t["message"] for t in tests if t["status"] == "FAIL"]
+        meldung = "Das Ergebnis passt noch nicht zur Aufgabe."
+        hinweis = _robot_hinweis(fehler + rot)
+        if hinweis:
+            meldung = f"{meldung} {hinweis}"
+        elif not tests:
+            meldung = f"{meldung} Es lief kein Test: Stimmt der Abschnitt *** Test Cases ***?"
+        return _ergebnis("nicht_bestanden", ausgabe, meldung, "\n".join(fehler) or f"{type(exc).__name__}: {exc}", log=log)
     return _ergebnis("bestanden", ausgabe, "Alle Prüfungen bestanden.", log=log)

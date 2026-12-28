@@ -641,6 +641,7 @@ t = test("Offene Bestellung")
 pruefe("regression" in t["tags"], "Gib dem Test den Tag regression.")
 pruefe(benutzt(t, "Bestellungen Laden") and benutzt(t, "Get Text"), "Lade die Bestellungen und prüf den Text mit Get Text.")
 pruefe(not fest_gewartet(), "Ohne Sleep: Bestellungen Laden wartet schon.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung

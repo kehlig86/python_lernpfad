@@ -336,7 +336,9 @@ test('Einstufung: Einstieg mit Ablauf, Hinweis auf die Einführung und den drei 
   await expect(page.getByText('18 kurze Aufgaben, etwa 30 Minuten.')).toBeVisible();
   const kasten = page.getByRole('complementary', { name: 'Unsicher, ob das passt?' });
   await expect(kasten.getByRole('heading', { name: 'Programmieren ist neu für dich?' })).toBeVisible();
-  await expect(kasten.locator('.einsteiger-zeile').nth(1)).toContainText('Weiß ich nicht');
+  // Wie die Startseite: Code gesehen, Python neu -> Lektion 1 (F135).
+  await expect(kasten.locator('.einsteiger-zeile').nth(1)).toContainText('Dann starte direkt mit Lektion 1');
+  await expect(kasten.getByRole('button', { name: 'Mit Lektion 1 starten' })).toBeVisible();
   await expect(page.locator('.niveau-karte')).toHaveCount(3);
   await page.getByRole('button', { name: 'Zur Einführung' }).click();
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Ein Programm ist eine Liste von Aufträgen');
@@ -511,6 +513,18 @@ test('Einstufung: Ausstieg nach sechs unbekannten Aufgaben führt direkt in die 
   await expect(page.getByText('Einstufung übernommen.')).toBeVisible();
   const f = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), SPEICHER);
   expect([f.startweg, f.einstufung.print, f.einstufungsLaeufe[0].ende]).toEqual(['einstufung', 'einstieg', 'uebernommen']);
+});
+
+test('Falsche Vorhersage: DANEBEN in Orange statt FAIL, in der Schrittliste „erledigt, daneben“ (F136)', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Mit der Einführung starten' }).click();
+  await page.getByRole('button', { name: 'Weiter zu Schritt 2' }).click();
+  await pythonBereit(page);
+  await page.getByLabel('Deine Vorhersage').fill('Abmelden');
+  await page.getByRole('button', { name: /Ausführen und vergleichen/ }).click();
+  await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('DANEBEN');
+  await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveClass(/chip-warn/);
+  await expect(page.locator('.schritt-typ').nth(1)).toContainText('erledigt, daneben');
 });
 
 test('Einführung: von der Startseite in die erste Lektion, ohne Niveau, Lücke füllen', { tag: ['@live', '@iphone'] }, async ({ page }) => {
@@ -1345,7 +1359,7 @@ test('Block-Check „Erste Tests“: in Etappe 1 nach Python angeboten, „neu f
   }
   await expect(page.getByRole('heading', { name: '„Erste Tests“ ist neu für dich' })).toBeVisible();
   await page.getByRole('button', { name: 'Übernehmen und starten' }).click();
-  await expect(page.locator('aside').first()).toContainText('Etappe 1: Erste Tests');
+  await expect(page.locator('aside').first()).toContainText('Etappe 1 · Block „Erste Tests“');
   await expect(page.locator('aside').first()).toContainText('Der erste Test');
   const gespeichert = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).einstufung, SPEICHER);
   expect(gespeichert[blockLektionen(1, 2)[0].fuehrtEin[0]]).toBe('einstieg');

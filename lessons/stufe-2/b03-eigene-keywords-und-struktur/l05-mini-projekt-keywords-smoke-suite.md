@@ -175,6 +175,7 @@ Umgebungen vollständig
 
 ```python check
 pruefe(len(tests) == 3 and all(t["status"] == "PASS" for t in tests), f"Alle drei Tests sollen grün sein: {[(t['name'], t['message']) for t in tests if t['status'] != 'PASS']}")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung
@@ -302,6 +303,7 @@ pruefe(all(x["status"] == "PASS" for x in tests), "Alle Tests sollen grün bleib
 teil = code.split("Umgebungen vollständig")[1]
 pruefe(teil.count("Umgebung Sollte Bekannt Sein") == 2, "Rufe Umgebung Sollte Bekannt Sein zweimal auf, für QA und PROD.")
 pruefe("List Should Contain Value" not in teil, "Die doppelten Schritte mit List Should Contain Value sollen weg.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung
@@ -677,6 +679,7 @@ pruefe(t is not None, f"Es gibt noch keinen Test „Gast angemeldet“. Gefunden
 pruefe(benutzt(t, "Rolle Von") and benutzt(t, "Umgebung Sollte Bekannt Sein"), "Nutze Rolle Von und Umgebung Sollte Bekannt Sein.")
 pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
 pruefe("INT bekannt" in ausgabe, "Prüfe die Umgebung INT.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung

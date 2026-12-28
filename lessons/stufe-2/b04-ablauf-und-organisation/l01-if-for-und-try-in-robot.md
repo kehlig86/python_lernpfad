@@ -473,6 +473,7 @@ Browser durchgehen
 t = test("Browser durchgehen")
 pruefe(t is not None and t["status"] == "PASS", f"Der Test ist noch rot: {t['message'] if t else ''}")
 pruefe(all(b in ausgabe for b in ["chromium", "firefox", "webkit"]) and "['chromium'" not in ausgabe, "Jeder Browser soll einzeln in der Konsole stehen.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung

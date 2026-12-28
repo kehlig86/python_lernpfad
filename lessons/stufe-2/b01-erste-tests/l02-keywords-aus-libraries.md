@@ -506,6 +506,7 @@ t = test("Timeout lesen")
 pruefe(t is not None, "Der Test soll weiter „Timeout lesen“ heißen.")
 pruefe(benutzt(t, "Get From Dictionary"), "Lies den Wert weiter mit Get From Dictionary.")
 pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung

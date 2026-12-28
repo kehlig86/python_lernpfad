@@ -22,7 +22,8 @@ Einstieg ergänzt einzelne Werte in fertigem Code. Ab Basis wird selbst geschrie
 - Musterlösung: erst nach 2 Fehlversuchen und wenn alle Tipps aufgedeckt sind.
 - Welches Niveau gilt: für diese Lektion gewählt (Seitenleiste) > Einstufung > allgemein gewählt (Einstufungsseite oder „Ändern“ auf der Startseite) > Einstieg.
 - Nach jeder Lektion schlägt die App ein anderes Niveau vor, wenn alles glatt lief oder öfter die Musterlösung nötig war.
-- Beim Wechsel des Niveaus folgt unveränderter Startcode dem neuen Niveau, eigener Code bleibt. Zusatzschritte (mit `niveau=…`) sperren nachfolgende Schritte nicht.
+- Beim Wechsel des Niveaus folgt unveränderter Startcode dem neuen Niveau, eigener Code bleibt. Zusatzschritte (mit `niveau=…`) sperren nachfolgende Schritte nicht; in der Schrittliste heißen sie „freiwillig“.
+- Eine falsche Vorhersage ist kein Testergebnis: Sie zeigt „DANEBEN“ in Orange statt FAIL, in der Schrittliste „erledigt, daneben“ (F136). Fehlermeldungen nennen die Zeile vorn, bei Tippfehlern im Namen auch Pythons Vorschlag („Meintest du `print`?“, F133).
 
 ## Einstufung (Stufe 0)
 

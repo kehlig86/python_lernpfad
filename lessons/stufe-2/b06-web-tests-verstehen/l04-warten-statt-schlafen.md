@@ -513,6 +513,7 @@ pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 pruefe(not fest_gewartet(), "Ohne Sleep: Warte auf einen Zustand.")
 pruefe(not any(benutzt(t, "Wait For Elements State") for t in tests), "Ohne Wait For Elements State: Die Prüfung soll selbst länger wiederholen.")
 pruefe("retry_assertions_for" in code, "Stell retry_assertions_for beim Einbinden ein.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
 ```robot loesung

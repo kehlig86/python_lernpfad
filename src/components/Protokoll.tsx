@@ -18,6 +18,13 @@ function titelFuer(ergebnis: Ergebnis): string {
   return CHIP[ergebnis.status].titel;
 }
 
+/** `Code` in Meldungen als Code zeigen statt mit sichtbaren Backticks (F133). */
+function mitCode(text: string) {
+  return text.split(/(`[^`\n]+`)/).map((teil, i) =>
+    teil.length > 2 && teil.startsWith('`') && teil.endsWith('`') ? <code key={i}>{teil.slice(1, -1)}</code> : teil,
+  );
+}
+
 /** sanft (Einstufung): Fehlschläge neutral statt rot, "NOCH NICHT" statt "FAIL". */
 export function StatusChip({ status, sanft = false }: { status: Status; sanft?: boolean }) {
   const chip = CHIP[status];
@@ -93,7 +100,7 @@ export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft 
         <span className="protokoll-titel">{titelFuer(ergebnis)}</span>
         <span className="protokoll-dauer">{ergebnis.dauerMs} ms</span>
       </div>
-      {ergebnis.meldung && <p className={`protokoll-meldung meldung-${art}`}>{ergebnis.meldung}</p>}
+      {ergebnis.meldung && <p className={`protokoll-meldung meldung-${art}`}>{mitCode(ergebnis.meldung)}</p>}
       {ergebnis.ausgabe && (
         <div className="protokoll-block">
           <h3>Ausgabe</h3>

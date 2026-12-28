@@ -638,6 +638,28 @@ function stufenRegeln(lektion: Lektion) {
   });
 }
 
+/**
+ * Robot-Code ohne Prüfzeilen (F123): Zeilen mit einem Keyword, das „Should“ im Namen trägt, mit Wait For/Wait Until,
+ * Run Keyword And Expect Error oder einem Get-Keyword mit Vergleich (==, !=, contains …). null, wenn nichts wegfällt.
+ */
+const VERGLEICH_ROBOT = /\s{2,}(==|!=|<=?|>=?|\*=|\^=|\$=|contains|not contains|matches|validate|then|equal|should be)\s{2,}/i;
+function ohnePruefzeilen(code: string): string | null {
+  const zeilen = code.split('\n');
+  const bleibt = zeilen.filter((z) => {
+    if (!/^\s{2,}\S/.test(z) || /^\s*#/.test(z)) return true;
+    const zellen = z.trim().split(/\s{2,}|\t/);
+    // Zuweisung (${x}=) überspringen: Gemeint ist das Keyword danach.
+    const kw = (zellen[0].endsWith('=') && zellen.length > 1 ? zellen[1] : zellen[0]).toLowerCase();
+    const istPruefung =
+      /\bshould\b/.test(kw) ||
+      /^(wait for|wait until)\b/.test(kw) ||
+      kw === 'run keyword and expect error' ||
+      (/^get\b/.test(kw) && VERGLEICH_ROBOT.test(z));
+    return !istPruefung;
+  });
+  return bleibt.length < zeilen.length ? bleibt.join('\n') : null;
+}
+
 function aufgabenPruefen(lektion: Lektion) {
   const pruefbar: [Schritt, string][] = [
     ...lektion.schritte.map((s): [Schritt, string] => [s, s.titel]),
@@ -706,6 +728,14 @@ function aufgabenPruefen(lektion: Lektion) {
       if (schritt.typ === 'schreiben') {
         it(`${titel}: hat mindestens eine andere richtige Lösung (richtig)`, () => {
           expect(schritt.richtig.length, 'richtig-Block fehlt: eine Lösung, wie Lernende sie anders schreiben').toBeGreaterThanOrEqual(1);
+        });
+      }
+      // F123: Wer in einer Robot-Aufgabe zum Reparieren, Ändern oder Schreiben die Prüfungen löscht, besteht nicht.
+      const ohnePruefung = schritt.sprache === 'robot' && schritt.typ !== 'luecke' ? ohnePruefzeilen(schritt.loesung!) : null;
+      if (ohnePruefung) {
+        it(`${titel}: Musterlösung ohne Prüfzeilen besteht nicht (F123)`, () => {
+          const e = laufLoesung(ohnePruefung, schritt.check);
+          expect(e.status, `besteht ohne Prüfung:\n${ohnePruefung}`).not.toBe('bestanden');
         });
       }
       for (const [i, richtig] of schritt.richtig.entries()) {
@@ -981,6 +1011,13 @@ describe('runner.py', () => {
     expect(e.traceback).toContain('UnboundLocalError');
   });
 
+  it('nennt bei Laufzeitfehlern die Zeile und Pythons Vorschlag für Tippfehler (F133)', () => {
+    const e = lauf('name = "Team"\nPrint(name)\n');
+    expect(e.status).toBe('fehler');
+    expect(e.meldung).toBe('Zeile 2: `Print` ist nicht definiert. Meintest du `print`?');
+    expect(lauf('wert = 1\nprint(unbekannt_xyz)\n').meldung).toBe('Zeile 2: `unbekannt_xyz` ist nicht definiert. Tippfehler, oder wird der Name erst später angelegt?');
+  });
+
   it('meldet fehlende Namen aus der Prüfung', () => {
     const e = lauf('x = 1', 'pruefe(gesucht() == 1)');
     expect(e.status).toBe('nicht_bestanden');
@@ -1023,12 +1060,12 @@ describe('runner.py', () => {
     expect(plus.traceback).toContain('can only concatenate str');
     expect(lauf('x = 2.5 * "3"').meldung).toContain('Text lässt sich nur mit einer ganzen Zahl malnehmen');
     const wert = lauf('ms = int("1234.567")');
-    expect(wert.meldung).toBe("Wertfehler: int() kann '1234.567' nicht in eine ganze Zahl umwandeln. Steht ein Punkt drin, erst float(), dann int().");
+    expect(wert.meldung).toBe("Zeile 1: Wertfehler: int() kann '1234.567' nicht in eine ganze Zahl umwandeln. Steht ein Punkt drin, erst float(), dann int().");
     expect(wert.traceback).toContain('ValueError');
     expect(lauf('float("abc")').meldung).toContain("float() kann 'abc' nicht in eine Kommazahl umwandeln");
     expect(lauf('x = "a" - 1').meldung).toContain('Die Rechnung mit - geht nicht: links Text (str), rechts ganze Zahl (int)');
     // Unbekannte Muster: Originalmeldung statt falscher Übersetzung.
-    expect(lauf('x = [] + 1').meldung).toBe('Typfehler: can only concatenate list (not "int") to list');
+    expect(lauf('x = [] + 1').meldung).toBe('Zeile 1: Typfehler: can only concatenate list (not "int") to list');
   });
 
   it('erklärt typische Listenfehler auf Deutsch', () => {
