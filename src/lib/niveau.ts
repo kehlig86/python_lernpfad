@@ -41,6 +41,13 @@ function ausEinstufung(lektion: Lektion, fortschritt: Fortschritt): Niveau | und
   return NIVEAUS[Math.min(...eingestuft.map((n) => NIVEAUS.indexOf(n)))];
 }
 
+/** Kurzform für die Niveau-Auswahl in der Lektion: was man tut und wie viel Hilfe es gibt (G-023). */
+export const NIVEAU_KURZ: Record<Niveau, string> = {
+  einstieg: 'Lücken füllen, viel Hilfe',
+  basis: 'selbst schreiben, etwas Hilfe',
+  sicher: 'selbst schreiben, kaum Hilfe',
+};
+
 /** Reihenfolge: nur für diese Lektion gewählt > Einstufungstest > allgemeines Niveau > Einstieg. Die Einführung hat kein Niveau. */
 export function lektionsNiveau(lektion: Lektion, fortschritt: Fortschritt): Niveau {
   if (lektion.einfuehrung) return 'einstieg';

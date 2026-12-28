@@ -11,8 +11,8 @@ export const ZIELBILD = {
 /** Am Ziel des Wegs, als letzter Punkt von „Dein Weg“. */
 export const ZIEL = 'Ein echter Test für die Testsuite des Teams, von der ersten Zeile bis zum grünen Lauf.';
 
-/** Lektionen pro Woche, mit denen die Wochenangaben rechnen. */
-export const LEKTIONEN_PRO_WOCHE = 3;
+/** Geplante Lernzeit pro Woche, nur für das Rhythmus-Beispiel; der Umfang steht in Stunden (G-002). */
+export const STUNDEN_PRO_WOCHE = 1;
 
 /** Warum Etappe 1 mit Python beginnt, obwohl das Ziel Robot-Tests sind. */
 export const WARUM_PYTHON =

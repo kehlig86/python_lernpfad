@@ -176,7 +176,7 @@ function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilen
       {naechsteEtappe && (
         <section className="abschluss-naechste-etappe" aria-labelledby="naechste-etappe-titel">
           <h2 id="naechste-etappe-titel">
-            Als Vertiefung: Etappe {naechsteEtappe.nummer}, {naechsteEtappe.titel}
+            {naechsteEtappe.art === 'Pflicht' ? 'Weiter mit' : 'Als Vertiefung:'} Etappe {naechsteEtappe.nummer}, {naechsteEtappe.titel}
           </h2>
           <p>{naechsteEtappe.ziel}</p>
         </section>

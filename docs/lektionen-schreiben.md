@@ -284,7 +284,7 @@ Muster für Block 4 bis 7:
 
 ## Definition of Done
 
-Eine Lektion ist fertig, wenn alle Punkte stimmen. „Test“ heißt: `npm test` oder ein Browser-Test prüft es bei jedem Pull Request, nichts davon muss jemand nachsehen. „Mensch“ heißt: Das sieht nur ein Mensch. Diese Punkte prüft ein Fachreview als Stichprobe (R20). Vorschlag für den Umfang, bis das Team ihn festlegt: je Block eine Lektion ganz auf Niveau Einstieg und eine auf Sicher, dazu jede Lektion mit einem neuen Schritttyp.
+Eine Lektion ist fertig, wenn alle Punkte stimmen. „Test“ heißt: `npm test` oder ein Browser-Test prüft es bei jedem Pull Request, nichts davon muss jemand nachsehen. „Mensch“ heißt: Das sieht nur ein Mensch. Diese Punkte prüft ein Fachreview als Stichprobe (R20). Vorschlag für den Umfang, bis das Team ihn festlegt: je Block eine Lektion ganz auf Niveau Einstieg und eine auf Sicher, dazu jede Lektion mit einem neuen Schritttyp. Bis 28.12.2026 waren alle Fachreviews KI-Reviews; die menschliche Stichprobe (Etappe 1 komplett, etwa 10 % von Etappe 2, 20 Robot-Beispiele lokal) steht vor dem Team-Start aus (G-004).
 
 | Punkt | Prüft |
 | --- | --- |

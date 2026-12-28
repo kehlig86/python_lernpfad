@@ -5,7 +5,7 @@ import type { Aktion, StandAenderung } from '../lib/fortschrittReducer';
 import { ANTWORT_TYPEN, istAufgabe, mitNiveau, NIVEAUS, sichtbareSchritte, startFuer, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
 import { etappeVon, fehlendesVorwissen } from '../lib/lehrplan';
 import { lektionen } from '../lib/lektionen';
-import { lektionsNiveau, NIVEAU_INFO, standardNiveau } from '../lib/niveau';
+import { lektionsNiveau, NIVEAU_INFO, NIVEAU_KURZ, standardNiveau } from '../lib/niveau';
 import { protokolliere } from '../lib/protokoll';
 import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
 import { faelligeKarten } from '../lib/wiederholung';
@@ -107,7 +107,8 @@ export default function LektionsAnsicht(props: Props) {
   const niveau = lektionsNiveau(lektion, fortschritt);
   const standard = standardNiveau(lektion, fortschritt);
   const schritte = sichtbareSchritte(lektion, niveau);
-  const { aktivIndex, erledigt, zeigeAbschluss, gesperrt } = ablauf(schritte, stand);
+  const { aktivIndex, erledigt, zeigeAbschluss, gesperrt, offenVor } = ablauf(schritte, stand);
+  const [offenHinweis, setOffenHinweis] = useState<number | null>(null);
   const schritt = schritte[aktivIndex];
   const istLetzter = aktivIndex === schritte.length - 1;
   const faelligAndere = faelligeKarten(fortschritt, lektionen, lektion.id).length;
@@ -127,6 +128,9 @@ export default function LektionsAnsicht(props: Props) {
     dispatch({ typ: 'gehe-zu', lektion, schritte, ziel });
     window.scrollTo({ top: 0 });
   };
+
+  // Der Hinweis „Schließe zuerst Schritt N ab“ gilt nur bis zum nächsten Schrittwechsel.
+  useEffect(() => setOffenHinweis(null), [aktivIndex, lektion.id]);
 
   useAktiveZeit(zeigeAbschluss ? null : schritt.slug, (slug, sekunden) => dispatch({ typ: 'zeit', lektion, slug, sekunden }));
 
@@ -183,22 +187,32 @@ export default function LektionsAnsicht(props: Props) {
           </div>
 
           {mitNiveau(lektion) && (
-            <label className="niveau-wahl">
-              <span>Niveau dieser Lektion</span>
+            <div className="niveau-wahl">
+              {/* Drei Niveaus mit kurzer Beschreibung, darunter nur, was gilt: keine doppelte Benennung (G-023).
+                  Wer den Standard wählt, hebt die Wahl für diese Lektion auf. */}
+              <label htmlFor="niveau-lektion">Niveau</label>
               <select
-                value={stand?.niveau ?? ''}
-                onChange={(e) => dispatch({ typ: 'lektions-niveau', lektion, niveau: (e.target.value || undefined) as Niveau | undefined })}
+                id="niveau-lektion"
+                aria-describedby="niveau-lektion-hinweis"
+                value={stand?.niveau ?? standard.niveau}
+                onChange={(e) => {
+                  const n = e.target.value as Niveau;
+                  dispatch({ typ: 'lektions-niveau', lektion, niveau: n === standard.niveau ? undefined : n });
+                }}
               >
-                <option value="">
-                  {standard.quelle === 'einstufung' ? 'Laut Einstufung' : 'Allgemeines Niveau'}: {NIVEAU_INFO[standard.niveau].name}
-                </option>
                 {NIVEAUS.map((n) => (
                   <option key={n} value={n}>
-                    {NIVEAU_INFO[n].name}
+                    {NIVEAU_INFO[n].name}: {NIVEAU_KURZ[n]}
                   </option>
                 ))}
               </select>
-            </label>
+              <p id="niveau-lektion-hinweis" className="niveau-wahl-hinweis">
+                Gilt nur für diese Lektion.{' '}
+                {standard.quelle === 'einstufung'
+                  ? `Empfohlen für dich: ${NIVEAU_INFO[standard.niveau].name}.`
+                  : `Dein Standard ist ${NIVEAU_INFO[standard.niveau].name}.`}
+              </p>
+            </div>
           )}
 
           <ol className="schritt-liste" aria-label="Schritte dieser Lektion">
@@ -213,9 +227,15 @@ export default function LektionsAnsicht(props: Props) {
                     type="button"
                     className="schritt-knopf"
                     aria-current={aktuell ? 'step' : undefined}
-                    disabled={zu}
+                    // Noch offen statt gesperrt: klickbar, erklärt dann, was vorher dran ist (G-022).
+                    aria-disabled={zu || undefined}
                     title={seite.eingeklappt ? `${i + 1}. ${s.titel}` : undefined}
                     onClick={() => {
+                      if (zu) {
+                        setOffenHinweis(offenVor(i) + 1);
+                        return;
+                      }
+                      setOffenHinweis(null);
                       geheZu(i);
                       seite.nachSchrittwahl();
                     }}
@@ -232,7 +252,7 @@ export default function LektionsAnsicht(props: Props) {
                             ? ', erledigt, daneben'
                             : ', erledigt'
                           : zu
-                            ? ', gesperrt'
+                            ? ', noch offen'
                             : s.niveaus
                               ? ', freiwillig'
                               : ''}
@@ -243,6 +263,11 @@ export default function LektionsAnsicht(props: Props) {
               );
             })}
           </ol>
+          {offenHinweis !== null && (
+            <p className="schritt-offen-hinweis" role="status">
+              Schließe zuerst Schritt {offenHinweis} ab.
+            </p>
+          )}
 
           <div className="fortschritt">
             <div

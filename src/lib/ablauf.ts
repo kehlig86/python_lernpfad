@@ -28,13 +28,17 @@ export interface Ablauf {
    * eigenen Rechner (typ=lokal) auch nicht: Man kann sie später abhaken. Abgeschlossen ist die Lektion erst danach.
    */
   gesperrt: (index: number) => boolean;
+  /** Der Pflichtschritt vor `index`, der noch offen ist (Index), sonst -1: für „Schließe zuerst Schritt N ab“. */
+  offenVor: (index: number) => number;
 }
 
 export function ablauf(schritte: Schritt[], stand: LektionStand | undefined): Ablauf {
   const erledigt = schritte.map((s) => schrittStand(stand, s.slug).erledigt);
   const ersterOffener = erledigt.indexOf(false);
   const allesErledigt = ersterOffener === -1;
-  const gesperrt = (index: number) => schritte.slice(0, index).some((s, j) => !s.niveaus && s.typ !== 'lokal' && !erledigt[j]);
+  const sperrt = (s: Schritt, j: number) => !s.niveaus && s.typ !== 'lokal' && !erledigt[j];
+  const offenVor = (index: number) => schritte.slice(0, index).findIndex(sperrt);
+  const gesperrt = (index: number) => offenVor(index) !== -1;
   let aktivIndex = schritte.findIndex((s) => s.slug === stand?.aktiv);
   if (aktivIndex === -1 || gesperrt(aktivIndex)) aktivIndex = allesErledigt ? schritte.length - 1 : ersterOffener;
   return {
@@ -43,5 +47,6 @@ export function ablauf(schritte: Schritt[], stand: LektionStand | undefined): Ab
     allesErledigt,
     zeigeAbschluss: allesErledigt && stand?.aktiv === ABSCHLUSS,
     gesperrt,
+    offenVor,
   };
 }

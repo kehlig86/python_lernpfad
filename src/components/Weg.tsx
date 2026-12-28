@@ -4,7 +4,7 @@ import { blockCheckAnbieten, einstufungsAufgaben, geschaetzteMinuten, istUebersp
 import type { Fortschritt } from '../lib/fortschritt';
 import { ETAPPEN_HINWEIS, WARUM_PYTHON, ZIEL } from '../lib/kurs';
 import { ETIKETT, etappenBloecke, lehrplan, type PlanBlock, type PlanEtappe } from '../lib/lehrplan';
-import { einfuehrungsLektionen, etappenUmfang, lernpfadStand, naechsteLektion, wiederholungEmpfohlen } from '../lib/lernweg';
+import { einfuehrungsLektionen, etappenUmfang, lernpfadStand, naechsteLektion, rhythmusText, wiederholungEmpfohlen } from '../lib/lernweg';
 import { faelligeKarten } from '../lib/wiederholung';
 import { sichtbareSchritte, type Lektion, type Niveau } from '../lib/lektion';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
@@ -82,10 +82,9 @@ export function einfuehrungsDauer(einfuehrung: Lektion[], form: 'mal' | 'je' = '
   return form === 'je' ? `je etwa ${dauer[0]} Minuten` : `${dauer.length} × ${dauer[0]} Minuten`;
 }
 
-/** „19 Lektionen, etwa 7 Wochen“: Umfang einer Etappe bei drei Lektionen pro Woche. */
-function umfangText(nummer: number, lektionen: Lektion[]): string {
-  const u = etappenUmfang(nummer, lektionen);
-  return `${u.lektionen} Lektionen, etwa ${u.wochen} Wochen`;
+/** „Pflicht, etwa 8 Stunden“: Art und Umfang einer Etappe aus dauer_min (G-001, G-002). */
+function umfangText(etappe: PlanEtappe, lektionen: Lektion[]): string {
+  return `${etappe.art}, etwa ${etappenUmfang(etappe.nummer, lektionen).stunden} Stunden`;
 }
 
 /** Fach eines Blocks als kleines Etikett: Python, Robot Framework oder Lokal (F118). */
@@ -106,10 +105,9 @@ function ZeitleisteEtappe({ etappe, lektionen }: { etappe: PlanEtappe; lektionen
         <p className="zeitleiste-titel">
           Etappe {etappe.nummer}: {etappe.titel}
         </p>
-        {erste && <p>{etappe.ziel}</p>}
-        <p className="weg-meta">
-          {erste ? 'Für alle' : 'Vertiefung'}, {umfangText(etappe.nummer, lektionen)}
-        </p>
+        {/* Was die Etappe bringt, steht nur in „Was du in den Etappen lernst“ (G-024). */}
+        <p className="weg-meta">{umfangText(etappe, lektionen)}</p>
+        {erste && <p className="weg-rhythmus">Zum Beispiel {rhythmusText(etappenUmfang(1, lektionen).stunden)}.</p>}
       </div>
     </li>
   );
@@ -125,7 +123,7 @@ export function WegKurz({ lektionen, einstufungMinuten }: { lektionen: Lektion[]
     <section className="start-abschnitt" aria-labelledby="weg-titel">
       <div className="abschnitt-kopf">
         <h2 id="weg-titel">Dein Weg</h2>
-        <p>Erst die Grundlagen, die alle im Team brauchen. Danach vertiefst du, was zu dir passt.</p>
+        <p>Etappe 1 und 2 sind der gemeinsame Weg für alle im Team. Etappe 3 und 4 vertiefen.</p>
       </div>
       <div className="weg-kurz">
         <ol className="zeitleiste">
@@ -189,7 +187,7 @@ export function EtappenDetails({ fortschritt, lektionen, onOeffne }: WegProps) {
                 Etappe {e.nummer}: {e.titel}
               </h3>
               {/* Umfang und Ziel stehen schon im Zeitstrahl darüber; hier nur, was neu ist (U14). */}
-              <span className="weg-meta">{e.nummer === 1 ? 'Für alle' : 'Vertiefung'}</span>
+              <span className="weg-meta">{e.art}</span>
             </div>
             <div className="weg-spalten">
               <div>
@@ -393,7 +391,7 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
       <div className="abschnitt-kopf abschnitt-kopf-zeile">
         <h2 id="weg-titel">Dein Weg</h2>
         <p className="weg-niveau">
-          Allgemeines Niveau: {NIVEAU_INFO[niveau].name}.{' '}
+          Standard-Niveau: {NIVEAU_INFO[niveau].name}.{' '}
           <button type="button" className="knopf-link" onClick={onNiveau}>
             Ändern
           </button>
@@ -428,7 +426,7 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
             </summary>
             <div className="weg-stufe-inhalt">
               <p className="weg-stufe-hinweis">
-                {etappe.nummer === 1 ? 'Für alle' : 'Vertiefung'}: {etappe.ziel}
+                {etappe.art}: {etappe.ziel}
                 {hinweis && ` ${hinweis}`}
               </p>
               {bloecke.map(karte)}

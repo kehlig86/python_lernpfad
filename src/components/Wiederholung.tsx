@@ -81,8 +81,13 @@ export function Wiederholung({ karten, pyZustand, onBewertet, onFertig }: Props)
         />
         <div className="werkbank-aktionen">
           {!vergleich ? (
-            <button type="button" className="knopf knopf-ausfuehren" onClick={vergleichen} disabled={leer || laeuft || pyZustand !== 'bereit'}>
-              {pyZustand === 'laedt' || pyZustand === 'aus' ? 'Python lädt …' : leer ? 'Erst Vorhersage eintippen' : 'Vergleichen'}
+            <button
+              type="button"
+              className={`knopf knopf-ausfuehren${leer && pyZustand === 'bereit' && !laeuft ? ' knopf-noch-nicht' : ''}`}
+              onClick={vergleichen}
+              disabled={leer || laeuft || pyZustand !== 'bereit'}
+            >
+              {pyZustand === 'laedt' || pyZustand === 'aus' ? 'Python lädt …' : leer ? 'Tippe zuerst deine Vorhersage' : 'Vergleichen'}
             </button>
           ) : (
             <button type="button" className="knopf knopf-weiter" onClick={naechste}>
