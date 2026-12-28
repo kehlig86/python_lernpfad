@@ -180,7 +180,7 @@ export function App() {
       dispatch({ typ: 'startweg', weg: 'niveau' });
       oeffneLektion(ersteLektion(lektionen).id);
     } else {
-      setHinweis({ text: `Allgemeines Niveau: ${NIVEAU_INFO[niveau].name}.`, art: 'ok' });
+      setHinweis({ text: `Standard-Niveau: ${NIVEAU_INFO[niveau].name}.`, art: 'ok' });
       setAnsicht({ art: 'start' });
     }
   };

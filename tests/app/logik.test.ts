@@ -29,7 +29,7 @@ import { etappeVon, fehlendesVorwissen, kursRang, lehrplan } from '../../src/lib
 import { lektionen as alleLektionen } from '../../src/lib/lektionen';
 import { importiereFortschritt, leererFortschritt, type Fortschritt, type LektionStand } from '../../src/lib/fortschritt';
 import { fortschrittReducer } from '../../src/lib/fortschrittReducer';
-import { einfuehrungsLektionen, ersteLektion, etappenStand, lernpfadStand, meilensteinNach, naechsteLektion, offeneEinfuehrung, wiederholungEmpfohlen } from '../../src/lib/lernweg';
+import { einfuehrungsLektionen, ersteLektion, etappenStand, etappenUmfang, lernpfadStand, meilensteinNach, naechsteLektion, offeneEinfuehrung, rhythmusText, wiederholungEmpfohlen } from '../../src/lib/lernweg';
 import { mitNiveau, parseLektion, sichtbareSchritte } from '../../src/lib/lektion';
 import { lektionsNiveau, niveauVorschlag } from '../../src/lib/niveau';
 import { faelligeKarten, heute, kartenAnlegen, kartenBewerten, plusTage } from '../../src/lib/wiederholung';
@@ -56,6 +56,9 @@ describe('ablauf', () => {
     // Schritt 0 ist ein Zusatzschritt (nur Einstieg): er sperrt nichts
     expect(a.gesperrt(1)).toBe(false);
     expect(a.gesperrt(2)).toBe(true);
+    // „Schließe zuerst Schritt N ab“ nennt den offenen Pflichtschritt davor (G-022).
+    expect(a.offenVor(2)).toBe(1);
+    expect(a.offenVor(1)).toBe(-1);
   });
 
   it('springt zurück auf den ersten offenen Schritt, wenn der gespeicherte gesperrt ist', () => {
@@ -707,6 +710,43 @@ describe('Lernpfad: Gesamtfortschritt und Wiederholung empfohlen (F53, O8)', () 
     expect(wiederholungEmpfohlen(l, mitLoesung, new Set())).toBe(true);
     const offen: Fortschritt = { ...leererFortschritt(), lektionen: { [l.id]: { schritte: { a: { erledigt: true, versuche: 2, mitLoesung: true } }, version: 1 } as LektionStand } };
     expect(wiederholungEmpfohlen(l, offen, new Set([l.id]))).toBe(false);
+  });
+});
+
+describe('Pflichtweg und Zeitangaben (Gutachten G-001, G-002)', () => {
+  const quellen = (ordner: string): string[] =>
+    readdirSync(ordner, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? quellen(join(ordner, e.name)) : /\.tsx?$/.test(e.name) ? [join(ordner, e.name)] : [],
+    );
+
+  it('Etappe 1 und 2 sind Pflicht, 3 und 4 Vertiefung', () => {
+    expect(lehrplan.etappen.map((e) => [e.nummer, e.art])).toEqual([
+      [1, 'Pflicht'],
+      [2, 'Pflicht'],
+      [3, 'Vertiefung'],
+      [4, 'Vertiefung'],
+    ]);
+  });
+
+  it('Umfang in Stunden aus dauer_min, Rhythmus nur als Beispiel', () => {
+    for (const e of lehrplan.etappen) {
+      const u = etappenUmfang(e.nummer, alleLektionen);
+      expect(u.stunden, `Etappe ${e.nummer}`).toBe(Math.max(1, Math.round(u.minuten / 60)));
+    }
+    expect(rhythmusText(8)).toBe('mit 1 Stunde pro Woche etwa 2 Monate');
+    expect(rhythmusText(3)).toBe('mit 1 Stunde pro Woche etwa 3 Wochen');
+  });
+
+  it('kein Quelltext nennt feste Wochen, „Für alle“, „gesperrt“ oder „Allgemeines Niveau“', () => {
+    const VERBOTEN = /\d+\s*Wochen|'Für alle'|', gesperrt'|Allgemeines Niveau|so tief, wie du willst/;
+    const funde = quellen(join(__dirname, '../../src')).flatMap((pfad) =>
+      readFileSync(pfad, 'utf8')
+        .split('\n')
+        .map((zeile, i) => ({ zeile, i }))
+        .filter(({ zeile }) => VERBOTEN.test(zeile) && !/^(\/|\*)/.test(zeile.trim()))
+        .map(({ i, zeile }) => `${pfad.split('/src/')[1]}:${i + 1}: ${zeile.trim()}`),
+    );
+    expect(funde).toEqual([]);
   });
 });
 

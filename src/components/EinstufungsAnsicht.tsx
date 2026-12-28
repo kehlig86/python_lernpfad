@@ -587,7 +587,7 @@ export default function EinstufungsAnsicht(props: Props) {
               <label className="einstufung-niveau-wahl">
                 <input type="checkbox" checked={niveauUebernehmen} onChange={(e) => setNiveauUebernehmen(e.target.checked)} />
                 <span>
-                  Allgemeines Niveau auf <strong>Einstieg</strong> setzen, bisher {NIVEAU_INFO[allgemein].name}.
+                  Standard-Niveau auf <strong>Einstieg</strong> setzen, bisher {NIVEAU_INFO[allgemein].name}.
                 </span>
               </label>
             ) : (

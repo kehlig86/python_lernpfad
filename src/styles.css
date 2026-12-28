@@ -447,6 +447,12 @@ kbd {
   color: var(--tinte-2);
 }
 
+.niveau-wahl-hinweis {
+  margin: 0;
+  font-weight: 400;
+  color: var(--tinte-3);
+}
+
 .niveau-wahl select {
   width: 100%;
   padding: 8px 10px;
@@ -496,7 +502,7 @@ kbd {
   cursor: pointer;
 }
 
-.schritt-knopf:hover:not(:disabled) {
+.schritt-knopf:hover:not([aria-disabled='true']) {
   background: var(--papier);
 }
 
@@ -504,8 +510,17 @@ kbd {
   background: var(--blau-hell);
 }
 
-.schritt-knopf:disabled {
-  cursor: not-allowed;
+.schritt-knopf[aria-disabled='true'] {
+  cursor: default;
+}
+
+.schritt-offen-hinweis {
+  margin: 4px 0 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--papier);
+  font-size: 13px;
+  color: var(--tinte-2);
 }
 
 .marker {
@@ -551,7 +566,7 @@ kbd {
   line-height: 1.35;
 }
 
-.schritt-knopf:disabled .schritt-titel {
+.schritt-knopf[aria-disabled='true'] .schritt-titel {
   color: var(--tinte-3);
 }
 
@@ -1112,6 +1127,14 @@ kbd {
   background: var(--gelb);
   color: var(--tinte);
   font-weight: 600;
+}
+
+.knopf-ausfuehren.knopf-noch-nicht:disabled {
+  /* Deutlich „noch nicht“ statt verblasst: voller Kontrast, gestrichelter Rand (G-025, 7,6:1). */
+  opacity: 1;
+  background: var(--flaeche);
+  border: 1.5px dashed var(--knopf-rand);
+  color: var(--tinte-2);
 }
 
 .knopf-ausfuehren:hover:not(:disabled) {

@@ -42,7 +42,12 @@ export function AusfuehrenKnopf({ pyZustand, laeuft, onClick, text = 'Ausführen
 }) {
   const bereit = pyZustand === 'bereit';
   return (
-    <button type="button" className="knopf knopf-ausfuehren" onClick={onClick} disabled={!bereit || laeuft || gesperrt}>
+    <button
+      type="button"
+      className={`knopf knopf-ausfuehren${gesperrt && bereit && !laeuft ? ' knopf-noch-nicht' : ''}`}
+      onClick={onClick}
+      disabled={!bereit || laeuft || gesperrt}
+    >
       {pyZustand === 'laedt' || pyZustand === 'aus' ? 'Python lädt …' : laeuft ? 'Läuft …' : text}
       {bereit && !laeuft && !gesperrt && <kbd className="kbd-dunkel nur-tastatur">{AUSFUEHREN_TASTE}+Enter</kbd>}
     </button>
@@ -145,7 +150,7 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
             laeuft={laeuft}
             onClick={vergleichen}
             gesperrt={leer}
-            text={leer ? 'Erst Vorhersage eintippen' : 'Ausführen und vergleichen'}
+            text={leer ? 'Tippe zuerst deine Vorhersage' : 'Ausführen und vergleichen'}
           />
           {stand.erledigt && (
             <button type="button" className="knopf knopf-weiter" onClick={onWeiter}>

@@ -2,7 +2,7 @@
 // Die Einführung (art: einfuehrung) steht vor Stufe 1, zählt aber nur für alle, die sie angefangen haben.
 import { istUeberspringbar } from './einstufung';
 import type { Fortschritt } from './fortschritt';
-import { LEKTIONEN_PRO_WOCHE } from './kurs';
+import { STUNDEN_PRO_WOCHE } from './kurs';
 import { etappeVon, lehrplan, planBlock, type PlanBlock, type PlanEtappe } from './lehrplan';
 import type { Lektion } from './lektion';
 
@@ -93,14 +93,18 @@ export function lernpfadStand(f: Fortschritt, lektionen: Lektion[]): LernpfadSta
   };
 }
 
-/** Umfang einer Etappe: Lektionen, Minuten und Wochen bei drei Lektionen pro Woche. */
-export function etappenUmfang(nummer: number, lektionen: Lektion[]): { lektionen: number; minuten: number; wochen: number } {
+/** Umfang einer Etappe: Lektionen, Minuten und gerundete Stunden, alles aus dauer_min (G-002). */
+export function etappenUmfang(nummer: number, lektionen: Lektion[]): { lektionen: number; minuten: number; stunden: number } {
   const drin = kursLektionen(lektionen).filter((l) => etappeVon(l)?.nummer === nummer);
-  return {
-    lektionen: drin.length,
-    minuten: drin.reduce((m, l) => m + l.dauerMin, 0),
-    wochen: Math.ceil(drin.length / LEKTIONEN_PRO_WOCHE),
-  };
+  const minuten = drin.reduce((m, l) => m + l.dauerMin, 0);
+  return { lektionen: drin.length, minuten, stunden: Math.max(1, Math.round(minuten / 60)) };
+}
+
+/** Rhythmus als Beispiel: „mit 1 Stunde pro Woche etwa 2 Monate“ (ab etwa 7 Wochen in Monaten). */
+export function rhythmusText(stunden: number): string {
+  const wochen = Math.ceil(stunden / STUNDEN_PRO_WOCHE);
+  const monate = Math.round(wochen / 4.35);
+  return `mit ${STUNDEN_PRO_WOCHE} Stunde pro Woche etwa ${monate >= 2 ? `${monate} Monate` : `${wochen} Wochen`}`;
 }
 
 /**

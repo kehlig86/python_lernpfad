@@ -16,20 +16,24 @@ Die App läuft komplett im Browser. Python und Robot Framework kommen per Pyodid
 | 2 | Robot Framework im Browser: 6 Blöcke, 29 Lektionen, echtes Robot Framework 7.5.1 in der App | fertig, jeder Block mit Mini-Projekt; das von Block 6 ist der Abschluss, ein Web-Test für den Übungsshop |
 | 3 | Lokal und im Team: 2 Blöcke, 10 Lektionen. Installation, VS Code mit RobotCode, erster lokaler Lauf, Browser Library, pytest; Abschlussprojekt bis in die Pipeline | fertig, Übungen auf dem eigenen Rechner mit Selbstcheck |
 
-Fachreview: Stufe 1 Block 4 bis 7 ist bestanden (25.12.2026), die Befunde sind umgesetzt. Stufe 2 und 3 sind fachlich freigegeben (externes Review, 27.12.2026); offen ist nur die Nachlese der Lektionen, die der Etappen-Umbau geändert hat.
+Fachliche Prüfung: Alle Reviews bisher waren KI-Reviews (Stufe 1 Block 4 bis 7 am 25.12.2026, Stufe 2 und 3 am 27.12.2026, Gutachten am 28.12.2026). Status: **KI-geprüft, menschlich: Stichprobe offen.** Vor dem Team-Start liest eine Person mit Robot-Erfahrung Etappe 1 komplett und etwa 10 % von Etappe 2, und mindestens 20 Robot-Beispiele laufen lokal mit Robot Framework 7.5.1.
+
+Das Gutachten vom 28.12.2026 (Note 2,2 für einen Pilot, 2,6 für den Regelbetrieb) hat 30 Befunde (G-001 bis G-030). Vor dem Pilot kommen: die Texte zum Pflichtweg (P0), ein neuer Lehrplan mit eigenen Kennungen (P1), Comprehensions raus (P2) und Web-Grundlagen an den Anfang von Etappe 2 (P3). Danach folgt Tor 1 auf dem Firmenrechner.
 
 Die Lernreihenfolge folgt vier **Etappen** (seit 26.12.2026). Die Stufen oben sind das Fach, nicht die Reihenfolge:
 
-| Etappe | Blöcke | Lektionen |
-| --- | --- | --- |
-| 1 Grundlagen, für alle | Python Block 1 und 2, Robot Framework „Erste Tests“ | 16, dazu die Einführung |
-| 2 Tests schreiben | Python Block 3 und 4, Robot Framework Block 2, 3, 4 und 6 | 32 |
-| 3 Libraries in Python | Python Block 5 bis 7, Robot Framework Block 5 | 18 |
-| 4 Lokal und im Team | Stufe 3 | 10 |
+| Etappe | Blöcke | Lektionen | Zeit (Plan) |
+| --- | --- | --- | --- |
+| 1 Grundlagen, Pflicht | Python Block 1 und 2, Robot Framework „Erste Tests“ | 16, dazu die Einführung | etwa 8 Stunden |
+| 2 Tests schreiben, Pflicht | Python Block 3 und 4, Robot Framework Block 2, 3, 4 und 6 | 32 | etwa 17 Stunden |
+| 3 Libraries in Python, Vertiefung | Python Block 5 bis 7, Robot Framework Block 5 | 18 | etwa 8 Stunden |
+| 4 Lokal und im Team, Vertiefung | Stufe 3 | 10 | etwa 6 Stunden |
+
+Die Zeiten kommen aus `dauer_min` im Lehrplan; der Pilot misst sie nach. Geplant ist 1 Stunde Lernzeit pro Woche, für Etappe 1 also etwa 2 Monate.
 
 ## So lernt man damit
 
-- **Etappen:** Etappe 1 sind die Grundlagen für alle im Team: verstehen, wo ein Robot-Test bricht, und einfache Fehler selbst reparieren. Wie tief jemand danach einsteigt, entscheidet jede Person mit dem Team; einen Mindeststandard legt das Team noch fest. Nach jedem Block zeigt eine Karte „Block geschafft“, was man jetzt kann.
+- **Etappen:** Etappe 1 und 2 sind der gemeinsame Pflichtweg für alle im Team (Beschluss 28.12.2026): verstehen, wo ein Robot-Test bricht, und eigene Tests schreiben. Etappe 3 und 4 vertiefen, mit Betreuung. Nach jedem Block zeigt eine Karte „Block geschafft“, was man jetzt kann.
 - **Drei Wege zum Start:** mit der Einführung, direkt mit Lektion 1 oder mit der Einstufung.
 - **Kleine Lektionen** von 25 bis 40 Minuten: Ausgabe vorhersagen, Code ändern, Fehler finden, selbst schreiben. In Stufe 1 endet jede mit „Wofür in Robot Framework?“.
 - **Drei Niveaus** (Einstieg, Basis, Sicher) in Stufe 1 und 2: Alle lernen dasselbe; das Niveau bestimmt, wie viel erklärt wird und wie viel man selbst schreibt.

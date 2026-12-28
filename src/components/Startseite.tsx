@@ -90,9 +90,9 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
         <div className="start-held-text">
           <h1>Von null zum eigenen Robot-Test</h1>
           <p className="start-lead">
-            Am Ende schreibst, startest und reparierst du die Robot-Tests deines Teams selbst. Zuerst kommen die Grundlagen, die alle im
-            Team brauchen: verstehen, wo ein Test bricht. Danach gehst du so tief, wie du willst, bis zu deinem ersten echten Test für
-            die Testsuite des Teams.
+            Am Ende schreibst, startest und reparierst du die Robot-Tests deines Teams selbst. Etappe 1 und 2 sind der gemeinsame
+            Pflichtweg: Du verstehst, wo ein Test bricht, und schreibst eigene Tests. Etappe 3 und 4 vertiefen: eigene Python-Keywords
+            und die Arbeit im Team.
           </p>
           <ul className="start-fakten">
             <li>

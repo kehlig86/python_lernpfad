@@ -24,8 +24,8 @@ export interface PlanBlock {
 export interface PlanEtappe {
   nummer: number;
   titel: string;
-  /** „für alle“ (Etappe 1) oder „Vertiefung“. */
-  art: string;
+  /** Etappe 1 und 2 sind der gemeinsame Pflichtweg, 3 und 4 Vertiefung (Beschluss 28.12.2026, G-001). */
+  art: 'Pflicht' | 'Vertiefung';
   ziel: string;
 }
 
