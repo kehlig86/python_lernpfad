@@ -277,7 +277,7 @@ robot --outputdir ergebnisse --xunit xunit.xml --variablefile variablen/umgebung
 ```
 
 ```text tipp
-`pip freeze` listet alles, auch Pakete, die nur nebenbei mitinstalliert wurden. In `requirements.txt` gehören die, die du selbst installiert hast. Den Rest holt `pip` von allein.
+`pip freeze` listet alles, auch Pakete, die nur nebenbei mitinstalliert wurden. In `requirements.txt` gehören die, die du selbst installiert hast. Den Rest holt `pip` von allein, aber in der Version des Tages. Soll auch er jeden Tag gleich sein, legt das Team die volle Liste aus `pip freeze` als `constraints.txt` daneben und installiert mit `pip install -r requirements.txt -c constraints.txt`, oder nimmt ein Werkzeug wie pip-tools.
 ```
 
 ```text tipp

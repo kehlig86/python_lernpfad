@@ -121,6 +121,8 @@ export interface Meilenstein {
   etappeGeschafft: boolean;
   /** Nächste Etappe, beim Etappen-Abschluss. */
   naechsteEtappe?: PlanEtappe;
+  /** Bilanz des Blocks (U10): selbst abgeschlossene Lektionen und aktive Lernzeit darin in Minuten. */
+  bilanz: { lektionen: number; aktivMin: number };
 }
 
 /**
@@ -138,5 +140,7 @@ export function meilensteinNach(lektion: Lektion, f: Fortschritt, lektionen: Lek
   const letzterDerEtappe = lehrplan.bloecke.filter((b) => b.etappe === block.etappe).at(-1) === block;
   const etappeGeschafft = etappe.erreicht && letzterDerEtappe;
   const naechsteEtappe = etappeGeschafft ? lehrplan.etappen.find((e) => e.nummer === block.etappe + 1) : undefined;
-  return { block, etappe, etappeGeschafft, naechsteEtappe };
+  const fertig = imBlock.filter((l) => f.lektionen[l.id]?.abgeschlossenAm);
+  const sek = fertig.reduce((summe, l) => summe + Object.values(f.lektionen[l.id].schritte).reduce((s, st) => s + (st.aktivSek ?? 0), 0), 0);
+  return { block, etappe, etappeGeschafft, naechsteEtappe, bilanz: { lektionen: fertig.length, aktivMin: Math.round(sek / 60) } };
 }

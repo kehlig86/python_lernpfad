@@ -307,7 +307,7 @@ Solange die Ladeanzeige da ist, fehlen die Bestellungen: `Wait For Elements Stat
 rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 pruefe(not fest_gewartet(), "Ohne Sleep: Warte auf einen Zustand.")
-pruefe("Wait For Elements State" in code, "Warte mit Wait For Elements State, bis die Ladeanzeige weg ist.")
+pruefe(steht_im_code("Wait For Elements State"), "Warte mit Wait For Elements State, bis die Ladeanzeige weg ist.")
 ```
 
 ```robot loesung

@@ -37,11 +37,11 @@ export function VergleichAnzeige({ vergleich, ergebnis, vorhersage, erklaerung, 
       {ergebnis?.status === 'ok' && (
         <div className="vergleich">
           <div className="protokoll-block">
-            <h3>Deine Vorhersage</h3>
+            <h2>Deine Vorhersage</h2>
             <pre>{vorhersage}</pre>
           </div>
           <div className="protokoll-block">
-            <h3>Tatsächliche Ausgabe</h3>
+            <h2>Tatsächliche Ausgabe</h2>
             <pre>{ergebnis.ausgabe}</pre>
           </div>
         </div>
@@ -49,7 +49,7 @@ export function VergleichAnzeige({ vergleich, ergebnis, vorhersage, erklaerung, 
       {ergebnis && ergebnis.status !== 'ok' && <p className="protokoll-meldung meldung-fail">{ergebnis.meldung}</p>}
       {vergleich.denkfehler && (
         <div className="denkfehler">
-          <h3>Typischer Denkfehler</h3>
+          <h2>Typischer Denkfehler</h2>
           <Markdown text={vergleich.denkfehler.erklaerung} />
         </div>
       )}

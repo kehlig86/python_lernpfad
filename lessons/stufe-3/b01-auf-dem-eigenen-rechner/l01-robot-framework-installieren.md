@@ -193,15 +193,27 @@ Versionen vergleichst du als Zahlen-Tupel. Als Text wäre Python 3.9 „neuer“
 
 ## Installieren auf deinem Rechner {id=installieren-auf-deinem-rechner typ=lokal}
 
-Leg dir einen Übungsordner an, den du durch die ganze Etappe 4 benutzt. Im Terminal, im Ordner `robot-lernen`:
+Leg dir einen Übungsordner an, den du durch die ganze Etappe 4 benutzt. Im Terminal, im Ordner `robot-lernen`. Unter Windows in der Eingabeaufforderung (`cmd`):
 
 ```text
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+.venv\Scripts\activate.bat
 python -m pip install --upgrade pip
 python -m pip install robotframework
 robot --version
 ```
+
+Unter macOS und Linux:
+
+```text
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install robotframework
+robot --version
+```
+
+In PowerShell heißt die zweite Zeile `.venv\Scripts\Activate.ps1`.
 
 Halte die Version fest, damit du sie später genauso wieder bekommst. Leg dazu eine Datei `requirements.txt` an, mit der Version, die `robot --version` gemeldet hat, etwa:
 

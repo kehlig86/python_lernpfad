@@ -92,6 +92,24 @@ export function Wiederholung({ karten, pyZustand, onBewertet, onFertig }: Props)
         </div>
         <VergleichAnzeige vergleich={vergleich} ergebnis={ergebnis} vorhersage={vorhersage} />
       </section>
+      {/* Wie in der Einstufung: nicht wissen ist in Ordnung, aufhören geht jederzeit (U13). */}
+      {!vergleich && (
+        <div className="einstufung-fuss">
+          <button
+            type="button"
+            className="knopf knopf-hell"
+            onClick={() => {
+              onBewertet(karte.schluessel, false);
+              naechste();
+            }}
+          >
+            Weiß ich nicht
+          </button>
+          <button type="button" className="knopf knopf-hell" onClick={onFertig}>
+            Wiederholung beenden
+          </button>
+        </div>
+      )}
     </div>
   );
 }

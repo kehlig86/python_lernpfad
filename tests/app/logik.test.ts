@@ -686,6 +686,8 @@ describe('Lernpfad: Gesamtfortschritt und Wiederholung empfohlen (F53, O8)', () 
     expect(m.block.kannst.length).toBeGreaterThanOrEqual(2);
     expect(m.naechsteEtappe).toBeUndefined();
     expect(m.etappeGeschafft).toBe(false);
+    // Bilanz (U10): alle Lektionen des Blocks selbst abgeschlossen.
+    expect(m.bilanz.lektionen).toBe(block.length);
     // Sind auch die Python-Blöcke der Etappe geschafft, ist Etappe 1 erreicht: Angebot der Vertiefung.
     const etappe1 = alleLektionen.filter((l) => !l.einfuehrung && etappeVon(l)?.nummer === 1);
     const alle: Fortschritt = { ...leererFortschritt(), lektionen: Object.fromEntries(etappe1.map((l) => fertig(l.id))) };

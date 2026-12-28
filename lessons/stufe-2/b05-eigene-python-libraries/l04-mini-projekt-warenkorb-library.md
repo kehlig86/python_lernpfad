@@ -342,7 +342,7 @@ class Warenkorb:
 ```python check
 rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
 pruefe(len(tests) == 3 and not rot, f"Noch rot: {rot}")
-pruefe("Should Be Equal As Integers" not in code, "Vergleiche mit Summe Sollte Sein statt Should Be Equal As Integers.")
+pruefe(not steht_im_code("Should Be Equal As Integers"), "Vergleiche mit Summe Sollte Sein statt Should Be Equal As Integers.")
 pruefe(code.count("Summe Sollte Sein") >= 3, "Leerer Korb und Zwei Artikel rufen Summe Sollte Sein auf.")
 ```
 

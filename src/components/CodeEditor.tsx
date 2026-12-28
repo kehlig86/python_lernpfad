@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { monaco, SCHRIFT, THEMA } from '../lib/monaco';
 
 interface Props {
@@ -11,6 +11,8 @@ interface Props {
   fehlerText?: string;
   onAenderung?: (wert: string) => void;
   onAusfuehren?: (wert: string) => void;
+  /** Liest den Stand direkt aus dem Editor. Ein Klick gleich nach dem letzten Tastendruck käme sonst vor dem React-Stand an (U16). */
+  aktuell?: RefObject<(() => string) | null>;
 }
 
 const ZEILENHOEHE = 21;
@@ -26,7 +28,7 @@ function fokusDanach(element: HTMLElement): void {
 
 const POLSTER = 24;
 
-export function CodeEditor({ wert, label, sprache = 'python', nurLesen, fehlerZeile, fehlerText, onAenderung, onAusfuehren }: Props) {
+export function CodeEditor({ wert, label, sprache = 'python', nurLesen, fehlerZeile, fehlerText, onAenderung, onAusfuehren, aktuell }: Props) {
   const huelle = useRef<HTMLDivElement>(null);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const rueckrufe = useRef({ onAenderung, onAusfuehren });
@@ -77,17 +79,21 @@ export function CodeEditor({ wert, label, sprache = 'python', nurLesen, fehlerZe
     });
     editorRef.current = editor;
 
+    const startZeilen = editor.getModel()?.getLineCount() ?? 1;
     const passeHoeheAn = () => {
       if (nurLesen) {
         // Umgebrochene Zeilen zählen mit: die Höhe kommt aus dem Inhalt, nicht aus der Zeilenzahl.
         element.style.height = `${Math.min(editor.getContentHeight(), 26 * ZEILENHOEHE + POLSTER)}px`;
         return;
       }
+      // Platz für den Startcode plus drei Zeilen zum Schreiben, mindestens 6: Eine Zeile Aufgabe braucht keine 10 leeren
+      // (U11). Danach wächst der Editor erst, wenn der Code länger wird, nicht bei jeder neuen Zeile.
       const zeilen = editor.getModel()?.getLineCount() ?? 1;
-      const sichtbar = Math.min(Math.max(zeilen, 10), 26);
+      const sichtbar = Math.min(Math.max(zeilen, startZeilen + 3, 6), 26);
       element.style.height = `${sichtbar * ZEILENHOEHE + POLSTER}px`;
     };
     passeHoeheAn();
+    if (aktuell) aktuell.current = () => editor.getValue();
     const groesse = editor.onDidContentSizeChange(() => {
       if (nurLesen) passeHoeheAn();
     });
@@ -117,6 +123,7 @@ export function CodeEditor({ wert, label, sprache = 'python', nurLesen, fehlerZe
     return () => {
       aenderung.dispose();
       groesse.dispose();
+      if (aktuell) aktuell.current = null;
       editor.dispose();
       editorRef.current = null;
     };

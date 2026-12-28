@@ -141,7 +141,7 @@ function ErgebnisKnoepfe({ mitStart, onStarten, onUebernehmen, onVerwerfen }: {
             Übernehmen und starten
           </button>
           <button type="button" className="knopf knopf-hell" onClick={onUebernehmen}>
-            Nur übernehmen
+            Übernehmen, zum Lernpfad
           </button>
         </>
       ) : (
@@ -616,7 +616,10 @@ export default function EinstufungsAnsicht(props: Props) {
             ohne Tipps und Musterlösung, zeigt {proben.length === 1 ? 'es' : 'jedes'}, ob der Block im Zusammenhang sitzt.
           </p>
         )}
-        <p className="abschluss-hinweis">Überspringbare Lektionen bleiben offen, du kannst sie jederzeit trotzdem machen.</p>
+        {/* Nur wenn etwas überspringbar ist (U8). */}
+        {(proben.length > 0 || auswertung.lektionen.some((l) => l.niveau === 'sicher')) && (
+          <p className="abschluss-hinweis">Überspringbare Lektionen bleiben offen, du kannst sie jederzeit trotzdem machen.</p>
+        )}
       </div>
     );
   }
@@ -669,6 +672,10 @@ export default function EinstufungsAnsicht(props: Props) {
           Aufgabe {index + 1} von {aufgaben.length}
           <span className="typ-marke">Thema: {aufgabe.lektion.titel}</span>
         </p>
+        {/* Schmaler Balken: wie weit die Einstufung ist (U8). Die Zahl steht schon darüber, darum nur für Sehende. */}
+        <div className="einstufung-balken" aria-hidden="true">
+          <span style={{ width: `${Math.round((index / aufgaben.length) * 100)}%` }} />
+        </div>
         <h1 ref={kopf} tabIndex={-1}>
           {aufgabe.schritt.titel.replace(/^Einstufung:\s*/, '')}
         </h1>

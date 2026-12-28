@@ -646,9 +646,30 @@ def _befehl_optionen(befehl):
     optionen = teile[1:-1]
     for teil in optionen:
         name = teil.split("=", 1)[0]
-        if name in _GESPERRTE_OPTIONEN:
+        if _gesperrt(name):
             return f"Die Option {name} geht in der App nicht. Hier schreibt Robot seine Dateien selbst."
     return optionen
+
+
+_GESPERRT_LANG = {o[2:] for o in _GESPERRTE_OPTIONEN if o.startswith("--")}
+_GESPERRT_KURZ = {o for o in _GESPERRTE_OPTIONEN if not o.startswith("--")}
+
+
+def _gesperrt(name):
+    """Wie Robot Optionen liest (T8): lange Namen ohne Groß- und Kleinschreibung und Bindestriche, eindeutig abgekürzt
+    (--listen, --PreRunMod); kurze mit angehängtem Wert (-dergebnis)."""
+    if name.startswith("--"):
+        kurz = name[2:].lower().replace("-", "")
+        if kurz in _GESPERRT_LANG:
+            return True
+        return bool(kurz) and any(lang.startswith(kurz) for lang in _GESPERRT_LANG) and not any(
+            o.startswith(kurz) for o in _ERLAUBT_LANG)
+    return any(name == k or (name.startswith(k) and len(name) > 2) for k in _GESPERRT_KURZ)
+
+
+# Lange Optionen, die mit dem Anfang einer gesperrten beginnen, aber erlaubt sind: Robot nimmt dann sie (eindeutig),
+# z. B. --log... ist gesperrt, --loglevel nicht. Abkürzungen, die auf beide passen, lehnt Robot selbst ab.
+_ERLAUBT_LANG = {"loglevel", "logtitle", "reporttitle", "reportbackground", "outputdir"} - _GESPERRT_LANG
 
 
 def _meldungen(element, grenze=20):
@@ -831,6 +852,16 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
                 sammle(x)
         return aufrufe
 
+    def steht_im_code(keyword):
+        """Wird keyword im Editor-Code aufgerufen? Wie Robot den Namen liest: ohne Groß- und Kleinschreibung, Leerzeichen
+        und Unterstriche, auch mit Library davor (BuiltIn.Log). Für Keywords, die nicht ausgeführt werden (F125)."""
+        ziel = _normiert(keyword)
+        for zeile in namensraum["code"].split("\n"):
+            for zelle in re.split(r" {2,}|\t", zeile.strip()):
+                if _normiert(zelle).split(".")[-1] == ziel:
+                    return True
+        return False
+
     def ungeprueft():
         """Namen der grünen Tests, die keine Prüfung ausgeführt haben (F123): Wer die Prüfzeilen löscht, fällt hier auf."""
         return [x.name for x in ergebnis.suite.all_tests if x.status == "PASS" and not _pruefungen_in(x)]
@@ -855,7 +886,7 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
         return gesammelt
 
     robot_datei = datei.endswith((".robot", ".resource"))
-    namensraum = {"tests": tests, "test": test, "benutzt": benutzt, "fest_gewartet": fest_gewartet, "ungeprueft": ungeprueft, "argumente": argumente, "meldungen": meldungen,
+    namensraum = {"tests": tests, "test": test, "benutzt": benutzt, "fest_gewartet": fest_gewartet, "ungeprueft": ungeprueft, "argumente": argumente, "steht_im_code": steht_im_code, "meldungen": meldungen,
                   "ausgabe": ausgabe, "fehler": fehler, "rc": rc, "ergebnis": ergebnis,
                   "code": _trenner_einheitlich(_ohne_kommentare(code)) if robot_datei else code, "code_roh": code, "pruefe": pruefe, "befehl": befehl or "robot tests.robot",
                   "optionen": optionen}

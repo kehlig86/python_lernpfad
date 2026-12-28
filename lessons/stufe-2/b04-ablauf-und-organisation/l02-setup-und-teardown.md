@@ -466,7 +466,7 @@ pruefe(test("Preis")["status"] == "FAIL" and test("Startseite")["status"] == "PA
 pruefe("Foto von Preis" in ausgabe, "Nach dem roten Test „Preis“ soll das Foto kommen.")
 pruefe("Foto von Startseite" not in ausgabe, "Nach dem grünen Test „Startseite“ soll kein Foto kommen.")
 pruefe(ausgabe.count("abmelden") == 2, "„abmelden“ soll nach jedem Test erscheinen.")
-pruefe("Nach Dem Test" in code and "Run Keyword If Test Failed" in code, "Schreib das Keyword Nach Dem Test mit Run Keyword If Test Failed.")
+pruefe(steht_im_code("Nach Dem Test") and steht_im_code("Run Keyword If Test Failed"), "Schreib das Keyword Nach Dem Test mit Run Keyword If Test Failed.")
 ```
 
 ```robot loesung

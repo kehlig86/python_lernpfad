@@ -6,6 +6,17 @@ Für den Pilot sammelt die App Messwerte, nur im Browser. Verschickt wird nichts
 
 Der Pilot testet **Etappe 1 „Grundlagen“** komplett: die Einführung, Python Block 1 und 2 und „Erste Tests“ mit Robot Framework (16 Lektionen plus Einführung, etwa 6 Wochen bei drei Lektionen pro Woche). Alles danach ist sichtbar und klickbar, gehört aber nicht zur Auswertung. Eine Frage ist, ob die Karten „Block geschafft“ und „Etappe 1 geschafft“ beim Weitermachen helfen; Tor 1 prüft vorher einen Robot-Lauf auf dem Firmenrechner.
 
+## Für Coaches: Zeit und Voraussetzungen
+
+| Etappe | Lektionen | Zeit bei drei Lektionen pro Woche | Läuft |
+| --- | --- | --- | --- |
+| 1 Grundlagen, für alle | 16 plus Einführung | etwa 6 Wochen | im Browser |
+| 2 Tests schreiben | 32 | etwa 11 Wochen | im Browser |
+| 3 Libraries in Python | 18 | etwa 6 Wochen | im Browser |
+| 4 Lokal und im Team | 10 | etwa 4 Wochen | auf dem eigenen Rechner |
+
+Alles zusammen sind es rund 27 Wochen. Etappe 1 bis 3 brauchen nur einen aktuellen Browser. Für Etappe 4 früh mit der IT klären (L6): Python 3.10 oder neuer, das Recht, Pakete mit pip zu installieren, Zugang zu PyPI hinter dem Proxy, VS Code mit der Erweiterung RobotCode und für die Browser Library Node.js. Ohne diese Rechte endet der Kurs für die Person nach Etappe 3.
+
 ## Was die App misst
 
 - **Aktive Zeit pro Schritt** (`aktivSek`, dazu `begonnenAm` und `erledigtAm` im Schrittstand): zählt nur, solange die Seite sichtbar ist und in den letzten zwei Minuten getippt, geklickt oder gescrollt wurde. Ein über Nacht offener Tab verfälscht nichts.

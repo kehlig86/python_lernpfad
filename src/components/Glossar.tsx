@@ -31,7 +31,8 @@ export function Glossar({ lektionen, onSchliessen, onLektion }: Props) {
   }, []);
 
   return (
-    <aside
+    // div statt aside: role=dialog ist auf aside nicht erlaubt (axe, U15).
+    <div
       className="glossar"
       role="dialog"
       aria-labelledby={titelId}
@@ -82,6 +83,6 @@ export function Glossar({ lektionen, onSchliessen, onLektion }: Props) {
         })}
         {treffer.length === 0 && <p>Dazu gibt es noch keinen Eintrag. Versuch ein anderes Wort.</p>}
       </div>
-    </aside>
+    </div>
   );
 }

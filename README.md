@@ -56,7 +56,7 @@ Freigaben auf dem Weg ins Team: **Tor 1** ist die Abnahme vor dem Pilot (auch au
 | Niveaus, Einstufung, Wiederholung, Startseite | [docs/lernkonzept.md](docs/lernkonzept.md) |
 | Aufbau der App, Entscheidungen, Knopf-Konzept | [docs/architektur.md](docs/architektur.md) |
 | Lokal starten, Tests, Pipelines, Deployment | [docs/dev-setup.md](docs/dev-setup.md) |
-| Messwerte, Export und Auswertung im Pilot | [docs/pilot.md](docs/pilot.md) |
+| Messwerte, Export und Auswertung im Pilot; Zeit und Voraussetzungen der Etappen für Coaches | [docs/pilot.md](docs/pilot.md) |
 
 Zum Lernen muss niemand etwas installieren. Lokal starten braucht man nur, um Lektionen zu schreiben oder an der App zu arbeiten. Jede Änderung prüft die Pipeline, bevor sie live geht.
 

@@ -51,7 +51,7 @@ export function Merksatz({ text }: { text?: string }) {
   if (!text) return null;
   return (
     <div className="merksatz">
-      <h3>Merke</h3>
+      <h2>Merke</h2>
       <Markdown text={text} />
     </div>
   );
@@ -82,7 +82,7 @@ export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft 
             <span>
               Noch nicht ausgeführt.{' '}
               <span className="nur-tastatur">
-                <kbd>{AUSFUEHREN_TASTE}</kbd> + <kbd>Enter</kbd> führt den Code aus.
+                <kbd>{AUSFUEHREN_TASTE}</kbd> + <kbd>Enter</kbd> führt den Code aus, <kbd>Esc</kbd> verlässt den Editor.
               </span>
             </span>
           )}
@@ -103,7 +103,7 @@ export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft 
       {ergebnis.meldung && <p className={`protokoll-meldung meldung-${art}`}>{mitCode(ergebnis.meldung)}</p>}
       {ergebnis.ausgabe && (
         <div className="protokoll-block">
-          <h3>Ausgabe</h3>
+          <h2>Ausgabe</h2>
           <pre className={ergebnis.log ? 'robot-konsole' : undefined}>{ergebnis.ausgabe}</pre>
         </div>
       )}
