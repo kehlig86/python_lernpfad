@@ -17,7 +17,7 @@
     "check:bundle": "node scripts/bundle-groesse.mjs"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^6.0.0",
     "@fontsource/ibm-plex-sans": "^5.3.1",
     "dompurify": "^3.5.2",
     "marked": "^18.4.2",
