@@ -100,17 +100,24 @@
   color: var(--pass);
 }
 
+/* Das Ziel als eigene Karte neben dem Hero (Common region): Marke, Versprechen, Beispiel und Erklärung gehören zusammen. */
 .zielbild {
   flex: 1 1 360px;
   min-width: 0;
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  padding: 20px 20px 18px;
+  border: 1px solid var(--linie);
+  border-top: 4px solid var(--pass);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgb(24 33 43 / 0.07);
 }
 
 .zielbild-code {
-  padding: 18px 22px 20px;
+  padding: 16px 16px 18px;
   border-radius: 12px;
   background: var(--werkbank);
   color: var(--werkbank-text);
@@ -141,7 +148,7 @@
   display: block;
   overflow-x: auto;
   white-space: pre;
-  font: 400 14px/1.75 var(--mono);
+  font: 400 13px/1.75 var(--mono);
 }
 
 .zielbild-grau {
@@ -939,4 +946,15 @@
   font-size: 15px;
   line-height: 1.5;
   color: var(--tinte-2);
+}
+
+/* Sehr schmal: Das Beispiel passt ohne seitliches Scrollen in die Ziel-Karte. */
+@media (max-width: 380px) {
+  .zielbild {
+    padding: 18px 14px 16px;
+  }
+
+  .zielbild-code code {
+    font-size: 12px;
+  }
 }
