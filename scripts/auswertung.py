@@ -112,6 +112,7 @@ def plan_aus(roh):
             "etappe": 0,
             "pflicht": False,
             "projekt": False,
+            "abschluss": False,
             "fuehrt_ein": [],
         }
     for nummer, etappe in enumerate(roh["etappen"], 1):
@@ -124,22 +125,27 @@ def plan_aus(roh):
                     "etappe": nummer,
                     "pflicht": etappe.get("art") == "Pflicht",
                     "projekt": lektion.get("art") == "projekt",
+                    "abschluss": lektion.get("art") == "abschluss",
                     "fuehrt_ein": lektion["fuehrt_ein"],
                 }
     return plan
 
 
 def ueberspringbar(einstufung, plan):
-    """Wie in der App: alle neuen Konzepte sitzen; ein Mini-Projekt, wenn jede reguläre Lektion seines Blocks es ist."""
+    """Wie in der App: alle neuen Konzepte sitzen; ein Mini-Projekt, wenn jede reguläre Lektion seines Blocks es ist;
+    ein Etappen-Abschluss (F46), wenn das für jede reguläre Lektion seiner Etappe gilt (er prüft jeden ihrer Blöcke)."""
     def regulaer(info):
         return bool(info["fuehrt_ein"]) and all(einstufung.get(k) == "sicher" for k in info["fuehrt_ein"])
 
     ids = []
     for lid, info in plan.items():
-        if not info["projekt"]:
+        if info["abschluss"]:
+            gruppe = [i for i in plan.values() if not i["projekt"] and not i["abschluss"] and i["etappe"] == info["etappe"]]
+            ok = bool(gruppe) and all(regulaer(i) for i in gruppe)
+        elif not info["projekt"]:
             ok = regulaer(info)
         else:
-            block = [i for i in plan.values() if not i["projekt"] and i["block"] == info["block"]]
+            block = [i for i in plan.values() if not i["projekt"] and not i["abschluss"] and i["block"] == info["block"]]
             ok = bool(block) and all(regulaer(i) for i in block)
         if ok:
             ids.append(lid)
@@ -201,12 +207,12 @@ def themenvergleich(daten, plan):
 
 
 def praxisproben(daten, plan):
-    """Abgeschlossene Mini-Projekte und wie viel Hilfe es dafür gab. Ohne Tipps und Musterlösung gelöst
+    """Abgeschlossene Mini-Projekte und Etappen-Abschlüsse und wie viel Hilfe es dafür gab. Ohne Tipps und Musterlösung gelöst
     ist der Nachweis, dass ein Block im Zusammenhang sitzt (Praxisprobe)."""
     proben = []
     for lid, stand in (daten.get("lektionen") or {}).items():
         info = plan.get(lid)
-        if not info or not info["projekt"] or not stand.get("abgeschlossenAm"):
+        if not info or not (info["projekt"] or info["abschluss"]) or not stand.get("abgeschlossenAm"):
             continue
         schritte = list((stand.get("schritte") or {}).values())
         loesung = any(s.get("mitLoesung") for s in schritte)

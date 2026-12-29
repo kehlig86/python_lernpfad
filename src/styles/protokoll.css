@@ -251,3 +251,56 @@
   font-size: 14px;
   margin: 0 0 20px;
 }
+
+/* Weiche am Ende einer Etappe (F46): Empfehlung mit Stand pro Block. Grün = bereit, sonst ein Hinweis in Gelb. */
+.weiche {
+  margin: 0 0 24px;
+  padding: 16px 20px;
+  border: 1px solid #e3c46a;
+  border-left: 4px solid var(--warn);
+  border-radius: 8px;
+  background: #fdf6e3;
+}
+
+.weiche-bereit {
+  border-color: #b9dcc7;
+  border-left-color: var(--pass);
+  background: #e8f3ec;
+}
+
+.weiche h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.weiche p {
+  margin: 0 0 12px;
+  line-height: 1.55;
+}
+
+.weiche-bloecke {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.weiche-bloecke li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.weiche-wert {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.weiche-ok .weiche-wert {
+  color: var(--pass);
+}
+
+.weiche-offen .weiche-wert {
+  color: var(--warn);
+}

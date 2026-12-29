@@ -13,7 +13,7 @@ Die App läuft komplett im Browser. Python und Robot Framework kommen per Pyodid
 | Einführung | 3 kurze Lektionen (je etwa 15 Minuten) für alle, die noch nie programmiert haben | fertig |
 | Einstufung | Teil 1 („Wie Python tickt“ und „Datenstrukturen“): 18 Aufgaben, etwa 30 Minuten; danach freiwillige Block-Checks je Block | Block-Checks für jeden weiteren Python-Block und jeden Robot-Block |
 | 1 | Python lesen und schreiben: 7 Blöcke, 37 Lektionen | fertig, jeder Block mit Mini-Projekt |
-| 2 | Robot Framework im Browser: 7 Blöcke, 31 Lektionen, echtes Robot Framework 7.5.1 in der App | fertig, jeder Block mit Mini-Projekt; das von „Web-Tests: Warten und Abschluss“ ist der Abschluss, ein Web-Test für den Übungsshop |
+| 2 | Robot Framework im Browser: 7 Blöcke, 32 Lektionen, echtes Robot Framework 7.5.1 in der App | fertig, jeder Block mit Mini-Projekt; das von „Web-Tests: Warten und Abschluss“ ist der Abschluss, ein Web-Test für den Übungsshop. Nach „Erste Tests“ prüft der Abschluss von Etappe 1 jeden Block der Etappe und empfiehlt weiterzugehen oder einen Block zu wiederholen (F46) |
 | 3 | Lokal und im Team: 2 Blöcke, 10 Lektionen. Installation, VS Code mit RobotCode, erster lokaler Lauf, Browser Library, pytest; Abschlussprojekt bis in die Pipeline | fertig, Übungen auf dem eigenen Rechner mit Selbstcheck |
 
 Fachliche Prüfung: Alle Reviews bisher waren KI-Reviews (Stufe 1 Block 4 bis 7 am 25.12.2026, Stufe 2 und 3 am 27.12.2026, Gutachten am 28.12.2026). Status: **KI-geprüft, menschlich: Stichprobe offen.** Vor dem Team-Start liest eine Person mit Robot-Erfahrung Etappe 1 komplett und etwa 10 % von Etappe 2, und mindestens 20 Robot-Beispiele laufen lokal mit Robot Framework 7.5.1.

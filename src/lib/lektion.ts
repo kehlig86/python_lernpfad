@@ -124,6 +124,8 @@ export interface Schritt {
   seite?: string;
   /** typ=selektor: dieselbe Seite nach einem Update; der Selektor muss auf beiden treffen. */
   seiteNeu?: string;
+  /** Nur im Etappen-Abschluss (Attribut block=…): Block, dessen Stoff die Aufgabe prüft. Ergibt die Empfehlung (F46). */
+  block?: string;
 }
 
 export interface Lektion {
@@ -146,6 +148,11 @@ export interface Lektion {
   projekt: boolean;
   /** Lektion der freiwilligen Einführung vor Stufe 1 (Frontmatter `art: einfuehrung`): kein Niveau, keine Einstufung. */
   einfuehrung: boolean;
+  /**
+   * Abschluss einer Etappe (Frontmatter `art: abschluss`, F46): Aufgaben ohne Tipps aus allen Blöcken der Etappe; das
+   * Ergebnis empfiehlt, weiterzugehen oder einen Block zu wiederholen. Nichts wird gesperrt.
+   */
+  etappenAbschluss: boolean;
   schritte: Schritt[];
   /** Wiederholungskarten: kurzer Code, Lernende sagen die Ausgabe voraus. */
   karten: Wiederholungskarte[];
@@ -257,7 +264,7 @@ function parseKopf(kopf: string, fehler: (m: string) => never) {
     attribute[schluessel] = wert;
   }
   for (const schluessel of Object.keys(attribute)) {
-    if (!['id', 'typ', 'niveau', 'zweck', 'sprache', 'datei'].includes(schluessel)) fehler(`Unbekanntes Attribut "${schluessel}"`);
+    if (!['id', 'typ', 'niveau', 'zweck', 'sprache', 'datei', 'block'].includes(schluessel)) fehler(`Unbekanntes Attribut "${schluessel}"`);
   }
   return { titel, attribute };
 }
@@ -464,6 +471,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       selbstcheck,
       seite: rollen.seite,
       seiteNeu: rollen['seite-neu'],
+      ...(attribute.block !== undefined && { block: attribute.block }),
     });
   });
 
@@ -472,11 +480,19 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     if (!schritte.some((s) => istSichtbar(s, n))) fehler(`Für niveau=${n} bleibt kein Schritt übrig`);
   }
 
-  if (meta.art !== undefined && meta.art !== 'projekt' && meta.art !== 'einfuehrung') {
-    fehler(`art: nur "projekt" oder "einfuehrung" erlaubt (fehlt = reguläre Lektion)`);
+  if (meta.art !== undefined && meta.art !== 'projekt' && meta.art !== 'einfuehrung' && meta.art !== 'abschluss') {
+    fehler(`art: nur "projekt", "einfuehrung" oder "abschluss" erlaubt (fehlt = reguläre Lektion)`);
   }
   const projekt = meta.art === 'projekt';
   const einfuehrung = meta.art === 'einfuehrung';
+  const etappenAbschluss = meta.art === 'abschluss';
+  for (const s of [...schritte, ...einstufung]) {
+    const wo = `Abschnitt "${s.titel}"`;
+    if (!etappenAbschluss && s.block !== undefined) fehler(`${wo}: block=… gibt es nur im Etappen-Abschluss (art: abschluss)`);
+    if (etappenAbschluss && s.typ !== 'info' && !s.block) fehler(`${wo}: Aufgaben im Etappen-Abschluss brauchen block=<block-id>`);
+    if (etappenAbschluss && s.tipps.length) fehler(`${wo}: der Etappen-Abschluss zeigt keine Tipps`);
+  }
+  if (etappenAbschluss && einstufung.length) fehler('Der Etappen-Abschluss hat keine Einstufungsaufgaben');
   // Die ID ist der Dateiname; alles zur Einordnung steht im Lehrplan. Unbekannte Dateien (Tests) stehen allein.
   const id = quelle.replace(/^.*\//, '').replace(/\.md$/, '');
   const info = planInfo(id) ?? { fach: 'python' as const, blockId: '', blockTitel: '', nummer: 1, braucht: [] };
@@ -490,11 +506,12 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     dauerMin: pflicht('dauer_min', 'number') as number,
     version: meta.version === undefined ? 1 : (pflicht('version', 'number') as number),
     // Mini-Projekte führen nichts Neues ein, sie wenden an. Die Einführung erklärt nur Begriffe und die Werkbank.
-    fuehrtEin: liste('fuehrt_ein', !projekt && !einfuehrung),
+    fuehrtEin: liste('fuehrt_ein', !projekt && !einfuehrung && !etappenAbschluss),
     braucht: info.braucht,
     ziele: liste('ziele', true),
     projekt,
     einfuehrung,
+    etappenAbschluss,
     schritte,
     karten,
     einstufung,

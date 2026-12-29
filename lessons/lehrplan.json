@@ -295,6 +295,13 @@
               "dauer_min": 40,
               "fuehrt_ein": [],
               "art": "projekt"
+            },
+            {
+              "id": "abschluss-etappe-1",
+              "titel": "Abschluss: Sitzen die Grundlagen?",
+              "dauer_min": 20,
+              "art": "abschluss",
+              "fuehrt_ein": []
             }
           ]
         }
