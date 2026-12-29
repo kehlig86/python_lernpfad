@@ -2029,7 +2029,7 @@ kbd {
   white-space: nowrap;
 }
 
-.block-etikett-2 {
+.block-etikett-robot {
   border-color: #c7d7ee;
   color: var(--blau);
 }
@@ -2895,27 +2895,8 @@ button.pfad-zeile:hover {
   padding-left: 20px;
 }
 
-.vorwissen {
-  max-width: 68ch;
-  margin: -12px 0 24px;
-  padding: 10px 16px;
-  border-left: 3px solid var(--warn);
-  border-radius: 0 8px 8px 0;
-  background: var(--flaeche);
-}
 
-.vorwissen h2 {
-  margin: 0 0 2px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--warn);
-}
 
-.vorwissen p {
-  margin: 0;
-  color: var(--tinte-2);
-  font-size: 15px;
-}
 
 .lernziele-erreicht li::marker {
   content: '✓  ';

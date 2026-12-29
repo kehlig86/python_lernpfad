@@ -11,7 +11,7 @@ Die App läuft komplett im Browser. Python und Robot Framework kommen per Pyodid
 | Stufe | Inhalt | Stand |
 | --- | --- | --- |
 | Einführung | 3 kurze Lektionen (je etwa 15 Minuten) für alle, die noch nie programmiert haben | fertig |
-| Einstufung | Teil 1 (Stufe 1, Block 1 und 2): 18 Aufgaben, etwa 30 Minuten; danach freiwillige Block-Checks je Block | Block-Checks für Stufe 1 Block 3 bis 7 und jeden Block von Stufe 2 |
+| Einstufung | Teil 1 („Wie Python tickt“ und „Datenstrukturen“): 18 Aufgaben, etwa 30 Minuten; danach freiwillige Block-Checks je Block | Block-Checks für jeden weiteren Python-Block und jeden Robot-Block |
 | 1 | Python lesen und schreiben: 7 Blöcke, 37 Lektionen | fertig, jeder Block mit Mini-Projekt |
 | 2 | Robot Framework im Browser: 6 Blöcke, 29 Lektionen, echtes Robot Framework 7.5.1 in der App | fertig, jeder Block mit Mini-Projekt; das von Block 6 ist der Abschluss, ein Web-Test für den Übungsshop |
 | 3 | Lokal und im Team: 2 Blöcke, 10 Lektionen. Installation, VS Code mit RobotCode, erster lokaler Lauf, Browser Library, pytest; Abschlussprojekt bis in die Pipeline | fertig, Übungen auf dem eigenen Rechner mit Selbstcheck |
@@ -43,7 +43,7 @@ Die Zeiten kommen aus `dauer_min` im Lehrplan; der Pilot misst sie nach. Geplant
 - **Stufe 3** wechselt auf den eigenen Rechner: einrichten, VS Code, der erste lokale Lauf, echte Browser Library, pytest, Pipeline; Übungen mit Selbstcheck. Am Ende steht ein eigener Test in der Pipeline des Teams.
 - **Wiederholungskarten** kommen in wachsenden Abständen wieder.
 - **Glossar** in der Kopfleiste jeder Ansicht: Fachbegriffe kurz nachschlagen, mit Sprung in die Lektion, die sie einführt.
-- **Eigene Adressen:** Jede Ansicht hat einen Link (etwa `#/lektion/s2-b01-l01`). Browser-Zurück bleibt in der App, Neuladen öffnet dieselbe Ansicht.
+- **Eigene Adressen:** Jede Ansicht hat einen Link (etwa `#/lektion/der-erste-test`). Browser-Zurück bleibt in der App, Neuladen öffnet dieselbe Ansicht.
 - **Fortschritt sichern**: oben rechts „Fortschritt“, dann „Sicherung exportieren“. Mit der Datei geht es auf einem anderen Gerät weiter. Für den Pilot oder eine Fehlermeldung gibt es dort „Für die Auswertung exportieren“ (mit Fehlerprotokoll und Browserangaben).
 
 ## Pilot
@@ -68,7 +68,7 @@ Zum Lernen muss niemand etwas installieren. Lokal starten braucht man nur, um Le
 
 | Pfad | Inhalt |
 | --- | --- |
-| `lessons/` | die Lektionen als Markdown, eine Datei pro Lektion, nach Stufe und Block |
+| `lessons/` | die Lektionen als Markdown, eine Datei pro Lektion unter `<fach>/<block-id>/<id>.md`, dazu `lehrplan.json` mit der Reihenfolge (Etappe → Block → Lektion) |
 | `src/` | die App (React, TypeScript): `components/` Oberfläche, `lib/` Logik ohne Oberfläche, `auswertung/` die Seite „Pilot auswerten“ |
 | `static/` | wird unverändert ausgeliefert: Python-Runner, Worker der App und der Auswertung, `robot/` (Robot-Framework-Wheel und Übungsbrowser), Pyodide (beim Bauen kopiert) |
 | `tests/` | `kurs/` Lektionen und Kursregeln, `app/` App-Logik, `werkzeuge/` Pipelines, Doku und Auswertung, `e2e/` Browser-Tests |

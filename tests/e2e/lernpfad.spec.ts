@@ -1,18 +1,22 @@
 // End-to-End: echte Oberfläche, echtes Python im Browser.
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { parseLektion } from '../../src/lib/lektion';
 import { aufErwartetenStandWarten, ERWARTETE_VERSION, ohneCspVerstoesse } from './hilfen';
 
-const SPEICHER = 'python-lernpfad:fortschritt:v1';
-const LEHRPLAN = JSON.parse(readFileSync(join(process.cwd(), 'lessons', 'lehrplan.json'), 'utf8')) as { bloecke: { lektionen: unknown[] }[] };
+const SPEICHER = 'python-lernpfad:fortschritt:v3';
+const LEHRPLAN = JSON.parse(readFileSync(join(process.cwd(), 'lessons', 'lehrplan.json'), 'utf8')) as {
+  etappen: { bloecke: { id: string; fach: string; lektionen: { id: string; art?: string }[] }[] }[];
+};
+/** Blöcke in Lernreihenfolge; Lektionen heißen wie ihre Datei unter lessons/<fach>/<block>/ (G-010). */
+const BLOECKE = LEHRPLAN.etappen.flatMap((e, i) => e.bloecke.map((b) => ({ ...b, etappe: i + 1 })));
 /** Alle Blöcke und Lektionen der drei Stufen, wie sie der Lehrplan führt. */
-const STUFE_LEKTIONEN = { bloecke: LEHRPLAN.bloecke.length, lektionen: LEHRPLAN.bloecke.reduce((n, b) => n + b.lektionen.length, 0) };
+const STUFE_LEKTIONEN = { bloecke: BLOECKE.length, lektionen: BLOECKE.reduce((n, b) => n + b.lektionen.length, 0) };
 
 ohneCspVerstoesse();
-const LEKTION = 's1-b02-l03';
+const LEKTION = 'dictionaries';
 
 /** Fortschritt vorgeben, damit ein Test direkt bei einem Schritt starten kann. */
 async function mitFortschritt(page: Page, lektionen: object, extra: object = {}) {
@@ -23,7 +27,7 @@ async function mitFortschritt(page: Page, lektionen: object, extra: object = {})
         sessionStorage.setItem('vorbelegt', '1');
       }
     },
-    [SPEICHER, JSON.stringify({ version: 2, geaendertAm: '2026-12-01T00:00:00Z', lektionen, ...extra })] as const,
+    [SPEICHER, JSON.stringify({ version: 3, geaendertAm: '2026-12-01T00:00:00Z', lektionen, ...extra })] as const,
   );
 }
 
@@ -282,7 +286,7 @@ test('Lücke per Tastatur markiert und mit Anführungszeichen getippt: kein dopp
   await mitFortschritt(
     page,
     {
-      's1-b01-l01': {
+      'ausgabe-und-kommentare': {
         version: 1,
         aktiv: 'testprotokoll-ausgeben',
         schritte: {
@@ -571,14 +575,14 @@ test('Einführung: von der Startseite in die erste Lektion, ohne Niveau, Lücke 
 });
 
 test('Einführung: am Ende geht es mit Lektion 1 oder der Einstufung weiter', async ({ page }) => {
-  const lektion = parseLektion(readFileSync(join(process.cwd(), 'lessons/einfuehrung/l03-fehler-sind-normal.md'), 'utf8'), 'l03');
+  const lektion = parseLektion(readFileSync(join(process.cwd(), 'lessons/einfuehrung/fehler-sind-normal.md'), 'utf8'), 'l03');
   const fertig = { schritte: {}, abgeschlossenAm: '2026-12-20T10:00:00Z' };
   await mitFortschritt(
     page,
     {
-      'e-l01': fertig,
-      'e-l02': fertig,
-      'e-l03': {
+      'was-ist-ein-programm': fertig,
+      'die-werkbank': fertig,
+      'fehler-sind-normal': {
         ...fertig,
         aktiv: '__abschluss',
         schritte: Object.fromEntries(lektion.schritte.map((s) => [s.slug, { erledigt: true, versuche: 1 }])),
@@ -621,7 +625,7 @@ test('Einstufung: Weiter-Knöpfe breit neben dem Text, schmal unter der Werkbank
 
 test('Mini-Projekt Block 1: Fehler im fremden Skript zurückverfolgen', { tag: ['@live'] }, async ({ page }) => {
   await mitFortschritt(page, {
-    's1-b01-l05': {
+    'mini-projekt-konfig-skript': {
       version: 1,
       aktiv: 'fehler-finden-abbruch',
       schritte: {
@@ -637,7 +641,7 @@ test('Mini-Projekt Block 1: Fehler im fremden Skript zurückverfolgen', { tag: [
   await expect(await ausfuehren(page)).toHaveText('FEHLER');
   await expect(page.locator('.werkbank .protokoll')).toContainText('Typfehler: Text lässt sich nur mit einer ganzen Zahl malnehmen');
 
-  const start = startcode('stufe-1/b01-wie-python-tickt/l05-mini-projekt-konfig-skript.md', 'fehler-finden-abbruch');
+  const start = startcode('python/wie-python-tickt/mini-projekt-konfig-skript.md', 'fehler-finden-abbruch');
   // Reparatur an der Abbruchstelle: läuft, aber das Lernziel (zurückverfolgen) ist nicht erreicht.
   await ersetzeZeile(page, start, 'max_wartezeit = timeout_s * versuche', 'max_wartezeit = timeout_s * int(versuche)');
   await expect(await ausfuehren(page)).toHaveText('FAIL');
@@ -654,7 +658,7 @@ test('Mini-Projekt Block 1: Fehler im fremden Skript zurückverfolgen', { tag: [
 
 test('Mini-Projekt Block 2: Set ohne Index, an der Ursache reparieren', async ({ page }) => {
   await mitFortschritt(page, {
-    's1-b02-l06': {
+    'mini-projekt-testdaten-pro-umgebung': {
       version: 1,
       aktiv: 'fehler-finden-abbruch-login',
       schritte: {
@@ -670,7 +674,7 @@ test('Mini-Projekt Block 2: Set ohne Index, an der Ursache reparieren', async ({
   await expect(await ausfuehren(page)).toHaveText('FEHLER');
   await expect(page.locator('.werkbank .protokoll')).toContainText('Ein Set hat keine Reihenfolge und darum keinen Index');
 
-  const start = startcode('stufe-1/b02-datenstrukturen/l06-mini-projekt-testdaten-pro-umgebung.md', 'fehler-finden-abbruch-login');
+  const start = startcode('python/datenstrukturen/mini-projekt-testdaten-pro-umgebung.md', 'fehler-finden-abbruch-login');
   // Erst beim Login sortiert: läuft, aber nutzbar bleibt ein Set.
   await ersetzeZeile(page, start, 'login = nutzbar[0]', 'login = sorted(nutzbar)[0]');
   await ersetzeZeile(page, start, 'reserve = nutzbar[1:]', 'reserve = sorted(nutzbar)[1:]');
@@ -686,7 +690,7 @@ test('Mini-Projekt Block 2: Set ohne Index, an der Ursache reparieren', async ({
 
 test('Lektion 1: Syntaxfehler reparieren, Debug-Zeile per Kommentar abschalten', async ({ page }) => {
   await mitFortschritt(page, {
-    's1-b01-l01': {
+    'ausgabe-und-kommentare': {
       version: 1,
       aktiv: 'fehler-finden-anfuehrungszeichen',
       schritte: {
@@ -820,20 +824,14 @@ test('Sicher: Herausforderung mit versteckten Testfällen', async ({ page }) => 
   await expect(await ausfuehren(page)).toHaveText('PASS');
 });
 
-test('alter Fortschritt wird übernommen (umbenannte Schritt-ID)', async ({ page }) => {
-  await page.addInitScript(
-    ([schluessel, wert]) => localStorage.setItem(schluessel, wert),
-    [
-      SPEICHER,
-      JSON.stringify({
-        version: 1,
-        geaendertAm: '2026-12-01T00:00:00Z',
-        lektionen: { [LEKTION]: { schritte: { 'selbst-schreiben-server-steckbrief': { erledigt: true, versuche: 1 } } } },
-      }),
-    ] as const,
-  );
-  await oeffneLektion(page);
-  await expect(page.locator('.schritt-knopf', { hasText: 'Server-Steckbrief' })).toContainText('erledigt');
+test('alter Fortschritt aus der Zeit vor dem neuen Lehrplan wird nicht gelesen und bleibt liegen (G-010)', async ({ page }) => {
+  const alt = JSON.stringify({ version: 2, geaendertAm: '2026-12-01T00:00:00Z', lektionen: { 's1-b02-l03': { schritte: { x: { erledigt: true, versuche: 1 } } } } });
+  await page.addInitScript((wert) => localStorage.setItem('python-lernpfad:fortschritt:v1', wert), alt);
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Wo fängst du an?' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('python-lernpfad:fortschritt:v1'))).toBe(alt);
+  await page.goto('./#/lektion/s1-b02-l03');
+  await expect(page.getByRole('heading', { name: 'Wo fängst du an?' })).toBeVisible();
 });
 
 test('Lektion abschließen legt Wiederholungskarten an', async ({ page }) => {
@@ -940,7 +938,7 @@ test('Handy: Aufgabe steht oben, Schritte klappen auf und nach der Wahl wieder z
 
 test('Listen: Vorhersage in anderer Listen-Schreibweise zählt, Indexfehler auf Deutsch', async ({ page }) => {
   await mitFortschritt(page, {
-    's1-b02-l01': {
+    'listen': {
       version: 1,
       aktiv: 'fehler-finden-index',
       schritte: {
@@ -948,7 +946,7 @@ test('Listen: Vorhersage in anderer Listen-Schreibweise zählt, Indexfehler auf 
         'was-gibt-der-code-aus': { erledigt: true, versuche: 1, vorhersageRichtig: true },
       },
     },
-    's1-b02-l02': {
+    'listen-aendern-und-ausschneiden': {
       version: 1,
       niveau: 'einstieg',
       aktiv: 'ausschnitte-lesen',
@@ -1017,7 +1015,7 @@ test('Pilot: Fehlversuch im Fehlerprotokoll, Export mit Protokoll und Zeit pro S
 
 test('Welche Struktur wann?: falsche Ebene, deutscher Hinweis, dann PASS', async ({ page }) => {
   await mitFortschritt(page, {
-    's1-b02-l05': {
+    'welche-struktur-wann': {
       version: 1,
       aktiv: 'fehler-finden-falsche-ebene',
       schritte: {
@@ -1030,7 +1028,7 @@ test('Welche Struktur wann?: falsche Ebene, deutscher Hinweis, dann PASS', async
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: falsche Ebene');
   await expect(await ausfuehren(page)).toHaveText('FEHLER');
   await expect(page.locator('.werkbank .protokoll')).toContainText('die falsche Ebene');
-  const start = startcode('stufe-1/b02-datenstrukturen/l05-welche-struktur-wann.md', 'fehler-finden-falsche-ebene');
+  const start = startcode('python/datenstrukturen/welche-struktur-wann.md', 'fehler-finden-falsche-ebene');
   await ersetzeZeile(page, start, 'print("INT-Port:", umgebungen["port"]["INT"])', 'print("INT-Port:", umgebungen["INT"]["port"])');
   await expect(await ausfuehren(page)).toHaveText('PASS');
   await expect(page.locator('.merksatz')).toContainText('von außen nach innen');
@@ -1085,28 +1083,33 @@ test('Stufe 3: Fragen beantworten, Übung auf dem eigenen Rechner abhaken, ohne 
   await expect(page.locator('.abschluss')).toContainText('abgehakt');
 });
 
-/** Lektionen eines Blocks von Stufe 1 aus den Dateien, ohne Mini-Projekt, in Reihenfolge. */
-function blockLektionen(block: number, stufe = 1) {
-  const ordner = readdirSync(join(process.cwd(), 'lessons', `stufe-${stufe}`)).find((o) => o.startsWith(`b0${block}-`))!;
-  return readdirSync(join(process.cwd(), 'lessons', `stufe-${stufe}`, ordner))
-    .sort()
-    .map((datei) => parseLektion(readFileSync(join(process.cwd(), 'lessons', `stufe-${stufe}`, ordner, datei), 'utf8'), datei))
-    .filter((l) => !l.projekt);
+/** Alle Lektionen eines Blocks aus den Dateien, in der Reihenfolge des Lehrplans. */
+function blockAlle(blockId: string) {
+  const b = BLOECKE.find((x) => x.id === blockId)!;
+  return b.lektionen.map((l) => {
+    const pfad = `${b.fach}/${b.id}/${l.id}.md`;
+    return parseLektion(readFileSync(join(process.cwd(), 'lessons', pfad), 'utf8'), pfad);
+  });
 }
 
-/** Einstufung „kann ich sicher“ für alle Konzepte der Blöcke bis einschließlich `bis`, dazu Blöcke von Stufe 2 bis `bisStufe2` (oder genau diese). */
-function sicherBis(bis: number, bisStufe2: number | number[] = 0) {
-  const stufe2 = Array.isArray(bisStufe2) ? bisStufe2 : Array.from({ length: bisStufe2 }, (_, i) => i + 1);
-  const konzepte = [
-    ...Array.from({ length: bis }, (_, i) => blockLektionen(i + 1)),
-    ...stufe2.map((b) => blockLektionen(b, 2)),
-  ].flatMap((ls) => ls.flatMap((l) => l.fuehrtEin));
+/** Lektionen eines Blocks ohne Mini-Projekt. */
+function blockLektionen(blockId: string) {
+  return blockAlle(blockId).filter((l) => !l.projekt);
+}
+
+/** Python- und Robot-Blöcke in Lernreihenfolge. */
+const PYTHON = BLOECKE.filter((b) => b.fach === 'python').map((b) => b.id);
+const ROBOT = BLOECKE.filter((b) => b.fach === 'robot').map((b) => b.id);
+
+/** Einstufung „kann ich sicher“ für alle Konzepte dieser Blöcke. */
+function sicherIn(...bloecke: string[]) {
+  const konzepte = bloecke.flatMap((b) => blockLektionen(b).flatMap((l) => l.fuehrtEin));
   return { einstufung: Object.fromEntries(konzepte.map((k) => [k, 'sicher'])), eingestuftAm: '2026-12-01T00:00:00Z', startweg: 'einstufung' };
 }
 
 const schrittErledigt = { erledigt: true, versuche: 1 };
 const bisErsterTestImBrowser = {
-  's2-b01-l01': {
+  'der-erste-test': {
     version: 2,
     aktiv: 'erster-test-im-browser',
     schritte: {
@@ -1178,7 +1181,7 @@ test('Stufe 2: Robot Framework lädt nicht, der Hinweis erklärt es und „Erneu
   await page.route('**/robot/robotframework-*.whl', sperre);
   await mitFortschritt(page, bisErsterTestImBrowser);
   // Per Link öffnen: Der übliche Helfer wartet auf „bereit“.
-  await page.goto('./#/lektion/s2-b01-l01');
+  await page.goto('./#/lektion/der-erste-test');
   const hinweis = page.getByRole('alert').filter({ hasText: 'Robot Framework konnte nicht geladen werden' });
   await expect(hinweis).toBeVisible({ timeout: 60_000 });
   await expect(hinweis).toContainText('HTTP 503');
@@ -1206,7 +1209,7 @@ test('Editor: Tab rückt ein, Esc führt zum nächsten Bedienelement (F65)', asy
 
 test('Stufe 2: Befehl unter dem Editor wählt Tests aus, das Log zeigt jeden Schritt', async ({ page }) => {
   await mitFortschritt(page, {
-    's2-b01-l03': {
+    'tests-starten': {
       version: 2,
       aktiv: 'nur-einen-test-starten',
       schritte: { 'der-befehl-robot': schrittErledigt, 'welche-tests-laufen': schrittErledigt, 'was-meldet-die-zusammenfassung': schrittErledigt },
@@ -1239,7 +1242,7 @@ test('Stufe 2: Befehl unter dem Editor wählt Tests aus, das Log zeigt jeden Sch
 
 test('Stufe 2: Selektor finden – Treffer leuchten auf, mehrdeutig und unpassend werden erklärt', async ({ page }) => {
   await mitFortschritt(page, {
-    's2-b06-l02': {
+    'elemente-untersuchen': {
       version: 2,
       aktiv: 'das-passwortfeld',
       schritte: { 'die-seite-von-innen': schrittErledigt, 'wie-viele-treffer': schrittErledigt, 'welches-merkmal-taugt': schrittErledigt },
@@ -1273,7 +1276,7 @@ test('Stufe 2: Selektor finden – Treffer leuchten auf, mehrdeutig und unpassen
 
 test('Stufe 2: Web-Test mit dem Übungsbrowser, die Übungsseite liegt als HTML daneben', async ({ page }) => {
   await mitFortschritt(page, {
-    's2-b06-l01': {
+    'tests-mit-der-browser-library-lesen': {
       version: 1,
       aktiv: 'fehler-finden-zu-genau',
       schritte: {
@@ -1289,13 +1292,13 @@ test('Stufe 2: Web-Test mit dem Übungsbrowser, die Übungsseite liegt als HTML 
   await expect(page.locator('.beilage summary')).toContainText('warenkorb.html');
   await expect(await ausfuehren(page)).toHaveText('FAIL');
   await expect(page.locator('.werkbank .protokoll')).toContainText('Gelesen wurde „55 EUR“, erwartet war „55“');
-  const start = startcode('stufe-2/b06-web-tests-verstehen/l01-tests-mit-der-browser-library-lesen.md', 'fehler-finden-zu-genau');
+  const start = startcode('robot/web-tests-verstehen/tests-mit-der-browser-library-lesen.md', 'fehler-finden-zu-genau');
   await ersetzeZeile(page, start, '    Get Text    id=summe    ==    55', '    Get Text    id=summe    ==    55 EUR');
   await expect(await ausfuehren(page)).toHaveText('PASS');
 });
 
 test('Block-Check im Lernpfad: nach zwei unbekannten Themen aufhören, der Block ist der Start', async ({ page }) => {
-  await mitFortschritt(page, {}, sicherBis(2, 1));
+  await mitFortschritt(page, {}, sicherIn('wie-python-tickt', 'datenstrukturen', 'erste-tests'));
   await page.goto('./');
   // Etappe 1 ist überspringbar, also ist „Ablaufsteuerung“ (Etappe 2) an der Reihe und bietet den Block-Check an.
   const block3 = page.locator('details.weg-stufe').nth(1).locator('.block-karte', { hasText: 'Ablaufsteuerung' });
@@ -1316,8 +1319,8 @@ test('Block-Check im Lernpfad: nach zwei unbekannten Themen aufhören, der Block
   await expect(page.locator('.seite-lektion, .lektion-kopf, aside').first()).toContainText('Entscheidungen mit if');
   // Gespeichert: Block 3 als neu, Block 1 und 2 unverändert sicher.
   const gespeichert = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).einstufung, SPEICHER);
-  expect(gespeichert[blockLektionen(3)[0].fuehrtEin[0]]).toBe('einstieg');
-  expect(gespeichert[blockLektionen(2)[0].fuehrtEin[0]]).toBe('sicher');
+  expect(gespeichert[blockLektionen('ablaufsteuerung')[0].fuehrtEin[0]]).toBe('einstieg');
+  expect(gespeichert[blockLektionen('datenstrukturen')[0].fuehrtEin[0]]).toBe('sicher');
   await nav(page, 'Lernpfad').click();
   await expect(page.locator('.block-check')).toHaveCount(0);
 });
@@ -1325,14 +1328,14 @@ test('Block-Check im Lernpfad: nach zwei unbekannten Themen aufhören, der Block
 test('Block-Check: „Klassen“ sitzt, dann direkt weiter mit „Brücke zu Robot Framework“', async ({ page }) => {
   test.setTimeout(240_000);
   // Alles bis „Fehler und Dateien“ sitzt laut Einstufung: Etappe 1 und 2 komplett, in Etappe 3 ist „Klassen“ an der Reihe.
-  await mitFortschritt(page, {}, sicherBis(5, [1, 2, 3, 4, 6]));
+  await mitFortschritt(page, {}, sicherIn(...PYTHON.slice(0, PYTHON.indexOf('klassen')), ...ROBOT.filter((b) => b !== 'eigene-python-libraries')));
   await page.goto('./');
   const block6 = page.locator('details.weg-stufe').nth(2).locator('.block-karte', { hasText: 'Klassen' });
   await block6.getByRole('button', { name: 'Block-Check machen' }).click();
   await page.getByRole('button', { name: 'Block-Check starten' }).click();
   await expect(page.getByText('Python bereit')).toBeVisible({ timeout: 60_000 });
   // Vorhersagen offen lassen, Code-Aufgaben lösen: Jede Lektion ist damit teilweise bekannt, der Block sitzt.
-  const aufgaben = blockLektionen(6).flatMap((l) => l.einstufung);
+  const aufgaben = blockLektionen('klassen').flatMap((l) => l.einstufung);
   for (const [i, aufgabe] of aufgaben.entries()) {
     await expect(page.getByText(`Aufgabe ${i + 1} von ${aufgaben.length}`)).toBeVisible();
     if (aufgabe.typ === 'vorhersage') {
@@ -1354,16 +1357,16 @@ test('Block-Check: „Klassen“ sitzt, dann direkt weiter mit „Brücke zu Rob
   await weiter.getByRole('button', { name: 'Übernehmen und weiterprüfen' }).click();
   // Ohne Startseite direkt in die erste Aufgabe von Block 7; Block 6 ist schon gespeichert.
   await expect(page.getByText('Aufgabe 1 von 6')).toBeVisible();
-  await expect(page.locator('.schritt-ort .typ-marke')).toHaveText(`Thema: ${blockLektionen(7)[0].titel}`);
+  await expect(page.locator('.schritt-ort .typ-marke')).toHaveText(`Thema: ${blockLektionen('bruecke-zu-robot-framework')[0].titel}`);
   const gespeichert = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).einstufung, SPEICHER);
-  expect(gespeichert[blockLektionen(6)[0].fuehrtEin[0]]).toBe('basis');
+  expect(gespeichert[blockLektionen('klassen')[0].fuehrtEin[0]]).toBe('basis');
 });
 
 test('Block-Check „Erste Tests“: in Etappe 1 nach Python angeboten, „neu für dich“ startet dort, nicht bei Python', async ({ page }) => {
-  await mitFortschritt(page, {}, sicherBis(7));
+  await mitFortschritt(page, {}, sicherIn(...PYTHON));
   await page.goto('./');
   const block1 = page.locator('details.weg-stufe').nth(0).locator('.block-karte', { hasText: 'Erste Tests' });
-  const anzahl = blockLektionen(1, 2).flatMap((l) => l.einstufung).length;
+  const anzahl = blockLektionen('erste-tests').flatMap((l) => l.einstufung).length;
   await expect(block1.locator('.block-check')).toContainText(`Block-Check: ${anzahl} Aufgaben`);
   await expect(page.locator('.block-check')).toHaveCount(1);
   await block1.getByRole('button', { name: 'Block-Check machen' }).click();
@@ -1371,8 +1374,8 @@ test('Block-Check „Erste Tests“: in Etappe 1 nach Python angeboten, „neu f
   await page.getByRole('button', { name: 'Block-Check starten' }).click();
   await expect(page.getByText('Robot Framework bereit')).toBeVisible({ timeout: 60_000 });
   // Zwei Themen ohne Treffer: Angebot aufzuhören.
-  const aufgaben = blockLektionen(1, 2).flatMap((l) => l.einstufung.map(() => l.id));
-  const bisDrittesThema = aufgaben.findIndex((id) => id === blockLektionen(1, 2)[2].id);
+  const aufgaben = blockLektionen('erste-tests').flatMap((l) => l.einstufung.map(() => l.id));
+  const bisDrittesThema = aufgaben.findIndex((id) => id === blockLektionen('erste-tests')[2].id);
   for (let nr = 1; nr <= bisDrittesThema; nr++) {
     await expect(page.getByText(`Aufgabe ${nr} von ${anzahl}`)).toBeVisible();
     await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
@@ -1382,19 +1385,19 @@ test('Block-Check „Erste Tests“: in Etappe 1 nach Python angeboten, „neu f
   await expect(page.locator('aside').first()).toContainText('Etappe 1 · Block „Erste Tests“');
   await expect(page.locator('aside').first()).toContainText('Der erste Test');
   const gespeichert = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).einstufung, SPEICHER);
-  expect(gespeichert[blockLektionen(1, 2)[0].fuehrtEin[0]]).toBe('einstieg');
-  expect(gespeichert[blockLektionen(7)[0].fuehrtEin[0]]).toBe('sicher');
+  expect(gespeichert[blockLektionen('erste-tests')[0].fuehrtEin[0]]).toBe('einstieg');
+  expect(gespeichert[blockLektionen('bruecke-zu-robot-framework')[0].fuehrtEin[0]]).toBe('sicher');
 });
 
 test('Block-Check „Eigene Python-Libraries“: mit .py-Datei und Beilagen lösen; danach gibt es keinen Block-Check mehr', async ({ page }) => {
   test.setTimeout(300_000);
-  await mitFortschritt(page, {}, sicherBis(7, [1, 2, 3, 4, 6]));
+  await mitFortschritt(page, {}, sicherIn(...PYTHON, ...ROBOT.filter((b) => b !== 'eigene-python-libraries')));
   await page.goto('./');
   const block5 = page.locator('details.weg-stufe').nth(2).locator('.block-karte', { hasText: 'Eigene Python-Libraries' });
   await block5.getByRole('button', { name: 'Block-Check machen' }).click();
   await page.getByRole('button', { name: 'Block-Check starten' }).click();
   await expect(page.getByText('Robot Framework bereit')).toBeVisible({ timeout: 60_000 });
-  const aufgaben = blockLektionen(5, 2).flatMap((l) => l.einstufung);
+  const aufgaben = blockLektionen('eigene-python-libraries').flatMap((l) => l.einstufung);
   for (const [i, aufgabe] of aufgaben.entries()) {
     await expect(page.getByText(`Aufgabe ${i + 1} von ${aufgaben.length}`)).toBeVisible();
     if (aufgabe.typ === 'vorhersage') {
@@ -1415,24 +1418,18 @@ test('Block-Check „Eigene Python-Libraries“: mit .py-Datei und Beilagen lös
   await expect(page.locator('.einstufung-weiter')).toHaveCount(0);
   await page.getByRole('button', { name: 'Übernehmen, zum Lernpfad' }).click();
   const gespeichert = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).einstufung, SPEICHER);
-  expect(gespeichert[blockLektionen(5, 2)[0].fuehrtEin[0]]).not.toBeUndefined();
+  expect(gespeichert[blockLektionen('eigene-python-libraries')[0].fuehrtEin[0]]).not.toBeUndefined();
 });
 
 test('Block geschafft: Die Karte ersetzt den Abschluss der letzten Lektion im Block (F119)', async ({ page }) => {
-  const plan = LEHRPLAN as unknown as { bloecke: { stufe: number; block: number; lektionen: { id: string }[] }[] };
-  const ids = (stufe: number, block: number) => plan.bloecke.find((b) => b.stufe === stufe && b.block === block)!.lektionen.map((l) => l.id);
   const fertig = { schritte: {}, version: 2, abgeschlossenAm: '2026-12-20T10:00:00Z' };
-  const amAbschluss = (stufe: number, block: number) => {
-    const l = blockLektionen(block, stufe);
-    const letzte = readdirSync(join(process.cwd(), 'lessons', `stufe-${stufe}`)).find((o) => o.startsWith(`b0${block}-`))!;
-    const datei = readdirSync(join(process.cwd(), 'lessons', `stufe-${stufe}`, letzte)).sort().at(-1)!;
-    const lektion = parseLektion(readFileSync(join(process.cwd(), 'lessons', `stufe-${stufe}`, letzte, datei), 'utf8'), datei);
-    expect(l.length).toBeGreaterThan(0);
+  const amAbschluss = (block: string) => {
+    const lektion = blockAlle(block).at(-1)!;
     return { ...fertig, aktiv: '__abschluss', schritte: Object.fromEntries(lektion.schritte.map((x) => [x.slug, { erledigt: true, versuche: 1 }])) };
   };
   // „Erste Tests“ ganz geschafft, „Datenstrukturen“ noch nicht: Block geschafft, Etappe 1 läuft noch.
-  const erste = ids(2, 1);
-  await mitFortschritt(page, { ...Object.fromEntries(erste.map((id) => [id, fertig])), [erste.at(-1)!]: amAbschluss(2, 1) }, { startweg: 'lektion-1', gesichertAm: '2026-12-26T00:00:00Z' });
+  const erste = blockAlle('erste-tests').map((l) => l.id);
+  await mitFortschritt(page, { ...Object.fromEntries(erste.map((id) => [id, fertig])), [erste.at(-1)!]: amAbschluss('erste-tests') }, { startweg: 'lektion-1', gesichertAm: '2026-12-26T00:00:00Z' });
   await page.goto(`./#/lektion/${erste.at(-1)}`);
   await expect(page.getByRole('heading', { level: 1, name: 'Block geschafft' })).toBeFocused();
   await expect(page.locator('.abschluss-ort')).toHaveText('Etappe 1: 5 von 16 Lektionen');
@@ -1444,15 +1441,10 @@ test('Block geschafft: Die Karte ersetzt den Abschluss der letzten Lektion im Bl
 });
 
 test('Etappe 1 geschafft: am letzten Block der Etappe, mit Angebot von Etappe 2 und Sichern (F119)', async ({ page }) => {
-  const plan = LEHRPLAN as unknown as { bloecke: { stufe: number; block: number; etappe: number; lektionen: { id: string }[] }[] };
-  const etappe1 = plan.bloecke.filter((b) => b.etappe === 1).flatMap((b) => b.lektionen.map((l) => l.id));
+  const etappe1 = BLOECKE.filter((b) => b.etappe === 1).flatMap((b) => b.lektionen.map((l) => l.id));
   const letzte = etappe1.at(-1)!;
   const fertig = { schritte: {}, version: 2, abgeschlossenAm: '2026-12-20T10:00:00Z' };
-  const lektion = blockLektionen(1, 2);
-  expect(lektion.length).toBeGreaterThan(0);
-  const ordner = readdirSync(join(process.cwd(), 'lessons', 'stufe-2')).find((o) => o.startsWith('b01-'))!;
-  const datei = readdirSync(join(process.cwd(), 'lessons', 'stufe-2', ordner)).sort().at(-1)!;
-  const projekt = parseLektion(readFileSync(join(process.cwd(), 'lessons', 'stufe-2', ordner, datei), 'utf8'), datei);
+  const projekt = blockAlle(BLOECKE.filter((b) => b.etappe === 1).at(-1)!.id).at(-1)!;
   const abschluss = { ...fertig, aktiv: '__abschluss', schritte: Object.fromEntries(projekt.schritte.map((x) => [x.slug, { erledigt: true, versuche: 1 }])) };
   await mitFortschritt(page, { ...Object.fromEntries(etappe1.map((id) => [id, fertig])), [letzte]: abschluss }, { startweg: 'lektion-1', gesichertAm: '2026-12-26T00:00:00Z' });
   await page.goto(`./#/lektion/${letzte}`);
@@ -1493,16 +1485,16 @@ test('Adresse: Browser-Zurück bleibt in der App, Lektionen lassen sich verlinke
 });
 
 test('Adresse: Zurück in der Einstufung mit offenen Antworten fragt erst nach (F61)', async ({ page }) => {
-  await mitFortschritt(page, {}, sicherBis(7));
+  await mitFortschritt(page, {}, sicherIn(...PYTHON));
   await page.goto('./');
   await page.locator('details.weg-stufe').nth(0).locator('.block-karte', { hasText: 'Erste Tests' }).getByRole('button', { name: 'Block-Check machen' }).click();
-  await expect(page).toHaveURL(/#\/einstufung\/stufe-2\/block-1$/);
+  await expect(page).toHaveURL(/#\/einstufung\/erste-tests$/);
   await page.getByRole('button', { name: 'Block-Check starten' }).click();
   await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
   await page.goBack();
   const frage = page.getByRole('alertdialog', { name: 'Einstufung verlassen?' });
   await expect(frage).toBeVisible();
-  await expect(page).toHaveURL(/#\/einstufung\/stufe-2\/block-1$/);
+  await expect(page).toHaveURL(/#\/einstufung\/erste-tests$/);
   await frage.getByRole('button', { name: 'Weiter einstufen' }).click();
   await expect(page.getByText('Aufgabe 2 von')).toBeVisible();
   await page.goBack();
@@ -1526,7 +1518,7 @@ test('Glossar: aus jeder Ansicht als Flyout, Suche, Sprung in die Lektion, Esc s
   await glossar.getByRole('searchbox').fill('Tupel');
   await glossar.getByRole('button', { name: /^Lektion: Tupel und Sets/ }).click();
   await expect(glossar).toHaveCount(0);
-  await expect(page).toHaveURL(/#\/lektion\/s1-b02-l04$/);
+  await expect(page).toHaveURL(/#\/lektion\/tupel-und-sets$/);
   await expect(page.locator('.schritt-kopf h1')).toBeVisible();
   // In der Lektion: öffnen, Esc schließt, der Fokus kehrt zum Knopf zurück.
   await knopf.click();
@@ -1567,9 +1559,9 @@ test('Änderungsnotiz: Wiederkehrende sehen, was seit ihrem letzten Lernstand ne
 
 test('Lernpfad: Gesamtfortschritt, Zeichen zum Aufklappen, Wiederholung empfohlen (F53, O8)', async ({ page }) => {
   await mitFortschritt(page, {
-    's1-b01-l01': { schritte: {}, version: 1, abgeschlossenAm: '2026-12-18T10:00:00Z' },
-    's1-b01-l02': { schritte: { a: { erledigt: true, versuche: 3, mitLoesung: true } }, version: 1, abgeschlossenAm: '2026-12-18T11:00:00Z' },
-  }, { zuletzt: 's1-b01-l03', startweg: 'lektion-1' });
+    'ausgabe-und-kommentare': { schritte: {}, version: 1, abgeschlossenAm: '2026-12-18T10:00:00Z' },
+    'variablen-und-zahlen': { schritte: { a: { erledigt: true, versuche: 3, mitLoesung: true } }, version: 1, abgeschlossenAm: '2026-12-18T11:00:00Z' },
+  }, { zuletzt: 'datentypen', startweg: 'lektion-1' });
   await page.goto('./');
   await expect(page.locator('.weg-gesamt-text')).toContainText(`2 von ${STUFE_LEKTIONEN.lektionen} Lektionen abgeschlossen`);
   const balken = page.getByRole('progressbar', { name: 'Lektionen abgeschlossen' });
@@ -1611,9 +1603,9 @@ test('Zwei Tabs: Jeder übernimmt den Stand des anderen, keiner überschreibt ih
   await expect.poll(() => lektionenIn(b)).toEqual([LEKTION]);
   await expect(a.getByText('Die App ist auch in einem anderen Tab offen')).toBeVisible();
   // Tab A lernt danach in einer anderen Lektion: Beide stehen im Speicher, B wurde nicht überschrieben.
-  await lektionBesuchen(a, 's1-b01-l01');
-  await expect.poll(() => lektionenIn(a)).toEqual(['s1-b01-l01', LEKTION].sort());
-  expect(await lektionenIn(b)).toEqual(['s1-b01-l01', LEKTION].sort());
+  await lektionBesuchen(a, 'ausgabe-und-kommentare');
+  await expect.poll(() => lektionenIn(a)).toEqual(['ausgabe-und-kommentare', LEKTION].sort());
+  expect(await lektionenIn(b)).toEqual(['ausgabe-und-kommentare', LEKTION].sort());
 });
 
 test('Import mit vorhandenem Fortschritt fragt erst nach (F38)', async ({ page }) => {
@@ -1621,7 +1613,7 @@ test('Import mit vorhandenem Fortschritt fragt erst nach (F38)', async ({ page }
   await page.goto('./#/fortschritt');
   // Es gibt etwas zu verlieren: Die App hat den Browser nach dauerhaftem Speicher gefragt und nennt das Ergebnis (F42).
   await expect(page.locator('.speicher-hinweis')).toContainText(/Dieser Browser (hält|darf)/);
-  const datei = { name: 'fremd.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ version: 2, geaendertAm: '2026-12-01T00:00:00Z', lektionen: {} })) };
+  const datei = { name: 'fremd.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ version: 3, geaendertAm: '2026-12-01T00:00:00Z', lektionen: {} })) };
   await page.locator('.fortschritt-box input[type=file]').first().setInputFiles(datei);
   const frage = page.getByRole('alertdialog', { name: 'Fortschritt ersetzen?' });
   await expect(frage).toContainText('Hier: 1 Lektion angefangen');

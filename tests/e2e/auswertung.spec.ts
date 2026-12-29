@@ -6,12 +6,12 @@ import { aufErwartetenStandWarten, ohneCspVerstoesse } from './hilfen';
 ohneCspVerstoesse();
 
 const anna = {
-  version: 2,
+  version: 3,
   startweg: 'einstufung',
   niveau: 'basis',
   einstufungsLaeufe: [{ begonnenAm: '2027-01-11T09:00:00.000Z', aktivSek: 1900, ende: 'uebernommen', aufgaben: {} }],
   lektionen: {
-    's1-b01-l01': {
+    'ausgabe-und-kommentare': {
       abgeschlossenAm: '2027-01-12T10:00:00.000Z',
       schritte: { a: { erledigt: true, versuche: 1, aktivSek: 1500 }, b: { erledigt: true, versuche: 5, aktivSek: 700 } },
     },
@@ -20,7 +20,7 @@ const anna = {
     {
       zeit: '2027-01-12T09:30:00.000Z',
       art: 'fehlversuch',
-      lektion: 's1-b01-l01',
+      lektion: 'ausgabe-und-kommentare',
       schritt: 'b',
       status: 'nicht_bestanden',
       meldung: 'NameError: name x is not defined',
@@ -30,9 +30,9 @@ const anna = {
   umgebung: { version: 'abc1234', browser: 'Chrome', fenster: '1440x900' },
 };
 const ben = {
-  version: 2,
+  version: 3,
   startweg: 'lektion-1',
-  lektionen: { 's1-b01-l01': { schritte: { a: { erledigt: true, versuche: 1, aktivSek: 600 } } } },
+  lektionen: { 'ausgabe-und-kommentare': { schritte: { a: { erledigt: true, versuche: 1, aktivSek: 600 } } } },
   protokoll: [],
   umgebung: { version: 'abc1234', browser: 'Safari', fenster: '390x844' },
 };

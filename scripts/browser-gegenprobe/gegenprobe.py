@@ -27,7 +27,7 @@ WURZEL = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(WURZEL / "static"))
 import runner  # noqa: E402
 
-BLOCK = WURZEL / "lessons/stufe-2/b06-web-tests-verstehen"
+BLOCK = WURZEL / "lessons/robot/web-tests-verstehen"
 
 
 def abschnitte(md):

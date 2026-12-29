@@ -6,7 +6,7 @@ Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in e
 
 | Teil | Datei | Aufgabe |
 | --- | --- | --- |
-| Lehrplan | `lessons/lehrplan.json` | Reihenfolge aller Lektionen, welche Konzepte wo eingeführt werden |
+| Lehrplan | `lessons/lehrplan.json`, `src/lib/lehrplan.ts` | Etappe → Block → Lektion in Lernreihenfolge; Block-ID und Fach (`python`, `robot`, `lokal`), welche Konzepte wo eingeführt werden. Nummern, Block der Lektion und erlaubte Konzepte berechnet `lehrplan.ts` (G-010) |
 | Lektionen | `lessons/**/*.md` | Inhalt als Markdown, Prüf-Code inklusive |
 | Parser | `src/lib/lektion.ts` | Markdown → Schritte; von App und Tests genutzt |
 | Niveau | `src/lib/niveau.ts` | Einstieg / Basis / Sicher pro Lektion |
@@ -24,7 +24,7 @@ Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in e
 | Ablauf | `src/lib/ablauf.ts` | aktiver Schritt, Sperren, Abschluss |
 | Wiederholung | `src/lib/wiederholung.ts` | Leitner-Boxen, Fälligkeit |
 | Einstufung | `src/lib/einstufung.ts` | Aufgaben sammeln, auswerten, Freischaltung, überspringbar, Block-Checks (geprüft, sitzt, weiterprüfen) |
-| Adresse | `src/lib/route.ts` | Ansicht ↔ Hash (`#/lektion/<id>`, `#/fortschritt`, `#/einstufung/stufe-2/block-3`); Browser-Zurück bleibt in der App, mit offenen Einstufungs-Antworten fragt sie erst |
+| Adresse | `src/lib/route.ts` | Ansicht ↔ Hash (`#/lektion/<id>`, `#/fortschritt`, `#/einstufung/<block-id>`); Browser-Zurück bleibt in der App, mit offenen Einstufungs-Antworten fragt sie erst |
 | Kursinhalt | `src/lib/kurs.ts` | Zielbild, Nutzen und Blöcke von Stufe 1 und 2 für die Startseite |
 | Startseite | `src/components/Startseite.tsx`, `Weg.tsx` | erster Besuch und Rückkehr, „Dein Weg“ |
 | Dein Fortschritt | `src/components/FortschrittSeite.tsx` | oben der Stand je Etappe und die aktive Lernzeit (F127), darunter Sicherung und Export für die Auswertung, importieren, Fehlerprotokoll, zurücksetzen |

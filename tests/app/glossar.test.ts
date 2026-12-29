@@ -1,14 +1,14 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GLOSSAR, glossarSuche } from '../../src/lib/glossar';
 
+/** Lektions-IDs sind die Dateinamen (G-010). */
 function lektionsIds(ordner: string): string[] {
   return readdirSync(ordner).flatMap((e) => {
     const pfad = join(ordner, e);
     if (statSync(pfad).isDirectory()) return lektionsIds(pfad);
-    const id = /^id: (\S+)$/m.exec(readFileSync(pfad, 'utf8'))?.[1];
-    return e.endsWith('.md') && id ? [id] : [];
+    return e.endsWith('.md') ? [e.slice(0, -3)] : [];
   });
 }
 

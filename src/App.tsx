@@ -3,7 +3,7 @@ import { FortschrittSeite } from './components/FortschrittSeite';
 import { Glossar } from './components/Glossar';
 import { Kopf } from './components/Kopf';
 import { Startseite } from './components/Startseite';
-import { einstufungFreigeschaltet, einstufungsAufgaben, geschaetzteMinuten, TEIL_1, type EinstufungsStufe } from './lib/einstufung';
+import { blockCheckMoeglich, einstufungFreigeschaltet, einstufungsAufgaben, geschaetzteMinuten, TEIL_1 } from './lib/einstufung';
 import {
   defekterStand,
   exportiereDefektenStand,
@@ -13,7 +13,7 @@ import {
   istNeu,
   ladeFortschritt,
   leererFortschritt,
-  migriere,
+  anInhaltAnpassen,
   SCHLUESSEL,
   sicherungFaellig,
   speicherDauerhaft,
@@ -43,8 +43,8 @@ type Ansicht =
   | { art: 'start' }
   | { art: 'lektion'; id: string }
   | { art: 'wiederholung'; karten: Karte[] }
-  /** Ohne bloecke: Teil 1 (Block 1 und 2). Mit bloecke: Block-Check in `stufe` (Standard 1); direkt = ohne Startseite, aus einem vorigen Abschnitt heraus. */
-  | { art: 'einstufung'; fokusNiveau?: boolean; bloecke?: number[]; stufe?: EinstufungsStufe; direkt?: boolean }
+  /** Ohne bloecke: Teil 1. Mit bloecke: Block-Check für diesen Block; direkt = ohne Startseite, aus einem vorigen Abschnitt heraus. */
+  | { art: 'einstufung'; fokusNiveau?: boolean; bloecke?: readonly string[]; direkt?: boolean }
   | { art: 'fortschritt' };
 
 const einstufung = einstufungsAufgaben(lektionen);
@@ -57,7 +57,7 @@ const einstufungAktiv = einstufungSichtbar && einstufung.length > 0;
 const routenPruefung: RoutenPruefung = {
   lektion: (id) => lektionen.some((l) => l.id === id),
   einstufung: einstufungAktiv,
-  blockCheck: (block, stufe) => !(stufe === 1 && TEIL_1.includes(block)) && einstufungsAufgaben(lektionen, [block], stufe).length > 0,
+  blockCheck: (block) => blockCheckMoeglich(block, lektionen),
 };
 
 /** Ansicht zu einer Route aus der Adresse. Wiederholung ohne Karten führt zur Startseite. */
@@ -78,12 +78,12 @@ function standText(f: Fortschritt): string {
 
 function alsRoute(ansicht: Ansicht): Route {
   if (ansicht.art === 'wiederholung') return { art: 'wiederholung' };
-  if (ansicht.art === 'einstufung') return { art: 'einstufung', fokusNiveau: ansicht.fokusNiveau, bloecke: ansicht.bloecke, stufe: ansicht.stufe };
+  if (ansicht.art === 'einstufung') return { art: 'einstufung', fokusNiveau: ansicht.fokusNiveau, bloecke: ansicht.bloecke && [...ansicht.bloecke] };
   return ansicht;
 }
 
 export function App() {
-  const [fortschritt, dispatch] = useReducer(fortschrittReducer, undefined, () => migriere(ladeFortschritt(), lektionen));
+  const [fortschritt, dispatch] = useReducer(fortschrittReducer, undefined, () => anInhaltAnpassen(ladeFortschritt(), lektionen));
   const [speicherOk, setSpeicherOk] = useState(true);
   const [hinweis, setHinweis] = useState<{ text: string; art: 'ok' | 'fehler' } | null>(null);
   const [ansicht, setAnsicht] = useState<Ansicht>(() => ausRoute(hashZuRoute(window.location.hash, routenPruefung), fortschritt));
@@ -108,7 +108,7 @@ export function App() {
       if (e.storageArea !== localStorage || e.key !== SCHLUESSEL) return;
       const stand = standAusAnderemTab(e.newValue);
       if (!stand) return;
-      const neu = migriere(stand, lektionen);
+      const neu = anInhaltAnpassen(stand, lektionen);
       vonAussen.current = neu;
       dispatch({ typ: 'ersetzen', fortschritt: neu });
       if (!tabGemeldet.current) {
@@ -199,7 +199,7 @@ export function App() {
   };
   const importieren = async (datei: File) => {
     try {
-      const neu = migriere(importiereFortschritt(await datei.text()), lektionen);
+      const neu = anInhaltAnpassen(importiereFortschritt(await datei.text()), lektionen);
       if (istNeu(fortschritt)) importUebernehmen(neu);
       else setImportFrage(neu);
     } catch (fehler) {
@@ -316,10 +316,9 @@ export function App() {
         )}
         <Suspense fallback={laden}>
           <EinstufungsAnsicht
-            key={ansicht.fokusNiveau ? 'niveau' : `einstufung-${ansicht.stufe ?? 1}-${(ansicht.bloecke ?? TEIL_1).join('-')}`}
-            aufgaben={ansicht.bloecke ? einstufungsAufgaben(lektionen, ansicht.bloecke, ansicht.stufe) : einstufung}
+            key={ansicht.fokusNiveau ? 'niveau' : `einstufung-${(ansicht.bloecke ?? TEIL_1).join('-')}`}
+            aufgaben={ansicht.bloecke ? einstufungsAufgaben(lektionen, ansicht.bloecke) : einstufung}
             bloecke={ansicht.bloecke ?? TEIL_1}
-            stufe={ansicht.stufe ?? 1}
             direkt={!!ansicht.direkt}
             gespeichert={fortschritt.einstufung}
             lektionen={lektionen}
@@ -336,7 +335,7 @@ export function App() {
             onUebernehmen={({ konzepte, niveau, startId, weiterMit }) => {
               dispatch({ typ: 'einstufung', konzepte, niveau });
               setHinweis({ text: 'Einstufung übernommen.', art: 'ok' });
-              if (weiterMit) setAnsicht({ art: 'einstufung', bloecke: [weiterMit.block], stufe: weiterMit.stufe, direkt: true });
+              if (weiterMit) setAnsicht({ art: 'einstufung', bloecke: [weiterMit], direkt: true });
               else if (startId) oeffneLektion(startId);
               else zumStart();
             }}
@@ -390,7 +389,7 @@ export function App() {
           onEinfuehrung={starteEinfuehrung}
           onLektion1={starteLektion1}
           onEinstufung={() => setAnsicht({ art: 'einstufung' })}
-          onBlockCheck={einstufungAktiv ? (block, stufe) => setAnsicht({ art: 'einstufung', bloecke: [block], stufe }) : null}
+          onBlockCheck={einstufungAktiv ? (block) => setAnsicht({ art: 'einstufung', bloecke: [block] }) : null}
           onNiveau={() => setAnsicht({ art: 'einstufung', fokusNiveau: true })}
           onWiederholen={starteWiederholung}
           onExport={exportieren}

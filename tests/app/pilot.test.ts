@@ -10,8 +10,8 @@ import { istRauschen, ladeProtokoll, leereProtokoll, MAX_EINTRAEGE, protokollier
 import { LEERLAUF_MS, TAKT_MS, Zeitmesser } from '../../src/lib/zeit';
 
 const datei = (pfad: string) => parseLektion(readFileSync(join(__dirname, '../../lessons', pfad), 'utf8'), pfad);
-const listen = datei('stufe-1/b02-datenstrukturen/l01-listen.md');
-const ausgabe = datei('stufe-1/b01-wie-python-tickt/l01-ausgabe-und-kommentare.md');
+const listen = datei('python/datenstrukturen/listen.md');
+const ausgabe = datei('python/wie-python-tickt/ausgabe-und-kommentare.md');
 
 /** localStorage für Node: ein Map-Speicher, optional mit Platzgrenze für alle Werte zusammen. */
 function speicher(grenze = Infinity) {
@@ -211,12 +211,12 @@ describe('Export und Import', () => {
     const f: Fortschritt = { ...leererFortschritt(), niveau: 'basis' };
     const protokoll = [{ zeit: '2026-12-22T10:00:00.000Z', art: 'app' as const, meldung: 'Boom' }];
     const daten = exportDaten(f, protokoll, { version: 'abc123', browser: 'Test', fenster: '1440x900' });
-    expect(daten).toMatchObject({ version: 2, niveau: 'basis', protokoll, umgebung: { version: 'abc123' } });
+    expect(daten).toMatchObject({ version: 3, niveau: 'basis', protokoll, umgebung: { version: 'abc123' } });
   });
 
   it('Import übernimmt Zeiten und Durchgänge, verwirft Protokoll, Umgebung und kaputte Werte', () => {
     const datei = {
-      version: 2,
+      version: 3,
       geaendertAm: '2026-12-22T10:00:00.000Z',
       lektionen: {
         [listen.id]: {

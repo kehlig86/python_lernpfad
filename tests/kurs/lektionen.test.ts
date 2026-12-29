@@ -2,8 +2,8 @@
 // derselbe runner.py wie im Browser). Läuft in der Pipeline vor dem Deploy.
 //
 //   Lehrplan:  jedes Konzept wird genau einmal eingeführt
-//   Lektion:   braucht nur Konzepte aus früheren Lektionen; der gezeigte Code nutzt
-//              nur braucht + fuehrt_ein (per AST geprüft)
+//   Lektion:   der gezeigte Code nutzt nur Konzepte früherer Lektionen plus die eigenen (per AST geprüft;
+//              „früher“ berechnet der Lehrplan, es gibt keine braucht-Listen mehr, G-010)
 //   Aufgaben:  Musterlösung besteht, jede Startcode-Variante und jede hinterlegte
 //              falsche Lösung besteht NICHT, Merksatz vorhanden
 //   Vorhersage: Code läuft fehlerfrei, Denkfehler weichen von der echten Ausgabe ab
@@ -35,6 +35,7 @@ import {
   type Lektion,
   type Niveau,
 } from '../../src/lib/lektion';
+import { lehrplan as plan } from '../../src/lib/lehrplan';
 import { pruefeSelektor, zieleEntfernen } from '../../src/lib/selektor';
 
 interface Ergebnis {
@@ -44,15 +45,10 @@ interface Ergebnis {
   traceback: string;
   zeile: number | null;
 }
-interface Lehrplan {
-  konzepte: Record<string, string>;
-  einfuehrung: { titel: string; lektionen: { id: string; titel: string; dauer_min: number }[] };
-  etappen: { nummer: number; titel: string; art: string; ziel: string }[];
-  bloecke: { stufe: number; block: number; etappe: number; titel: string; kannst: string[]; lektionen: { id: string; titel: string; dauer_min: number; art?: 'projekt'; fuehrt_ein: string[] }[] }[];
-}
-
 const WURZEL = join(__dirname, '../..');
-const lehrplan: Lehrplan = JSON.parse(readFileSync(join(WURZEL, 'lessons/lehrplan.json'), 'utf8'));
+/** Der Lehrplan, wie ihn die App liest: Blöcke flach in Lernreihenfolge, mit Etappe und Fach. */
+const lehrplan = plan;
+const rohPlan = JSON.parse(readFileSync(join(WURZEL, 'lessons/lehrplan.json'), 'utf8')) as Record<string, unknown>;
 const planLektionen = lehrplan.bloecke.flatMap((b) => b.lektionen);
 const einfuehrungsPlan = lehrplan.einfuehrung.lektionen;
 /** Die Einführung zeigt vorab, was Lektion 1 einführt (print, Text, Kommentare), und nicht mehr. */
@@ -188,9 +184,27 @@ def robot_modellfehler(text):
 });
 
 describe('Lehrplan', () => {
-  it('Lektions-IDs sind eindeutig, auch über Einführung und Stufen hinweg', () => {
+  it('Lektions-IDs sind eindeutig, auch über Einführung und Fächer hinweg, und nennen keine Position (G-010)', () => {
     const ids = [...einfuehrungsPlan, ...planLektionen].map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);
+    const bloecke = lehrplan.bloecke.map((b) => b.id);
+    expect(new Set(bloecke).size).toBe(bloecke.length);
+    for (const id of [...ids, ...bloecke]) expect(id, id).toMatch(/^[a-z]+(-[a-z0-9]+)*$/);
+    expect([...ids, ...bloecke].filter((id) => /^(s\d|e)-|^[bl]\d|-[bl]\d\d/.test(id)), 'Nummern-IDs').toEqual([]);
+  });
+
+  it('jede Lektion liegt unter lessons/<fach>/<block-id>/<id>.md, jede Datei steht im Lehrplan (G-010)', () => {
+    const erwartet = [
+      ...einfuehrungsPlan.map((l) => `lessons/einfuehrung/${l.id}.md`),
+      ...lehrplan.bloecke.flatMap((b) => b.lektionen.map((l) => `lessons/${b.fach}/${b.id}/${l.id}.md`)),
+    ].sort();
+    expect(lektionen.map((l) => l.quelle).sort()).toEqual(erwartet);
+  });
+
+  it('der Lehrplan kennt keine Stufen- und Blocknummern und keine braucht-Listen mehr (G-010)', () => {
+    const text = JSON.stringify(rohPlan);
+    expect(text).not.toMatch(/"(stufe|block|nummer|braucht)":/);
+    expect(lehrplan.einstufungTeil1.every((id) => lehrplan.bloecke.some((b) => b.id === id && b.etappe === 1))).toBe(true);
   });
 
   it('jedes Konzept wird genau einmal eingeführt und ist im Verzeichnis', () => {
@@ -199,14 +213,10 @@ describe('Lehrplan', () => {
     expect(eingefuehrt.filter((k) => !(k in lehrplan.konzepte)), 'fehlt in "konzepte"').toEqual([]);
   });
 
-  it('Etappen: jeder Block gehört zu einer, die Reihenfolge der Blöcke steigt mit den Etappen, Etappe 1 endet mit Robot-Tests', () => {
-    const nummern = lehrplan.etappen.map((e) => e.nummer);
-    expect(nummern).toEqual(nummern.map((_, i) => i + 1));
-    const folge = lehrplan.bloecke.map((b) => b.etappe);
-    expect(folge.every((e, i) => nummern.includes(e) && (i === 0 || e >= folge[i - 1])), folge.join(',')).toBe(true);
+  it('Etappen: jede hat Blöcke, Etappe 1 endet mit Robot-Tests', () => {
     for (const e of lehrplan.etappen) expect(lehrplan.bloecke.some((b) => b.etappe === e.nummer), `Etappe ${e.nummer} ohne Block`).toBe(true);
-    // Der Mindeststand für alle schließt mit dem Lesen von Log und Report: Etappe 1 enthält „Erste Tests“.
-    expect(lehrplan.bloecke.filter((b) => b.etappe === 1).at(-1)).toMatchObject({ stufe: 2, block: 1 });
+    // Etappe 1 schließt mit dem Lesen von Log und Report: Ihr letzter Block ist Robot Framework.
+    expect(lehrplan.bloecke.filter((b) => b.etappe === 1).at(-1)?.fach).toBe('robot');
   });
 
   it('jeder Block hat 2 bis 3 Sätze „Das kannst du jetzt“, je höchstens 80 Zeichen (F119)', () => {
@@ -217,10 +227,10 @@ describe('Lehrplan', () => {
     }
   });
 
-  it('jeder Block von Stufe 1 endet mit genau einem Mini-Projekt, das keine neuen Konzepte einführt', () => {
-    for (const block of lehrplan.bloecke.filter((b) => b.stufe === 1)) {
+  it('jeder Python-Block endet mit genau einem Mini-Projekt, das keine neuen Konzepte einführt', () => {
+    for (const block of lehrplan.bloecke.filter((b) => b.fach === 'python')) {
       const projekte = block.lektionen.filter((l) => l.art === 'projekt');
-      expect(projekte.map((l) => l.id), `Block ${block.block}`).toEqual([block.lektionen.at(-1)!.id]);
+      expect(projekte.map((l) => l.id), block.id).toEqual([block.lektionen.at(-1)!.id]);
       expect(projekte[0].fuehrt_ein, `${projekte[0].id}`).toEqual([]);
       // Der Titel kündigt es an; entscheidend ist "art".
       for (const l of block.lektionen) expect(l.titel.startsWith('Mini-Projekt:'), l.id).toBe(l.art === 'projekt');
@@ -229,8 +239,8 @@ describe('Lehrplan', () => {
     }
   });
 
-  it('Stufe 3: Abschlussprojekt nur im letzten Block und dort durchgehend, alle anderen Lektionen führen Neues ein', () => {
-    const bloecke = lehrplan.bloecke.filter((b) => b.stufe === 3);
+  it('Lokal: Abschlussprojekt nur im letzten Block und dort durchgehend, alle anderen Lektionen führen Neues ein', () => {
+    const bloecke = lehrplan.bloecke.filter((b) => b.fach === 'lokal');
     const letzter = bloecke.at(-1)!;
     for (const block of bloecke) {
       for (const l of block.lektionen) {
@@ -241,11 +251,11 @@ describe('Lehrplan', () => {
     }
   });
 
-  it('Stufe 2: jeder Block endet mit genau einem Mini-Projekt oder Abschluss, alle anderen Lektionen führen Neues ein', () => {
-    for (const block of lehrplan.bloecke.filter((b) => b.stufe === 2)) {
+  it('Robot Framework: jeder Block endet mit genau einem Mini-Projekt oder Abschluss, alle anderen Lektionen führen Neues ein', () => {
+    for (const block of lehrplan.bloecke.filter((b) => b.fach === 'robot')) {
       const projekte = block.lektionen.filter((l) => l.art === 'projekt');
       const erwartet = [block.lektionen.at(-1)!.id];
-      expect(projekte.map((l) => l.id), `Stufe 2, Block ${block.block}`).toEqual(erwartet);
+      expect(projekte.map((l) => l.id), block.id).toEqual(erwartet);
       for (const l of block.lektionen) {
         expect(l.titel.startsWith('Mini-Projekt:') || l.titel.startsWith('Abschluss:'), l.id).toBe(l.art === 'projekt');
         expect(l.fuehrt_ein.length > 0, `${l.id}: neue Konzepte nur außerhalb des Mini-Projekts`).toBe(l.art !== 'projekt');
@@ -255,7 +265,7 @@ describe('Lehrplan', () => {
 
   it('Aufgaben in aufgeräumten Blöcken: Satz nach „Aufgabe:“ höchstens 200 Zeichen, mehr als Liste (F97)', () => {
     // Bisher umgestellt; weitere Blöcke kommen dazu, sobald sie umgebaut sind.
-    const ordner = ['lessons/einfuehrung', 'lessons/stufe-1/b01-wie-python-tickt', 'lessons/stufe-1/b02-datenstrukturen'];
+    const ordner = ['lessons/einfuehrung', 'lessons/python/wie-python-tickt', 'lessons/python/datenstrukturen'];
     const zuLang = ordner
       .flatMap((o) => markdownDateien(join(WURZEL, o)))
       .flatMap((pfad) => [...readFileSync(pfad, 'utf8').matchAll(/^\*\*Aufgabe:\*\*(.*)$/gm)].filter((m) => m[1].length > 200).map((m) => `${relative(WURZEL, pfad)}: ${m[1].slice(0, 60)}…`));
@@ -275,11 +285,11 @@ describe('Lehrplan', () => {
   });
 
   it('Verweise nennen Block-Titel statt Positionen („Stufe 2“, „Block 4“): Die App zeigt Etappen und Blöcke ohne Nummern (F87, F116)', () => {
-    const verweise = [...markdownDateien(join(WURZEL, 'lessons/stufe-1')), ...markdownDateien(join(WURZEL, 'lessons/stufe-2')), ...markdownDateien(join(WURZEL, 'lessons/stufe-3'))]
+    const verweise = ['python', 'robot', 'lokal'].flatMap((f) => markdownDateien(join(WURZEL, 'lessons', f)))
       .flatMap((pfad) =>
         readFileSync(pfad, 'utf8')
           .split('\n')
-          .filter((z) => !/^(stufe|block|block_titel):/.test(z) && /\bStufe [0-3]\b|\bBlock \d/.test(z))
+          .filter((z) => /\bStufe [0-3]\b|\bBlock \d/.test(z))
           .map((z) => `${relative(WURZEL, pfad)}: ${z.slice(0, 80)}`),
       );
     expect(verweise).toEqual([]);
@@ -287,7 +297,7 @@ describe('Lehrplan', () => {
 
   it('jeder Block-Titel, auf den eine Lektion mit „Block „…““ verweist, steht im Lehrplan (F116)', () => {
     const titel = new Set(lehrplan.bloecke.map((b) => b.titel));
-    const fremd = [...markdownDateien(join(WURZEL, 'lessons/stufe-1')), ...markdownDateien(join(WURZEL, 'lessons/stufe-2')), ...markdownDateien(join(WURZEL, 'lessons/stufe-3'))]
+    const fremd = ['python', 'robot', 'lokal'].flatMap((f) => markdownDateien(join(WURZEL, 'lessons', f)))
       .flatMap((pfad) => [...readFileSync(pfad, 'utf8').matchAll(/Block „([^“]+)“/g)].map((m) => m[1]))
       .filter((t) => !titel.has(t));
     expect(fremd).toEqual([]);
@@ -298,7 +308,7 @@ describe('Lehrplan', () => {
     expect(dateien.map((l) => [l.id, l.titel])).toEqual(einfuehrungsPlan.map((l) => [l.id, l.titel]));
   });
 
-  it('jede Lektionsdatei trägt Titel, Block und Konzepte wie im Lehrplan', () => {
+  it('jede Lektionsdatei trägt Titel und Konzepte wie im Lehrplan', () => {
     for (const l of lektionen.filter((l) => !l.einfuehrung)) {
       const block = lehrplan.bloecke.find((b) => b.lektionen.some((p) => p.id === l.id));
       const plan = block?.lektionen.find((p) => p.id === l.id);
@@ -306,7 +316,7 @@ describe('Lehrplan', () => {
       // Der Titel darf einen Untertitel tragen ("Dictionaries – nachschlagen statt zählen").
       expect(l.titel.startsWith(plan!.titel), `${l.id}: Titel "${l.titel}" passt nicht zu "${plan!.titel}"`).toBe(true);
       expect(l.titel, `${l.id}: Anführungszeichen im Titel`).not.toMatch(/^["']/);
-      expect([l.stufe, l.block, l.blockTitel, l.fuehrtEin], l.id).toEqual([block!.stufe, block!.block, block!.titel, plan!.fuehrt_ein]);
+      expect([l.fach, l.blockId, l.blockTitel, l.fuehrtEin], l.id).toEqual([block!.fach, block!.id, block!.titel, plan!.fuehrt_ein]);
     }
   });
 
@@ -328,12 +338,12 @@ function kartenLaufen(lektion: Lektion, mindestens = 2) {
 }
 
 function einfuehrungsRegeln(lektion: Lektion) {
-  it('steht im Lehrplan unter "einfuehrung", vor Stufe 1, ohne neue Konzepte', () => {
+  it('steht im Lehrplan unter "einfuehrung", vor Etappe 1, ohne neue Konzepte', () => {
     const plan = einfuehrungsPlan.find((l) => l.id === lektion.id);
     expect(plan, `${lektion.id} fehlt in lessons/lehrplan.json unter "einfuehrung"`).toBeDefined();
     expect(lektion.nummer).toBe(einfuehrungsPlan.indexOf(plan!) + 1);
     expect(plan!.dauer_min, 'dauer_min wie in der Lektion').toBe(lektion.dauerMin);
-    expect([lektion.stufe, lektion.block, lektion.projekt]).toEqual([0, 0, false]);
+    expect([lektion.fach, lektion.projekt]).toEqual(['einfuehrung', false]);
     expect(lektion.fuehrtEin).toEqual([]);
     expect(lektion.braucht).toEqual([]);
   });
@@ -376,8 +386,8 @@ function einfuehrungsRegeln(lektion: Lektion) {
 for (const lektion of lektionen) {
   describe(`${lektion.id} (${lektion.quelle})`, () => {
     if (lektion.einfuehrung) einfuehrungsRegeln(lektion);
-    else if (lektion.stufe === 1) stufenRegeln(lektion);
-    else if (lektion.stufe === 2) browserRegeln(lektion);
+    else if (lektion.fach === 'python') stufenRegeln(lektion);
+    else if (lektion.fach === 'robot') browserRegeln(lektion);
     else lokaleRegeln(lektion);
     aufgabenPruefen(lektion);
   });
@@ -395,19 +405,18 @@ function planRegeln(lektion: Lektion) {
     expect(plan!.dauer_min, 'dauer_min wie in der Lektion').toBe(lektion.dauerMin);
   });
 
-  it('braucht nur Konzepte aus früheren Lektionen', () => {
-    const vorher = bekanntVor(lektion.id);
-    expect(lektion.braucht.filter((k) => !vorher.has(k))).toEqual([]);
+  it('erlaubt sind genau die Konzepte früherer Lektionen (berechnet, G-010)', () => {
+    expect(new Set(lektion.braucht)).toEqual(bekanntVor(lektion.id));
   });
 
-  it('der gezeigte Code nutzt nur braucht + fuehrt_ein', () => {
+  it('der gezeigte Code nutzt nur Konzepte früherer Lektionen plus die eigenen', () => {
     const erlaubt = new Set([...lektion.braucht, ...lektion.fuehrtEin]);
     const verstoesse = gezeigterCode(lektion).flatMap(({ wo, code }) =>
       konzepteVon(code)
         .filter((k) => !erlaubt.has(k))
         .map((k) => `${wo}: ${k}`),
     );
-    expect(verstoesse, 'Konzept noch nicht eingeführt (oder in braucht ergänzen)').toEqual([]);
+    expect(verstoesse, 'Konzept noch nicht eingeführt').toEqual([]);
   });
 }
 
@@ -418,7 +427,7 @@ function planRegeln(lektion: Lektion) {
 function lokaleRegeln(lektion: Lektion) {
   planRegeln(lektion);
 
-  describe(`Kursregeln Stufe ${lektion.stufe} (eigener Rechner)`, () => {
+  describe('Kursregeln Lokal (eigener Rechner)', () => {
     it('hat 1 bis 3 Lernziele und dauert 15 bis 40 Minuten', () => {
       expect(lektion.ziele.length).toBeGreaterThanOrEqual(1);
       expect(lektion.ziele.length).toBeLessThanOrEqual(3);
@@ -785,8 +794,8 @@ describe('Robot-Code im Fließtext: von Robot Framework fehlerfrei eingelesen (F
 
 describe('Prüfungen lassen keine fest eingetragene Ausgabe durch (F39)', () => {
   // Wer nur die erwartete Ausgabe druckt, hat die Aufgabe nicht gelöst. Ausnahme: Einführung und Lektion 1, dort ist print() mit Text das Thema.
-  const ausnahme = (id: string) => id.startsWith('e-') || id === 's1-b01-l01';
-  for (const l of lektionen.filter((l) => !ausnahme(l.id))) {
+  const ausnahme = (l: Lektion) => l.einfuehrung || l.id === lehrplan.bloecke[0].lektionen[0].id;
+  for (const l of lektionen.filter((l) => !ausnahme(l))) {
     const aufgaben = [...l.schritte, ...l.einstufung].filter((s) => s.sprache !== 'robot' && s.loesung && ['schreiben', 'aendern', 'bug'].includes(s.typ));
     if (!aufgaben.length) continue;
     it(`${l.titel}: nur die Ausgabe drucken besteht nicht`, () => {
@@ -835,7 +844,7 @@ describe('Antworten der Fragen mit Robot-Code (F83)', () => {
 
 describe('Funde in Prüfungen', () => {
   it('F2: „Fehlender Schlüssel“ benennt den Denkfehler, die Daten passend zu machen', () => {
-    const dict = lektionen.find((l) => l.id === 's1-b02-l03')!;
+    const dict = lektionen.find((l) => l.id === 'dictionaries')!;
     const aufgabe = dict.einstufung.find((s) => s.slug === 'einstufung-fehlender-schluessel')!;
     const ueberschreibt = 'status = {"DEV": "gruen", "INT": "gelb"}\nstatus["PROD"] = "unbekannt"\nprint(status["PROD"])\n';
     const e = lauf(ueberschreibt, aufgabe.check);

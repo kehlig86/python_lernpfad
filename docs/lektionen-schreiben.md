@@ -4,24 +4,18 @@ Eine Lektion ist eine Markdown-Datei mit Frontmatter. Schritte sind Abschnitte, 
 
 ## Ablauf
 
-1. Lektion in `lessons/lehrplan.json` eintragen (falls noch nicht da), mit `dauer_min` wie im Frontmatter.
-2. Datei unter `lessons/stufe-<n>/<block>/` anlegen. Die App findet sie automatisch.
+1. Lektion in `lessons/lehrplan.json` an der Stelle eintragen, an der sie gelernt wird: Etappe → Block → Lektion. Die Reihenfolge in der Datei ist die Lernreihenfolge; Nummern gibt es nur in der Anzeige. `id` ist ein sprechender Slug (`dictionaries`), `dauer_min` wie im Frontmatter.
+2. Datei als `lessons/<fach>/<block-id>/<id>.md` anlegen (`fach`: `python`, `robot` oder `lokal`; Einführung: `lessons/einfuehrung/<id>.md`). Die ID ist der Dateiname. Die App findet die Datei automatisch; `npm test` meldet jede Datei, die nicht im Lehrplan steht, und jede Lehrplan-Lektion ohne Datei.
 3. `npm test` laufen lassen (lokal oder im Pull Request). Was ein Mensch zusätzlich prüft, steht unter „Definition of Done“.
 
 ## Beispiel
 
 ````markdown
 ---
-id: s1-b02-l03
 titel: Dictionaries – nachschlagen statt zählen
-stufe: 1
-block: 2
-block_titel: Datenstrukturen
-nummer: 3
 dauer_min: 30
 version: 2
 fuehrt_ein: [dict, get]
-braucht: [print, strings, variablen, listen, index, len]
 ziele:
   - Werte in einem Dictionary über ihren Schlüssel nachschlagen
   - Mit .get() nachschlagen, ohne dass das Programm abstürzt
@@ -44,7 +38,7 @@ print(len(status))
 `len()` zählt die Paare, nicht die einzelnen Werte.
 ```
 
-## Server-Steckbrief {id=server-steckbrief typ=schreiben alt=selbst-schreiben-server-steckbrief}
+## Server-Steckbrief {id=server-steckbrief typ=schreiben}
 
 **Aufgabe:** …
 
@@ -135,7 +129,7 @@ Mini-Projekte am Blockende tragen `art: projekt` im Frontmatter (und im Lehrplan
 
 ## Stufe 2
 
-Stufe 2 lehrt Robot Framework von null, komplett im Browser. Die Lektionen liegen unter `lessons/stufe-2/`, sechs Blöcke: Erste Tests, Variablen und Daten, Eigene Keywords und Struktur, Ablauf und Organisation, Eigene Python-Libraries, Web-Tests verstehen. Das Format ist das von Stufe 1: drei Niveaus, Vorhersage, Lücke, Bug, Ändern, Schreiben, Karten, Einstufungsaufgaben, Mini-Projekt am Blockende. Nur der Code ist Robot-Code.
+Stufe 2 lehrt Robot Framework von null, komplett im Browser. Die Lektionen liegen unter `lessons/robot/`, sechs Blöcke: Erste Tests, Variablen und Daten, Eigene Keywords und Struktur, Ablauf und Organisation, Eigene Python-Libraries, Web-Tests verstehen. Das Format ist das von Stufe 1: drei Niveaus, Vorhersage, Lücke, Bug, Ändern, Schreiben, Karten, Einstufungsaufgaben, Mini-Projekt am Blockende. Nur der Code ist Robot-Code.
 
 `sprache=robot` in der Überschrift einer Aufgabe (`luecke`, `bug`, `aendern`, `schreiben`, nicht in Einstufungsaufgaben): Startcode, Lösung, `falsch` und `richtig` sind dann der Inhalt einer `.robot`-Datei und laufen mit echtem Robot Framework im Browser. Die Prüfung bleibt Python und sieht:
 
@@ -199,7 +193,7 @@ Jede Aussage über Robot Framework wird vor dem Schreiben mit einem echten Lauf 
 
 ## Stufe 3
 
-Stufe 3 „Lokal und im Team“ liegt unter `lessons/stufe-3/`: Robot Framework und VS Code auf dem eigenen Rechner, der erste lokale Lauf, die echte Browser Library, pytest, Pipeline und das Abschlussprojekt gegen die Team-Anwendung. Hier gibt es `lokal`-Übungen mit Selbstcheck (Anleitung, `selbstcheck` mit zwei bis sechs Punkten, `tipp`, `merksatz`); die App kann nicht prüfen, was auf dem Rechner passiert, sie vertraut dem Selbstcheck. Befehle, die man eintippt, stehen als eigener Codeblock: Die App zeigt daneben „Kopieren“, und `npm test` lehnt Befehle ab, die nur im Satz stehen (F98). Die Ansicht hat eine Spalte, der Selbstcheck steht unter der Anleitung.
+Stufe 3 „Lokal und im Team“ liegt unter `lessons/lokal/`: Robot Framework und VS Code auf dem eigenen Rechner, der erste lokale Lauf, die echte Browser Library, pytest, Pipeline und das Abschlussprojekt gegen die Team-Anwendung. Hier gibt es `lokal`-Übungen mit Selbstcheck (Anleitung, `selbstcheck` mit zwei bis sechs Punkten, `tipp`, `merksatz`); die App kann nicht prüfen, was auf dem Rechner passiert, sie vertraut dem Selbstcheck. Befehle, die man eintippt, stehen als eigener Codeblock: Die App zeigt daneben „Kopieren“, und `npm test` lehnt Befehle ab, die nur im Satz stehen (F98). Die Ansicht hat eine Spalte, der Selbstcheck steht unter der Anleitung.
 
 `frage`: je eine Antwort pro Block. Falsche Antworten (`wahl`) bekommen nach `---` die Erklärung, warum sie nicht stimmen; genau eine ist `wahl-richtig`, deren Erklärung steht in `erklaerung`.
 
@@ -213,11 +207,11 @@ Regeln für Stufe 3:
 
 ## Einführung
 
-Die Lektionen der freiwilligen Einführung liegen unter `lessons/einfuehrung/` und stehen im Lehrplan unter `einfuehrung`, nicht in einem Block. Frontmatter: `art: einfuehrung`, `stufe: 0`, `block: 0`, `block_titel: Einführung`, `fuehrt_ein: []`, `braucht: []`. Eigene Regeln (prüft `npm test`): kein `niveau` und keine Niveau-Varianten im Startcode, keine Einstufungsaufgaben, mindestens eine Aufgabe, höchstens 20 Minuten, Robot-Schritt am Ende, mindestens 2 Karten. Der gezeigte Code nutzt nur, was Lektion 1 einführt (`print`, Text, Kommentare). Die Regeln für Niveaus und Schreibaufgaben gelten hier nicht; Aufgaben werden geprüft wie überall.
+Die Lektionen der freiwilligen Einführung liegen unter `lessons/einfuehrung/` und stehen im Lehrplan unter `einfuehrung`, nicht in einem Block. Frontmatter: `art: einfuehrung`, `fuehrt_ein: []`. Eigene Regeln (prüft `npm test`): kein `niveau` und keine Niveau-Varianten im Startcode, keine Einstufungsaufgaben, mindestens eine Aufgabe, höchstens 20 Minuten, Robot-Schritt am Ende, mindestens 2 Karten. Der gezeigte Code nutzt nur, was Lektion 1 einführt (`print`, Text, Kommentare). Die Regeln für Niveaus und Schreibaufgaben gelten hier nicht; Aufgaben werden geprüft wie überall.
 
 ## IDs und Versionen
 
-Überschrift: `id=` ist Pflicht und ändert sich nie, der Fortschritt hängt daran. Muss eine ID doch wechseln, kommt die alte in `alt=`, ihr Fortschritt wird übernommen. Ändert sich der Inhalt einer Lektion so, dass gespeicherter Code nicht mehr passt, wird `version:` im Frontmatter erhöht: Gespeicherter Code offener Schritte wird dann verworfen, erledigte Schritte bleiben erledigt.
+Überschrift: `id=` ist Pflicht und ändert sich nie, der Fortschritt hängt daran. Dasselbe gilt für den Dateinamen der Lektion. Alte IDs nachzuführen gibt es seit dem neuen Lehrplan (G-010) nicht mehr. Ändert sich der Inhalt einer Lektion so, dass gespeicherter Code nicht mehr passt, wird `version:` im Frontmatter erhöht: Gespeicherter Code offener Schritte wird dann verworfen, erledigte Schritte bleiben erledigt.
 
 ## Vorhersagen und Denkfehler
 
@@ -314,8 +308,7 @@ Die Pipeline lässt eine Lektion nur durch, wenn all das stimmt:
 
 - Lehrplan: jedes Konzept wird genau einmal eingeführt; jeder Block endet mit einem Mini-Projekt (`art: projekt`, Titel „Mini-Projekt: …“, keine neuen Konzepte). Jede Lektionsdatei passt zum Lehrplan: Titel (ein Untertitel nach dem Lehrplan-Titel ist erlaubt, keine Anführungszeichen), Stufe, Block, Blocktitel, `fuehrt_ein` und `dauer_min` (die Pilot-Auswertung misst dagegen). Kein Quelltext unter `src/` vergleicht Lektionen nach Stufe oder Block; die Reihenfolge kommt allein aus dem Lehrplan (`kursRang`, F150).
 - Titel (Konvention, nicht geprüft): Ein Fachwort im Titel bekommt einen kurzen Zusatz nach Gedankenstrich, der sagt, worum es geht: „Comprehensions – Listen in einer Zeile bauen“. Der Doppelpunkt steht nur nach einer Art: „Mini-Projekt: …“, „Abschluss: …“, „Abschlussprojekt: …“. Führt eine Lektion einen neuen Fachbegriff ein, bekommt er einen Eintrag in `src/lib/glossar.ts` mit `lektion:` auf diese Lektion; `npm test` prüft, dass die Lektion existiert.
-- `braucht` enthält nur Konzepte aus früheren Lektionen.
-- Aller gezeigte Code (Beispiele, Startcode, Lösung, Karten, Einstufungsaufgaben) und jede `richtig`-Lösung nutzt nur `braucht` + `fuehrt_ein`. Erkannt per AST: Schleifen, Funktionen, if, Dictionaries, f-Strings usw. Methoden nur grob. Absichtlich kaputter Startcode (Syntaxfehler) wird übersprungen; die Musterlösung daneben wird geprüft.
+- Aller gezeigte Code (Beispiele, Startcode, Lösung, Karten, Einstufungsaufgaben) und jede `richtig`-Lösung nutzt nur Konzepte aus früheren Lektionen plus die eigenen `fuehrt_ein`. „Früher“ berechnet der Lehrplan aus der Reihenfolge; `braucht`-Listen gibt es nicht mehr (G-010). Erkannt per AST: Schleifen, Funktionen, if, Dictionaries, f-Strings usw. Methoden nur grob. Absichtlich kaputter Startcode (Syntaxfehler) wird übersprungen; die Musterlösung daneben wird geprüft.
 - Musterlösung und jede `richtig`-Lösung bestehen, jede Startcode-Variante und jede `falsch`-Lösung besteht nicht; jede Aufgabe hat einen Merksatz, jede Schreibaufgabe mindestens ein `richtig`.
 - Vorhersage-Code und Karten laufen fehlerfrei, Denkfehler weichen von der echten Ausgabe ab.
 - Kursregeln:

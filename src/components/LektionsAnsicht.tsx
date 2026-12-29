@@ -3,7 +3,7 @@ import { ABSCHLUSS, ablauf, schrittStand } from '../lib/ablauf';
 import type { Fortschritt } from '../lib/fortschritt';
 import type { Aktion, StandAenderung } from '../lib/fortschrittReducer';
 import { ANTWORT_TYPEN, istAufgabe, mitNiveau, NIVEAUS, sichtbareSchritte, startFuer, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
-import { etappeVon, fehlendesVorwissen } from '../lib/lehrplan';
+import { etappeVon } from '../lib/lehrplan';
 import { lektionen } from '../lib/lektionen';
 import { lektionsNiveau, NIVEAU_INFO, NIVEAU_KURZ, standardNiveau } from '../lib/niveau';
 import { protokolliere } from '../lib/protokoll';
@@ -44,21 +44,6 @@ function Lernziele({ ziele }: { ziele: string[] }) {
           <li key={z}>{z}</li>
         ))}
       </ul>
-    </section>
-  );
-}
-
-/** Lektion setzt Wissen aus Lektionen voraus, die noch in Arbeit sind: ehrlich sagen, damit niemand an sich zweifelt. */
-function FehlendesVorwissen({ lektion }: { lektion: Lektion }) {
-  const fehlend = fehlendesVorwissen(lektion, lektionen);
-  if (!fehlend.length) return null;
-  return (
-    <section className="vorwissen" aria-label="Vorwissen aus Lektionen in Arbeit">
-      <h2>Vorwissen aus Lektionen, die noch in Arbeit sind</h2>
-      <p>
-        {fehlend.map((l) => `„${l.titel}“`).join(', ')}. Kommt dir hier etwas fremd vor, liegt das daran und nicht an dir.
-        Die Tipps helfen weiter.
-      </p>
     </section>
   );
 }
@@ -326,7 +311,6 @@ export default function LektionsAnsicht(props: Props) {
               </h1>
             </div>
             {aktivIndex === 0 && <Lernziele ziele={lektion.ziele} />}
-            {aktivIndex === 0 && <FehlendesVorwissen lektion={lektion} />}
             {(schritt.typ === 'info' || schritt.typ === 'robot') && <InfoSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
             {schritt.typ === 'vorhersage' && <VorhersageSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
             {istAufgabe(schritt.typ) && <AufgabeSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}

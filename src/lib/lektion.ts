@@ -1,11 +1,12 @@
 // Parser für Lektionsdateien (Markdown mit Frontmatter). Wird von der App und den Tests genutzt.
 //
 // Aufbau einer Lektion:
-//   ---                                 Frontmatter: id, titel, stufe, block, block_titel, nummer, dauer_min,
-//                                       fuehrt_ein: [...], braucht: [...], ziele: (Liste mit "  - "),
-//                                       art: projekt | einfuehrung (optional)
+//   ---                                 Frontmatter: titel, dauer_min, version, fuehrt_ein: [...],
+//                                       ziele: (Liste mit "  - "), art: projekt | einfuehrung (optional).
+//                                       ID = Dateiname ohne .md; Block, Fach, Nummer und erlaubte Konzepte
+//                                       kommen aus lessons/lehrplan.json (G-010)
 //   ---
-//   ## Titel {id=steckbrief typ=luecke niveau=einstieg,basis alt=alter-name}
+//   ## Titel {id=steckbrief typ=luecke niveau=einstieg,basis}
 //                                       ein Schritt pro "## "-Überschrift
 //                                       id: feste ID (Fortschritt hängt daran, nie ändern)
 //                                       typ: info | vorhersage | luecke | bug | aendern | schreiben | robot
@@ -14,13 +15,14 @@
 //                                            | selektor (Selektor für eine Übungsseite finden: ```html seite mit data-ziel
 //                                              am gesuchten Element, optional ```html seite-neu nach einem Update)
 //                                       niveau (optional): Schritt nur für diese Niveaus zeigen
-//                                       alt (optional): frühere IDs, Fortschritt wird übernommen
 //                                       zweck=einstufung (optional): Aufgabe für den Einstufungstest,
 //                                       erscheint nicht im Lektionsablauf
 //   ```python start                     Rollen-Blöcke, siehe ROLLEN
 //   ## Wiederholung {typ=karten}        kein Schritt: sammelt ```python karte```-Blöcke
 //
 // Code-Blöcke ohne Rolle bleiben normaler Text (Beispiele).
+
+import { planInfo, type Fach } from './lehrplan';
 
 export type SchrittTyp = 'info' | 'vorhersage' | 'luecke' | 'bug' | 'aendern' | 'schreiben' | 'robot' | 'frage' | 'lokal' | 'selektor';
 export type Niveau = 'einstieg' | 'basis' | 'sicher';
@@ -83,8 +85,6 @@ export interface Denkfehler {
 export interface Schritt {
   /** Feste ID aus der Überschrift; der Fortschritt hängt daran. */
   slug: string;
-  /** Frühere IDs, deren Fortschritt übernommen wird. */
-  alt: string[];
   titel: string;
   typ: SchrittTyp;
   /** Sprache von Startcode, Lösung und Varianten (Attribut sprache=…); die Prüfung ist immer Python. */
@@ -130,14 +130,17 @@ export interface Schritt {
 export interface Lektion {
   id: string;
   titel: string;
-  stufe: number;
-  block: number;
+  /** Fach des Blocks laut Lehrplan; die Einführung hat ihr eigenes. */
+  fach: Fach | 'einfuehrung';
+  blockId: string;
   blockTitel: string;
+  /** Position im Block, ab 1 (nur Anzeige). */
   nummer: number;
   dauerMin: number;
   /** Inhaltsversion: Ändert sie sich, wird gespeicherter Code offener Schritte verworfen. */
   version: number;
   fuehrtEin: string[];
+  /** Konzepte aller früheren Lektionen (aus dem Lehrplan berechnet). */
   braucht: string[];
   ziele: string[];
   /** Mini-Projekt am Blockende (Frontmatter `art: projekt`): fremdes Skript lesen und erweitern, keine neuen Konzepte. */
@@ -255,7 +258,7 @@ function parseKopf(kopf: string, fehler: (m: string) => never) {
     attribute[schluessel] = wert;
   }
   for (const schluessel of Object.keys(attribute)) {
-    if (!['id', 'typ', 'niveau', 'alt', 'zweck', 'sprache', 'datei'].includes(schluessel)) fehler(`Unbekanntes Attribut "${schluessel}"`);
+    if (!['id', 'typ', 'niveau', 'zweck', 'sprache', 'datei'].includes(schluessel)) fehler(`Unbekanntes Attribut "${schluessel}"`);
   }
   return { titel, attribute };
 }
@@ -282,6 +285,10 @@ export function parseLektion(roh: string, quelle: string): Lektion {
   const fm = /^---\n([\s\S]*?)\n---\n/.exec(text);
   if (!fm) fehler('Frontmatter (--- … ---) fehlt am Dateianfang');
   const meta = parseFrontmatter(fm![1], fehler);
+
+  for (const alt of ['id', 'stufe', 'block', 'block_titel', 'nummer', 'braucht']) {
+    if (alt in meta) fehler(`Frontmatter "${alt}" gibt es nicht mehr: ID ist der Dateiname, alles andere steht im Lehrplan`);
+  }
 
   const pflicht = (schluessel: string, typ: 'string' | 'number') => {
     const wert = meta[schluessel];
@@ -427,15 +434,11 @@ export function parseLektion(roh: string, quelle: string): Lektion {
 
     const slug = attribute.id ?? '';
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) fehler(`${wo}: braucht eine feste id=… (Kleinbuchstaben, Ziffern, Bindestriche)`);
-    const alt = attribute.alt ? attribute.alt.split(',') : [];
-    for (const id of [slug, ...alt]) {
-      if (slugs.has(id)) fehler(`${wo}: id "${id}" ist doppelt (auch alte IDs zählen)`);
-      slugs.add(id);
-    }
+    if (slugs.has(slug)) fehler(`${wo}: id "${slug}" ist doppelt`);
+    slugs.add(slug);
 
     (fuerEinstufung ? einstufung : schritte).push({
       slug,
-      alt,
       titel,
       typ,
       sprache,
@@ -475,18 +478,21 @@ export function parseLektion(roh: string, quelle: string): Lektion {
   }
   const projekt = meta.art === 'projekt';
   const einfuehrung = meta.art === 'einfuehrung';
+  // Die ID ist der Dateiname; alles zur Einordnung steht im Lehrplan. Unbekannte Dateien (Tests) stehen allein.
+  const id = quelle.replace(/^.*\//, '').replace(/\.md$/, '');
+  const info = planInfo(id) ?? { fach: 'python' as const, blockId: '', blockTitel: '', nummer: 1, braucht: [] };
   return {
-    id: pflicht('id', 'string') as string,
+    id,
     titel: pflicht('titel', 'string') as string,
-    stufe: pflicht('stufe', 'number') as number,
-    block: pflicht('block', 'number') as number,
-    blockTitel: pflicht('block_titel', 'string') as string,
-    nummer: pflicht('nummer', 'number') as number,
+    fach: info.fach,
+    blockId: info.blockId,
+    blockTitel: info.blockTitel,
+    nummer: info.nummer,
     dauerMin: pflicht('dauer_min', 'number') as number,
     version: meta.version === undefined ? 1 : (pflicht('version', 'number') as number),
     // Mini-Projekte führen nichts Neues ein, sie wenden an. Die Einführung erklärt nur Begriffe und die Werkbank.
     fuehrtEin: liste('fuehrt_ein', !projekt && !einfuehrung),
-    braucht: liste('braucht', false),
+    braucht: info.braucht,
     ziele: liste('ziele', true),
     projekt,
     einfuehrung,
