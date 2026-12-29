@@ -38,11 +38,11 @@ export function VergleichAnzeige({ vergleich, ergebnis, vorhersage, erklaerung, 
         <div className="vergleich">
           <div className="protokoll-block">
             <h2>Deine Vorhersage</h2>
-            <pre>{vorhersage}</pre>
+            <pre className="ausgabe">{vorhersage}</pre>
           </div>
           <div className="protokoll-block">
             <h2>Tatsächliche Ausgabe</h2>
-            <pre>{ergebnis.ausgabe}</pre>
+            <pre className="ausgabe">{ergebnis.ausgabe}</pre>
           </div>
         </div>
       )}
