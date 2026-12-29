@@ -218,7 +218,9 @@ Erst `raise` löst einen Fehler aus. `return ValueError(...)` gibt ihn nur als W
 
 `pruefe_port` lehnt Zahlen außerhalb des Bereichs ab. Kommt aber Text an, scheitert schon der Vergleich mit einer Meldung, die niemand versteht.
 
-**Aufgabe:** Ergänze am Anfang der Funktion eine Prüfung: Ist `port` keine ganze Zahl (`type(port) != int`), löse einen `TypeError` mit der Meldung `Port muss eine ganze Zahl sein, nicht str` aus. Statt `str` steht dort der Name des Typs, den du mit `type(port).__name__` bekommst.
+**Aufgabe:** Ergänze am Anfang der Funktion eine Prüfung: Ist `port` keine ganze Zahl (`type(port) != int`), löse einen `TypeError` mit der Meldung `Port muss eine ganze Zahl sein, nicht str` aus.
+
+- Statt `str` steht dort der Name des Typs, den du mit `type(port).__name__` bekommst.
 
 ```python start
 def pruefe_port(port):
@@ -305,7 +307,11 @@ Prüfungen stehen am Anfang der Funktion, die strengste zuerst. Danach kann der 
 
 In einer Testkonfiguration dürfen manche Felder nicht fehlen oder leer sein.
 
-**Aufgabe:** Schreib `pflichtfeld(konfig, name)`. Fehlt der Schlüssel oder ist sein Wert ein leerer Text, löst sie `ValueError` mit der Meldung `Pflichtfeld fehlt: <name>` aus. Sonst gibt sie den Wert zurück. Das Skript darunter soll ausgeben:
+**Aufgabe:** Schreib `pflichtfeld(konfig, name)`.
+
+- Fehlt der Schlüssel oder ist sein Wert ein leerer Text, löst sie `ValueError` mit der Meldung `Pflichtfeld fehlt: <name>` aus.
+- Sonst gibt sie den Wert zurück.
+- Das Skript darunter soll ausgeben:
 
 ```text
 url: https://test.example.com
@@ -451,7 +457,12 @@ Eine Funktion, die nur gültige Werte zurückgibt und sonst laut scheitert, ersp
 
 Timeouts kommen als Text aus der Konfiguration. Pythons eigene Meldung `invalid literal for int() with base 10` versteht im Team kaum jemand.
 
-**Aufgabe:** Schreib `lese_timeout(text)`. Sie wandelt den Text in eine ganze Zahl um und gibt sie zurück. Scheitert die Umwandlung, löst sie `ValueError("timeout ist keine Zahl: <text>")` aus. Liegt die Zahl nicht zwischen 1 und 300, `ValueError("timeout außerhalb 1..300: <zahl>")`. Prüfe damit alle Werte aus `werte` und gib aus:
+**Aufgabe:** Schreib `lese_timeout(text)`.
+
+- Sie wandelt den Text in eine ganze Zahl um und gibt sie zurück.
+- Scheitert die Umwandlung, löst sie `ValueError("timeout ist keine Zahl: <text>")` aus.
+- Liegt die Zahl nicht zwischen 1 und 300, `ValueError("timeout außerhalb 1..300: <zahl>")`.
+- Prüfe damit alle Werte aus `werte` und gib aus:
 
 ```text
 ok: 30

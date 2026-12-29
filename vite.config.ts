@@ -87,7 +87,7 @@ function uebungsseiten(): Plugin {
         fileName: 'uebung/index.html',
         source: `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${UEBUNG_CSP}"><title>Übungsseiten</title></head><body>
 <h1>Übungsseiten</h1>
-<p>Die Seiten aus Stufe 2, Block 6 zum Testen mit der echten Browser Library, etwa im Abschlussprojekt.</p>
+<p>Die Übungsseiten aus den Web-Lektionen zum Testen mit der echten Browser Library und mit den DevTools (F12), etwa im Abschlussprojekt.</p>
 <ul>
 ${liste}
 </ul>
@@ -98,12 +98,55 @@ ${liste}
   };
 }
 
+// Seite „Lizenzen und Hinweise“ (Gutachten G-016): Drittsoftware, die die App ausliefert, mit Lizenz und vollem Text.
+// Die Texte kommen aus node_modules und aus static/lizenzen/ (Robot Framework, aus dem Wheel); nichts wird von Hand gepflegt.
+const DRITTE: { name: string; paket?: string; lizenz: string; datei: string; quelle: string; hinweis?: string }[] = [
+  { name: 'Pyodide (Python im Browser, mit der Python-Standardbibliothek)', paket: 'pyodide', lizenz: 'MPL-2.0', datei: 'node_modules/dompurify/LICENSE-MPL', quelle: 'https://github.com/pyodide/pyodide', hinweis: 'Pyodide steht unter der Mozilla Public License 2.0 (Text unten). Die enthaltene Python-Standardbibliothek steht unter der PSF License: https://docs.python.org/3/license.html' },
+  { name: 'Robot Framework 7.5.1', lizenz: 'Apache-2.0', datei: 'static/lizenzen/robotframework-LICENSE.txt', quelle: 'https://github.com/robotframework/robotframework' },
+  { name: 'Monaco Editor', paket: 'monaco-editor', lizenz: 'MIT', datei: 'node_modules/monaco-editor/LICENSE', quelle: 'https://github.com/microsoft/monaco-editor' },
+  { name: 'React und React DOM', paket: 'react', lizenz: 'MIT', datei: 'node_modules/react/LICENSE', quelle: 'https://github.com/facebook/react' },
+  { name: 'marked', paket: 'marked', lizenz: 'MIT', datei: 'node_modules/marked/LICENSE', quelle: 'https://github.com/markedjs/marked' },
+  { name: 'DOMPurify', paket: 'dompurify', lizenz: 'MPL-2.0 oder Apache-2.0', datei: 'node_modules/dompurify/LICENSE', quelle: 'https://github.com/cure53/DOMPurify' },
+  { name: 'IBM Plex Sans und IBM Plex Mono (Schriften)', paket: '@fontsource/ibm-plex-sans', lizenz: 'OFL-1.1', datei: 'node_modules/@fontsource/ibm-plex-sans/LICENSE', quelle: 'https://github.com/IBM/plex' },
+];
+
+const escapeHtml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function lizenzSeite(lesen: (pfad: string) => string = (p) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8')): string {
+  const version = (paket?: string) => (paket ? ` ${JSON.parse(lesen(`node_modules/${paket}/package.json`)).version}` : '');
+  const eintraege = DRITTE.map(
+    (d) => `<section><h2>${escapeHtml(d.name)}${escapeHtml(version(d.paket))}</h2>
+<p>Lizenz: ${escapeHtml(d.lizenz)}. Quelle: <a href="${d.quelle}">${d.quelle}</a></p>
+${d.hinweis ? `<p>${escapeHtml(d.hinweis)}</p>` : ''}
+<details><summary>Lizenztext</summary><pre>${escapeHtml(lesen(d.datei))}</pre></details></section>`,
+  ).join('\n');
+  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${UEBUNG_CSP}"><title>Lizenzen und Hinweise</title>
+<style>body{font-family:system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.5}pre{white-space:pre-wrap;font-size:.85rem}</style></head><body>
+<h1>Lizenzen und Hinweise</h1>
+<p>Der Lernpfad liefert diese Software mit aus. Sie läuft vollständig im Browser.</p>
+<p>Zu den Rechten am Lernpfad selbst (Texte, Aufgaben, Code der App) gibt es noch keine Festlegung; sie wird mit der Firma geklärt.</p>
+${eintraege}
+<p><a href="./">Zurück zum Lernpfad</a></p>
+</body></html>
+`;
+}
+
+function lizenzen(): Plugin {
+  return {
+    name: 'lizenzen',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'lizenzen.html', source: lizenzSeite() });
+    },
+  };
+}
+
 export default defineConfig({
   // Relative Pfade: läuft unter jeder Pages-URL (https://name.github.io/projekt/) ohne Anpassung.
   base: './',
   // static/ wird 1:1 ausgeliefert (Pyodide, Worker, runner.py, Auswertungs-Worker).
   publicDir: 'static',
-  plugins: [react(), contentSecurityPolicy(), versionKennung(), uebungsseiten()],
+  plugins: [react(), contentSecurityPolicy(), versionKennung(), uebungsseiten(), lizenzen()],
   build: {
     // Vite-Standard; der Pages-Workflow lädt den Ordner hoch.
     outDir: 'dist',

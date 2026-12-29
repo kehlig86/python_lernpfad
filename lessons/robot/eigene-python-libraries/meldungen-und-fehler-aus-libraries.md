@@ -45,7 +45,7 @@ def lade_bestellung(nummer):
 In der App siehst du die Meldungen nach einem Lauf in der Log-Ansicht unter jedem Schritt.
 
 ```markdown hintergrund
-Robot Framework bringt mit `from robot.api import logger` eine eigene Schnittstelle mit. `logger.console("…")` schreibt sofort in die Konsole. Eine Library, die nur `logging` nutzt, läuft dafür auch ohne Robot Framework, etwa in pytest-Tests (Etappe 4).
+Robot Framework bringt mit `from robot.api import logger` eine eigene Schnittstelle mit. `logger.console("…")` schreibt sofort in die Konsole. Eine Library, die nur `logging` nutzt, läuft dafür auch ohne Robot Framework, etwa in pytest-Tests (Etappe „Lokal und im Team“).
 
 Ebenfalls in `robot.api` stecken besondere Exceptions: `SkipExecution` markiert den Test als übersprungen, `ContinuableFailure` lässt den Test weiterlaufen und meldet den Fehler am Ende, `FatalError` stoppt den ganzen Lauf.
 ```
@@ -221,7 +221,10 @@ Eine gute Meldung sagt, was fehlt und wo. Fang technische Fehler wie `KeyError` 
 
 ## Eine Prüfung mit Log {id=pruefung-mit-log typ=schreiben sprache=robot datei=bestellung.py}
 
-**Aufgabe:** Schreib in `bestellung.py` das Keyword `status_sollte_sein(antwort, erwartet)`. Es schreibt mit `logging.info` die Zeile `Prüfe Bestellung <id>` ins Log. Weicht `antwort["status"]` von `erwartet` ab, wirft es `AssertionError` mit `Bestellung <id> hat Status <status>, erwartet war <erwartet>`.
+**Aufgabe:** Schreib in `bestellung.py` das Keyword `status_sollte_sein(antwort, erwartet)`.
+
+- Es schreibt mit `logging.info` die Zeile `Prüfe Bestellung <id>` ins Log.
+- Weicht `antwort["status"]` von `erwartet` ab, wirft es `AssertionError` mit `Bestellung <id> hat Status <status>, erwartet war <erwartet>`.
 
 ```robot start-einstieg
 import logging
@@ -331,7 +334,11 @@ def status_sollte_sein(antwort, erwartet):
 
 ## Herausforderung: warnen oder scheitern {id=herausforderung-warnen-oder-scheitern typ=schreiben sprache=robot datei=zeiten.py niveau=sicher}
 
-**Aufgabe:** Schreib in `zeiten.py` das Keyword `antwortzeit_pruefen(ms)` mit einem Typ-Hinweis für ganze Zahlen. Über 1000 ms wirft es `AssertionError` mit `Antwortzeit <ms> ms, erlaubt sind 1000 ms`. Über 500 ms schreibt es eine Warnung `Antwortzeit <ms> ms ist langsam`. Sonst schreibt es nichts.
+**Aufgabe:** Schreib in `zeiten.py` das Keyword `antwortzeit_pruefen(ms)` mit einem Typ-Hinweis für ganze Zahlen.
+
+- Über 1000 ms wirft es `AssertionError` mit `Antwortzeit <ms> ms, erlaubt sind 1000 ms`.
+- Über 500 ms schreibt es eine Warnung `Antwortzeit <ms> ms ist langsam`.
+- Sonst schreibt es nichts.
 
 ```robot start
 # zeiten.py

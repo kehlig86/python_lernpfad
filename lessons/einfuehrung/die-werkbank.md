@@ -216,7 +216,7 @@ Ein `print()` pro Zeile. Was zwischen den Anführungszeichen steht, erscheint ge
 
 Nach dem letzten Schritt schließt du die Lektion ab. Dann legt die App **Wiederholungskarten** an: kurze Code-Stücke, deren Ausgabe du vorhersagst. Sie werden nach und nach fällig, die Startseite zeigt sie unter „Wiederholung“. Ein paar Minuten Wiederholung halten das Gelernte frisch.
 
-Ab Lektion 1 hat jede Lektion ein **Niveau**: Einstieg, Basis oder Sicher. Alle lernen dasselbe, das Niveau ändert nur, wie viel erklärt wird und wie viel du selbst schreibst. Nach der Einführung startest du auf Einstieg. In der Seitenleiste kannst du unter „Niveau dieser Lektion“ jederzeit wechseln.
+Ab der ersten Lektion nach der Einführung hat jede Lektion ein **Niveau**: Einstieg, Basis oder Sicher. Alle lernen dasselbe, das Niveau ändert nur, wie viel erklärt wird und wie viel du selbst schreibst. Nach der Einführung startest du auf Einstieg. In der Seitenleiste kannst du unter „Niveau“ jederzeit wechseln.
 
 Dein Fortschritt bleibt in diesem Browser. Unter „Fortschritt“ oben rechts sicherst du ihn als Datei.
 

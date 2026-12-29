@@ -392,7 +392,11 @@ Eine Funktion arbeitet mit ihren Parametern, nicht mit globalen Variablen, die z
 
 Ein Dictionary, das eine Funktion bekommt, ist dasselbe Objekt wie draußen. Ändert die Funktion es, ändert sie es auch für den Aufrufer, und das merkt erst der nächste Test.
 
-**Aufgabe:** Schreib `konfig_fuer(umgebung, basis, anpassungen)`. Sie gibt ein **neues** Dictionary zurück: alles aus `basis`, überschrieben mit `anpassungen` für diese Umgebung (falls vorhanden), plus den Schlüssel `"umgebung"`. `basis` und `anpassungen` dürfen sich dabei nicht verändern. Gib zum Schluss `konfig_fuer("PROD", basis, anpassungen)` aus.
+**Aufgabe:** Schreib `konfig_fuer(umgebung, basis, anpassungen)`.
+
+- Sie gibt ein **neues** Dictionary zurück: alles aus `basis`, überschrieben mit `anpassungen` für diese Umgebung (falls vorhanden), plus den Schlüssel `"umgebung"`.
+- `basis` und `anpassungen` dürfen sich dabei nicht verändern.
+- Gib zum Schluss `konfig_fuer("PROD", basis, anpassungen)` aus.
 
 ```python start
 basis = {"timeout": 30, "url": "https://int.example.com", "retries": 2}

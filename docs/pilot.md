@@ -58,18 +58,22 @@ Die Seite führt dasselbe `scripts/auswertung.py` in Pyodide aus (Worker `static
 
 ### Auf der Kommandozeile
 
-`scripts/auswertung.py` liest die Exportdateien und schreibt einen Bericht als Markdown. Nur Standardbibliothek, Python 3.10 oder neuer. Die Dateien vorher nach der Person benennen: Der Dateiname steht im Bericht als Name.
+`scripts/auswertung.py` liest die Exportdateien und schreibt einen Bericht als Markdown. Nur Standardbibliothek; getestet wird mit Python 3.14 (in Pyodide), eine Mindestversion ist noch nicht festgelegt (G-014). Die Dateien vorher nach der Person benennen: Der Dateiname steht im Bericht als Name.
 
 Exportdateien in den Ordner `pilot-daten/` legen; er steht in `.gitignore`.
 
 ```bash
 python3 scripts/auswertung.py pilot-daten/ > pilot-daten/bericht.md   # alle .json im Ordner
 python3 scripts/auswertung.py pilot-daten/anna.json --code             # Fehlversuche mit Code
+python3 scripts/auswertung.py pilot-daten/ --aggregiert                  # nur Zahlen für alle, ohne Namen (G-017)
 ```
+
+**Datenschutz (G-017, offen):** Im Pilot sieht nur Kai die Exporte. Für den Team-Start sind Messung und Auswertung pro Person noch nicht mit Betriebsrat und Datenschutz abgestimmt; bei 12 bis 15 Personen bleibt auch ein Mittelwert personenbezogen. Bis zur schriftlichen Klärung: nur `--aggregiert`, Code nur freiwillig, Löschfrist und Einladungstext festlegen. Kein Rechtsrat.
 
 - **Gesamt:** wie viele Etappe 1 erreicht haben, Startwege, Dauer der Einstufung (Median, längste; Ziel um 30, bis 40 Minuten), Dauer pro Lektion (aktive Zeit bis zum Abschluss, Mittel und längste, neben der geplanten Dauer `dauer_min`; „zu lang“ ab dem 1,5-Fachen), wie viele eine Lektion nur angefangen haben, Schritte mit Hängern (ab 10 Minuten, ab 4 Versuchen oder mit Musterlösung), häufigste Fehlversuche nach Schritt mit ihren Meldungen, App-Fehler, abgeschlossene Mini-Projekte und wie viele davon ohne Tipps und Musterlösung.
 - **Angefangen und nur angesehen:** Angefangen ist eine Lektion mit mindestens einem erledigten Schritt oder ab 1 Minute aktiver Zeit. Darunter gilt sie als nur angesehen; sie steht getrennt und zählt in keine Dauer.
 - **Pro Person:** Stand pro Etappe (abgeschlossen, dazu laut Einstufung überspringbar, „erreicht“), Startweg und Umgebung (Browser kurz, z. B. „Chrome 150, macOS“), jeder Einstufungs-Durchgang, bei mehreren der Vergleich pro Thema (erster gegen letzter Durchgang, nur Aufgaben aus beiden; ein Signal, weil er auch Wiedererkennen misst), Mini-Projekte mit der Hilfe dafür (ohne Hilfe, mit Tipps, mit Musterlösung; ohne Hilfe ist der Nachweis, dass der Block im Zusammenhang sitzt), was laut Einstufung überspringbar ist, Zeit und Stand pro Lektion, Hänger, jeder Fehlversuch mit Meldung (mit `--code` samt Code), App-Fehler.
 - **Uhrzeiten** stehen in der Ortszeit des auswertenden Rechners bzw. Browsers; der Bericht nennt den Abstand zu UTC. Im Export stehen sie in UTC.
-- Unbrauchbare Dateien werden gemeldet und übersprungen.
+- Unbrauchbare Dateien werden gemeldet und übersprungen, auch Exporte aus der Zeit vor dem neuen Lehrplan (Format 1 und 2).
+- **Pflichtweg:** Der Bericht zählt, wer Etappe 1 und wer den Pflichtweg (Etappe 1 und 2) erreicht hat.
 - Tests: `tests/werkzeuge/auswertung.test.ts` führt das Skript in Pyodide aus, auch den Einstieg der Seite (`auswertung_fuer_seite`); `tests/e2e/auswertung.spec.ts` prüft die Seite im Browser.

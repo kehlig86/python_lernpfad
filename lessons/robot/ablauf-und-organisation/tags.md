@@ -49,7 +49,7 @@ Ausgewählt wird im Befehl:
 ```markdown hintergrund
 Gute Tags beschreiben, **wann** ein Test laufen soll (`smoke`, `nightly`) oder **was** er prüft (`login`, `export`), nicht wer ihn geschrieben hat. Eine kleine, feste Liste von Tags im Team hält die Auswahl verlässlich.
 
-In der Pipeline (Etappe 4) steht genau so ein Befehl: `robot --include smoke tests/` nach jedem Commit, `robot tests/` jede Nacht.
+In der Pipeline (Etappe „Lokal und im Team“) steht genau so ein Befehl: `robot --include smoke tests/` nach jedem Commit, `robot tests/` jede Nacht.
 ```
 
 ## Welche Tests laufen? {id=welche-tests-laufen typ=frage}

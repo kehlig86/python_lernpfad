@@ -717,7 +717,12 @@ Ein Prüfskript für Pipelines meldet Probleme nicht nur im Log, sondern auch mi
 
 Robot Framework 7 braucht ein aktuelles Python. Der Vorabcheck soll auch die Python-Version prüfen.
 
-**Aufgabe:** Ergänze vor dem Startteil `pruefe_python(version, mindestens=(3, 10))`. `version` ist ein Tupel wie `(3, 12)`. Ist sie kleiner als `mindestens`, schreibt die Funktion `log.error("Python %s.%s zu alt, mindestens %s.%s", ...)` und gibt `False` zurück, sonst `log.info("Python %s.%s ok", ...)` und `True`. Ruf sie im Startteil direkt nach der venv-Prüfung mit `sys.version_info[:2]` auf. In der Werkbank sieht die Ausgabe dann so aus (die Version kann bei dir anders sein):
+**Aufgabe:** Ergänze vor dem Startteil `pruefe_python(version, mindestens=(3, 10))`.
+
+- `version` ist ein Tupel wie `(3, 12)`.
+- Ist sie kleiner als `mindestens`, schreibt die Funktion `log.error("Python %s.%s zu alt, mindestens %s.%s", ...)` und gibt `False` zurück, sonst `log.info("Python %s.%s ok", ...)` und `True`.
+- Ruf sie im Startteil direkt nach der venv-Prüfung mit `sys.version_info[:2]` auf.
+- In der Werkbank sieht die Ausgabe dann so aus (die Version kann bei dir anders sein):
 
 ```text
 WARNING keine virtuelle Umgebung aktiv

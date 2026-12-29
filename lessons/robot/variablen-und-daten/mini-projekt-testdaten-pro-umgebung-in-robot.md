@@ -325,7 +325,9 @@ Neue Prüfungen gehören in den Test, zu dem sie inhaltlich passen. So bleibt je
 
 ## Ein Test für die Umgebung {id=ein-test-fuer-die-umgebung typ=schreiben sprache=robot}
 
-**Aufgabe:** Ergänze die Suite um den Test `Umgebung ist bekannt`. Er prüft mit `List Should Contain Value`, dass `${UMGEBUNG}` in der Liste `${BEKANNT}` steht, und setzt die Meldung `Umgebung qa` (mit `${UMGEBUNG}`).
+**Aufgabe:** Ergänze die Suite um den Test `Umgebung ist bekannt`.
+
+- Er prüft mit `List Should Contain Value`, dass `${UMGEBUNG}` in der Liste `${BEKANNT}` steht, und setzt die Meldung `Umgebung qa` (mit `${UMGEBUNG}`).
 
 ```robot start-einstieg
 *** Settings ***

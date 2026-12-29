@@ -321,7 +321,9 @@ Version prüfen
 
 ## Ein Test für die Benutzer {id=ein-test-fuer-die-benutzer typ=schreiben sprache=robot}
 
-**Aufgabe:** Ergänze die Suite um den Test `Benutzer vollständig`. Er legt mit `Create List` die Liste `admin`, `gast` an, prüft mit `Length Should Be`, dass es 2 sind, mit `List Should Contain Value`, dass `gast` dabei ist, und setzt die Meldung `2 Benutzer`.
+**Aufgabe:** Ergänze die Suite um den Test `Benutzer vollständig`.
+
+- Er legt mit `Create List` die Liste `admin`, `gast` an, prüft mit `Length Should Be`, dass es 2 sind, mit `List Should Contain Value`, dass `gast` dabei ist, und setzt die Meldung `2 Benutzer`.
 
 ```robot start-einstieg
 *** Settings ***
@@ -510,7 +512,10 @@ Eine Suite wächst Test für Test. Jeder neue Test steht für sich und lässt di
 
 ## Herausforderung: Hauptversion aus dem Text {id=herausforderung-hauptversion typ=schreiben sprache=robot niveau=sicher}
 
-**Aufgabe:** Schreib den Test `Hauptversion ist 7`. Er zerlegt `7.5.1` mit `Split String` am Punkt, holt mit `Get From List` den ersten Teil und prüft mit `Should Be Equal As Integers`, dass er 7 ist. Zum Schluss schreibt er `Hauptversion 7` in die Konsole (mit der Variablen).
+**Aufgabe:** Schreib den Test `Hauptversion ist 7`.
+
+- Er zerlegt `7.5.1` mit `Split String` am Punkt, holt mit `Get From List` den ersten Teil und prüft mit `Should Be Equal As Integers`, dass er 7 ist.
+- Zum Schluss schreibt er `Hauptversion 7` in die Konsole (mit der Variablen).
 
 ```robot start
 *** Settings ***

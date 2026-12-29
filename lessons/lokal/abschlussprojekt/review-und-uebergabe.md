@@ -15,7 +15,7 @@ ziele:
 Dein Test ist grün und läuft in der Pipeline. Fertig ist er, wenn jemand anderes ihn lesen, starten und reparieren kann. Dafür gehst du vor dem Review diese Liste durch:
 
 - **Lesbar**: Test und Keywords heißen fachlich, wie im Testfall. Jedes Keyword hat eine `[Documentation]`.
-- **Herkunft**: Die `Documentation` der Suite nennt die Quelle, etwa den Zephyr-Schlüssel.
+- **Herkunft**: Die `Documentation` der Suite nennt die Quelle, etwa den Schlüssel aus dem Testmanagement (zum Beispiel Zephyr).
 - **Stabil**: Kein `Sleep`, keine Selektoren mit Positionen oder absolutem Pfad, eigene Testdaten mit Teardown.
 - **Sicher**: Kein Passwort im Repository, im Log nur `<secret>`.
 - **Auffindbar**: Tags für Fachgebiet und Art, etwa `anmeldung` und `smoke`.

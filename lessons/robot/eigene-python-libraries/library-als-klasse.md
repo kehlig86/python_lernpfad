@@ -288,7 +288,12 @@ Was das Suite Setup vorbereitet, sieht ein Test nur mit `ROBOT_LIBRARY_SCOPE = "
 
 ## Testdaten mit Gedächtnis {id=testdaten-mit-gedaechtnis typ=schreiben sprache=robot datei=Testdaten.py}
 
-**Aufgabe:** Schreib die Library `Testdaten`. `__init__` nimmt `praefix` mit Vorgabe `test` und legt eine leere Liste an. `lege_kunde_an(name)` merkt sich den Namen und gibt `<praefix>-<anzahl>` zurück. `anzahl_kunden()` gibt die Anzahl zurück. `raeume_auf()` leert die Liste.
+**Aufgabe:** Schreib die Library `Testdaten`.
+
+- `__init__` nimmt `praefix` mit Vorgabe `test` und legt eine leere Liste an.
+- `lege_kunde_an(name)` merkt sich den Namen und gibt `<praefix>-<anzahl>` zurück.
+- `anzahl_kunden()` gibt die Anzahl zurück.
+- `raeume_auf()` leert die Liste.
 
 ```robot start-einstieg
 class Testdaten:
@@ -440,7 +445,13 @@ Was ein Keyword sich merken soll, steht in `self`. `__init__` legt den Anfangszu
 
 ## Herausforderung: eine Sitzung pro Umgebung {id=herausforderung-sitzung-pro-umgebung typ=schreiben sprache=robot datei=Umgebung.py niveau=sicher}
 
-**Aufgabe:** Schreib die Library `Umgebung`. Sie lebt eine ganze Suite lang. `__init__` bekommt `name` (Vorgabe `dev`). `adresse()` gibt `https://<name>.example.test` zurück. `besuche(seite)` merkt sich die Seite. `besucht_sollte_sein(anzahl)` wirft `AssertionError` mit `Besucht: <n> Seiten, erwartet <anzahl>`, wenn die Zahl nicht stimmt; denk an den Typ-Hinweis.
+**Aufgabe:** Schreib die Library `Umgebung`.
+
+- Sie lebt eine ganze Suite lang.
+- `__init__` bekommt `name` (Vorgabe `dev`).
+- `adresse()` gibt `https://<name>.example.test` zurück.
+- `besuche(seite)` merkt sich die Seite.
+- `besucht_sollte_sein(anzahl)` wirft `AssertionError` mit `Besucht: <n> Seiten, erwartet <anzahl>`, wenn die Zahl nicht stimmt; denk an den Typ-Hinweis.
 
 ```robot start
 # Umgebung.py

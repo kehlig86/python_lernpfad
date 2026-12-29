@@ -358,7 +358,11 @@ Statt einer geratenen Pause wartet der Test auf genau das, was er braucht. Er is
 
 ## Bestellungen laden {id=bestellungen-laden typ=schreiben sprache=robot}
 
-**Aufgabe:** Schreib den Test `Bestellungen laden` für `bestellungen.html`: auf `id=laden` klicken, warten, bis die Ladeanzeige `css=.ladeanzeige` weg ist, dann prüfen, dass `id=status` den Text `2 Bestellungen geladen` hat und es zwei Bestellungen (`css=.bestellung`) gibt. Ohne Sleep.
+**Aufgabe:** Schreib den Test `Bestellungen laden` für `bestellungen.html`, ohne Sleep:
+
+- Auf `id=laden` klicken.
+- Warten, bis die Ladeanzeige `css=.ladeanzeige` weg ist.
+- Prüfen, dass `id=status` den Text `2 Bestellungen geladen` hat und es zwei Bestellungen (`css=.bestellung`) gibt.
 
 ```robot start-einstieg
 *** Settings ***
@@ -477,7 +481,9 @@ Erst handeln, dann auf den Zustand warten, dann prüfen. Das Warten steht genau 
 
 Manche Teams verzichten auf Warte-Keywords und lassen stattdessen jede Prüfung länger wiederholen.
 
-**Aufgabe:** Schreib den Test `Status ohne Warte-Keyword`: auf `id=laden` klicken und prüfen, dass `id=status` den Text `2 Bestellungen geladen` bekommt, ohne `Wait For Elements State` und ohne `Sleep`. Stell dafür beim Einbinden ein, dass Prüfungen mindestens drei Sekunden lang wiederholt werden.
+**Aufgabe:** Schreib den Test `Status ohne Warte-Keyword`: auf `id=laden` klicken und prüfen, dass `id=status` den Text `2 Bestellungen geladen` bekommt, ohne `Wait For Elements State` und ohne `Sleep`.
+
+- Stell dafür beim Einbinden ein, dass Prüfungen mindestens drei Sekunden lang wiederholt werden.
 
 ```robot start
 *** Settings ***

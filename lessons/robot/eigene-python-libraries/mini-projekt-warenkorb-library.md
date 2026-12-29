@@ -676,7 +676,10 @@ Eine Library wächst Keyword für Keyword. Jedes neue Keyword bekommt Typ-Hinwei
 
 ## Herausforderung: Artikel entfernen {id=herausforderung-artikel-entfernen typ=schreiben sprache=robot datei=Warenkorb.py niveau=sicher}
 
-**Aufgabe:** Ergänze das Keyword `entferne_artikel(name)`. Liegt der Artikel nicht im Korb, wirft es `AssertionError` mit `<name> ist nicht im Warenkorb`. Sonst entfernt es ihn und schreibt `<kunde> entfernt <name>` ins Log.
+**Aufgabe:** Ergänze das Keyword `entferne_artikel(name)`.
+
+- Liegt der Artikel nicht im Korb, wirft es `AssertionError` mit `<name> ist nicht im Warenkorb`.
+- Sonst entfernt es ihn und schreibt `<kunde> entfernt <name>` ins Log.
 
 ```robot start
 import logging

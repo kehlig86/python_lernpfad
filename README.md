@@ -60,6 +60,7 @@ Freigaben auf dem Weg ins Team: **Tor 1** ist die Abnahme vor dem Pilot (auch au
 | Niveaus, Einstufung, Wiederholung, Startseite | [docs/lernkonzept.md](docs/lernkonzept.md) |
 | Aufbau der App, Entscheidungen, Knopf-Konzept | [docs/architektur.md](docs/architektur.md) |
 | Lokal starten, Tests, Pipelines, Deployment | [docs/dev-setup.md](docs/dev-setup.md) |
+| Ausliefern, zurückrollen, Lektion ändern, häufige Fragen, Speicher im Browser | [docs/betrieb.md](docs/betrieb.md) |
 | Messwerte, Export und Auswertung im Pilot; Zeit und Voraussetzungen der Etappen für Coaches | [docs/pilot.md](docs/pilot.md) |
 
 Zum Lernen muss niemand etwas installieren. Lokal starten braucht man nur, um Lektionen zu schreiben oder an der App zu arbeiten. Jede Änderung prüft die Pipeline, bevor sie live geht.
@@ -74,6 +75,7 @@ Zum Lernen muss niemand etwas installieren. Lokal starten braucht man nur, um Le
 | `tests/` | `kurs/` Lektionen und Kursregeln, `app/` App-Logik, `werkzeuge/` Pipelines, Doku und Auswertung, `e2e/` Browser-Tests |
 | `scripts/` | Pyodide kopieren, Pilot-Exporte auswerten, Gegenprobe des Übungsbrowsers mit der echten Browser Library |
 | `docs/` | die Dokumente aus der Tabelle oben |
+| `static/lizenzen/` | Lizenztext von Robot Framework für die Seite „Lizenzen und Hinweise“ |
 | `.github/` | Workflows (Prüfen und Deploy, Live-Check) und Dependabot |
 | `index.html`, `auswertung.html`, `vite.config.ts` | Einstieg der App und der Auswertung, Build; in `vite.config.ts` stehen auch die Vitest-Einstellungen |
 | `package.json` | Abhängigkeiten, Befehle, Node-Version, Einstellungen für knip |

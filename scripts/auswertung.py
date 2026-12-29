@@ -374,7 +374,8 @@ def _zelle(text):
     return str(text).replace("|", "\\|").replace("\n", " ")
 
 
-def bericht(a, plan, mit_code=False):
+def bericht(a, plan, mit_code=False, aggregiert=False):
+    """aggregiert: nur Zahlen für alle zusammen, keine Namen und keine Abschnitte pro Person (für den Team-Start, G-017)."""
     g = a["gesamt"]
     z = [f"# Pilot-Auswertung ({g['anzahl']} {'Person' if g['anzahl'] == 1 else 'Personen'})", ""]
     z += [f"Uhrzeiten in Ortszeit ({zeitzone()}).", ""]
@@ -390,7 +391,7 @@ def bericht(a, plan, mit_code=False):
             f"- Einstufung: Median {g['einstufung_median']:g} Min, längste {g['einstufung_max']} Min "
             f"(Ziel um {EINSTUFUNG_ZIEL_MIN}, bis {EINSTUFUNG_GRENZE_MIN} in Ordnung): {bewertung}"
         )
-        if g["einstufung_zu_lang"]:
+        if g["einstufung_zu_lang"] and not aggregiert:
             z.append(f"- Einstufung über {EINSTUFUNG_GRENZE_MIN} Min: {', '.join(g['einstufung_zu_lang'])}")
     erreicht = sum(1 for t in a["personen"] if t["etappen"] and t["etappen"][0]["erreicht"])
     z.append(f"- Etappe 1 (Grundlagen) erreicht: {erreicht} von {g['anzahl']}")
@@ -447,7 +448,7 @@ def bericht(a, plan, mit_code=False):
             z.append(f"- {n}x {meldung}")
         z.append("")
 
-    for t in a["personen"]:
+    for t in [] if aggregiert else a["personen"]:
         z += [f"## {t['name']}", ""]
         z.append(f"- Startweg: {STARTWEG_TEXT.get(t['startweg'], 'unbekannt')}; Standard-Niveau: {t['niveau'] or 'nicht gewählt'}")
         z.append(f"- Umgebung: Stand {t['version']}, Fenster {t['fenster']}, {t['browser']}")
@@ -555,13 +556,14 @@ def main(argv=None):
     parser.add_argument("pfade", nargs="+", help="Exportdateien oder Ordner mit Exportdateien")
     parser.add_argument("--code", action="store_true", help="Fehlversuche mit Code ausgeben")
     parser.add_argument("--lehrplan", default=LEHRPLAN, help="Pfad zu lessons/lehrplan.json")
+    parser.add_argument("--aggregiert", action="store_true", help="nur Zahlen für alle zusammen, ohne Namen und Abschnitte pro Person")
     args = parser.parse_args(argv)
     dateien = lade_dateien(args.pfade)
     if not dateien:
         print("Keine Exportdatei gefunden.", file=sys.stderr)
         return 1
     plan = lade_lehrplan(args.lehrplan)
-    sys.stdout.write(bericht(auswerten(dateien, plan), plan, mit_code=args.code))
+    sys.stdout.write(bericht(auswerten(dateien, plan), plan, mit_code=args.code and not args.aggregiert, aggregiert=args.aggregiert))
     return 0
 
 

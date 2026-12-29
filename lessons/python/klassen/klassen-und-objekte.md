@@ -41,7 +41,7 @@ Der Gewinn gegenüber einem Dictionary: Ein Tippfehler wie `dev.ulr` fällt sofo
 ```markdown hintergrund
 Klassen kennst du längst, ohne es zu wissen. `type("abc")` ergibt `<class 'str'>`: Jeder Text ist ein Objekt der Klasse `str`, und `upper` ist eine Funktion dieser Klasse. Genau das baust du jetzt selbst.
 
-Gibst du ein eigenes Objekt mit `print` aus, erscheint nur etwas wie `<__main__.Umgebung object at 0x...>`. Wie man das lesbar macht, zeigt Lektion 3 dieses Blocks.
+Gibst du ein eigenes Objekt mit `print` aus, erscheint nur etwas wie `<__main__.Umgebung object at 0x...>`. Wie man das lesbar macht, zeigt die Lektion „Wann lohnt sich eine Klasse?“.
 ```
 
 ## Was gibt der Code aus? {id=was-gibt-der-code-aus typ=vorhersage}
@@ -264,7 +264,11 @@ Parameter von `__init__` funktionieren wie bei jeder Funktion, Standardwerte ink
 
 Für die Testplanung sollen Testfälle als Objekte statt als Dictionaries geführt werden.
 
-**Aufgabe:** Schreib die Klasse `Testfall`. `__init__` bekommt `name` und `prioritaet` mit dem Standardwert 2. Jedes neue Objekt hat die Attribute `name`, `prioritaet` und `status`, der immer mit `"offen"` beginnt. Das Skript darunter soll ausgeben:
+**Aufgabe:** Schreib die Klasse `Testfall`.
+
+- `__init__` bekommt `name` und `prioritaet` mit dem Standardwert 2.
+- Jedes neue Objekt hat die Attribute `name`, `prioritaet` und `status`, der immer mit `"offen"` beginnt.
+- Das Skript darunter soll ausgeben:
 
 ```text
 login: offen (P1)
@@ -545,7 +549,7 @@ class Umgebung:
 Library    Umgebung.py    dev
 ```
 
-Diese Zeile entspricht `Umgebung("dev")` in Python. So bekommt eine ganze Suite ihre Umgebung bei der Einrichtung mit. Welche Keywords das Objekt anbietet, bestimmen seine Methoden. Die schreibst du in der nächsten Lektion.
+Diese Zeile entspricht `Umgebung("dev")` in Python. So bekommt eine ganze Suite ihre Umgebung bei der Einrichtung mit. Welche Keywords das Objekt anbietet, bestimmen seine Methoden. Die schreibst du in der Lektion „Methoden und Zustand“.
 
 ## Wiederholung {typ=karten}
 

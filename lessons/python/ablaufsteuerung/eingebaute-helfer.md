@@ -11,7 +11,7 @@ ziele:
 
 ## Die Schleife, die du nicht schreiben musst {id=schleife-die-du-nicht-schreiben-musst typ=info niveau=einstieg}
 
-Aus der letzten Lektion kennst du das Muster: Variable vor der Schleife anlegen, in der Schleife fortschreiben, danach ausgeben. Für die häufigsten Fälle hat Python fertige Funktionen. Sie heißen **eingebaute Funktionen**, weil sie ohne `import` immer da sind.
+Aus „Zählen und Sammeln“ kennst du das Muster: Variable vor der Schleife anlegen, in der Schleife fortschreiben, danach ausgeben. Für die häufigsten Fälle hat Python fertige Funktionen. Sie heißen **eingebaute Funktionen**, weil sie ohne `import` immer da sind.
 
 ```python
 zeiten = [850, 1200, 400]

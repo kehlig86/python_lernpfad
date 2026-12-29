@@ -340,6 +340,14 @@ test('Fortschritt zurücksetzen: erst nach Rückfrage, danach alles leer', async
   expect(gespeichert.einstufung).toBeUndefined();
 });
 
+test('Lizenzen und Hinweise: Link auf der Startseite, Seite nennt die Drittsoftware mit Lizenztext (G-016)', { tag: ['@live'] }, async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Lizenzen und Hinweise' }).click();
+  await expect(page).toHaveTitle('Lizenzen und Hinweise');
+  for (const name of ['Pyodide', 'Robot Framework 7.5.1', 'Monaco Editor', 'IBM Plex']) await expect(page.locator('h2', { hasText: name })).toBeVisible();
+  await expect(page.locator('details pre').first()).toContainText('Mozilla Public License');
+});
+
 test('Content Security Policy ist gesetzt', { tag: ['@live'] }, async ({ page }) => {
   await page.goto('./');
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
@@ -647,8 +655,9 @@ test('Mini-Projekt Block 1: Fehler im fremden Skript zurückverfolgen', { tag: [
   await expect(await ausfuehren(page)).toHaveText('FAIL');
   await expect(page.locator('.werkbank .protokoll')).toContainText('Repariere die Stelle, an der versuche entsteht');
 
-  // Reparatur an der Ursache: versuche wird beim Aufbereiten eine Zahl.
-  await ersetzeCode(page, start);
+  // Reparatur an der Ursache: versuche wird beim Aufbereiten eine Zahl. Erst die Abbruchstelle zurück, Zeile für Zeile:
+  // Mehrzeiliges insertText rückt Firefox im Editor selbst ein (Firefox-Smoke, G-029).
+  await ersetzeZeile(page, start, 'max_wartezeit = timeout_s * versuche', 'max_wartezeit = timeout_s * versuche');
   await ersetzeZeile(page, start, 'versuche = versuche_text.strip()', 'versuche = int(versuche_text)');
   await expect(await ausfuehren(page)).toHaveText('PASS');
   // Selbst repariert, auch wenn der Code nun wie die Musterlösung aussieht: kein Hinweis „Musterlösung geladen“.

@@ -357,7 +357,12 @@ Jedes Attribut bekommt seinen Startwert in `__init__`. Methoden ändern es danac
 
 Während eines Laufs sollen Ergebnisse in einem Objekt gesammelt werden, das auch gleich die Auswertung kennt.
 
-**Aufgabe:** Schreib die Klasse `Ergebnisse`. `__init__` legt die leere Liste `liste` an. Die Methode `erfasse(name, status)` hängt das Tupel `(name, status)` an. Die Methode `fehlgeschlagen()` gibt die Namen mit Status `"FAIL"` zurück. Das Skript darunter soll ausgeben:
+**Aufgabe:** Schreib die Klasse `Ergebnisse`.
+
+- `__init__` legt die leere Liste `liste` an.
+- Die Methode `erfasse(name, status)` hängt das Tupel `(name, status)` an.
+- Die Methode `fehlgeschlagen()` gibt die Namen mit Status `"FAIL"` zurück.
+- Das Skript darunter soll ausgeben:
 
 ```text
 3 ['suche', 'export']

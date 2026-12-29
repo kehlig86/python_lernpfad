@@ -263,7 +263,9 @@ Optionale Argumente bekommen in `[Arguments]` einen Standardwert: `${rolle}=test
 
 ## Ein Keyword mit Rückgabe {id=ein-keyword-mit-rueckgabe typ=schreiben sprache=robot}
 
-**Aufgabe:** Schreib das Keyword `Testnutzer Für`: Es bekommt eine `${nummer}` und optional eine `${domain}` mit dem Standardwert `example.com` und gibt `testuser<nummer>@<domain>` zurück. Die beiden Tests nutzen es schon.
+**Aufgabe:** Schreib das Keyword `Testnutzer Für`: Es bekommt eine `${nummer}` und optional eine `${domain}` mit dem Standardwert `example.com` und gibt `testuser<nummer>@<domain>` zurück.
+
+- Die beiden Tests nutzen es schon.
 
 ```robot start-einstieg
 *** Test Cases ***
@@ -392,7 +394,10 @@ Testnutzer Für
 
 ## Herausforderung: eingebettete Argumente {id=herausforderung-eingebettete-argumente typ=schreiben sprache=robot niveau=sicher}
 
-**Aufgabe:** Schreib das Keyword `Benutzer ${name} Hat Rolle ${rolle}`. Es schreibt `<name>: <rolle>` in die Konsole und gibt die Rolle in Großbuchstaben zurück (`Convert To Upper Case` aus `String`). Der Test ruft es als `Benutzer anna Hat Rolle tester` auf und prüft, dass `TESTER` zurückkommt.
+**Aufgabe:** Schreib das Keyword `Benutzer ${name} Hat Rolle ${rolle}`.
+
+- Es schreibt `<name>: <rolle>` in die Konsole und gibt die Rolle in Großbuchstaben zurück (`Convert To Upper Case` aus `String`).
+- Der Test ruft es als `Benutzer anna Hat Rolle tester` auf und prüft, dass `TESTER` zurückkommt.
 
 ```robot start
 *** Test Cases ***

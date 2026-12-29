@@ -21,7 +21,7 @@ In der Pipeline läuft dein Test auf einem Server, ohne Bildschirm und ohne dein
 | Adresse und Zeitlimit der Umgebung | `--variablefile variablen/umgebungen.py:test` |
 | Passwort | einer geschützten Variable der Pipeline, im Test `%{TESTPASS}` |
 
-So kann ein Job in GitLab CI aussehen. In eurem Team gibt es vielleicht schon eine Vorlage, dann gilt die:
+So kann ein Job aussehen, hier am Beispiel von GitLab CI; in GitHub Actions oder Jenkins heißen die Teile anders, die Schritte bleiben dieselben. In eurem Team gibt es vielleicht schon eine Vorlage, dann gilt die:
 
 ```yaml
 stages:
@@ -51,7 +51,7 @@ robot-tests:
 ```markdown hintergrund
 Fehlen die Browser im Image, installiert `rfbrowser init` sie nach `pip install`. Das dauert bei jedem Lauf einige Minuten. Ein Image, das sie schon enthält, spart diese Zeit.
 
-Eine nächtliche Pipeline gegen TEST oder INT, wie sie viele Teams haben, braucht keinen anderen Job: Nur der Zeitplan kommt dazu. Den legt man in GitLab unter „Pipeline schedules“ an.
+Eine nächtliche Pipeline gegen TEST oder INT, wie sie viele Teams haben, braucht keinen anderen Job: Nur der Zeitplan kommt dazu. In GitLab heißt das „Pipeline schedules“, in GitHub Actions `schedule`.
 ```
 
 ## Wo ist das Log? {id=wo-ist-das-log typ=frage}
@@ -106,7 +106,12 @@ Ohne feste Version installiert `pip` immer die neueste. Mit `robotframework-brow
 
 Ein kleines Skript soll in der Pipeline warnen, wenn in `requirements.txt` eine Version nicht festgelegt ist.
 
-**Aufgabe:** Schreib `ungepinnt(text)`. Die Funktion gibt die Namen der Pakete zurück, die keine feste Version mit `==` haben. Leere Zeilen und Kommentare ab `#` zählen nicht. Der Name eines Pakets endet vor dem ersten `=`, `<`, `>`, `~`, `!` oder Leerzeichen. Die Ausgabe:
+**Aufgabe:** Schreib `ungepinnt(text)`.
+
+- Die Funktion gibt die Namen der Pakete zurück, die keine feste Version mit `==` haben.
+- Leere Zeilen und Kommentare ab `#` zählen nicht.
+- Der Name eines Pakets endet vor dem ersten `=`, `<`, `>`, `~`, `!` oder Leerzeichen.
+- Die Ausgabe:
 
 ```text
 Ohne feste Version: robotframework-browser, pytest

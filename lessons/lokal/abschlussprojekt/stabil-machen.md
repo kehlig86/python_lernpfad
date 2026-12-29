@@ -90,7 +90,11 @@ Tests dürfen sich nicht aufeinander verlassen. Jeder Test legt an, was er brauc
 
 Nach zehn Läufen willst du wissen, welcher Test wackelt. Jeder Lauf ist ein Dictionary mit Testname und Status. Wie du so eins aus der `output.xml` eines Laufs liest, zeigt der nächste Schritt.
 
-**Aufgabe:** Schreib `einordnen(laeufe)`. Die Funktion gibt für jeden Test einen Text zurück: `stabil`, wenn er nie rot war, `kaputt`, wenn er immer rot war, sonst `wackelig`, jeweils mit `(<rot> von <läufe> rot)`. Gezählt werden nur die Läufe, in denen der Test vorkommt. Die Ausgabe:
+**Aufgabe:** Schreib `einordnen(laeufe)`.
+
+- Die Funktion gibt für jeden Test einen Text zurück: `stabil`, wenn er nie rot war, `kaputt`, wenn er immer rot war, sonst `wackelig`, jeweils mit `(<rot> von <läufe> rot)`.
+- Gezählt werden nur die Läufe, in denen der Test vorkommt.
+- Die Ausgabe:
 
 ```text
 Anmelden: stabil (0 von 5 rot)

@@ -21,7 +21,7 @@ python -m pip show robotframework              # Version und Details
 python -m pip uninstall robotframework
 ```
 
-Im Browser läuft pip nicht. Installiert wird auf deinem Rechner in Etappe 4, in der Lektion „Robot Framework installieren“. Hier lernst du, was die Befehle tun und wie du Versionen liest.
+Im Browser läuft pip nicht. Installiert wird auf deinem Rechner in der Etappe „Lokal und im Team“, Lektion „Robot Framework installieren“. Hier lernst du, was die Befehle tun und wie du Versionen liest.
 
 Damit alle im Team und die Pipeline dieselben Pakete haben, stehen sie in einer Datei `requirements.txt` im Repository:
 
@@ -261,7 +261,13 @@ Eine `requirements.txt` für Pipelines pinnt mit `==` und ist sortiert. So zeigt
 
 Für eine Prüfung vor dem Lauf soll das Skript die `requirements.txt` in ein Dictionary einlesen.
 
-**Aufgabe:** Schreib `lies_requirements(text)`. Sie gibt ein Dictionary von Paketname auf Versionsangabe zurück, die Versionsangabe mit Operator, also `"==7.5.1"`, oder `""`, wenn keine dasteht. Unterstützt werden `==`, `>=` und `~=`. Kommentare, auch hinter einem Paket, und leere Zeilen fallen weg. Leerzeichen um Namen und Versionen auch. Erwartet:
+**Aufgabe:** Schreib `lies_requirements(text)`.
+
+- Sie gibt ein Dictionary von Paketname auf Versionsangabe zurück, die Versionsangabe mit Operator, also `"==7.5.1"`, oder `""`, wenn keine dasteht.
+- Unterstützt werden `==`, `>=` und `~=`.
+- Kommentare, auch hinter einem Paket, und leere Zeilen fallen weg.
+- Leerzeichen um Namen und Versionen auch.
+- Erwartet:
 
 ```text
 {'robotframework': '==7.5.1', 'robotframework-browser': '>=21.0', 'requests': '', 'robotframework-requests': '~=0.9'}
@@ -468,7 +474,10 @@ Erst den Kommentar abschneiden, dann leere Zeilen überspringen, dann am Operato
 
 Vor dem Lauf soll das Skript melden, welche installierten Pakete nicht zu den Anforderungen passen.
 
-**Aufgabe:** Schreib `vergleiche(anforderungen, installiert)`. Beide sind Dictionaries: Anforderungen wie aus `lies_requirements`, installiert von Name auf Version. Geh die Anforderungen nach Namen sortiert durch und gib eine Liste der Probleme zurück:
+**Aufgabe:** Schreib `vergleiche(anforderungen, installiert)`.
+
+- Beide sind Dictionaries: Anforderungen wie aus `lies_requirements`, installiert von Name auf Version.
+- Geh die Anforderungen nach Namen sortiert durch und gib eine Liste der Probleme zurück:
 
 - nicht installiert: `pyyaml: fehlt`
 - bei `==`, andere Version: `robotframework: 7.0.1 statt 7.5.1`

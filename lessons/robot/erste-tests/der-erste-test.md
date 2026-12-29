@@ -238,7 +238,10 @@ Robot Framework trennt erst bei zwei Leerzeichen. Steht in der Meldung ein Keywo
 
 ## Dein erster Test im Browser {id=erster-test-im-browser typ=schreiben sprache=robot}
 
-**Aufgabe:** Schreib den Test `Umgebung stimmt`. Speichere mit `Set Variable` den Text `INT` in `${umgebung}` und prüfe mit `Should Be Equal`, dass `${umgebung}` den Wert `INT` hat. Führe ihn aus und lies die Konsole.
+**Aufgabe:** Schreib den Test `Umgebung stimmt`.
+
+- Speichere mit `Set Variable` den Text `INT` in `${umgebung}` und prüfe mit `Should Be Equal`, dass `${umgebung}` den Wert `INT` hat.
+- Führe ihn aus und lies die Konsole.
 
 ```robot start-einstieg
 *** Test Cases ***

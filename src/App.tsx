@@ -493,6 +493,12 @@ export function App() {
         </p>
       )}
       {inhalt}
+      {(ansicht.art === 'start' || ansicht.art === 'fortschritt') && (
+        // Drittsoftware mit Lizenzen (G-016): eigene Seite, beim Build erzeugt.
+        <footer className="fuss">
+          <a href="lizenzen.html">Lizenzen und Hinweise</a>
+        </footer>
+      )}
       {hinweis && (
         <p className={`toast toast-${hinweis.art}`} role="status">
           {hinweis.text}

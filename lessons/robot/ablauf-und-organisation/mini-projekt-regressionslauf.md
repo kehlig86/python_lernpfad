@@ -600,7 +600,10 @@ Neue Fälle kosten eine Zeile. Mit dem passenden Tag laufen sie gleich im richti
 
 Unter 50 Euro kostet der Versand 5 Euro, ab 50 Euro nichts.
 
-**Aufgabe:** Schreib das Keyword `Versand Sollte Sein` mit den Argumenten `${betrag}` und `${versand}`. Es berechnet die Versandkosten mit `IF` und `ELSE`, vergleicht sie mit `Should Be Equal As Integers` und schreibt `<betrag> Euro: Versand <kosten>`. Der Test `Versandkosten` gibt es schon.
+**Aufgabe:** Schreib das Keyword `Versand Sollte Sein` mit den Argumenten `${betrag}` und `${versand}`.
+
+- Es berechnet die Versandkosten mit `IF` und `ELSE`, vergleicht sie mit `Should Be Equal As Integers` und schreibt `<betrag> Euro: Versand <kosten>`.
+- Der Test `Versandkosten` gibt es schon.
 
 ```robot start
 *** Test Cases ***

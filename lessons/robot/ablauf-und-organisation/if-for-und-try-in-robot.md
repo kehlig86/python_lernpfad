@@ -259,7 +259,9 @@ Umgebungen sind Großbuchstaben
 
 ## Status-Codes bewerten {id=status-codes-bewerten typ=schreiben sprache=robot}
 
-**Aufgabe:** Schreib den Test `Codes bewerten`. Er läuft mit `FOR` über die Codes `200`, `404` und `503` und schreibt für jeden Code mit `IF`, `ELSE IF` und `ELSE`: `<code> ok` unter 300, `<code> Aufruf` unter 500, sonst `<code> Server`.
+**Aufgabe:** Schreib den Test `Codes bewerten`.
+
+- Er läuft mit `FOR` über die Codes `200`, `404` und `503` und schreibt für jeden Code mit `IF`, `ELSE IF` und `ELSE`: `<code> ok` unter 300, `<code> Aufruf` unter 500, sonst `<code> Server`.
 
 ```robot start-einstieg
 *** Test Cases ***
@@ -375,7 +377,11 @@ Codes bewerten
 
 ## Herausforderung: einen erwarteten Fehler abfangen {id=herausforderung-erwarteten-fehler typ=schreiben sprache=robot niveau=sicher}
 
-**Aufgabe:** Schreib den Test `Zeitüberschreitung wird gemeldet`. Im `TRY` scheitert `Fail    Zeitüberschreitung nach 30s`. Der `EXCEPT` fängt alle Meldungen, die mit `Zeitüberschreitung` beginnen (`type=GLOB`), speichert sie in `${fehler}` und schreibt sie in die Konsole. `FINALLY` schreibt `aufgeräumt`.
+**Aufgabe:** Schreib den Test `Zeitüberschreitung wird gemeldet`.
+
+- Im `TRY` scheitert `Fail    Zeitüberschreitung nach 30s`.
+- Der `EXCEPT` fängt alle Meldungen, die mit `Zeitüberschreitung` beginnen (`type=GLOB`), speichert sie in `${fehler}` und schreibt sie in die Konsole.
+- `FINALLY` schreibt `aufgeräumt`.
 
 ```robot start
 *** Test Cases ***

@@ -41,7 +41,7 @@ Anmeldung protokollieren
 ```markdown hintergrund
 Die Stufen von unten nach oben: `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`. Normal zeigt das Log ab `INFO`. Mit `robot --loglevel DEBUG tests.robot` erscheinen auch `DEBUG`-Meldungen.
 
-`log.html` und `report.html` öffnest du auf deinem Rechner im Browser (Etappe 4). In der App zeigt das Log unter der Konsole dieselben Informationen.
+`log.html` und `report.html` öffnest du auf deinem Rechner im Browser (Etappe „Lokal und im Team“). In der App zeigt das Log unter der Konsole dieselben Informationen.
 ```
 
 ## Wo steht der Wert? {id=wo-steht-der-wert typ=frage}
@@ -211,13 +211,16 @@ Argumente landen der Reihe nach in den Parametern eines Keywords. Für mehrere M
 
 ## Der Bruch liegt eine Ebene tiefer {id=bruch-eine-ebene-tiefer typ=bug sprache=robot}
 
-Tests im Team rufen meist eigene Keywords auf, und die rufen wieder Keywords aus Libraries auf. Ist so ein Test rot, steht die Meldung am eigenen Keyword. Die Ursache liegt in einem Schritt darin: Im Log klappst du das Keyword auf, darunter ist genau ein Schritt rot. Eigene Keywords schreibst du erst in Etappe 2, hier liest du eins. `[Arguments]` nimmt den Wert entgegen, den der Test übergibt, hier als `${erwartet}`.
+Tests im Team rufen meist eigene Keywords auf, und die rufen wieder Keywords aus Libraries auf. Ist so ein Test rot, steht die Meldung am eigenen Keyword. Die Ursache liegt in einem Schritt darin: Im Log klappst du das Keyword auf, darunter ist genau ein Schritt rot. Eigene Keywords schreibst du erst im Block „Eigene Keywords und Struktur“, hier liest du eins. `[Arguments]` nimmt den Wert entgegen, den der Test übergibt, hier als `${erwartet}`.
 
-So sieht derselbe Test im echten `log.html` aus, wenn er auf deinem Rechner läuft (Etappe 4, hier ohne Zeitangaben). Der Test und das eigene Keyword sind rot, darunter ist genau ein Schritt rot: `Should Be Equal` mit `Anmeldung != Login`. Grün davor ist `Set Variable`, das lief durch.
+So sieht derselbe Test im echten `log.html` aus, wenn er auf deinem Rechner läuft (Etappe „Lokal und im Team“, hier ohne Zeitangaben). Der Test und das eigene Keyword sind rot, darunter ist genau ein Schritt rot: `Should Be Equal` mit `Anmeldung != Login`. Grün davor ist `Set Variable`, das lief durch.
 
 ![Ausschnitt aus log.html ohne Zeitangaben: Test „Anmeldung prüfen“ rot, darin das Keyword „Prüfe Seitentitel“ rot, darin „Set Variable“ grün und „Should Be Equal“ rot mit der Meldung Anmeldung != Login](bilder/log-html-verschachtelt.png)
 
-**Aufgabe:** Starte den Test und such im Log den roten Schritt im Keyword `Prüfe Seitentitel`. Repariere ihn so, dass das Keyword mit dem Wert vergleicht, den der Test übergibt. Den Test selbst musst du nicht ändern.
+**Aufgabe:** Starte den Test und such im Log den roten Schritt im Keyword `Prüfe Seitentitel`.
+
+- Repariere ihn so, dass das Keyword mit dem Wert vergleicht, den der Test übergibt.
+- Den Test selbst musst du nicht ändern.
 
 ```robot start
 *** Test Cases ***
@@ -336,7 +339,9 @@ Lies solche Meldungen von oben: `locator.click` ist der Schritt, `Timeout 10000m
 
 ## Ein Test, der sich erklärt {id=ein-test-der-sich-erklaert typ=schreiben sprache=robot}
 
-**Aufgabe:** Schreib den Test `Umgebung protokollieren`. Er speichert `INT` in `${umgebung}`, schreibt mit `Log` die Meldung `Umgebung: INT` (mit der Variablen), prüft mit `Should Be Equal`, dass `${umgebung}` den Wert `INT` hat, und setzt mit `Set Test Message` die Meldung `Geprüft auf INT`.
+**Aufgabe:** Schreib den Test `Umgebung protokollieren`.
+
+- Er speichert `INT` in `${umgebung}`, schreibt mit `Log` die Meldung `Umgebung: INT` (mit der Variablen), prüft mit `Should Be Equal`, dass `${umgebung}` den Wert `INT` hat, und setzt mit `Set Test Message` die Meldung `Geprüft auf INT`.
 
 ```robot start-einstieg
 *** Test Cases ***
@@ -449,7 +454,9 @@ Umgebung protokollieren
 
 ## Herausforderung: Warnung und Meldung {id=herausforderung-warnung-und-meldung typ=schreiben sprache=robot niveau=sicher}
 
-**Aufgabe:** Schreib den Test `Altes Passwort`. Er speichert `85` in `${tage}` (Alter des Passworts in Tagen), prüft mit `Should Be True    ${tage} < 90`, dass es jünger als 90 Tage ist, schreibt die Warnung `Passwort ist 85 Tage alt` (mit `${tage}`) und setzt die Meldung `Passwort noch gültig`.
+**Aufgabe:** Schreib den Test `Altes Passwort`.
+
+- Er speichert `85` in `${tage}` (Alter des Passworts in Tagen), prüft mit `Should Be True    ${tage} < 90`, dass es jünger als 90 Tage ist, schreibt die Warnung `Passwort ist 85 Tage alt` (mit `${tage}`) und setzt die Meldung `Passwort noch gültig`.
 
 ```robot start
 *** Test Cases ***

@@ -29,7 +29,7 @@ projekt/
 In der App liegt `tests.robot` ganz oben, die anderen Dateien in ihren Ordnern daneben. Darum heißt es hier `resources/login.resource` ohne `../`.
 
 ```markdown hintergrund
-In der Pipeline (Etappe 4) sieht der Start meist so aus: `robot --outputdir results --variablefile variablen/umgebung.py:qa tests`. Den Ordner `results/` lädt die Pipeline danach als Artefakt hoch.
+In der Pipeline (Etappe „Lokal und im Team“) sieht der Start meist so aus: `robot --outputdir results --variablefile variablen/umgebung.py:qa tests`. Den Ordner `results/` lädt die Pipeline danach als Artefakt hoch.
 
 Eine Datei `__init__.robot` in einem Testordner gilt für die ganze Suite dieses Ordners, etwa für ein gemeinsames Setup. Mehr zu Setups im Block „Ablauf und Organisation“.
 ```
@@ -254,7 +254,10 @@ Anmeldung
 
 Neben `tests.robot` liegen `resources/login.resource` mit dem Keyword `Melde An` und `variablen/umgebung.py` mit `BENUTZER` und `STARTSEITE`.
 
-**Aufgabe:** Binde beide Dateien ein und schreib den Test `Admin landet auf der Startseite`: Er ruft `Melde An` mit `${BENUTZER}` auf, speichert die Rückgabe und prüft mit `Should Be Equal`, dass sie `${STARTSEITE}` ist.
+**Aufgabe:** Binde beide Dateien ein und schreib den Test `Admin landet auf der Startseite`:
+
+- Er ruft `Melde An` mit `${BENUTZER}` auf und speichert die Rückgabe.
+- Er prüft mit `Should Be Equal`, dass sie `${STARTSEITE}` ist.
 
 ```robot start-einstieg
 *** Settings ***
