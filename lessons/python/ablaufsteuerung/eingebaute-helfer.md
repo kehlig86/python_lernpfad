@@ -312,7 +312,7 @@ Jedes Ergebnis ist ein Paar aus Testname und Status.
 
 **Aufgabe:** Gib genau diese drei Zeilen aus:
 
-```text
+```ausgabe
 Rot: export, suche
 Grün: 2 von 4
 Alles grün: False

@@ -124,7 +124,7 @@ print(sorted(erwartet & gefunden))
 
 Laut Ticket läuft INT jetzt auf Port 9443. Der Code soll ausgeben:
 
-```text
+```ausgabe
 Ziel: int.example.com 9443
 ```
 
@@ -248,7 +248,7 @@ Der Testplan sagt, welche Tests laufen sollen. Der Bericht sagt, welche gelaufen
 
 **Aufgabe:** Gib aus, was laut Plan fehlt und was ungeplant gelaufen ist, jeweils sortiert:
 
-```text
+```ausgabe
 Nicht gelaufen: ['kasse', 'logout']
 Nicht geplant: ['hilfe']
 ```
@@ -336,7 +336,7 @@ Die Bildschirmgröße für die Browser-Tests steht als Text in der Konfiguration
 
 **Aufgabe:** Leg ein Tupel `viewport` aus zwei ganzen Zahlen an und gib genau aus:
 
-```text
+```ausgabe
 Viewport: (1366, 768)
 Fläche: 1049088 Pixel
 ```

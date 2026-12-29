@@ -65,6 +65,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.stand-balken {
+  flex-basis: 100%;
+}
+
 .stand-zeit {
   margin: 10px 0 0;
   color: var(--tinte-2);
@@ -135,17 +139,17 @@
   flex-direction: column;
   gap: 12px;
   padding: 24px 26px;
-  border: 1px solid #ecd9a6;
+  border: 1px solid #c3d3e3;
   border-radius: 12px;
-  background: #fdf6e3;
-  color: #4a3600;
+  background: #eef3f8;
+  color: var(--tinte);
 }
 
 .einsteiger-kasten h2 {
   margin: 0;
   font-size: 21px;
   font-weight: 600;
-  color: #3d2c00;
+  color: var(--tinte);
 }
 
 .einsteiger-kasten p {
@@ -254,7 +258,7 @@
 
 .niveau-karte.gewaehlt {
   border-color: var(--tinte);
-  box-shadow: inset 0 4px 0 var(--gelb);
+  box-shadow: inset 0 4px 0 var(--blau);
 }
 
 .niveau-karte input {
@@ -371,7 +375,7 @@ button.pfad-zeile:hover {
 
 .pfad-laeuft .pfad-nr {
   border-color: var(--tinte);
-  box-shadow: 0 0 0 3px var(--gelb);
+  box-shadow: 0 0 0 3px var(--blau-hell);
 }
 
 .pfad-titel {

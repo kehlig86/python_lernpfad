@@ -364,7 +364,7 @@ Während eines Laufs sollen Ergebnisse in einem Objekt gesammelt werden, das auc
 - Die Methode `fehlgeschlagen()` gibt die Namen mit Status `"FAIL"` zurück.
 - Das Skript darunter soll ausgeben:
 
-```text
+```ausgabe
 3 ['suche', 'export']
 ```
 
@@ -549,7 +549,7 @@ Ein Testlauf durchläuft die Zustände `bereit`, `laeuft` und `beendet`. Nicht j
 
 Ist ein Schritt im aktuellen Status nicht erlaubt, löst die Methode `RuntimeError("<name>: <methode> geht nicht im Status <status>")` aus. Das Skript darunter soll ausgeben:
 
-```text
+```ausgabe
 nachtlauf: 2 Tests, 1 FAIL
 Fehler: nachtlauf: erfasse geht nicht im Status beendet
 ```

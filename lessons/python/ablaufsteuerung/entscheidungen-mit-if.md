@@ -474,7 +474,7 @@ Antwortzeit bewerten
     Should Be True    ${antwortzeit} < 1000
 ```
 
-Häufiger als `IF` brauchst du im Test **Prüfungen**: `Should Be True` scheitert, wenn die Bedingung `False` ist, und der Test wird rot. `Should Be Equal` vergleicht zwei Werte wie `==`.
+Häufiger als `IF` brauchst du im Test Prüfungen: `Should Be True` scheitert, wenn die Bedingung `False` ist, und der Test wird rot. `Should Be Equal` vergleicht zwei Werte wie `==`.
 
 ## Wiederholung {typ=karten}
 

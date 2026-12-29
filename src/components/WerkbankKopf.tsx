@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { pyRunner } from '../lib/pyRunner';
 
 /**
@@ -20,14 +20,38 @@ function LaufzeitStatus({ robot }: { robot: boolean }) {
   );
 }
 
-/** Solange geladen wird: sagen, dass das nur beim ersten Mal dauert. Sonst wirkt die Seite wie hängengeblieben. */
+/**
+ * Solange geladen wird: sagen, dass das nur beim ersten Mal dauert, ohne Technik (UX-11). Sonst wirkt die Seite wie
+ * hängengeblieben. Nach dem ersten Start in diesem Browser kommt der Hinweis nicht wieder.
+ */
+const GESTARTET = 'python-lernpfad:werkbank-gestartet';
+
+function schonGestartet(): boolean {
+  try {
+    return localStorage.getItem(GESTARTET) === 'ja';
+  } catch {
+    return false;
+  }
+}
+
 function LadeHinweis({ robot }: { robot: boolean }) {
   const python = useSyncExternalStore(pyRunner.abonnieren, () => pyRunner.aktuellerZustand);
   const robotFramework = useSyncExternalStore(pyRunner.abonnieren, () => pyRunner.aktuellerRobotZustand);
+  const fertig = python === 'bereit' && (!robot || robotFramework === 'bereit');
+  const [frueher] = useState(schonGestartet);
+  useEffect(() => {
+    if (!fertig) return;
+    try {
+      localStorage.setItem(GESTARTET, 'ja');
+    } catch {
+      /* ohne Speicher kommt der Hinweis eben wieder */
+    }
+  }, [fertig]);
+  if (frueher) return null;
   let text = '';
-  if (python === 'laedt') text = 'Beim ersten Mal lädt Python etwa 13 MB, danach kommt es aus dem Browser-Cache.';
+  if (python === 'laedt') text = 'Einen Moment, die Werkbank startet. Nur beim ersten Mal dauert es länger.';
   else if (robot && python === 'bereit' && robotFramework !== 'bereit' && robotFramework !== 'fehler') {
-    text = 'Robot Framework lädt, beim ersten Mal knapp 1 MB.';
+    text = 'Robot Framework startet …';
   }
   return text ? <p className="werkbank-ladehinweis">{text}</p> : null;
 }

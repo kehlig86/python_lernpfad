@@ -245,7 +245,7 @@ Im Team wurde gefragt, wie viele Tests fehlgeschlagen sind.
 
 **Aufgabe:** Erweitere das Skript. Der Bericht soll danach so aussehen:
 
-```text
+```ausgabe
 Umgebung: INT
 Adresse: https://int.example.com:8443
 Wartezeit: bis 7.5 s
@@ -336,7 +336,7 @@ In der Konfiguration ist ein Pfad dazugekommen, leider mit Leerzeichen. Außerde
 
 **Aufgabe:** Ergänze den Bericht um diese zwei Zeilen:
 
-```text
+```ausgabe
 Status-URL: https://int.example.com:8443/api/status
 Wartezeit in ms: 7500
 ```
@@ -419,7 +419,7 @@ Auch neue Werte aus der Konfiguration erst aufbereiten, dann benutzen. Für ganz
 
 ## Wofür in Robot Framework? {id=wofuer-in-robot-framework typ=robot}
 
-Im Team stehen solche Werte in einer **Resource-Datei**, die alle Tests einbinden. Zahlen schreibst du gleich als Zahl, dann entfällt das Umwandeln. Variablen dürfen auf frühere Variablen aufbauen, so wie im Skript `host` auf `umgebung`:
+Im Team stehen solche Werte in einer Resource-Datei, die alle Tests einbinden. Zahlen schreibst du gleich als Zahl, dann entfällt das Umwandeln. Variablen dürfen auf frühere Variablen aufbauen, so wie im Skript `host` auf `umgebung`:
 
 ```robot name=skript-robot
 *** Variables ***

@@ -38,9 +38,16 @@
   gap: 12px;
   margin: 0 0 24px;
   padding: 12px 16px;
-  border-left: 3px solid var(--gelb);
+  border-left: 3px solid var(--blau);
   border-radius: 0 8px 8px 0;
-  background: #fdf1d2;
+  background: #eef3f8;
+}
+
+/* Lob (UX-18): grün wie PASS, nicht in Warnfarbe. */
+.vorschlag-lob {
+  border-left-color: var(--pass);
+  background: #e8f3ec;
+  color: #14532f;
 }
 
 .vorschlag p {
@@ -85,6 +92,17 @@
 .knopf-gefahr {
   background: var(--fail);
   color: #fff;
+}
+
+/* Löschen als Nebenaktion: rot umrandet, damit es nicht wie „Importieren“ aussieht (UX-23). */
+.knopf-gefahr-leise {
+  border-color: var(--fail);
+  background: #fff;
+  color: var(--fail);
+}
+
+.knopf-gefahr-leise:hover {
+  background: #fbe6e3;
 }
 
 .fehlerseite-details summary {

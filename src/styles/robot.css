@@ -478,3 +478,9 @@
 .fuss a {
   color: var(--tinte-2);
 }
+
+/* Zwei Fassungen einer Übungsseite nebeneinander, solange Platz ist (UX-19). */
+.uebungsseiten-zwei {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}

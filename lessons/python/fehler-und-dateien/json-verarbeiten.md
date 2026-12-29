@@ -248,7 +248,7 @@ Der Testserver liefert die Ergebnisse eines Laufs als JSON.
 
 **Aufgabe:** Schreib `fehlgeschlagen(text)`. Sie wandelt den JSON-Text um und gibt die Namen aller Tests mit dem Status `FAIL` als Liste zurück, in der Reihenfolge der Antwort. Gib dann aus:
 
-```text
+```ausgabe
 Fehlgeschlagen: ['suche']
 ```
 
@@ -425,7 +425,7 @@ Eine Testkonfiguration soll nur die Werte enthalten müssen, die vom Standard ab
 
 Für das Beispiel darunter soll erscheinen:
 
-```text
+```ausgabe
 {'umgebung': 'test', 'timeout': 60, 'browser': 'chromium'}
 ```
 

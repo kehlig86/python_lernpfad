@@ -260,3 +260,8 @@ h1[tabindex='-1']:focus {
 .leer {
   padding: 48px;
 }
+
+.einstufung-beenden {
+  margin-left: auto;
+  font-size: 14px;
+}

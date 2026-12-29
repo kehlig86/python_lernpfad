@@ -126,7 +126,7 @@ admin
 
 Der Code soll den Port von INT ausgeben:
 
-```text
+```ausgabe
 INT-Port: 8443
 ```
 
@@ -282,7 +282,7 @@ Pro Umgebung gibt es einen Testbenutzer und einen Timeout in Sekunden.
 
 **Aufgabe:** Schlag die Daten von INT nach und gib genau aus:
 
-```text
+```ausgabe
 INT: tester_int, Timeout 30 s
 Umgebungen: 2
 ```
@@ -391,7 +391,7 @@ Hosts und Ports stehen in zwei getrennten Dictionaries. Für die Tests soll alle
 
 Gib danach genau aus:
 
-```text
+```ausgabe
 INT: int.example.com:8443
 ```
 

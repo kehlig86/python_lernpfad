@@ -208,7 +208,7 @@ Ein Skript erzeugt aus den installierten Paketen eine `requirements.txt`. Für d
 
 **Aufgabe:** Ändere die Schleife so, dass sie `==` statt `>=` schreibt und die Namen sortiert durchgeht. Erwartet:
 
-```text
+```ausgabe
 requests==2.32.3
 robotframework==7.5.1
 robotframework-browser==21.1.0
@@ -269,7 +269,7 @@ Für eine Prüfung vor dem Lauf soll das Skript die `requirements.txt` in ein Di
 - Leerzeichen um Namen und Versionen auch.
 - Erwartet:
 
-```text
+```ausgabe
 {'robotframework': '==7.5.1', 'robotframework-browser': '>=21.0', 'requests': '', 'robotframework-requests': '~=0.9'}
 ```
 
@@ -487,7 +487,7 @@ Vor dem Lauf soll das Skript melden, welche installierten Pakete nicht zu den An
 
 Gib jedes Problem in einer eigenen Zeile aus, oder `Alles passt`, wenn es keine gibt. Erwartet:
 
-```text
+```ausgabe
 pyyaml: fehlt
 robotframework: 7.0.1 statt 7.5.1
 robotframework-requests: ~=0.9 nicht prüfbar

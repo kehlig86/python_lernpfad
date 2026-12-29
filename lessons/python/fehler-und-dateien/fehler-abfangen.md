@@ -390,7 +390,7 @@ Messwerte kommen als Text der Form `name=millisekunden`. Manche Einträge sind k
 - Für kaputte merkst du dir einen Grund: `export: kein =`, wenn das Gleichheitszeichen fehlt, und `suche: keine Zahl`, wenn der Wert keine ganze Zahl ist.
 - Gib zum Schluss aus:
 
-```text
+```ausgabe
 Gültig: {'login': 850, 'logout': 1200}
 Fehler: ['suche: keine Zahl', 'export: kein =']
 ```

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { beobachteSchmal, istSchmal } from '../lib/ansicht';
 import type { SchrittStand } from '../lib/fortschritt';
 import type { StandAenderung } from '../lib/fortschrittReducer';
 import { editorSprache, laufDateien, startFuer, type Niveau, type Schritt, type Vergleich } from '../lib/lektion';
@@ -8,6 +9,7 @@ import { AUSFUEHREN_TASTE } from '../lib/tasten';
 import { BefehlZeile } from './BefehlZeile';
 import { Beilagen } from './Beilagen';
 import { CodeEditor } from './CodeEditor';
+import { ErstHinweis, hinweisErledigt } from './ErstHinweis';
 import { Markdown, MarkdownZeile } from './Markdown';
 import { Merksatz, Protokoll, StatusChip } from './Protokoll';
 import { VergleichAnzeige } from './VergleichAnzeige';
@@ -48,7 +50,7 @@ export function AusfuehrenKnopf({ pyZustand, laeuft, onClick, text = 'Ausführen
       onClick={onClick}
       disabled={!bereit || laeuft || gesperrt}
     >
-      {pyZustand === 'laedt' || pyZustand === 'aus' ? 'Python lädt …' : laeuft ? 'Läuft …' : text}
+      {pyZustand === 'laedt' || pyZustand === 'aus' ? 'Startet …' : laeuft ? 'Läuft …' : text}
       {bereit && !laeuft && !gesperrt && <kbd className="kbd-dunkel nur-tastatur">{AUSFUEHREN_TASTE}+Enter</kbd>}
     </button>
   );
@@ -63,6 +65,13 @@ export function Hintergrund({ text, niveau }: { text?: string; niveau: Niveau })
       <Markdown text={text} />
     </details>
   );
+}
+
+/** Breit oder schmal: steuert, wo die Tipps stehen. */
+export function useSchmal(): boolean {
+  const [schmal, setSchmal] = useState(istSchmal);
+  useEffect(() => beobachteSchmal(setSchmal), []);
+  return schmal;
 }
 
 export function TippLeiste({ tipps, gezeigt, fehlversuche, niveau, onZeigen }: {
@@ -86,9 +95,19 @@ export function TippLeiste({ tipps, gezeigt, fehlversuche, niveau, onZeigen }: {
       ))}
       {gezeigt < tipps.length &&
         (frei ? (
-          <button type="button" className="knopf knopf-tipp" onClick={onZeigen}>
-            {gezeigt === 0 ? 'Tipp anzeigen' : 'Nächster Tipp'} ({gezeigt + 1} von {tipps.length})
-          </button>
+          <>
+            {gezeigt === 0 && <ErstHinweis id="tipp">Hängst du fest? Die Tipps kommen der Reihe nach, jeder verrät etwas mehr.</ErstHinweis>}
+            <button
+              type="button"
+              className="knopf knopf-tipp"
+              onClick={() => {
+                hinweisErledigt('tipp');
+                onZeigen();
+              }}
+            >
+              {gezeigt === 0 ? 'Tipp anzeigen' : 'Nächster Tipp'} ({gezeigt + 1} von {tipps.length})
+            </button>
+          </>
         ) : (
           <p className="tipp-gesperrt">
             Tipps gibt es nach {fehlen === 1 ? 'einem weiteren Fehlversuch' : `${fehlen} weiteren Fehlversuchen`}. Erst
@@ -148,7 +167,10 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
           <AusfuehrenKnopf
             pyZustand={pyZustand}
             laeuft={laeuft}
-            onClick={vergleichen}
+            onClick={() => {
+              hinweisErledigt('vorhersage');
+              void vergleichen();
+            }}
             gesperrt={leer}
             text={leer ? 'Tippe zuerst deine Vorhersage' : 'Ausführen und vergleichen'}
           />
@@ -158,6 +180,11 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
             </button>
           )}
         </div>
+        {!stand.erledigt && (
+          <ErstHinweis id="vorhersage" dunkel>
+            Gewertet wird deine erste Vorhersage. Danach darfst du weiter ausprobieren.
+          </ErstHinweis>
+        )}
         <VergleichAnzeige vergleich={vergleich} ergebnis={ergebnis} vorhersage={vorhersage} erklaerung={schritt.erklaerung} />
       </section>
     </div>
@@ -168,6 +195,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
   const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
   const [laeuft, setLaeuft] = useState(false);
   const [markerAktiv, setMarkerAktiv] = useState(false);
+  const [absturzErwartet, setAbsturzErwartet] = useState(false);
   const start = startFuer(schritt, niveau);
   const code = stand.code ?? start;
   const tippsGezeigt = stand.tippsGezeigt ?? 0;
@@ -180,11 +208,13 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
   const editorWert = useRef<(() => string) | null>(null);
   const ausfuehren = async (aktuellerCode = editorWert.current?.() ?? code) => {
     if (laeuft || pyZustand !== 'bereit') return;
+    hinweisErledigt('ausfuehren');
     setLaeuft(true);
     try {
       const e = await pyRunner.ausfuehren(aktuellerCode, schritt.check, schritt.sprache, { befehl, ...laufDateien(schritt) });
       setErgebnis(e);
       setMarkerAktiv(true);
+      setAbsturzErwartet(schritt.typ === 'bug' && !stand.erledigt && stand.versuche === 0 && aktuellerCode === start);
       if (!stand.erledigt && FEHLVERSUCH.includes(e.status)) onFehlversuch?.(e, aktuellerCode);
       // Versuche zählen nur bis zum ersten PASS; eine offene Lücke ist kein Versuch.
       onStand((s) => {
@@ -208,14 +238,25 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
   // Musterlösung erst, wenn alle Tipps aufgedeckt sind und zwei Versuche gescheitert sind.
   const loesungAnbieten =
     !stand.erledigt && stand.versuche >= 2 && tippsGezeigt >= schritt.tipps.length && code !== schritt.loesung;
+  const schmal = useSchmal();
+  const tippLeiste = !stand.erledigt && (
+    <TippLeiste
+      tipps={schritt.tipps}
+      gezeigt={tippsGezeigt}
+      fehlversuche={stand.versuche}
+      niveau={niveau}
+      onZeigen={() => onStand((s) => ({ tippsGezeigt: (s.tippsGezeigt ?? 0) + 1 }))}
+    />
+  );
 
   return (
     <div className="aufgabe">
       <section className="lesen">
         <Markdown text={schritt.text} />
         <Hintergrund text={schritt.hintergrund} niveau={niveau} />
+        {/* Breit: Tipps unter dem Aufgabentext, wo man liest, wenn man hängt (UX-13). Schmal: unter der Werkbank. */}
+        {!schmal && tippLeiste}
       </section>
-      {/* Tipps direkt unter dem Protokoll: Nach einem FAIL schaut man dorthin, nicht zurück zum Aufgabentext. */}
       <div className="werkbank-spalte">
         <section className="werkbank" aria-label="Werkbank">
           <WerkbankKopf
@@ -253,7 +294,11 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
               Code zurücksetzen
             </button>
             {loesungAnbieten && (
-              <button type="button" className="knopf knopf-leise" onClick={() => setzeCode(schritt.loesung!, { loesungGeladen: true, ...(schritt.befehlLoesung && { befehl: schritt.befehlLoesung }) })}>
+              <button type="button" className="knopf knopf-leise" onClick={() => {
+                  hinweisErledigt('musterloesung');
+                  setzeCode(schritt.loesung!, { loesungGeladen: true, ...(schritt.befehlLoesung && { befehl: schritt.befehlLoesung }) });
+                }}
+              >
                 Musterlösung laden
               </button>
             )}
@@ -263,23 +308,32 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
               </button>
             )}
           </div>
+          {!ergebnis && !stand.erledigt && (
+            <ErstHinweis id="ausfuehren" dunkel>
+              „Ausführen“ startet deinen Code und prüft ihn gleich. Schneller geht es mit {AUSFUEHREN_TASTE} + Enter.
+            </ErstHinweis>
+          )}
+          {ergebnis && !stand.erledigt && (
+            <ErstHinweis id="protokoll" dunkel>
+              Im Protokoll darunter steht das Ergebnis: PASS heißt gelöst, FAIL noch nicht. Weiter geht es nach einem PASS.
+            </ErstHinweis>
+          )}
+          {loesungAnbieten && (
+            <ErstHinweis id="musterloesung" dunkel>
+              Die Musterlösung lädt fertigen Code. Der Schritt zählt dann als „mit Musterlösung“, und die Wiederholungskarten
+              kommen schon heute.
+            </ErstHinweis>
+          )}
           <Protokoll
             ergebnis={ergebnis}
             laeuft={laeuft}
             bereitsBestanden={stand.erledigt}
             merksatz={schritt.merksatz}
             tracebackOffen={niveau !== 'einstieg'}
+            absturzErwartet={absturzErwartet}
           />
         </section>
-        {!stand.erledigt && (
-          <TippLeiste
-            tipps={schritt.tipps}
-            gezeigt={tippsGezeigt}
-            fehlversuche={stand.versuche}
-            niveau={niveau}
-            onZeigen={() => onStand((s) => ({ tippsGezeigt: (s.tippsGezeigt ?? 0) + 1 }))}
-          />
-        )}
+        {schmal && tippLeiste}
       </div>
     </div>
   );

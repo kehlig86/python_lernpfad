@@ -223,7 +223,7 @@ Die Fehlersuche ist vorbei. Im Pipeline-Log sollen nur noch Info-Meldungen und h
 
 **Aufgabe:** Ändere nur die Zeile mit `basicConfig`: Debug-Meldungen sollen verschwinden, Info-Meldungen bleiben. Das Format soll `INFO | Nachtlauf startet` sein. Erwartet:
 
-```text
+```ausgabe
 INFO | Nachtlauf startet
 INFO | login fertig
 INFO | suche fertig
@@ -312,7 +312,7 @@ Ein Monitoring-Skript prüft API-Antworten. Statt nur `True` und `False` soll es
 
 Das Skript darunter soll ausgeben:
 
-```text
+```ausgabe
 INFO Antwort ok: 850 ms
 WARNING Antwort langsam: 2300 ms
 ERROR Antwort fehlerhaft: HTTP 500
@@ -521,7 +521,7 @@ Ein Lader bekommt viele JSON-Einträge. Ein kaputter Eintrag soll nicht den ganz
 
 Für das Beispiel soll erscheinen:
 
-```text
+```ausgabe
 lader ERROR Eintrag 2 ist kein JSON: Expecting property name enclosed in double quotes
 lader INFO 2 von 3 Einträgen geladen
 [{'a': 1}, [1, 2]]

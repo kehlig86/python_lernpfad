@@ -11,7 +11,7 @@ ziele:
 
 ## Von oben nach unten {id=von-oben-nach-unten typ=info niveau=einstieg}
 
-Ein Python-Programm ist eine Reihe von **Anweisungen**, meist eine pro Zeile. Python führt sie **von oben nach unten** aus, eine nach der anderen. Liegt ein Programm in einer eigenen Datei, heißt es auch **Skript**.
+Ein Python-Programm ist eine Reihe von **Anweisungen**, meist eine pro Zeile. Python führt sie von oben nach unten aus, eine nach der anderen. Liegt ein Programm in einer eigenen Datei, heißt es auch **Skript**.
 
 Die erste **Funktion**, die du brauchst, ist `print()`. Eine Funktion ist ein fertiger Befehl, erkennbar an den runden Klammern. `print()` zeigt an, was in den Klammern steht:
 
@@ -22,7 +22,7 @@ print("Test fertig")
 
 Auf dem Bildschirm erscheint:
 
-```text
+```ausgabe
 Test startet
 Test fertig
 ```
@@ -230,7 +230,7 @@ Ein `#` am Zeilenanfang schaltet eine Zeile ab, ohne sie zu löschen. Steht das 
 
 **Aufgabe:** Gib genau dieses Protokoll aus:
 
-```text
+```ausgabe
 Test: Anmeldung
 Schritt 1: Seite öffnen
 Schritt 2: Benutzer anmelden
@@ -316,7 +316,7 @@ Testprotokolle zeigen oft Text in Anführungszeichen.
 
 **Aufgabe:** Gib genau diese zwei Zeilen aus, mit einem **einzigen** `print()`:
 
-```text
+```ausgabe
 Klicke auf "Anmelden"
 Erwartet: 'Willkommen'
 ```
@@ -369,7 +369,7 @@ Innen andere Anführungszeichen als außen, oder ein `\` davor. `\n` im Text mac
 
 ## Wofür in Robot Framework? {id=wofuer-in-robot-framework typ=robot}
 
-Befehle heißen in Robot Framework **Keywords**. Das `print()` von Robot ist das Keyword **Log To Console**: Der Text erscheint in der **Konsole**, dem Fenster, in dem der Test läuft. **Log** schreibt Text ins **Testprotokoll** (`log.html`), das du dir nach dem Lauf im Browser ansiehst. Kommentare beginnen auch hier mit `#`.
+Befehle heißen in Robot Framework Keywords. Das `print()` von Robot ist das Keyword Log To Console: Der Text erscheint in der Konsole, dem Fenster, in dem der Test läuft. Log schreibt Text ins Testprotokoll (`log.html`), das du dir nach dem Lauf im Browser ansiehst. Kommentare beginnen auch hier mit `#`.
 
 ```robot
 *** Test Cases ***
@@ -379,7 +379,7 @@ Anmeldung prüfen
     Log    Anmeldung erfolgreich
 ```
 
-Ein großer Unterschied: In Robot Framework steht Text **ohne** Anführungszeichen. Dafür trennen mindestens **zwei Leerzeichen** den Befehl vom Text. Hinter dem Keyword `Log To Console` steckt übrigens eine Python-Funktion, die genau das tut, was hier `print()` tut.
+Ein großer Unterschied: In Robot Framework steht Text ohne Anführungszeichen. Dafür trennen mindestens zwei Leerzeichen den Befehl vom Text. Hinter dem Keyword `Log To Console` steckt übrigens eine Python-Funktion, die genau das tut, was hier `print()` tut.
 
 ## Wiederholung {typ=karten}
 

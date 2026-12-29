@@ -1,7 +1,7 @@
 ---
 titel: DevTools – Elemente einer Seite untersuchen
 dauer_min: 35
-version: 2
+version: 3
 fuehrt_ein: [rf-devtools]
 ziele:
   - Im HTML einer Seite Elemente und ihre Attribute finden
@@ -13,12 +13,19 @@ ziele:
 
 Ein **Selektor** sagt der Browser Library, welches Element gemeint ist. Um einen guten zu finden, schaust du dir die Seite von innen an, mit den **Entwicklerwerkzeugen** (DevTools) des Browsers:
 
+Am wichtigsten: `F12` öffnet die DevTools, Rechtsklick und „Untersuchen“ zeigt ein Element im HTML.
+
+<details class="spickzettel">
+<summary>Spickzettel: DevTools bedienen</summary>
+
 | Was | Wie |
 | --- | --- |
 | DevTools öffnen | `F12`, unter macOS `Cmd+Option+I` |
 | Element anklicken und im HTML zeigen | Rechtsklick auf das Element, „Untersuchen“ |
 | Selektor ausprobieren | im Reiter „Elements“ mit `Strg+F` suchen, unten steht „1 of 1“ |
 | alle Treffer als Liste | im Reiter „Console“: `$$('button')` |
+
+</details>
 
 Ein Anmeldeformular sieht im Reiter „Elements“ etwa so aus:
 
@@ -34,7 +41,7 @@ Ein Anmeldeformular sieht im Reiter „Elements“ etwa so aus:
 </form>
 ```
 
-Achte auf die **Attribute**: `id`, `name`, `data-testid`, `type`, `class`. Sie sind das Material für Selektoren:
+Achte auf die Attribute: `id`, `name`, `data-testid`, `type`, `class`. Sie sind das Material für Selektoren:
 
 | Selektor | trifft |
 | --- | --- |
@@ -44,9 +51,9 @@ Achte auf die **Attribute**: `id`, `name`, `data-testid`, `type`, `class`. Sie s
 | `css=.btn` | alle Elemente mit der Klasse `btn` |
 | `"Anmelden"` | das Element mit genau diesem Text |
 
-Für einen Test brauchst du **genau einen** Treffer: Die Browser Library arbeitet im **strikten Modus** und lässt `Click`, `Fill Text` und `Get Text` scheitern, wenn der Selektor mehrere Elemente findet.
+Für einen Test brauchst du *genau einen* Treffer: Die Browser Library arbeitet im **strikten Modus** und lässt `Click`, `Fill Text` und `Get Text` scheitern, wenn der Selektor mehrere Elemente findet.
 
-**In der App** übernehmen die Schritte „Selektor finden“ die Rolle der DevTools: Oben steht die Übungsseite, darunter ihr HTML. Was du in die Zeile „Selektor“ tippst, leuchtet blau auf, wie die Suche mit `Strg+F`. Das gesuchte Element ist gestrichelt umrandet.
+In der App übernehmen die Schritte „Selektor finden“ die Rolle der DevTools: Oben steht die Übungsseite, darunter ihr HTML. Was du in die Zeile „Selektor“ tippst, leuchtet blau auf, wie die Suche mit `Strg+F`. Das gesuchte Element ist gestrichelt umrandet.
 
 ```markdown hintergrund
 Die DevTools bieten „Copy selector“, und Playwright hat einen Rekorder, der beim Klicken Selektoren erzeugt. Das Team nutzt beides nicht: Heraus kommen Pfade wie `#root > div:nth-child(3) > form > button:nth-child(5)`, die beim nächsten Umbau der Seite brechen. Wer selbst sucht, lernt die Seite kennen und wählt stabile Merkmale.

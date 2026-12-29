@@ -313,7 +313,7 @@ In einer Testkonfiguration dürfen manche Felder nicht fehlen oder leer sein.
 - Sonst gibt sie den Wert zurück.
 - Das Skript darunter soll ausgeben:
 
-```text
+```ausgabe
 url: https://test.example.com
 Fehler: Pflichtfeld fehlt: token
 ```
@@ -464,7 +464,7 @@ Timeouts kommen als Text aus der Konfiguration. Pythons eigene Meldung `invalid 
 - Liegt die Zahl nicht zwischen 1 und 300, `ValueError("timeout außerhalb 1..300: <zahl>")`.
 - Prüfe damit alle Werte aus `werte` und gib aus:
 
-```text
+```ausgabe
 ok: 30
 Fehler: timeout ist keine Zahl: 30s
 Fehler: timeout außerhalb 1..300: 0

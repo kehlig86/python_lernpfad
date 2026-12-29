@@ -24,10 +24,10 @@ Begrüßung stimmt
 - `*** Test Cases ***` leitet die Testfälle ein. Daneben gibt es `*** Settings ***`, `*** Variables ***`, `*** Keywords ***` und `*** Comments ***`.
 - Der **Name des Tests** steht ganz links: `Begrüßung stimmt`.
 - Darunter, eingerückt, die **Schritte**. Jeder Schritt ist ein **Keyword**, gefolgt von seinen Argumenten.
-- Zwischen Keyword und Argumenten stehen **mindestens zwei Leerzeichen**. Üblich sind vier, damit man es sieht.
+- Zwischen Keyword und Argumenten stehen *mindestens zwei Leerzeichen*. Üblich sind vier, damit man es sieht.
 - `${text}=    Set Variable    Hallo Welt` speichert einen Wert, so wie `text = "Hallo Welt"` in Python.
 
-`Set Variable`, `Should Be Equal` und `Log To Console` kommen aus der Library **BuiltIn**, die immer da ist. `Log To Console` schreibt in die Konsole, wie `print()` in Python. Ein Test ist grün (`PASS`), wenn alle Schritte durchlaufen. Scheitert ein Schritt, ist er rot (`FAIL`), und die folgenden Schritte laufen nicht mehr.
+`Set Variable`, `Should Be Equal` und `Log To Console` kommen aus der Library BuiltIn, die immer da ist. `Log To Console` schreibt in die Konsole, wie `print()` in Python. Ein Test ist grün (`PASS`), wenn alle Schritte durchlaufen. Scheitert ein Schritt, ist er rot (`FAIL`), und die folgenden Schritte laufen nicht mehr.
 
 ```markdown hintergrund
 Keyword-Namen sind unabhängig von Groß- und Kleinschreibung und Leerzeichen: `Should Be Equal`, `should be equal` und `ShouldBeEqual` meinen dasselbe. Üblich ist die Schreibweise mit großen Anfangsbuchstaben.

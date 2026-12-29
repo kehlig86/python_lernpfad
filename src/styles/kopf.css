@@ -328,7 +328,10 @@
   margin-top: 8px;
 }
 
+/* Die Spalte der Seitenleiste trägt ihre Fläche über die ganze Höhe, auch wenn der Inhalt länger ist (UX-14). */
 .rumpf {
+  --seite-breite: 288px;
   display: grid;
-  grid-template-columns: 288px minmax(0, 1fr);
+  grid-template-columns: var(--seite-breite) minmax(0, 1fr);
+  background: linear-gradient(to right, var(--flaeche) calc(var(--seite-breite) - 1px), var(--linie) 0, var(--linie) var(--seite-breite), transparent 0);
 }

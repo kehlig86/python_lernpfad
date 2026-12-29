@@ -378,7 +378,7 @@ Robot Framework 7 braucht ein aktuelles Python. Der Vorabcheck soll auch die Pyt
 - Ruf sie im Startteil direkt nach der venv-Prüfung mit `sys.version_info[:2]` auf.
 - In der Werkbank sieht die Ausgabe dann so aus (die Version kann bei dir anders sein):
 
-```text
+```ausgabe
 WARNING keine virtuelle Umgebung aktiv
 INFO Python 3.14 ok
 WARNING robotframework-browser 20.6.0 ist älter als 21.0

@@ -185,7 +185,7 @@ Jede Umgebung soll einen Timeout bekommen. Meist ist er 30 Sekunden, in Produkti
 
 **Aufgabe:** Ergänze in `__init__` den Parameter `timeout` mit dem Standardwert 30 und speichere ihn als Attribut. Erzeuge `prod` mit dem Timeout 10 und gib in beiden Zeilen zusätzlich den Timeout aus:
 
-```text
+```ausgabe
 dev https://dev.example.com 30
 prod https://example.com 10
 ```
@@ -270,7 +270,7 @@ Für die Testplanung sollen Testfälle als Objekte statt als Dictionaries gefüh
 - Jedes neue Objekt hat die Attribute `name`, `prioritaet` und `status`, der immer mit `"offen"` beginnt.
 - Das Skript darunter soll ausgeben:
 
-```text
+```ausgabe
 login: offen (P1)
 suche: offen (P2)
 ```
@@ -395,7 +395,7 @@ Ein Testlauf hat einen Namen und Ergebnisse. Häufig gebrauchte Zahlen soll er g
 
 Ist `ergebnisse` leer, löst `__init__` `ValueError("<name>: keine Ergebnisse")` aus. Für das Beispiel soll erscheinen:
 
-```text
+```ausgabe
 nachtlauf: 2 bestanden, fehlgeschlagen: ['suche']
 ```
 

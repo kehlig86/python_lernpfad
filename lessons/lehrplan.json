@@ -114,6 +114,11 @@
       "titel": "Grundlagen",
       "art": "Pflicht",
       "ziel": "Du verstehst, wo ein Robot-Test bricht, und reparierst einfache Fehler selbst.",
+      "danach": [
+        "Python-Code lesen und vorhersagen, was er ausgibt",
+        "Im Log den Schritt finden, an dem ein Test gebrochen ist",
+        "Einfache Fehler in Tests selbst reparieren"
+      ],
       "bloecke": [
         {
           "id": "wie-python-tickt",
@@ -311,6 +316,11 @@
       "titel": "Tests schreiben",
       "art": "Pflicht",
       "ziel": "Du schreibst und strukturierst Tests für die Suite, auch Web-Tests.",
+      "danach": [
+        "Eigene Robot-Tests mit eigenen Keywords schreiben",
+        "Web-Tests mit stabilen Selektoren bauen",
+        "Tests mit Setup, Tags und Variablendateien organisieren"
+      ],
       "bloecke": [
         {
           "id": "web-grundlagen",
@@ -664,6 +674,11 @@
       "titel": "Libraries in Python",
       "art": "Vertiefung",
       "ziel": "Du baust eigene Keywords in Python.",
+      "danach": [
+        "Fehler abfangen und verständlich melden",
+        "Eigene Keywords in Python schreiben",
+        "Venv und Pakete verstehen"
+      ],
       "bloecke": [
         {
           "id": "fehler-und-dateien",
@@ -857,6 +872,11 @@
       "titel": "Lokal und im Team",
       "art": "Vertiefung",
       "ziel": "Du schreibst einen echten Test für die Teamsuite, lokal und in der Pipeline.",
+      "danach": [
+        "Robot Framework auf dem eigenen Rechner einrichten",
+        "Einen echten Test für die Teamsuite schreiben",
+        "Den Test in die Pipeline bringen und übergeben"
+      ],
       "bloecke": [
         {
           "id": "auf-dem-eigenen-rechner",

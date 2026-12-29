@@ -81,6 +81,21 @@ export function etappenStand(nummer: number, f: Fortschritt, lektionen: Lektion[
   };
 }
 
+/** Was in einer Etappe noch offen ist (UX-21): Lektionen ohne Abschluss, die laut Einstufung nicht überspringbar sind. */
+export function etappenRest(nummer: number, f: Fortschritt, lektionen: Lektion[]): { offen: number; minuten: number } {
+  const offen = kursLektionen(lektionen).filter(
+    (l) => etappeVon(l)?.nummer === nummer && !f.lektionen[l.id]?.abgeschlossenAm && !istUeberspringbar(l, f.einstufung, lektionen),
+  );
+  return { offen: offen.length, minuten: offen.reduce((summe, l) => summe + l.dauerMin, 0) };
+}
+
+/** Restzeit grob und ehrlich: unter einer Stunde in Minuten, sonst auf halbe Stunden gerundet. */
+export function restText(minuten: number): string {
+  if (minuten < 60) return `etwa ${Math.max(5, Math.round(minuten / 5) * 5)} Minuten`;
+  const stunden = Math.round(minuten / 30) / 2;
+  return `etwa ${String(stunden).replace('.', ',')} ${stunden === 1 ? 'Stunde' : 'Stunden'}`;
+}
+
 /** Gesamtfortschritt ohne Einführung (F53): abgeschlossen, überspringbar und pro Etappe. */
 export function lernpfadStand(f: Fortschritt, lektionen: Lektion[]): LernpfadStand {
   const kurs = kursLektionen(lektionen);

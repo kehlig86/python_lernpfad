@@ -87,7 +87,7 @@ Auf DEV gibt es anna vielleicht gar nicht, auf QA schon. Ohne Umgebung und Versi
 
 Ein Ausschnitt aus dem Log des roten Tests:
 
-```text
+```ausgabe
 INFO  Umgebung: QA, Shop 2.3.1
 INFO  ${summe} = 12,00 EUR
 FAIL  12,00 EUR != 10,80 EUR

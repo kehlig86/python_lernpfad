@@ -1,7 +1,7 @@
 ---
 titel: "Abschlussprojekt: Review und Übergabe"
 dauer_min: 40
-version: 1
+version: 2
 art: projekt
 fuehrt_ein: []
 ziele:
@@ -31,7 +31,7 @@ robocop format tests/ resources/
 
 `robocop check` meldet zum Beispiel fehlende Dokumentation als `DOC02 Missing documentation in 'Abmelden' test case`. `robocop format` vereinheitlicht die Schreibweise, etwa die Abstände, und schreibt die Dateien dabei direkt um. Speichere deinen Stand also vorher in Git.
 
-Teamregeln, die kein Werkzeug kennt, prüft ein eigenes kleines Skript. Das schreibst du gleich.
+Teamregeln, die kein Werkzeug kennt, prüft das Review. Zwei typische Funde behebst du gleich selbst.
 
 ```markdown hintergrund
 Ein gutes Review braucht Kontext. Schreib in den Merge Request, welchen Testfall der Test abdeckt, wie man ihn lokal startet und was du bewusst weggelassen hast. Dann kann sich die Person, die prüft, auf das Wesentliche konzentrieren.
@@ -63,285 +63,126 @@ Das erledigt `robocop format` in Sekunden, auch nach dem Merge.
 Was einmal im Repository war, bleibt in seiner Geschichte. Ein Passwort, das dort gelandet ist, muss geändert werden, auch wenn die Zeile gelöscht wird. Stil und Doku lassen sich jederzeit verbessern.
 ```
 
-## Eigene Review-Regeln {id=eigene-review-regeln typ=schreiben}
+## Review-Funde beheben {id=review-funde-beheben typ=aendern sprache=robot}
 
-Robocop kennt eure Teamregeln nicht. Ein kleines Skript prüft drei davon.
+Im Review sind zwei Funde aufgefallen: ein festes `Sleep` und ein Test ohne `[Documentation]`. Ohne Schlüssel aus dem Testmanagement weiß später niemand, welchen Testfall der Test abdeckt.
 
-**Aufgabe:** Schreib `pruefe_suite(text)`. Die Funktion gibt eine Liste von Funden zurück, sortiert nach Zeilennummer, jeder im Format `Zeile <nummer>: <meldung>`. Die Zeilen zählen ab 1.
+**Aufgabe:** Behebe beide Funde.
 
-1. Eine Zeile, deren erstes Wort `Sleep` ist: `Sleep statt Warten auf einen Zustand`
-2. Eine Zeile mit `xpath=/html`: `Absoluter XPath`
-3. Ein Test im Abschnitt `*** Test Cases ***` ohne Zeile `[Documentation]`: `Test ohne [Documentation]: <name>`, mit der Zeile des Testnamens
+1. Lösch das feste `Sleep`.
+2. Gib dem Test `Abmelden` eine `[Documentation]` mit dem Schlüssel `Zephyr: PRJ-T124`.
 
-Wörter sind durch vier Leerzeichen getrennt, wie überall im Kurs. Die Ausgabe:
-
-```text
-Zeile 9: Sleep statt Warten auf einen Zustand
-Zeile 12: Test ohne [Documentation]: Abmelden
-Zeile 14: Absoluter XPath
-```
-
-```python start
-SUITE = """*** Settings ***
-Resource    ../../resources/anmeldung.resource
-
+```robot start
 *** Test Cases ***
-Anmelden und Startseite prüfen
+Anmelden
     [Documentation]    Zephyr: PRJ-T123
-    Öffne Anmeldeseite
-    Melde An    anna    ${PASSWORT}
-    Sleep    2s
-    Startseite Sollte Begrüßen    anna
+    ${benutzer}=    Melde An    anna
+    Sleep    1s
+    Should Be Equal    ${benutzer}    anna
 
 Abmelden
-    Öffne Anmeldeseite
-    Click    xpath=/html/body/div[2]/button
-"""
+    ${status}=    Melde Ab    anna
+    Should Be Equal    ${status}    abgemeldet
 
-# Dein Code: pruefe_suite(text)
+*** Keywords ***
+Melde An
+    [Arguments]    ${name}
+    RETURN    ${name}
 
-for fund in pruefe_suite(SUITE):
-    print(fund)
+Melde Ab
+    [Arguments]    ${name}
+    RETURN    abgemeldet
 ```
 
 ```text tipp
-Sammle die Funde als Paare `(nummer, meldung)` und sortier sie am Ende mit `sorted`. Die Zeilennummer zählst du selbst mit: vor der Schleife `nummer = 0`, in der Schleife zuerst `nummer += 1`.
+`Sleep` wartet immer gleich lang, egal ob die Seite schon fertig ist. Hier braucht der Test gar keine Pause: Lösch die Zeile.
 ```
 
 ```text tipp
-Für Regel 3 merkst du dir den aktuellen Test: Name, Zeile und ob `[Documentation]` vorkam. Beginnt ein neuer Test, ein neuer Abschnitt oder ist der Text zu Ende, prüfst du den alten.
+`[Documentation]    Zephyr: PRJ-T124` steht als erste Zeile unter `Abmelden`, wie beim ersten Test.
 ```
 
 ```python check
-zeilen = zeilen_von(ausgabe)
-pruefe(zeilen == ["Zeile 9: Sleep statt Warten auf einen Zustand", "Zeile 12: Test ohne [Documentation]: Abmelden", "Zeile 14: Absoluter XPath"], f"Die Ausgabe passt noch nicht: {zeilen}")
-probe = """*** Test Cases ***
-Mit Doku
-    [Documentation]    ok
-    Sleepy Keyword
-Ohne Doku
-    Log    x
+pruefe(namen() == ["Anmelden", "Abmelden"], f"Beide Tests sollen bleiben. Gefunden: {namen()}")
+pruefe(alle_gruen(), f"Ein Test ist rot: {rote()}")
+pruefe(not fest_gewartet(), "Im Test steht noch eine feste Pause. Lösch das Sleep.")
+doku = {}
+for x in ergebnis.suite.all_tests:
+    doku[x.name] = x.doc
+pruefe("PRJ-T124" in doku.get("Abmelden", ""), "Abmelden braucht eine [Documentation] mit Zephyr: PRJ-T124.")
+pruefe("PRJ-T123" in doku.get("Anmelden", ""), "Lass die Documentation von Anmelden stehen.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen.")
+```
+
+```robot loesung
+*** Test Cases ***
+Anmelden
+    [Documentation]    Zephyr: PRJ-T123
+    ${benutzer}=    Melde An    anna
+    Should Be Equal    ${benutzer}    anna
+
+Abmelden
+    [Documentation]    Zephyr: PRJ-T124
+    ${status}=    Melde Ab    anna
+    Should Be Equal    ${status}    abgemeldet
 
 *** Keywords ***
-Hilfs Keyword
-    Sleep    1s
-"""
-ergebnis = pruefe_suite(probe)
-pruefe(ergebnis == ["Zeile 5: Test ohne [Documentation]: Ohne Doku", "Zeile 10: Sleep statt Warten auf einen Zustand"], f"Ergebnis für eine Probe mit Abschnitt Keywords: {ergebnis}")
-pruefe(pruefe_suite("*** Keywords ***\nOhne Doku\n    Log    x\n") == [], "Regel 3 gilt nur für Tests, nicht für Keywords.")
+Melde An
+    [Arguments]    ${name}
+    RETURN    ${name}
+
+Melde Ab
+    [Arguments]    ${name}
+    RETURN    abgemeldet
 ```
 
-```python loesung
-SUITE = """*** Settings ***
-Resource    ../../resources/anmeldung.resource
-
+```robot falsch
 *** Test Cases ***
-Anmelden und Startseite prüfen
+Anmelden
     [Documentation]    Zephyr: PRJ-T123
-    Öffne Anmeldeseite
-    Melde An    anna    ${PASSWORT}
-    Sleep    2s
-    Startseite Sollte Begrüßen    anna
+    ${benutzer}=    Melde An    anna
+    Sleep    0.1s
+    Should Be Equal    ${benutzer}    anna
 
 Abmelden
-    Öffne Anmeldeseite
-    Click    xpath=/html/body/div[2]/button
-"""
+    [Documentation]    Zephyr: PRJ-T124
+    ${status}=    Melde Ab    anna
+    Should Be Equal    ${status}    abgemeldet
 
-def pruefe_suite(text):
-    funde = []
-    in_tests = False
-    test = None
-    nummer = 0
-    for zeile in text.splitlines():
-        nummer += 1
-        if zeile.startswith("***") or (in_tests and zeile.strip() and not zeile.startswith(" ")):
-            if test is not None and not test["doku"]:
-                funde.append((test["zeile"], "Test ohne [Documentation]: " + test["name"]))
-            test = None
-        if zeile.startswith("***"):
-            in_tests = "Test Cases" in zeile
-            continue
-        if in_tests and zeile.strip() and not zeile.startswith(" "):
-            test = {"name": zeile.strip(), "zeile": nummer, "doku": False}
-        teile = zeile.strip().split("    ")
-        if teile[0] == "Sleep":
-            funde.append((nummer, "Sleep statt Warten auf einen Zustand"))
-        if "xpath=/html" in zeile:
-            funde.append((nummer, "Absoluter XPath"))
-        if test is not None and teile[0] == "[Documentation]":
-            test["doku"] = True
-    if test is not None and not test["doku"]:
-        funde.append((test["zeile"], "Test ohne [Documentation]: " + test["name"]))
-    ergebnis = []
-    for nummer, meldung in sorted(funde):
-        ergebnis.append(f"Zeile {nummer}: {meldung}")
-    return ergebnis
+*** Keywords ***
+Melde An
+    [Arguments]    ${name}
+    RETURN    ${name}
 
-for fund in pruefe_suite(SUITE):
-    print(fund)
+Melde Ab
+    [Arguments]    ${name}
+    RETURN    abgemeldet
 ```
 
-```python falsch
-SUITE = """*** Settings ***
-Resource    ../../resources/anmeldung.resource
-
+```robot falsch
 *** Test Cases ***
-Anmelden und Startseite prüfen
+Anmelden
     [Documentation]    Zephyr: PRJ-T123
-    Öffne Anmeldeseite
-    Melde An    anna    ${PASSWORT}
-    Sleep    2s
-    Startseite Sollte Begrüßen    anna
+    ${benutzer}=    Melde An    anna
+    Should Be Equal    ${benutzer}    anna
 
 Abmelden
-    Öffne Anmeldeseite
-    Click    xpath=/html/body/div[2]/button
-"""
+    [Documentation]    Meldet anna ab
+    ${status}=    Melde Ab    anna
+    Should Be Equal    ${status}    abgemeldet
 
-def pruefe_suite(text):
-    funde = []
-    in_tests = False
-    test = None
-    nummer = 0
-    for zeile in text.splitlines():
-        nummer += 1
-        if zeile.startswith("***") or (in_tests and zeile.strip() and not zeile.startswith(" ")):
-            if test is not None and not test["doku"]:
-                funde.append((test["zeile"], "Test ohne [Documentation]: " + test["name"]))
-            test = None
-        if zeile.startswith("***"):
-            in_tests = "Test Cases" in zeile
-            continue
-        if in_tests and zeile.strip() and not zeile.startswith(" "):
-            test = {"name": zeile.strip(), "zeile": nummer, "doku": False}
-        teile = zeile.strip().split("    ")
-        if teile[0] == "Sleep":
-            funde.append((nummer, "Sleep statt Warten auf einen Zustand"))
-        if "xpath=/html" in zeile:
-            funde.append((nummer, "Absoluter XPath"))
-        if test is not None and teile[0] == "[Documentation]":
-            test["doku"] = True
-    ergebnis = []
-    for nummer, meldung in sorted(funde):
-        ergebnis.append(f"Zeile {nummer}: {meldung}")
-    return ergebnis
+*** Keywords ***
+Melde An
+    [Arguments]    ${name}
+    RETURN    ${name}
 
-for fund in pruefe_suite(SUITE):
-    print(fund)
-```
-
-```python falsch
-SUITE = """*** Settings ***
-Resource    ../../resources/anmeldung.resource
-
-*** Test Cases ***
-Anmelden und Startseite prüfen
-    [Documentation]    Zephyr: PRJ-T123
-    Öffne Anmeldeseite
-    Melde An    anna    ${PASSWORT}
-    Sleep    2s
-    Startseite Sollte Begrüßen    anna
-
-Abmelden
-    Öffne Anmeldeseite
-    Click    xpath=/html/body/div[2]/button
-"""
-
-def pruefe_suite(text):
-    funde = []
-    in_tests = False
-    test = None
-    nummer = 0
-    for zeile in text.splitlines():
-        nummer += 1
-        if zeile.startswith("***") or (in_tests and zeile.strip() and not zeile.startswith(" ")):
-            if test is not None and not test["doku"]:
-                funde.append(f"Zeile {test['zeile']}: Test ohne [Documentation]: {test['name']}")
-            test = None
-        if zeile.startswith("***"):
-            in_tests = "Test Cases" in zeile
-            continue
-        if in_tests and zeile.strip() and not zeile.startswith(" "):
-            test = {"name": zeile.strip(), "zeile": nummer, "doku": False}
-        teile = zeile.strip().split("    ")
-        if teile[0] == "Sleep":
-            funde.append(f"Zeile {nummer}: Sleep statt Warten auf einen Zustand")
-        if "xpath=/html" in zeile:
-            funde.append(f"Zeile {nummer}: Absoluter XPath")
-        if test is not None and teile[0] == "[Documentation]":
-            test["doku"] = True
-    if test is not None and not test["doku"]:
-        funde.append(f"Zeile {test['zeile']}: Test ohne [Documentation]: {test['name']}")
-    return funde
-
-for fund in pruefe_suite(SUITE):
-    print(fund)
-```
-
-```python richtig
-SUITE = """*** Settings ***
-Resource    ../../resources/anmeldung.resource
-
-*** Test Cases ***
-Anmelden und Startseite prüfen
-    [Documentation]    Zephyr: PRJ-T123
-    Öffne Anmeldeseite
-    Melde An    anna    ${PASSWORT}
-    Sleep    2s
-    Startseite Sollte Begrüßen    anna
-
-Abmelden
-    Öffne Anmeldeseite
-    Click    xpath=/html/body/div[2]/button
-"""
-
-def tests_ohne_doku(zeilen):
-    funde = []
-    abschnitt = ""
-    tests = []
-    nummer = 0
-    for zeile in zeilen:
-        nummer += 1
-        if zeile.startswith("***"):
-            abschnitt = zeile
-        elif "Test Cases" in abschnitt and zeile.strip():
-            if zeile.startswith(" "):
-                tests[-1]["inhalt"].append(zeile.strip())
-            else:
-                tests.append({"name": zeile.strip(), "zeile": nummer, "inhalt": []})
-    for test in tests:
-        hat_doku = False
-        for eintrag in test["inhalt"]:
-            if eintrag.startswith("[Documentation]"):
-                hat_doku = True
-        if not hat_doku:
-            funde.append((test["zeile"], "Test ohne [Documentation]: " + test["name"]))
-    return funde
-
-def pruefe_suite(text):
-    zeilen = text.splitlines()
-    funde = tests_ohne_doku(zeilen)
-    nummer = 0
-    for zeile in zeilen:
-        nummer += 1
-        erstes_wort = zeile.strip().split("    ")[0]
-        if erstes_wort == "Sleep":
-            funde.append((nummer, "Sleep statt Warten auf einen Zustand"))
-        if "xpath=/html" in zeile:
-            funde.append((nummer, "Absoluter XPath"))
-    funde.sort()
-    ergebnis = []
-    for nummer, meldung in funde:
-        ergebnis.append("Zeile " + str(nummer) + ": " + meldung)
-    return ergebnis
-
-for fund in pruefe_suite(SUITE):
-    print(fund)
+Melde Ab
+    [Arguments]    ${name}
+    RETURN    abgemeldet
 ```
 
 ```markdown merksatz
-Fertig ist ein Test, wenn das Team ihn lesen, starten und reparieren kann. Robocop prüft den Stil, eigene Skripte prüfen eure Regeln, und ein Review fängt den Rest.
+Ein Review-Fund ist erst behoben, wenn der Test danach noch grün ist. Feste Pausen fliegen raus, jeder Test nennt seine Quelle.
 ```
 
 ## Selbst prüfen und Review {id=selbst-pruefen-und-review typ=lokal}
@@ -349,7 +190,7 @@ Fertig ist ein Test, wenn das Team ihn lesen, starten und reparieren kann. Roboc
 Bereite das Review vor:
 
 1. Geh die Liste aus der Erklärung Punkt für Punkt durch.
-2. Lass Robocop und dein Skript aus der Aufgabe laufen und behebe, was dir sinnvoll erscheint:
+2. Lass Robocop laufen und behebe die Funde, die dir sinnvoll vorkommen:
 
 ```text
 robocop check tests/ resources/
@@ -360,7 +201,7 @@ robocop check tests/ resources/
 
 ```markdown selbstcheck
 - Jeder Punkt der Liste ist erfüllt oder bewusst begründet
-- Dein Skript meldet keine Funde mehr
+- Kein Test wartet mit `Sleep`, jeder hat eine `[Documentation]` mit seiner Quelle
 - Jemand aus dem Team hat den Test gelesen und Anmerkungen gegeben
 - Die Anmerkungen sind eingearbeitet und die Pipeline ist grün
 ```

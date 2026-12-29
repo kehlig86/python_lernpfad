@@ -108,7 +108,7 @@ Auch bei Ausschnitten zählt Python ab 0: `[1:3]` beginnt beim zweiten Eintrag.
 
 Der Code soll die Tests sortieren und den alphabetisch ersten ausgeben:
 
-```text
+```ausgabe
 Erster: kasse
 Anzahl: 3
 ```
@@ -238,7 +238,7 @@ Die Liste `laeufe` sammelt die Ergebnisse der letzten Testläufe. Gerade ist ein
 
 **Aufgabe:** Häng `"PASS"` an die Liste an und gib danach aus:
 
-```text
+```ausgabe
 Läufe: 6
 Letzte drei: ['PASS', 'FAIL', 'PASS']
 ```
@@ -324,7 +324,7 @@ Zwei Agenten sollen die Tests parallel ausführen. Der erste bekommt die vordere
 
 **Aufgabe:** Gib genau aus:
 
-```text
+```ausgabe
 Agent 1: ['login', 'suche']
 Agent 2: ['filter', 'kasse', 'logout']
 ```

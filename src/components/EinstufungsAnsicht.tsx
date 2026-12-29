@@ -527,9 +527,6 @@ export default function EinstufungsAnsicht(props: Props) {
       {!beantwortet && index < 3 && (
         <p className="einstufung-trost">Überspringen ist völlig in Ordnung. Je ehrlicher du antwortest, desto besser passt das Ergebnis.</p>
       )}
-      <button type="button" className="knopf knopf-hell" onClick={() => setPhase('ergebnis')}>
-        Einstufung beenden
-      </button>
     </div>
   );
 
@@ -539,6 +536,10 @@ export default function EinstufungsAnsicht(props: Props) {
         <p className="schritt-ort">
           Aufgabe {index + 1} von {aufgaben.length}
           <span className="typ-marke">Thema: {aufgabe.lektion.titel}</span>
+          {/* Beenden als Textlink weg von „Weiß ich nicht“: kein Fehlklick nach der falschen Taste (UX-07). */}
+          <button type="button" className="knopf-link einstufung-beenden" onClick={() => setPhase('ergebnis')}>
+            Einstufung beenden
+          </button>
         </p>
         {/* Schmaler Balken: wie weit die Einstufung ist (U8). Die Zahl steht schon darüber, darum nur für Sehende. */}
         <div className="einstufung-balken" aria-hidden="true">

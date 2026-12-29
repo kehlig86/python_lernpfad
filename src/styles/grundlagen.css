@@ -11,6 +11,7 @@
   --linie: #d2d9e0;
   --blau: #2f5f8f;
   --blau-hell: #dde8f3;
+  /* Farbregel (UX-06): Gelb nur für Ausführen, Tipps und Warnungen der Werkbank. Hinweise Blau-Grau, Lob und Erledigtes Grün. */
   --gelb: #f5c842;
   --pass: #1e7a4c;
   --pass-chip: #1f7a4c;

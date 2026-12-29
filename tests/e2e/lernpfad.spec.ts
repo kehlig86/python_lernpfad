@@ -46,7 +46,8 @@ const bisQa = {
 
 /** Alle eingeklappten Listen im Lernpfad aufklappen. Die Menge schrumpft mit jedem Klick, darum immer die erste. */
 async function allesAufklappen(page: Page) {
-  const zu = page.locator('details.weg-stufe:not([open]) > summary, details.lektionen-liste:not([open]) > summary');
+  // Auf der Startseite stecken die Lektionen in den aufklappbaren Etappen (UX-01): nur sichtbare Zeichen klicken.
+  const zu = page.locator('details.etappe-mehr:not([open]) > summary, details.weg-stufe:not([open]) > summary, details.lektionen-liste:not([open]) > summary >> visible=true');
   while (await zu.count()) await zu.first().click();
 }
 
@@ -186,24 +187,23 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg in Etappen
   await expect(page.locator('.start-wahl-weg')).toContainText('Etappe 1 und 2 sind der gemeinsame Weg für alle im Team.');
   await expect(page.locator('.start-wahl-weg')).not.toContainText(/\d+ Wochen/);
   await expect(page.locator('.zeitleiste .zeitleiste-titel')).toHaveText(['Vorab, freiwillig', 'Etappe 1: Grundlagen', 'Etappe 2: Tests schreiben', 'Etappe 3: Libraries in Python', 'Etappe 4: Lokal und im Team', 'Am Ziel']);
-  await expect(page.locator('.zeitleiste-ziel-erst')).toHaveText('1Dein erstes ZielEtappe 1: GrundlagenPflicht, etwa 8 StundenZum Beispiel mit 1 Stunde pro Woche etwa 2 Monate.');
+  await expect(page.locator('.zeitleiste-ziel-erst > div > :not(details)')).toHaveText(['Dein erstes Ziel', 'Etappe 1: Grundlagen', 'Pflicht, etwa 8 Stunden', 'Zum Beispiel mit 1 Stunde pro Woche etwa 2 Monate.']);
   await expect(page.locator('.zeitleiste .weg-meta')).toHaveText([/minuten/i, 'Pflicht, etwa 8 Stunden', 'Pflicht, etwa 18 Stunden', 'Vertiefung, etwa 8 Stunden', 'Vertiefung, etwa 6 Stunden']);
   await expect(page.locator('.zeitleiste')).not.toContainText(/Stufe \d/);
   await expect(page.locator('.start-fakten')).toContainText('Etappe 1 bis 3 komplett im Browser');
   await expect(page.locator('.zielbild figcaption')).toContainText('PASS heißt bestanden');
   await expect(page).toHaveTitle('Lernpfad Testautomatisierung: Python und Robot Framework');
-  await page.getByRole('link', { name: 'Was du in den Etappen lernst' }).click();
-  await expect(page.getByRole('heading', { name: 'Was du in den Etappen lernst' })).toBeInViewport();
-  // Der Sprung ändert die Adresse nicht: Sie gehört der Ansicht (F61).
-  await expect(page).toHaveURL(/#\/$/);
-  // Vier Etappen untereinander, jede mit Ziel und „Danach kannst du“ aus den Block-Meilensteinen.
-  const etappen = page.locator('#etappen h3');
-  await expect(etappen).toHaveText(['Etappe 1: Grundlagen', 'Etappe 2: Tests schreiben', 'Etappe 3: Libraries in Python', 'Etappe 4: Lokal und im Team']);
-  await expect(page.locator('#etappen .weg-karte').first()).toContainText('Im Log den Schritt finden, an dem ein Test gebrochen ist');
-  // Etappe 1: Python Block 1 und 2, dann „Erste Tests“ mit Robot Framework; Blöcke mit Fach-Etikett statt Nummer.
-  await expect(page.locator('#etappen .weg-karte').first().locator('.weg-block')).toHaveText(['PythonWie Python tickt', 'PythonDatenstrukturen', 'Robot FrameworkErste Tests']);
+  // Jede Etappe genau einmal beschrieben (UX-01): aufklappbar in der Zeitleiste, kein zweiter Abschnitt darunter.
+  await expect(page.getByRole('heading', { name: 'Was du in den Etappen lernst' })).toHaveCount(0);
+  await expect(page.locator('.start-lead')).toHaveText('Am Ende schreibst, startest und reparierst du die Robot-Tests deines Teams selbst.');
+  const etappe1 = page.locator('.zeitleiste-ziel-erst details.etappe-mehr');
+  await etappe1.locator('> summary').click();
+  await expect(etappe1.locator('.weg-nutzen li')).toHaveCount(3);
+  await expect(etappe1).toContainText('Im Log den Schritt finden, an dem ein Test gebrochen ist');
+  // Etappe 1: Python Block 1 und 2, dann „Erste Tests“ mit Robot Framework; Blöcke mit Fach-Etikett statt Nummer, neutral (UX-03).
+  await expect(etappe1.locator('.weg-block')).toHaveText(['PythonWie Python tickt', 'PythonDatenstrukturen', 'Robot FrameworkErste Tests']);
   await expect(page.locator('#etappen')).not.toContainText(/Stufe \d|Block \d/);
-  await expect(page.locator('.weg-block-bereit')).toHaveCount(STUFE_LEKTIONEN.bloecke);
+  for (const n of [2, 3, 4]) await page.locator('details.etappe-mehr > summary').nth(n - 1).click();
   for (const n of [1, 2, 3, 4]) await page.getByText(`Lektionen von Etappe ${n} ansehen`).click();
   await expect(page.locator('details[open] button.pfad-zeile')).toHaveCount(STUFE_LEKTIONEN.lektionen);
   await expect(page.locator('button.pfad-zeile', { hasText: 'Abschlussprojekt: Review und Übergabe' })).toBeVisible();
@@ -256,9 +256,14 @@ test('Einstieg: Lückenaufgabe, Merksatz und falsche Antwort', { tag: ['@live', 
   await fuelleLuecke(page, 5, 0, '"wartung"');
   await fuelleLuecke(page, 6, 2, '"INT"');
   await expect(await ausfuehren(page)).toHaveText('FAIL');
-  // Tipps stehen direkt unter der Werkbank, dort, wo man nach einem FAIL hinschaut.
-  await expect(page.locator('.werkbank-spalte > .werkbank + .tipps')).toBeVisible();
-  await expect(page.locator('.lesen .tipps')).toHaveCount(0);
+  // Breit stehen die Tipps unter dem Aufgabentext (UX-13), schmal unter der Werkbank.
+  if ((page.viewportSize()?.width ?? 1440) > 820) {
+    await expect(page.locator('.lesen .tipps')).toBeVisible();
+    await expect(page.locator('.werkbank-spalte > .tipps')).toHaveCount(0);
+  } else {
+    await expect(page.locator('.werkbank-spalte > .werkbank + .tipps')).toBeVisible();
+    await expect(page.locator('.lesen .tipps')).toHaveCount(0);
+  }
 
   await page.getByRole('button', { name: 'Code zurücksetzen' }).click();
   await fuelleLuecke(page, 5, 0, '"wartung"');
@@ -433,6 +438,9 @@ test('Einstufung: Ergebnis übernehmen, Bekanntes ist überspringbar', async ({ 
   // Standard-Niveau ist Basis, die Einstufung legt Dictionaries auf Einstieg.
   await allesAufklappen(page);
   await page.locator('button.pfad-zeile', { hasText: 'Dictionaries' }).first().click();
+  // Niveau als Zeile; die Auswahl erst nach „ändern“ (UX-10).
+  await expect(page.locator('.niveau-zeile')).toHaveText('Niveau: Einstieg · ändern');
+  await page.locator('.niveau-zeile').getByRole('button', { name: 'ändern' }).click();
   await expect(page.getByLabel('Niveau', { exact: true }).locator('option:checked')).toHaveText('Einstieg: Lücken füllen, viel Hilfe');
   await expect(page.locator('.niveau-wahl-hinweis')).toHaveText('Gilt nur für diese Lektion. Empfohlen für dich: Einstieg.');
   // Listen gibt es jetzt als Lektion: kein Hinweis auf Vorwissen aus Lektionen in Arbeit mehr.
@@ -607,6 +615,7 @@ test('Einführung: am Ende geht es mit Lektion 1 oder der Einstufung weiter', as
   await expect(page.getByRole('button', { name: 'Meinen Stand prüfen' })).toBeVisible();
   await page.getByRole('button', { name: 'Mit Lektion 1 starten' }).click();
   await expect(page.locator('.lektion-titel')).toHaveText('Ausgabe und Kommentare');
+  await page.locator('.niveau-zeile').getByRole('button', { name: 'ändern' }).click();
   await expect(page.getByLabel('Niveau', { exact: true }).locator('option:checked')).toHaveText('Einstieg: Lücken füllen, viel Hilfe');
   await expect(page.locator('.niveau-wahl-hinweis')).toHaveText('Gilt nur für diese Lektion. Dein Standard ist Einstieg.');
 });
@@ -646,7 +655,8 @@ test('Mini-Projekt Block 1: Fehler im fremden Skript zurückverfolgen', { tag: [
   });
   await oeffneLektion(page, 'Mini-Projekt: Konfig-Skript');
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: Der Abbruch liegt woanders');
-  await expect(await ausfuehren(page)).toHaveText('FEHLER');
+  // Erster Lauf mit dem Startcode: Der Absturz ist gewollt und erscheint neutral (UX-15).
+  await expect(await ausfuehren(page)).toHaveText('ERWARTET');
   await expect(page.locator('.werkbank .protokoll')).toContainText('Typfehler: Text lässt sich nur mit einer ganzen Zahl malnehmen');
 
   const start = startcode('python/wie-python-tickt/mini-projekt-konfig-skript.md', 'fehler-finden-abbruch');
@@ -680,7 +690,8 @@ test('Mini-Projekt Block 2: Set ohne Index, an der Ursache reparieren', async ({
   });
   await oeffneLektion(page, 'Mini-Projekt: Testdaten pro Umgebung');
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: Abbruch beim Login');
-  await expect(await ausfuehren(page)).toHaveText('FEHLER');
+  // Erster Lauf mit dem Startcode: Der Absturz ist gewollt und erscheint neutral (UX-15).
+  await expect(await ausfuehren(page)).toHaveText('ERWARTET');
   await expect(page.locator('.werkbank .protokoll')).toContainText('Ein Set hat keine Reihenfolge und darum keinen Index');
 
   const start = startcode('python/datenstrukturen/mini-projekt-testdaten-pro-umgebung.md', 'fehler-finden-abbruch-login');
@@ -712,8 +723,9 @@ test('Lektion 1: Syntaxfehler reparieren, Debug-Zeile per Kommentar abschalten',
   });
   await oeffneLektion(page, 'Ausgabe und Kommentare');
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: Anführungszeichen fehlt');
-  await expect(await ausfuehren(page)).toHaveText('FEHLER');
-  await expect(page.locator('.protokoll-titel')).toHaveText('Der Code startet nicht');
+  // Erster Lauf mit dem Startcode: gewollter Absturz, neutral (UX-15).
+  await expect(await ausfuehren(page)).toHaveText('ERWARTET');
+  await expect(page.locator('.protokoll-titel')).toHaveText('Wie erwartet: Der Code stürzt ab. Lies die Meldung.');
   await expect(page.locator('.werkbank .protokoll')).toContainText('Syntaxfehler in Zeile 2');
   await ersetzeCode(page, 'print("Test startet")\nprint("Test fertig")');
   await expect(await ausfuehren(page)).toHaveText('PASS');
@@ -788,7 +800,8 @@ test('Niveau selbst wählen: Sicher zeigt die Herausforderung', async ({ page })
   await page.locator('.niveau-karte', { hasText: 'Sicher' }).click();
   await page.getByRole('button', { name: 'Ohne Einstufung mit diesem Niveau starten' }).click();
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Text und Notizen');
-  await expect(page.locator('.schritt-liste li')).toHaveCount(7);
+  await expect(page.locator('.schritt-liste li')).toHaveCount(6);
+  // Der Ausblick „Wofür in Robot Framework?“ ist kein Schritt mehr (UX-16).
   await expect(page.locator('.schritt-knopf', { hasText: 'Herausforderung' })).toBeVisible();
   await expect(page.locator('details.hintergrund')).toHaveAttribute('open', '');
   const gespeichert = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), SPEICHER);
@@ -865,7 +878,7 @@ test('Lektion abschließen legt Wiederholungskarten an', async ({ page }) => {
   await mitFortschritt(page, alle);
   await oeffneLektion(page);
   await page.getByRole('button', { name: 'Lektion abschließen' }).click();
-  await expect(page.getByRole('heading', { name: 'Lektion abgeschlossen' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Lektion geschafft' })).toBeVisible();
   await expect(page.locator('.abschluss-hinweis')).toContainText('schon heute fällig');
   // Auch in der Lektion sichtbar: Geschafftes steckt in keiner Sicherung.
   await expect(nav(page, 'Fortschritt')).toHaveAccessibleName('Fortschritt, noch nicht gesichert');
@@ -880,7 +893,7 @@ test('Lektion abschließen legt Wiederholungskarten an', async ({ page }) => {
   await expect(sichern.getByRole('status')).toContainText('Export gestartet. Schau kurz nach, ob die Datei angekommen ist');
 
   // Hauptknopf ist die nächste Lektion (F96), der Lernpfad bleibt erreichbar.
-  await expect(page.locator('.abschluss .knopf-weiter')).toHaveText(/^Nächste Lektion: /);
+  await expect(page.locator('.abschluss .knopf-weiter')).toHaveText(/^Weiter: .+ · \d+ Min$/);
   await page.locator('.abschluss').getByRole('button', { name: 'Zum Lernpfad' }).click();
   // Gesichert: Die Startseite mahnt nicht, der Punkt am Fortschritt ist weg, die Seite „Dein Fortschritt“ zeigt das Datum.
   await expect(page.locator('.sichern-hinweis')).toHaveCount(0);
@@ -904,11 +917,11 @@ test('Seitenleiste: einklappen lässt die Schrittmarker stehen und bleibt nach d
   await oeffneLektion(page);
   const schalter = page.getByRole('button', { name: 'Schritte und Niveau' });
   await expect(schalter).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByLabel('Niveau', { exact: true })).toBeVisible();
+  await expect(page.locator('.niveau-zeile')).toBeVisible();
 
   await schalter.click();
   await expect(schalter).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.getByLabel('Niveau', { exact: true })).toBeHidden();
+  await expect(page.locator('.niveau-zeile')).toBeHidden();
   // Die Marker bleiben bedienbar, ihr Titel bleibt der zugängliche Name.
   await page.getByRole('button', { name: /^Schlüssel und Wert/ }).click();
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Schlüssel und Wert');
@@ -918,7 +931,7 @@ test('Seitenleiste: einklappen lässt die Schrittmarker stehen und bleibt nach d
   await oeffneLektion(page);
   await expect(page.getByRole('button', { name: 'Schritte und Niveau' })).toHaveAttribute('aria-expanded', 'false');
   await page.getByRole('button', { name: 'Schritte und Niveau' }).click();
-  await expect(page.getByLabel('Niveau', { exact: true })).toBeVisible();
+  await expect(page.locator('.niveau-zeile')).toBeVisible();
 
   // Tablet hochkant: schmal wird eingeklappt, damit die Aufgabe oben steht; quer gilt wieder die gemerkte Einstellung.
   await page.setViewportSize({ width: 768, height: 1024 });
@@ -978,7 +991,7 @@ test('Listen: Vorhersage in anderer Listen-Schreibweise zählt, Indexfehler auf 
   await page.locator('button.pfad-zeile').filter({ hasText: 'Listen' }).filter({ hasNotText: 'ändern' }).first().click();
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: Index daneben');
   await pythonBereit(page);
-  await expect(await ausfuehren(page)).toHaveText('FEHLER');
+  await expect(await ausfuehren(page)).toHaveText('ERWARTET');
   await expect(page.locator('.werkbank .protokoll')).toContainText('Python zählt ab 0');
 });
 
@@ -1035,7 +1048,8 @@ test('Welche Struktur wann?: falsche Ebene, deutscher Hinweis, dann PASS', async
   });
   await oeffneLektion(page, 'Welche Struktur wann?');
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: falsche Ebene');
-  await expect(await ausfuehren(page)).toHaveText('FEHLER');
+  // Erster Lauf mit dem Startcode: Der Absturz ist gewollt und erscheint neutral (UX-15).
+  await expect(await ausfuehren(page)).toHaveText('ERWARTET');
   await expect(page.locator('.werkbank .protokoll')).toContainText('die falsche Ebene');
   const start = startcode('python/datenstrukturen/welche-struktur-wann.md', 'fehler-finden-falsche-ebene');
   await ersetzeZeile(page, start, 'print("INT-Port:", umgebungen["port"]["INT"])', 'print("INT-Port:", umgebungen["INT"]["port"])');
@@ -1086,7 +1100,7 @@ test('Stufe 3: Fragen beantworten, Übung auf dem eigenen Rechner abhaken, ohne 
   await page.locator('.knopf-weiter').click();
 
   // Abschluss: ohne Niveau-Vorschlag.
-  await expect(page.getByRole('heading', { name: 'Lektion abgeschlossen' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Lektion geschafft' })).toBeVisible();
   await expect(page.locator('.abschluss')).toContainText('Antwort daneben');
   await expect(page.locator('.abschluss')).toContainText('Antwort richtig');
   await expect(page.locator('.abschluss')).toContainText('abgehakt');
@@ -1557,7 +1571,7 @@ test('Glossar: aus jeder Ansicht als Flyout, Suche, Sprung in die Lektion, Esc s
   await expect(knopf).toBeFocused();
 });
 
-test('Werkbank: Beim ersten Laden sagt ein Hinweis, dass Python einmalig etwa 13 MB lädt (F69)', async ({ page }) => {
+test('Werkbank: Beim ersten Laden sagt ein Hinweis, dass es nur beim ersten Mal dauert (F69, UX-11)', async ({ page }) => {
   // Python künstlich verzögern, damit der Ladezustand sichtbar bleibt.
   await page.route('**/runner.py', async (route) => {
     await new Promise((r) => setTimeout(r, 1500));
@@ -1565,7 +1579,11 @@ test('Werkbank: Beim ersten Laden sagt ein Hinweis, dass Python einmalig etwa 13
   });
   await mitFortschritt(page, bisQa);
   await page.goto(`./#/lektion/${LEKTION}`);
-  await expect(page.locator('.werkbank-ladehinweis')).toContainText('Beim ersten Mal lädt Python etwa 13 MB');
+  await expect(page.locator('.werkbank-ladehinweis')).toHaveText('Einen Moment, die Werkbank startet. Nur beim ersten Mal dauert es länger.');
+  await expect(page.locator('.werkbank .py-status')).toHaveText('Python bereit', { timeout: 60_000 });
+  await expect(page.locator('.werkbank-ladehinweis')).toHaveCount(0);
+  // Nach dem ersten Start kommt der Hinweis in diesem Browser nicht wieder.
+  await page.reload();
   await expect(page.locator('.werkbank .py-status')).toHaveText('Python bereit', { timeout: 60_000 });
   await expect(page.locator('.werkbank-ladehinweis')).toHaveCount(0);
 });
@@ -1592,9 +1610,9 @@ test('Lernpfad: Gesamtfortschritt, Zeichen zum Aufklappen, Wiederholung empfohle
     'variablen-und-zahlen': { schritte: { a: { erledigt: true, versuche: 3, mitLoesung: true } }, version: 1, abgeschlossenAm: '2026-12-18T11:00:00Z' },
   }, { zuletzt: 'datentypen', startweg: 'lektion-1' });
   await page.goto('./');
-  await expect(page.locator('.weg-gesamt-text')).toContainText(`2 von ${STUFE_LEKTIONEN.lektionen} Lektionen abgeschlossen`);
-  const balken = page.getByRole('progressbar', { name: 'Lektionen abgeschlossen' });
-  await expect(balken).toHaveAttribute('aria-valuenow', '2');
+  await expect(page.locator('.weg-gesamt-text')).toContainText(`Insgesamt 2 von ${STUFE_LEKTIONEN.lektionen} Lektionen abgeschlossen`);
+  // Oben steht das nahe Ziel: die Etappe der nächsten Lektion, mit Restzeit (UX-21).
+  await expect(page.locator('.weg-ziel-text')).toContainText('Nächstes Ziel: Etappe 1, Grundlagen. Noch 16 Lektionen');
   await expect(page.locator('details.weg-stufe').nth(0).locator('.weg-stufe-stand')).toHaveText('2 von 18');
   await expect(page.locator('.weg-gesamt .weg-meta')).toHaveCount(0);
   // Mit Musterlösung bestanden: Wiederholung empfohlen; ohne: abgeschlossen.
@@ -1779,4 +1797,66 @@ test('Übungsseiten zum Testen mit der echten Browser Library: dieselben Seiten 
   await expect(page.locator('.bestellung')).toHaveCount(2, { timeout: 5_000 });
   await expect(page.locator('#status')).toHaveText('2 Bestellungen geladen');
   await expect(page.locator('[data-testid="ladeanzeige"]')).toHaveCount(0);
+});
+
+test('Lektionsende als Erfolgsmoment: PASS, Bilanz, Etappenbalken, Ausblick freiwillig (UX-16, UX-17)', async ({ page }) => {
+  const erledigt = { erledigt: true, versuche: 1 };
+  await mitFortschritt(page, {
+    'ausgabe-und-kommentare': {
+      version: 1,
+      aktiv: 'testprotokoll-ausgeben',
+      schritte: {
+        'von-oben-nach-unten': erledigt,
+        'text-und-notizen': erledigt,
+        'was-gibt-der-code-aus': { ...erledigt, vorhersageRichtig: true },
+        'mehrere-teile': { ...erledigt, vorhersageRichtig: true },
+        'fehler-finden-anfuehrungszeichen': erledigt,
+        'debug-ausgabe-abschalten': erledigt,
+        'testprotokoll-ausgeben': erledigt,
+      },
+    },
+  }, { startweg: 'lektion-1' });
+  await page.goto('./#/lektion/ausgabe-und-kommentare');
+  // Der Ausblick ist kein Schritt mehr: Die Schrittliste endet mit der letzten Aufgabe.
+  await expect(page.locator('.schritt-liste')).not.toContainText('Wofür in Robot Framework?');
+  await page.getByRole('button', { name: 'Lektion abschließen' }).click();
+  const erfolg = page.locator('.erfolg');
+  await expect(erfolg.getByRole('heading', { name: 'Lektion geschafft' })).toBeFocused();
+  await expect(erfolg.locator('.chip-pass')).toHaveText('PASS');
+  await expect(erfolg.locator('.erfolg-bilanz')).toHaveText('Alle 5 Aufgaben beim ersten Versuch, ohne Tipps.');
+  await expect(erfolg.getByRole('progressbar', { name: 'Etappe 1: Lektionen abgeschlossen' })).toHaveAttribute('aria-valuenow', '1');
+  await expect(erfolg.locator('.erfolg-rest')).toContainText('Noch 17 Lektionen');
+  // Lob in Grün, nicht in Warnfarbe (UX-18).
+  await expect(page.locator('.vorschlag-lob')).toContainText('Stark: alles beim ersten Versuch');
+  // Ausblick eingeklappt, Rückblick auf die Schritte eingeklappt.
+  const ausblick = page.locator('details.ausblick');
+  await expect(ausblick).not.toHaveAttribute('open');
+  await ausblick.locator('summary').click();
+  await expect(ausblick).toContainText('Log To Console');
+  await expect(page.locator('details.abschluss-details .abschluss-zeile')).toHaveCount(7);
+  await expect(page.getByRole('button', { name: /^Weiter: Variablen und Zahlen · \d+ Min$/ })).toBeVisible();
+});
+
+test('Befehle für das eigene Betriebssystem: Windows vorgewählt, Wahl gilt überall (UX-20)', async ({ page }) => {
+  const erledigt = { erledigt: true, versuche: 1 };
+  await mitFortschritt(page, {
+    'robot-framework-installieren': {
+      version: 1,
+      aktiv: 'installieren-auf-deinem-rechner',
+      schritte: { 'ab-jetzt-auf-deinem-rechner': erledigt, 'befehl-nicht-gefunden': { ...erledigt, vorhersageRichtig: true }, 'die-version-auslesen': erledigt },
+    },
+  });
+  await page.goto('./#/lektion/robot-framework-installieren');
+  await page.locator('.schritt-knopf', { hasText: 'Installieren auf deinem Rechner' }).click();
+  const prosa = page.locator('.haupt .prosa').first();
+  await expect(page.getByRole('button', { name: 'Windows' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(prosa.getByText('.venv\\Scripts\\activate.bat')).toBeVisible();
+  await expect(prosa.getByText('source .venv/bin/activate')).toBeHidden();
+  await page.getByRole('button', { name: 'macOS / Linux' }).click();
+  await expect(prosa.getByText('source .venv/bin/activate')).toBeVisible();
+  await expect(prosa.getByText('.venv\\Scripts\\activate.bat')).toBeHidden();
+  // Gemerkt über das Neuladen hinweg.
+  await page.reload();
+  await page.locator('.schritt-knopf', { hasText: 'Installieren auf deinem Rechner' }).click();
+  await expect(page.getByRole('button', { name: 'macOS / Linux' })).toHaveAttribute('aria-pressed', 'true');
 });

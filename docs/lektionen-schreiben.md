@@ -110,7 +110,7 @@ In PRIMM-Reihenfolge (vorhersagen, ausführen, untersuchen, ändern, selbst schr
 | `luecke` | `start`, `check`, `loesung` | `___` ersetzen |
 | `bug` | `start`, `check`, `loesung` | Fehler finden und beheben |
 | `schreiben` | `start`, `check`, `loesung` | selbst schreiben |
-| `robot` | – | „Wofür in Robot Framework?“, immer der letzte Schritt |
+| `robot` | – | „Wofür in Robot Framework?“, immer der letzte Schritt. In Python-Lektionen zeigt die App ihn nicht als Schritt, sondern als eingeklappten, freiwilligen Ausblick am Lektionsende: nur zum Wiedererkennen, Fachwörter darin nicht fett |
 | `frage` | mindestens drei `wahl`/`wahl-richtig`, `erklaerung` | Antwort wählen (etwa Robot-Code lesen); die erste Antwort zählt |
 | `lokal` | `selbstcheck`, `merksatz` | Übung auf dem eigenen Rechner, mit Selbstcheck abhaken (nur `lessons/lokal/`) |
 | `selektor` | `seite`, `loesung`, `falsch`, `merksatz` | Selektor für eine Übungsseite finden, siehe „Web-Tests“ unten |
@@ -310,6 +310,11 @@ Muster für die späteren Python-Blöcke:
 - jedes Fachwort beim ersten Auftreten erklären
 - nur Konzepte aus früheren Lektionen benutzen, in der Lernreihenfolge des Lehrplans, also nach Etappen (prüft `npm test`, auch in Python-Beilagen und `.py`-Dateien im Editor)
 - Verweise auf andere Blöcke nennen den Titel, nicht die Position: „im Block „Ablaufsteuerung““ statt „Block 3“, „Etappe 2“ oder „nächste Lektion“. Die App zeigt Etappen und Blöcke ohne Nummern; `npm test` lehnt solche Verweise im Text ab
+- höchstens drei fett gesetzte Fachbegriffe pro Schritt im Fließtext; Listen, die mit einem fetten Label beginnen, und Tabellen zählen nicht (prüft `npm test`). Betonung kursiv, nicht fett
+- eine Forderung pro Listenpunkt, nummeriert in der Reihenfolge, in der man sie tippt
+- Ausgaben im Text stehen als ```` ```ausgabe ````: Die App zeigt sie als helle Konsole mit dem Label „Ausgabe“, nicht wie Code (prüft `npm test`)
+- Befehle, die je nach Betriebssystem anders lauten, stehen als ```` ```windows ```` und ```` ```unix ````. Die App zeigt einen Umschalter, Windows ist vorgewählt, die Wahl gilt in allen Lektionen
+- Nachschlagewissen wie große Keyword-Tabellen steht eingeklappt: `<details class="spickzettel"><summary>Spickzettel: …</summary>`, Leerzeile, Tabelle, Leerzeile, `</details>`. Im Text darüber nur, was gleich gebraucht wird
 - Einstieg-Lücken: mindestens eine Lücke pro Aufgabe verlangt Nachdenken (welcher Schlüssel?), nicht nur Abschreiben aus der Aufgabe
 
 ## Definition of Done

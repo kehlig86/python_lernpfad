@@ -322,7 +322,7 @@ Für das Ticket will das Team wissen, in welchem Zeitraum die angezeigten Eintr�
 
 **Aufgabe:** Erweitere den Bericht um eine letzte Zeile, noch vor dem `assert`:
 
-```text
+```ausgabe
 Zeitraum: 08:00:04 bis 08:00:19
 ```
 
@@ -465,7 +465,7 @@ Zwei Fehler sind bei einem Dienst mit 100 Einträgen harmlos, bei einem mit 3 Ei
 
 **Aufgabe:** Erweitere den Bericht vor dem `assert` um eine Zeile pro Dienst, in der Reihenfolge, in der die Dienste in `eintraege` zuerst vorkommen:
 
-```text
+```ausgabe
 Quote login: 66 %
 Quote suche: 50 %
 Quote export: 0 %

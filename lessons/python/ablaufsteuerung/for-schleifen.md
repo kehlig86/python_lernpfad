@@ -330,7 +330,7 @@ Ein Lasttest liefert eine Liste von Antwortzeiten in Millisekunden. Sie ist nie 
 
 **Aufgabe:** Gib genau diese drei Zeilen aus, berechnet aus der Liste:
 
-```text
+```ausgabe
 2 von 6 über 1000 ms
 langsamste: 2400 ms
 Durchschnitt: 1050 ms

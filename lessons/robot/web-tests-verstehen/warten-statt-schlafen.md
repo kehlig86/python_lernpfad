@@ -21,7 +21,7 @@ Mit fester Pause
     Get Text    id=status    ==    2 Bestellungen geladen
 ```
 
-Das ist doppelt schlecht: Meist ist die Seite nach einer Sekunde fertig, der Test wartet trotzdem fünf. Und an einem langsamen Tag reichen fünf Sekunden nicht. Hundert solcher Pausen machen eine Suite langsam **und** wackelig.
+Das ist doppelt schlecht: Meist ist die Seite nach einer Sekunde fertig, der Test wartet trotzdem fünf. Und an einem langsamen Tag reichen fünf Sekunden nicht. Hundert solcher Pausen machen eine Suite langsam *und* wackelig.
 
 Die Browser Library wartet von selbst:
 
