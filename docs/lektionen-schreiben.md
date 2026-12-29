@@ -112,22 +112,22 @@ In PRIMM-Reihenfolge (vorhersagen, ausführen, untersuchen, ändern, selbst schr
 | `schreiben` | `start`, `check`, `loesung` | selbst schreiben |
 | `robot` | – | „Wofür in Robot Framework?“, immer der letzte Schritt |
 | `frage` | mindestens drei `wahl`/`wahl-richtig`, `erklaerung` | Antwort wählen (etwa Robot-Code lesen); die erste Antwort zählt |
-| `lokal` | `selbstcheck`, `merksatz` | Übung auf dem eigenen Rechner, mit Selbstcheck abhaken (Stufe 3) |
-| `selektor` | `seite`, `loesung`, `falsch`, `merksatz` | Selektor für eine Übungsseite finden (Stufe 2, Block 6), siehe unten |
+| `lokal` | `selbstcheck`, `merksatz` | Übung auf dem eigenen Rechner, mit Selbstcheck abhaken (nur `lessons/lokal/`) |
+| `selektor` | `seite`, `loesung`, `falsch`, `merksatz` | Selektor für eine Übungsseite finden, siehe „Web-Tests“ unten |
 
 ## Code-Blöcke
 
-Verlangt eine Aufgabe mehrere Dinge, steht nach „**Aufgabe:**“ nur der Auftrag in einem Satz, die Bedingungen folgen als Liste. Ein Absatz mit allen Anforderungen liest sich als langer Text, und Lernende übersehen eine davon (F97). In umgestellten Blöcken prüft `npm test`: höchstens 200 Zeichen in der Zeile mit „**Aufgabe:**“.
+Verlangt eine Aufgabe mehrere Dinge, steht nach „**Aufgabe:**“ nur der Auftrag in einem Satz, die Bedingungen folgen als Liste. Ein Absatz mit allen Anforderungen liest sich als langer Text, und Lernende übersehen eine davon. In allen Lektionen prüft `npm test`: höchstens 200 Zeichen in der Zeile mit „**Aufgabe:**“.
 
 Neben den Pflicht-Blöcken aus der Tabelle braucht jede Aufgabe mindestens ein `falsch` (typische falsche Lösung, die die Prüfung ablehnen muss) und ein `merksatz` (erscheint nach dem PASS). Schreibaufgaben brauchen zusätzlich mindestens ein `richtig`: eine andere richtige Lösung, so wie Lernende sie schreiben (neu zuweisen wie `name = name.upper()`, Zwischenvariable, andere Schreibweise). Die Prüfung muss sie annehmen; Lernende sehen sie nie. Optional: `start-einstieg`, `start-sicher`, beliebig viele `tipp`. Bei allen Typen außer `robot`: `hintergrund`.
 
-Bilder sind selten und nur dort, wo Lernende etwas sonst nicht sehen können, etwa einen Ausschnitt aus einem echten `log.html`. Sie liegen unter `static/bilder/` und stehen im Text als Bild-Markdown mit Alternativtext und dem Pfad `bilder/name.png`. Der Alternativtext beschreibt, was zu sehen ist (mehr als 30 Zeichen); `npm test` prüft Pfad, Datei und Text (F126). Bilder klein halten (PNG mit wenigen Farben, unter 100 KB).
+Bilder sind selten und nur dort, wo Lernende etwas sonst nicht sehen können, etwa einen Ausschnitt aus einem echten `log.html`. Sie liegen unter `static/bilder/` und stehen im Text als Bild-Markdown mit Alternativtext und dem Pfad `bilder/name.png`. Der Alternativtext beschreibt, was zu sehen ist (mehr als 30 Zeichen); `npm test` prüft Pfad, Datei und Text. Bilder klein halten (PNG mit wenigen Farben, unter 100 KB).
 
 ## Mini-Projekte
 
 Mini-Projekte am Blockende tragen `art: projekt` im Frontmatter (und im Lehrplan); der Titel beginnt mit „Mini-Projekt:“, entscheidend ist aber `art`.
 
-### Abschluss einer Etappe (F46)
+### Abschluss einer Etappe
 
 Nach dem Mini-Projekt des letzten Blocks einer Etappe kann ein Etappen-Abschluss stehen (`art: abschluss`, Titel „Abschluss: …“, im Lehrplan `"art": "abschluss"`). Er prüft jeden Block der Etappe mit mindestens einer Aufgabe und ist die Weiche zur nächsten Etappe:
 
@@ -138,7 +138,7 @@ Nach dem Mini-Projekt des letzten Blocks einer Etappe kann ein Etappen-Abschluss
 
 Heute gibt es den Abschluss für Etappe 1 (`lessons/robot/erste-tests/abschluss-etappe-1.md`).
 
-### Quelle statt ausgeschriebener Kopien (G-012)
+### Quelle statt ausgeschriebener Kopien
 
 Ein Mini-Projekt zeigt ein fremdes Skript und lässt es mehrfach bearbeiten. Ausgeschrieben stünde es 10- bis 20-mal in der Datei. Darum steht im Repo nur die Quelle `mini-projekt-<id>.quelle.md`; `scripts/mini-projekte.mjs` erzeugt daraus `mini-projekt-<id>.md` daneben. Die erzeugte Datei steht in `.gitignore`, Vite (App, Build, Vitest) und Playwright erzeugen sie beim Start, der Dev-Server bei jeder Änderung. Von Hand: `npm run mini-projekte`. **Immer die Quelle bearbeiten**, die erzeugte Datei wird überschrieben.
 
@@ -160,9 +160,9 @@ In der Quelle stehen Code-Blöcke wie sonst, mit zwei zusätzlichen Attributen:
 
 Zeilen mit zwei Leerzeichen bleiben, `- ` fällt weg, `+ ` kommt dazu; `-` oder `+` allein ist eine leere Zeile. Mehrere Stellen trennt eine Zeile `@@`. Die bleibenden und wegfallenden Zeilen eines Abschnitts müssen genau einmal in der Vorlage stehen, sonst bricht das Erzeugen mit Datei, Zeile und Grund ab. Ein leerer Block `aus=…` ist eine unveränderte Kopie. Ist eine Variante zur Hälfte anders, steht sie besser voll da. `tests/werkzeuge/mini-projekte.test.ts` prüft das Format, dass jede Quelle die Lektion daneben erzeugt und dass keine erzeugte Datei im Repo landet.
 
-## Stufe 2
+## Robot Framework im Browser
 
-Stufe 2 lehrt Robot Framework von null, komplett im Browser. Die Lektionen liegen unter `lessons/robot/`, sieben Blöcke: Erste Tests, Web-Grundlagen, Variablen und Daten, Eigene Keywords und Struktur, Ablauf und Organisation, Web-Tests: Warten und Abschluss, Eigene Python-Libraries. Das Format ist das von Stufe 1: drei Niveaus, Vorhersage, Lücke, Bug, Ändern, Schreiben, Karten, Einstufungsaufgaben, Mini-Projekt am Blockende. Nur der Code ist Robot-Code.
+Die Robot-Lektionen lehren Robot Framework von null, komplett im Browser. Sie liegen unter `lessons/robot/`, sieben Blöcke: Erste Tests, Web-Grundlagen, Variablen und Daten, Eigene Keywords und Struktur, Ablauf und Organisation, Web-Tests: Warten und Abschluss, Eigene Python-Libraries. Das Format ist das der Python-Lektionen: drei Niveaus, Vorhersage, Lücke, Bug, Ändern, Schreiben, Karten, Einstufungsaufgaben, Mini-Projekt am Blockende. Nur der Code ist Robot-Code.
 
 `sprache=robot` in der Überschrift einer Aufgabe (`luecke`, `bug`, `aendern`, `schreiben`, nicht in Einstufungsaufgaben): Startcode, Lösung, `falsch` und `richtig` sind dann der Inhalt einer `.robot`-Datei und laufen mit echtem Robot Framework im Browser. Die Prüfung bleibt Python und sieht:
 
@@ -188,7 +188,7 @@ Stufe 2 lehrt Robot Framework von null, komplett im Browser. Die Lektionen liege
 | `code_roh` | Inhalt der Editor-Datei mit Kommentaren |
 | `pruefe` | wie bei Python-Aufgaben |
 
-Prüf, was ausgeführt wurde, nicht was im Text steht: `benutzt()` und `fest_gewartet()` statt `"Sleep" not in code`. Eine Textsuche lässt sich umgehen (`Evaluate    time.sleep(2)    modules=time`, `Sl${EMPTY}eep`) und lehnt richtige Lösungen ab, wenn ein Kommentar das Wort nennt. Bekannte Umgehungen gehören als `falsch`-Block in die Aufgabe, gerade bei Einstufungsaufgaben: Dort führt eine bestandene Umgehung zu einer falschen Empfehlung zum Überspringen. „Der Test ist grün“ allein reicht nicht: Prüf auch, dass das Gelernte ausgeführt wurde und die Prüfung im Test noch steht (etwa `benutzt(t, "Get Text")`). Sonst besteht, wer die Prüfzeile löscht oder ein `Sleep` einbaut (F122). Bei Aufgaben zum Reparieren, Ändern und Schreiben prüft `npm test` das: Die Musterlösung ohne ihre Prüfzeilen darf nicht bestehen (F123). Meist reicht `pruefe(not ungeprueft(), …)`. Für Argumente eines Keywords `argumente()` statt Textsuche (F125).
+Prüf, was ausgeführt wurde, nicht was im Text steht: `benutzt()` und `fest_gewartet()` statt `"Sleep" not in code`. Eine Textsuche lässt sich umgehen (`Evaluate    time.sleep(2)    modules=time`, `Sl${EMPTY}eep`) und lehnt richtige Lösungen ab, wenn ein Kommentar das Wort nennt. Bekannte Umgehungen gehören als `falsch`-Block in die Aufgabe, gerade bei Einstufungsaufgaben: Dort führt eine bestandene Umgehung zu einer falschen Empfehlung zum Überspringen. „Der Test ist grün“ allein reicht nicht: Prüf auch, dass das Gelernte ausgeführt wurde und die Prüfung im Test noch steht (etwa `benutzt(t, "Get Text")`). Sonst besteht, wer die Prüfzeile löscht oder ein `Sleep` einbaut. Bei Aufgaben zum Reparieren, Ändern und Schreiben prüft `npm test` das: Die Musterlösung ohne ihre Prüfzeilen darf nicht bestehen. Meist reicht `pruefe(not ungeprueft(), …)`. Für Argumente eines Keywords `argumente()` statt Textsuche.
 
 ````markdown
 ## Dein erster Test im Browser {id=erster-test-im-browser typ=schreiben sprache=robot}
@@ -207,33 +207,33 @@ Mehrere Dateien: `datei=…` in der Überschrift legt die Datei im Editor fest (
 
 `befehl`: Kommandozeile unter dem Editor, Form `robot … tests.robot`. Lernende können sie ändern; ändert die Aufgabe den Befehl, steht der richtige in `befehl-loesung`. Musterlösung und `richtig` laufen mit `befehl-loesung`, `falsch` und Startcode mit `befehl`.
 
-### Web-Tests in Block 6: Übungsbrowser und Selektor-Schritte
+### Web-Tests: Übungsbrowser und Selektor-Schritte
 
 Eine echte Browser Library gibt es im Browser nicht. Dafür gibt es zwei Bausteine:
 
-- **Übungsbrowser** (`static/robot/Uebungsbrowser.py`): `Library    Uebungsbrowser    timeout=2s` bietet Keywords mit Namen und Argumenten der Browser Library (`New Browser`, `New Page`, `Fill Text`, `Click`, `Get Text`, `Get Title`, `Get Element Count`, `Get Attribute`, `Wait For Elements State`, `Set Browser Timeout`, `Take Screenshot`, `Close Browser` …) und spielt Übungsseiten aus `.html`-Beilagen nach. `New Page` nimmt den Dateinamen am Ende der Adresse. Wie das Original: Selektoren `css=`, `id=`, Text und `>>` (ein Text-Selektor prüft in einer Kette auch den Treffer selbst), strikter Modus für `Click`, `Fill Text`, `Get Text` und `Wait For Elements State`, Warten auf Elemente bis zum Timeout, Prüfungen mit Operatoren, die `retry_assertions_for` lang wiederholt werden (Vorgabe 1 s); Meldungen im Wortlaut der Browser Library; kein XPath. Verhalten der Seite über Attribute: `data-erscheint-nach="SEL"`, `data-verschwindet-nach="SEL"`, `data-verzoegerung="ms"`, `data-verzoegerung-weg="ms"`, `data-aktiv-nach="SEL"`, `data-text-nach="SEL"` mit `data-neuer-text`. Einen kurzen `timeout` beim Einbinden setzen, sonst wartet eine falsche Lösung im Test 10 s. Nach Änderungen an Block 6 oder am Übungsbrowser die Gegenprobe mit der echten Library laufen lassen: `scripts/browser-gegenprobe/gegenprobe.py` (Anleitung im Skript).
+- **Übungsbrowser** (`static/robot/Uebungsbrowser.py`): `Library    Uebungsbrowser    timeout=2s` bietet Keywords mit Namen und Argumenten der Browser Library (`New Browser`, `New Page`, `Fill Text`, `Click`, `Get Text`, `Get Title`, `Get Element Count`, `Get Attribute`, `Wait For Elements State`, `Set Browser Timeout`, `Take Screenshot`, `Close Browser` …) und spielt Übungsseiten aus `.html`-Beilagen nach. `New Page` nimmt den Dateinamen am Ende der Adresse. Wie das Original: Selektoren `css=`, `id=`, Text und `>>` (ein Text-Selektor prüft in einer Kette auch den Treffer selbst), strikter Modus für `Click`, `Fill Text`, `Get Text` und `Wait For Elements State`, Warten auf Elemente bis zum Timeout, Prüfungen mit Operatoren, die `retry_assertions_for` lang wiederholt werden (Vorgabe 1 s); Meldungen im Wortlaut der Browser Library; kein XPath. Verhalten der Seite über Attribute: `data-erscheint-nach="SEL"`, `data-verschwindet-nach="SEL"`, `data-verzoegerung="ms"`, `data-verzoegerung-weg="ms"`, `data-aktiv-nach="SEL"`, `data-text-nach="SEL"` mit `data-neuer-text`. Einen kurzen `timeout` beim Einbinden setzen, sonst wartet eine falsche Lösung im Test 10 s. Nach Änderungen an Web-Lektionen oder am Übungsbrowser die Gegenprobe mit der echten Library laufen lassen: `scripts/browser-gegenprobe/gegenprobe.py` (Anleitung im Skript).
 - **Übungsseiten im echten Browser:** Jede `.html`-Beilage erscheint beim Build auch unter `uebung/<name>.html` der Live-Seite, mit `static/uebung/verhalten.js` für die `data-`-Attribute. Das Abschlussprojekt nutzt sie, wenn es keinen Zugang zur Team-Anwendung gibt. Eine Seite mit demselben Namen muss darum überall gleich sein; sonst bricht der Build ab.
 - **`typ=selektor`**: Lernende sehen die Seite gerendert und als HTML, tippen einen Selektor und sehen die Treffer. ```` ```html seite ```` ist die Seite, `data-ziel` markiert das Gesuchte (die App entfernt das Attribut vor dem Anzeigen). Optional ```` ```html seite-neu ````: dieselbe Seite nach einem Update; der Selektor muss auf beiden genau die markierten Elemente treffen. `loesung`, `richtig` und `falsch` sind je ein Selektor in einer Zeile (```` ```text loesung ````), `start` optional. Hier geht auch `xpath=`. `npm test` prüft mit jsdom: `loesung` und `richtig` treffen, `start` und `falsch` nicht.
 
-Regeln für Stufe 2 (prüft `npm test`, `tests/kurs/lektionen.test.ts`):
+Regeln für Robot-Lektionen (prüft `npm test`, `tests/kurs/lektionen.test.ts`):
 
 - 1 bis 3 Lernziele, 15 bis 45 Minuten, keine `lokal`- und keine `robot`-Schritte
-- jedes Niveau hat mindestens eine Aufgabe mit Robot-Code und eine Schreibaufgabe; Einstieg füllt Lücken in der Musterlösung, Basis und Sicher schreiben selbst, das Gerüst nimmt ab, Sicher hat mindestens zwei Schreibaufgaben (wie Stufe 1)
+- jedes Niveau hat mindestens eine Aufgabe mit Robot-Code und eine Schreibaufgabe; Einstieg füllt Lücken in der Musterlösung, Basis und Sicher schreiben selbst, das Gerüst nimmt ab, Sicher hat mindestens zwei Schreibaufgaben (wie in Python)
 - außerhalb des Mini-Projekts mindestens eine `frage` oder `vorhersage` und 1 bis 2 Einstufungsaufgaben
 - mindestens zwei Wiederholungskarten
-- jeder Block endet mit einem Mini-Projekt (`art: projekt`, Titel „Mini-Projekt:“, im letzten Block „Abschluss:“): eine fremde Testsuite mit mindestens 20 Codezeilen, keine neuen Konzepte
+- jeder Block endet mit einem Mini-Projekt (`art: projekt`, Titel „Mini-Projekt:“, im Block „Web-Tests: Warten und Abschluss“ „Abschluss:“): eine fremde Testsuite mit mindestens 20 Codezeilen, keine neuen Konzepte
 
 Ohne Lauf im Browser geht nicht: `[Timeout]`, die Bibliotheken `Process`, `Telnet`, `Dialogs`, `Screenshot` sowie die echte Browser Library und SeleniumLibrary. Was geht und was nicht, steht in `docs/architektur.md` unter „Robot Framework im Browser“.
 
 Jede Aussage über Robot Framework wird vor dem Schreiben mit einem echten Lauf geprüft: Fehlermeldungen, Exit-Codes, Reihenfolgen. Aufgaben mit `sprache=robot` prüft `npm test` selbst mit echtem Robot Framework: Musterlösung und `richtig` müssen bestehen, `falsch` muss scheitern.
 
-## Stufe 3
+## Lokal
 
-Stufe 3 „Lokal und im Team“ liegt unter `lessons/lokal/`: Robot Framework und VS Code auf dem eigenen Rechner, der erste lokale Lauf, die echte Browser Library, pytest, Pipeline und das Abschlussprojekt gegen die Team-Anwendung. Hier gibt es `lokal`-Übungen mit Selbstcheck (Anleitung, `selbstcheck` mit zwei bis sechs Punkten, `tipp`, `merksatz`); die App kann nicht prüfen, was auf dem Rechner passiert, sie vertraut dem Selbstcheck. Befehle, die man eintippt, stehen als eigener Codeblock: Die App zeigt daneben „Kopieren“, und `npm test` lehnt Befehle ab, die nur im Satz stehen (F98). Die Ansicht hat eine Spalte, der Selbstcheck steht unter der Anleitung.
+Etappe 4 „Lokal und im Team“ liegt unter `lessons/lokal/`: Robot Framework und VS Code auf dem eigenen Rechner, der erste lokale Lauf, die echte Browser Library, pytest, Pipeline und das Abschlussprojekt gegen die Team-Anwendung. Hier gibt es `lokal`-Übungen mit Selbstcheck (Anleitung, `selbstcheck` mit zwei bis sechs Punkten, `tipp`, `merksatz`); die App kann nicht prüfen, was auf dem Rechner passiert, sie vertraut dem Selbstcheck. Befehle, die man eintippt, stehen als eigener Codeblock: Die App zeigt daneben „Kopieren“, und `npm test` lehnt Befehle ab, die nur im Satz stehen. Die Ansicht hat eine Spalte, der Selbstcheck steht unter der Anleitung.
 
 `frage`: je eine Antwort pro Block. Falsche Antworten (`wahl`) bekommen nach `---` die Erklärung, warum sie nicht stimmen; genau eine ist `wahl-richtig`, deren Erklärung steht in `erklaerung`.
 
-Regeln für Stufe 3:
+Regeln für lokale Lektionen:
 
 - kein `niveau`, keine Startcode-Varianten, keine Einstufungsaufgaben, kein `robot`-Schritt
 - 1 bis 3 Lernziele, 15 bis 40 Minuten
@@ -247,7 +247,7 @@ Die Lektionen der freiwilligen Einführung liegen unter `lessons/einfuehrung/` u
 
 ## IDs und Versionen
 
-Überschrift: `id=` ist Pflicht und ändert sich nie, der Fortschritt hängt daran. Dasselbe gilt für den Dateinamen der Lektion. Alte IDs nachzuführen gibt es seit dem neuen Lehrplan (G-010) nicht mehr. Ändert sich der Inhalt einer Lektion so, dass gespeicherter Code nicht mehr passt, wird `version:` im Frontmatter erhöht: Gespeicherter Code offener Schritte wird dann verworfen, erledigte Schritte bleiben erledigt.
+Überschrift: `id=` ist Pflicht und ändert sich nie, der Fortschritt hängt daran. Dasselbe gilt für den Dateinamen der Lektion. Ändert sich der Inhalt einer Lektion so, dass gespeicherter Code nicht mehr passt, wird `version:` im Frontmatter erhöht: Gespeicherter Code offener Schritte wird dann verworfen, erledigte Schritte bleiben erledigt.
 
 ## Vorhersagen und Denkfehler
 
@@ -255,7 +255,7 @@ Die Lektionen der freiwilligen Einführung liegen unter `lessons/einfuehrung/` u
 
 ## Einstufungsaufgaben
 
-Ein Abschnitt mit `zweck=einstufung` in der Überschrift erscheint nicht im Lektionsablauf. Er ist eine Aufgabe für den späteren Einstufungstest (Stufe 0) und prüft die neuen Konzepte der Lektion. Erlaubt sind `vorhersage`, `luecke`, `bug`, `aendern` und `schreiben`, nur mit `start` (keine Niveau-Varianten), ohne `niveau` und ohne Pflicht-`merksatz`. Die Abschnitte stehen am Ende der Datei:
+Ein Abschnitt mit `zweck=einstufung` in der Überschrift erscheint nicht im Lektionsablauf. Er ist eine Aufgabe für den Einstufungstest und prüft die neuen Konzepte der Lektion. Erlaubt sind `vorhersage`, `luecke`, `bug`, `aendern` und `schreiben`, nur mit `start` (keine Niveau-Varianten), ohne `niveau` und ohne Pflicht-`merksatz`. Die Abschnitte stehen am Ende der Datei:
 
 ```markdown
 ## Einstufung: Syntaxfehler reparieren {id=einstufung-syntaxfehler-reparieren typ=bug zweck=einstufung}
@@ -263,11 +263,11 @@ Ein Abschnitt mit `zweck=einstufung` in der Überschrift erscheint nicht im Lekt
 
 ## Prüfungen
 
-Im `check`-Block verfügbar: alle Namen aus dem Code der Lernenden, `ausgabe` (stdout als String), `code` (Quelltext), `pruefe(bedingung, meldung)`, `nochmal(**variablen)`, `aufrufe(name)`, `argumente(name)`, `zeilen_von(text)` (Zeilen ohne Rand-Leerraum, leere weggelassen) und `alle_zeilen_von(text)` (leere bleiben). Comprehensions gibt es im Kurs nicht, auch nicht im Prüf-Code (G-005): Für die häufigste Zeile `[z.strip() for z in ausgabe.splitlines() if z.strip()]` steht `zeilen_von(ausgabe)` bereit, alles andere wird eine Schleife. `npm test` lehnt jede Comprehension in jedem Code-Block ab. `aufrufe("print")` zählt Aufrufe einer Funktion oder Methode über den Syntaxbaum; `print (` mit Leerzeichen und Kommentare zählen richtig. Nicht `code.count("print(")` verwenden. `argumente("warte_auf")` liefert je Aufruf `(positionale Werte, Schlüsselwort-Werte)`, feste Werte wie `30` gelesen, alles andere als `None`; so erkennt eine Prüfung `warte_auf("x", 30)` und `warte_auf("x", sekunden=30)` gleich.
+Im `check`-Block verfügbar: alle Namen aus dem Code der Lernenden, `ausgabe` (stdout als String), `code` (Quelltext), `pruefe(bedingung, meldung)`, `nochmal(**variablen)`, `aufrufe(name)`, `argumente(name)`, `zeilen_von(text)` (Zeilen ohne Rand-Leerraum, leere weggelassen) und `alle_zeilen_von(text)` (leere bleiben). Comprehensions gibt es im Kurs nicht, auch nicht im Prüf-Code: Für die häufigste Zeile `[z.strip() for z in ausgabe.splitlines() if z.strip()]` steht `zeilen_von(ausgabe)` bereit, alles andere wird eine Schleife. `npm test` lehnt jede Comprehension in jedem Code-Block ab. `aufrufe("print")` zählt Aufrufe einer Funktion oder Methode über den Syntaxbaum; `print (` mit Leerzeichen und Kommentare zählen richtig. Nicht `code.count("print(")` verwenden. `argumente("warte_auf")` liefert je Aufruf `(positionale Werte, Schlüsselwort-Werte)`, feste Werte wie `30` gelesen, alles andere als `None`; so erkennt eine Prüfung `warte_auf("x", 30)` und `warte_auf("x", sekunden=30)` gleich.
 
 `npm test` prüft ab Lektion 2 jede Python-Aufgabe (`schreiben`, `aendern`, `bug`) auch mit einer Lösung, die nur die erwartete Ausgabe druckt: Sie darf nicht bestehen. Abhilfe ist `nochmal()` mit anderen Daten oder `aufrufe()` für das, was die Aufgabe verlangt.
 
-Fragen, deren Antworten ganze Robot-Zeilen sind (in Backticks, mit Trennung durch vier Leerzeichen), brauchen eine `probe`: eine Robot-Datei mit genau einmal `{wahl}`. `npm test` setzt jede Antwort ohne Backticks ein und führt die Datei mit Robot Framework aus; nur die richtige Antwort darf grün sein (F83). Weitere Dateien für die Probe stehen als `beilage` im selben Schritt; in Fragen zeigt die App sie nicht. Mit `datei=` im Kopf bekommt die Probe einen anderen Namen, etwa `datei=tests/login.resource` für Pfade aus einem Unterordner; gestartet wird immer eine `tests.robot`.
+Fragen, deren Antworten ganze Robot-Zeilen sind (in Backticks, mit Trennung durch vier Leerzeichen), brauchen eine `probe`: eine Robot-Datei mit genau einmal `{wahl}`. `npm test` setzt jede Antwort ohne Backticks ein und führt die Datei mit Robot Framework aus; nur die richtige Antwort darf grün sein. Weitere Dateien für die Probe stehen als `beilage` im selben Schritt; in Fragen zeigt die App sie nicht. Mit `datei=` im Kopf bekommt die Probe einen anderen Namen, etwa `datei=tests/login.resource` für Pfade aus einem Unterordner; gestartet wird immer eine `tests.robot`.
 
 ```robot probe
 *** Test Cases ***
@@ -293,13 +293,13 @@ Regeln für Prüfungen:
 - Andere richtige Lösungen als `richtig` hinterlegen; die Pipeline stellt sicher, dass die Prüfung sie annimmt. Prüfungen in beide Richtungen ausprobieren: Wird Falsches abgelehnt? Wird anders geschriebenes Richtiges angenommen?
 - In `nochmal()` alle Eingaben variieren, die das Ergebnis beeinflussen (nicht nur `bestanden`, auch `gesamt`). Sonst besteht eine Lösung mit fest eingetragener Zahl.
 
-Muster für Block 4 bis 7:
+Muster für die späteren Python-Blöcke:
 
 - **Fehler prüfen:** Den Aufruf in `try`/`except` setzen und die Meldung vergleichen (`str(fehler)`). `nochmal()` reicht Fehler aus dem Code der Lernenden durch, auch `AssertionError`.
-- **Dateien lesen (Block 5, Lektion 3):** Aufgaben lesen mit `io.StringIO(text)` wie aus einer Datei. `open()` zum Lesen steht nur in Beispielen, weil es in der Werkbank keine Dateien vom Rechner gibt.
-- **Dateien schreiben (ab Block 5, Lektion 4):** Dateien entstehen wirklich, im Speicher des Browsers, und bleiben zwischen den Läufen erhalten. Prüfungen schreiben darum zuerst einen alten Inhalt in die Datei, rufen `nochmal()` auf und lesen dann. So fällt `"a"` statt `"w"` auf, unabhängig davon, was vorher passiert ist. Endlosschleifen in Start- oder Falsch-Code vermeiden: Unter Node gibt es keinen Timeout.
-- **Module simulieren (Block 4, Lektion 5):** `exec(code, {"__name__": "logtools"})` prüft, ob ein Import still bleibt.
-- **logging (Block 7):** Der Runner setzt `logging` vor jedem Lauf zurück, also wirkt `basicConfig` bei jedem Lauf. Ob Meldungen wirklich über einen Logger gehen statt über `print`, prüft ein eigener `logging.Handler`, der die Datensätze sammelt.
+- **Dateien lesen („Dateien lesen“):** Aufgaben lesen mit `io.StringIO(text)` wie aus einer Datei. `open()` zum Lesen steht nur in Beispielen, weil es in der Werkbank keine Dateien vom Rechner gibt.
+- **Dateien schreiben (ab „Dateien schreiben“):** Dateien entstehen wirklich, im Speicher des Browsers, und bleiben zwischen den Läufen erhalten. Prüfungen schreiben darum zuerst einen alten Inhalt in die Datei, rufen `nochmal()` auf und lesen dann. So fällt `"a"` statt `"w"` auf, unabhängig davon, was vorher passiert ist. Endlosschleifen in Start- oder Falsch-Code vermeiden: Unter Node gibt es keinen Timeout.
+- **Module simulieren („Eigene Module“):** `exec(code, {"__name__": "logtools"})` prüft, ob ein Import still bleibt.
+- **logging („Brücke zu Robot Framework“):** Der Runner setzt `logging` vor jedem Lauf zurück, also wirkt `basicConfig` bei jedem Lauf. Ob Meldungen wirklich über einen Logger gehen statt über `print`, prüft ein eigener `logging.Handler`, der die Datensätze sammelt.
 - **sys.exit:** Im normalen Lauf endet der Code still. Ruft die Prüfung `nochmal()` auf, fängt sie `SystemExit` selbst ab; sonst meldet der Runner „mit sys.exit() beendet“.
 - **Mini-Projekte** entstehen aus ihrer Quelle (`*.quelle.md`, siehe „Mini-Projekte“), damit alle Kopien gleich bleiben. Das Sicher-Gerüst behält die Beispieldaten, und die Aufgabe zeigt die ganze erwartete Ausgabe.
 
@@ -309,17 +309,17 @@ Muster für Block 4 bis 7:
 - höchstens 3 Sätze, dann Code
 - jedes Fachwort beim ersten Auftreten erklären
 - nur Konzepte aus früheren Lektionen benutzen, in der Lernreihenfolge des Lehrplans, also nach Etappen (prüft `npm test`, auch in Python-Beilagen und `.py`-Dateien im Editor)
-- Verweise auf andere Blöcke nennen den Titel, nicht die Position: „im Block „Ablaufsteuerung““ statt „Block 3“ oder „Stufe 1“. Die App zeigt Etappen und Blöcke ohne Nummern; `npm test` lehnt „Stufe N“ und „Block N“ im Text ab (F116)
+- Verweise auf andere Blöcke nennen den Titel, nicht die Position: „im Block „Ablaufsteuerung““ statt „Block 3“, „Etappe 2“ oder „nächste Lektion“. Die App zeigt Etappen und Blöcke ohne Nummern; `npm test` lehnt solche Verweise im Text ab
 - Einstieg-Lücken: mindestens eine Lücke pro Aufgabe verlangt Nachdenken (welcher Schlüssel?), nicht nur Abschreiben aus der Aufgabe
 
 ## Definition of Done
 
-Eine Lektion ist fertig, wenn alle Punkte stimmen. „Test“ heißt: `npm test` oder ein Browser-Test prüft es bei jedem Pull Request, nichts davon muss jemand nachsehen. „Mensch“ heißt: Das sieht nur ein Mensch. Diese Punkte prüft ein Fachreview als Stichprobe (R20). Vorschlag für den Umfang, bis das Team ihn festlegt: je Block eine Lektion ganz auf Niveau Einstieg und eine auf Sicher, dazu jede Lektion mit einem neuen Schritttyp. Bis 28.12.2026 waren alle Fachreviews KI-Reviews; die menschliche Stichprobe (Etappe 1 komplett, etwa 10 % von Etappe 2, 20 Robot-Beispiele lokal) steht vor dem Team-Start aus (G-004).
+Eine Lektion ist fertig, wenn alle Punkte stimmen. „Test“ heißt: `npm test` oder ein Browser-Test prüft es bei jedem Pull Request, nichts davon muss jemand nachsehen. „Mensch“ heißt: Das sieht nur ein Mensch. Diese Punkte prüft ein Fachreview als Stichprobe (R20). Vorschlag für den Umfang, bis das Team ihn festlegt: je Block eine Lektion ganz auf Niveau Einstieg und eine auf Sicher, dazu jede Lektion mit einem neuen Schritttyp. Bis 28.12.2026 waren alle Fachreviews KI-Reviews; die menschliche Stichprobe (Etappe 1 komplett, etwa 10 % von Etappe 2, 20 Robot-Beispiele lokal) steht vor dem Team-Start aus.
 
 | Punkt | Prüft |
 | --- | --- |
-| Datei passt zum Lehrplan: Titel, Stufe, Block, Konzepte, Mini-Projekt am Blockende | Test |
-| 1 bis 3 Lernziele, Dauer im Rahmen, ein Robot-Schritt am Ende (Stufe 1) | Test |
+| Datei passt zum Lehrplan: Titel, Block, Konzepte, Mini-Projekt am Blockende | Test |
+| 1 bis 3 Lernziele, Dauer im Rahmen, ein Robot-Schritt am Ende (Python) | Test |
 | Gezeigter Code nutzt nur Konzepte bis zu dieser Lektion | Test |
 | Musterlösung und `richtig` bestehen; Startcode, `falsch` und reines Drucken der Ausgabe bestehen nicht | Test |
 | Niveaus: Gerüst nimmt von Einstieg zu Sicher ab, Lücken nur auf Einstieg | Test |
@@ -342,9 +342,9 @@ Eine Lektion ist fertig, wenn alle Punkte stimmen. „Test“ heißt: `npm test`
 
 Die Pipeline lässt eine Lektion nur durch, wenn all das stimmt:
 
-- Lehrplan: jedes Konzept wird genau einmal eingeführt; jeder Block endet mit einem Mini-Projekt (`art: projekt`, Titel „Mini-Projekt: …“, keine neuen Konzepte). Jede Lektionsdatei passt zum Lehrplan: Titel (ein Untertitel nach dem Lehrplan-Titel ist erlaubt, keine Anführungszeichen), Stufe, Block, Blocktitel, `fuehrt_ein` und `dauer_min` (die Pilot-Auswertung misst dagegen). Kein Quelltext unter `src/` vergleicht Lektionen nach Stufe oder Block; die Reihenfolge kommt allein aus dem Lehrplan (`kursRang`, F150).
+- Lehrplan: jedes Konzept wird genau einmal eingeführt; jeder Block endet mit einem Mini-Projekt (`art: projekt`, Titel „Mini-Projekt: …“, keine neuen Konzepte). Jede Lektionsdatei passt zum Lehrplan: Titel (ein Untertitel nach dem Lehrplan-Titel ist erlaubt, keine Anführungszeichen), Block, Blocktitel, `fuehrt_ein` und `dauer_min` (die Pilot-Auswertung misst dagegen). Kein Quelltext unter `src/` vergleicht Lektionen nach Fach oder Block; die Reihenfolge kommt allein aus dem Lehrplan (`kursRang`).
 - Titel (Konvention, nicht geprüft): Ein Fachwort im Titel bekommt einen kurzen Zusatz nach Gedankenstrich, der sagt, worum es geht: „Eingebaute Helfer – sum, max, sorted und join“. Der Doppelpunkt steht nur nach einer Art: „Mini-Projekt: …“, „Abschluss: …“, „Abschlussprojekt: …“. Führt eine Lektion einen neuen Fachbegriff ein, bekommt er einen Eintrag in `src/lib/glossar.ts` mit `lektion:` auf diese Lektion; `npm test` prüft, dass die Lektion existiert.
-- Aller gezeigte Code (Beispiele, Startcode, Lösung, Karten, Einstufungsaufgaben) und jede `richtig`-Lösung nutzt nur Konzepte aus früheren Lektionen plus die eigenen `fuehrt_ein`. „Früher“ berechnet der Lehrplan aus der Reihenfolge; `braucht`-Listen gibt es nicht mehr (G-010). Erkannt per AST: Schleifen, Funktionen, if, Dictionaries, f-Strings usw. Methoden nur grob. Dazu eine Positivliste (G-009): Jede aufgerufene eingebaute Funktion und jedes importierte Modul muss in `tests/kurs/konzepte.py` einem Konzept zugeordnet sein (`sum`, `min`, `max`, `any`, `all` gehören zur Lektion „Eingebaute Helfer“, `sorted` zu „Tupel und Sets“). Was fehlt, etwa `enumerate`, `zip`, `globals` oder ein neues Modul, meldet `npm test` als nicht eingeführt. Comprehensions sind gesperrt (G-005). Absichtlich kaputter Startcode (Syntaxfehler) wird übersprungen; die Musterlösung daneben wird geprüft.
+- Aller gezeigte Code (Beispiele, Startcode, Lösung, Karten, Einstufungsaufgaben) und jede `richtig`-Lösung nutzt nur Konzepte aus früheren Lektionen plus die eigenen `fuehrt_ein`. „Früher“ berechnet der Lehrplan aus der Reihenfolge. Erkannt per AST: Schleifen, Funktionen, if, Dictionaries, f-Strings usw. Methoden nur grob. Dazu eine Positivliste: Jede aufgerufene eingebaute Funktion und jedes importierte Modul muss in `tests/kurs/konzepte.py` einem Konzept zugeordnet sein (`sum`, `min`, `max`, `any`, `all` gehören zur Lektion „Eingebaute Helfer“, `sorted` zu „Tupel und Sets“). Was fehlt, etwa `enumerate`, `zip`, `globals` oder ein neues Modul, meldet `npm test` als nicht eingeführt. Comprehensions sind gesperrt. Absichtlich kaputter Startcode (Syntaxfehler) wird übersprungen; die Musterlösung daneben wird geprüft.
 - Musterlösung und jede `richtig`-Lösung bestehen, jede Startcode-Variante und jede `falsch`-Lösung besteht nicht; jede Aufgabe hat einen Merksatz, jede Schreibaufgabe mindestens ein `richtig`.
 - Vorhersage-Code und Karten laufen fehlerfrei, Denkfehler weichen von der echten Ausgabe ab.
 - Kursregeln:
