@@ -1,4 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
+import { erzeugeAlle } from './scripts/mini-projekte.mjs';
+
+// Tests lesen Startcode aus den Lektionen, auch aus Mini-Projekten: die erst aus ihrer Quelle erzeugen (G-012).
+erzeugeAlle();
 
 // End-to-End-Tests gegen den gebauten Stand (npm run build vorher).
 // Lokal mit vorhandenem Chrome: PW_CHROMIUM_PATH=/pfad/zu/chrome npx playwright test

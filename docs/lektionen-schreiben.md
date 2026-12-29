@@ -127,6 +127,28 @@ Bilder sind selten und nur dort, wo Lernende etwas sonst nicht sehen können, et
 
 Mini-Projekte am Blockende tragen `art: projekt` im Frontmatter (und im Lehrplan); der Titel beginnt mit „Mini-Projekt:“, entscheidend ist aber `art`.
 
+### Quelle statt ausgeschriebener Kopien (G-012)
+
+Ein Mini-Projekt zeigt ein fremdes Skript und lässt es mehrfach bearbeiten. Ausgeschrieben stünde es 10- bis 20-mal in der Datei. Darum steht im Repo nur die Quelle `mini-projekt-<id>.quelle.md`; `scripts/mini-projekte.mjs` erzeugt daraus `mini-projekt-<id>.md` daneben. Die erzeugte Datei steht in `.gitignore`, Vite (App, Build, Vitest) und Playwright erzeugen sie beim Start, der Dev-Server bei jeder Änderung. Von Hand: `npm run mini-projekte`. **Immer die Quelle bearbeiten**, die erzeugte Datei wird überschrieben.
+
+In der Quelle stehen Code-Blöcke wie sonst, mit zwei zusätzlichen Attributen:
+
+| Attribut | Bedeutung |
+| --- | --- |
+| `name=skript` | merkt sich den Inhalt unter diesem Namen |
+| `aus=skript` | der Inhalt ist ein Diff gegen den Block mit `name=skript` |
+| `aus=start`, `aus=loesung`, `aus=code` | Diff gegen diese Rolle im selben Schritt (der erste Block der Rolle, weiter oben) |
+| `aus=<schritt-id>/loesung` | Diff gegen die Lösung eines früheren Schritts |
+
+```python loesung aus=start
+  timeout_s = float(timeout_text)
+- versuche = versuche_text.strip()
++ versuche = int(versuche_text)
+  gesamt = int(gesamt_text)
+```
+
+Zeilen mit zwei Leerzeichen bleiben, `- ` fällt weg, `+ ` kommt dazu; `-` oder `+` allein ist eine leere Zeile. Mehrere Stellen trennt eine Zeile `@@`. Die bleibenden und wegfallenden Zeilen eines Abschnitts müssen genau einmal in der Vorlage stehen, sonst bricht das Erzeugen mit Datei, Zeile und Grund ab. Ein leerer Block `aus=…` ist eine unveränderte Kopie. Ist eine Variante zur Hälfte anders, steht sie besser voll da. `tests/werkzeuge/mini-projekte.test.ts` prüft das Format, dass jede Quelle die Lektion daneben erzeugt und dass keine erzeugte Datei im Repo landet.
+
 ## Stufe 2
 
 Stufe 2 lehrt Robot Framework von null, komplett im Browser. Die Lektionen liegen unter `lessons/robot/`, sieben Blöcke: Erste Tests, Web-Grundlagen, Variablen und Daten, Eigene Keywords und Struktur, Ablauf und Organisation, Web-Tests: Warten und Abschluss, Eigene Python-Libraries. Das Format ist das von Stufe 1: drei Niveaus, Vorhersage, Lücke, Bug, Ändern, Schreiben, Karten, Einstufungsaufgaben, Mini-Projekt am Blockende. Nur der Code ist Robot-Code.
@@ -268,7 +290,7 @@ Muster für Block 4 bis 7:
 - **Module simulieren (Block 4, Lektion 5):** `exec(code, {"__name__": "logtools"})` prüft, ob ein Import still bleibt.
 - **logging (Block 7):** Der Runner setzt `logging` vor jedem Lauf zurück, also wirkt `basicConfig` bei jedem Lauf. Ob Meldungen wirklich über einen Logger gehen statt über `print`, prüft ein eigener `logging.Handler`, der die Datensätze sammelt.
 - **sys.exit:** Im normalen Lauf endet der Code still. Ruft die Prüfung `nochmal()` auf, fängt sie `SystemExit` selbst ab; sonst meldet der Runner „mit sys.exit() beendet“.
-- **Mini-Projekte** entstehen mit einem Generator-Skript aus einem Grundskript, damit alle Kopien gleich bleiben. Das Sicher-Gerüst behält die Beispieldaten, und die Aufgabe zeigt die ganze erwartete Ausgabe.
+- **Mini-Projekte** entstehen aus ihrer Quelle (`*.quelle.md`, siehe „Mini-Projekte“), damit alle Kopien gleich bleiben. Das Sicher-Gerüst behält die Beispieldaten, und die Aufgabe zeigt die ganze erwartete Ausgabe.
 
 ## Regeln für den Text
 

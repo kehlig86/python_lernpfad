@@ -5,6 +5,31 @@ import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 // defineConfig aus vitest/config: dieselbe Vite-Konfiguration, dazu der Abschnitt test für Vitest.
 import { defineConfig } from 'vitest/config';
+import { erzeugeAlle, erzeugeDatei, QUELLE } from './scripts/mini-projekte.mjs';
+
+// Mini-Projekte aus ihrer Quelle erzeugen, bevor App, Build oder Vitest die Lektionen lesen (G-012).
+const WURZEL = fileURLToPath(new URL('.', import.meta.url)).replace(/\/$/, '');
+erzeugeAlle(WURZEL);
+
+/** Im Dev-Server: geänderte Quelle sofort neu erzeugen; Vite lädt die erzeugte Lektion dann neu. */
+function miniProjekte(): Plugin {
+  return {
+    name: 'mini-projekte',
+    apply: 'serve',
+    configureServer(server) {
+      const neu = (pfad: string) => {
+        if (!pfad.endsWith(QUELLE)) return;
+        try {
+          erzeugeDatei(pfad, WURZEL);
+        } catch (e) {
+          server.config.logger.error(String(e));
+        }
+      };
+      server.watcher.on('change', neu);
+      server.watcher.on('add', neu);
+    },
+  };
+}
 
 // Content Security Policy als Meta-Tag: GitHub Pages kann keine Header setzen.
 // Zweite Absicherung neben DOMPurify: Nur eigene Skripte laufen, nichts wird von fremden Servern geladen.
@@ -124,7 +149,7 @@ ${d.hinweis ? `<p>${escapeHtml(d.hinweis)}</p>` : ''}
 <style>body{font-family:system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.5}pre{white-space:pre-wrap;font-size:.85rem}</style></head><body>
 <h1>Lizenzen und Hinweise</h1>
 <p>Der Lernpfad liefert diese Software mit aus. Sie läuft vollständig im Browser.</p>
-<p>Zu den Rechten am Lernpfad selbst (Texte, Aufgaben, Code der App) gibt es noch keine Festlegung; sie wird mit der Firma geklärt.</p>
+<section><h2>Python-Lernpfad</h2><p>Copyright 2026 Kai Ehlig. Code der App: Apache License 2.0. Lektionen und Dokumentation: Creative Commons Namensnennung 4.0 International (CC BY 4.0, <a href="https://creativecommons.org/licenses/by/4.0/deed.de">Kurzfassung</a>). Quelle: <a href="https://github.com/kehlig86/python_lernpfad">github.com/kehlig86/python_lernpfad</a></p></section>\n<h2>Mitgelieferte Software</h2>
 ${eintraege}
 <p><a href="./">Zurück zum Lernpfad</a></p>
 </body></html>
@@ -146,7 +171,7 @@ export default defineConfig({
   base: './',
   // static/ wird 1:1 ausgeliefert (Pyodide, Worker, runner.py, Auswertungs-Worker).
   publicDir: 'static',
-  plugins: [react(), contentSecurityPolicy(), versionKennung(), uebungsseiten(), lizenzen()],
+  plugins: [react(), contentSecurityPolicy(), versionKennung(), uebungsseiten(), lizenzen(), miniProjekte()],
   build: {
     // Vite-Standard; der Pages-Workflow lädt den Ordner hoch.
     outDir: 'dist',

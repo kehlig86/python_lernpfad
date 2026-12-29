@@ -20,7 +20,7 @@ Ein Kollege hat für den Testshop eine kleine Suite angefangen. Sie läuft gegen
 
 ## Die Suite lesen {id=die-suite-lesen typ=info}
 
-```robot
+```robot name=skript-robot
 *** Settings ***
 Library    Uebungsbrowser    timeout=2s
 
@@ -84,29 +84,7 @@ Rot wird nur `Anmelden als anna`: Auf der Anmeldeseite gibt es zwei Eingabefelde
 
 **Aufgabe:** Führe die Suite aus und lies die Meldung des roten Tests. Ersetze `css=input` durch einen Selektor, der genau das Benutzerfeld trifft. Alle vier Tests sollen grün sein.
 
-```robot start
-*** Settings ***
-Library    Uebungsbrowser    timeout=2s
-
-*** Test Cases ***
-Titel der Anmeldung
-    New Page    anmeldung.html
-    Get Title    ==    Shop - Anmeldung
-
-Anmelden als anna
-    New Page    anmeldung.html
-    Fill Text    css=input    anna
-    Fill Text    id=passwort    geheim
-    Click    css=.btn-primary
-    Get Text    id=gruss    ==    Willkommen im Shop
-
-Drei Artikel im Warenkorb
-    New Page    warenkorb.html
-    Get Element Count    css=li    ==    3
-
-Summe im Warenkorb
-    New Page    warenkorb.html
-    Get Text    css=strong    ==    55 EUR
+```robot start aus=skript-robot
 ```
 
 ```robot beilage anmeldung.html
@@ -149,103 +127,31 @@ pruefe("css=input" not in code, "css=input trifft zwei Felder. Nimm ein Merkmal,
 pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen.")
 ```
 
-```robot loesung
-*** Settings ***
-Library    Uebungsbrowser    timeout=2s
-
-*** Test Cases ***
-Titel der Anmeldung
-    New Page    anmeldung.html
-    Get Title    ==    Shop - Anmeldung
-
-Anmelden als anna
-    New Page    anmeldung.html
-    Fill Text    css=[data-testid="benutzername"]    anna
-    Fill Text    id=passwort    geheim
-    Click    css=.btn-primary
-    Get Text    id=gruss    ==    Willkommen im Shop
-
-Drei Artikel im Warenkorb
-    New Page    warenkorb.html
-    Get Element Count    css=li    ==    3
-
-Summe im Warenkorb
-    New Page    warenkorb.html
-    Get Text    css=strong    ==    55 EUR
+```robot loesung aus=skript-robot
+      New Page    anmeldung.html
+-     Fill Text    css=input    anna
++     Fill Text    css=[data-testid="benutzername"]    anna
+      Fill Text    id=passwort    geheim
 ```
 
-```robot richtig
-*** Settings ***
-Library    Uebungsbrowser    timeout=2s
-
-*** Test Cases ***
-Titel der Anmeldung
-    New Page    anmeldung.html
-    Get Title    ==    Shop - Anmeldung
-
-Anmelden als anna
-    New Page    anmeldung.html
-    Fill Text    id=benutzer    anna
-    Fill Text    id=passwort    geheim
-    Click    css=.btn-primary
-    Get Text    id=gruss    ==    Willkommen im Shop
-
-Drei Artikel im Warenkorb
-    New Page    warenkorb.html
-    Get Element Count    css=li    ==    3
-
-Summe im Warenkorb
-    New Page    warenkorb.html
-    Get Text    css=strong    ==    55 EUR
+```robot richtig aus=skript-robot
+      New Page    anmeldung.html
+-     Fill Text    css=input    anna
++     Fill Text    id=benutzer    anna
+      Fill Text    id=passwort    geheim
 ```
 
-```robot falsch
-*** Settings ***
-Library    Uebungsbrowser    timeout=2s
-
-*** Test Cases ***
-Titel der Anmeldung
-    New Page    anmeldung.html
-    Get Title    ==    Shop - Anmeldung
-
-Anmelden als anna
-    New Page    anmeldung.html
-    Fill Text    css=input[name]    anna
-    Fill Text    id=passwort    geheim
-    Click    css=.btn-primary
-    Get Text    id=gruss    ==    Willkommen im Shop
-
-Drei Artikel im Warenkorb
-    New Page    warenkorb.html
-    Get Element Count    css=li    ==    3
-
-Summe im Warenkorb
-    New Page    warenkorb.html
-    Get Text    css=strong    ==    55 EUR
+```robot falsch aus=skript-robot
+      New Page    anmeldung.html
+-     Fill Text    css=input    anna
++     Fill Text    css=input[name]    anna
+      Fill Text    id=passwort    geheim
 ```
 
-```robot falsch
-*** Settings ***
-Library    Uebungsbrowser    timeout=2s
+```robot falsch aus=loesung
+      Click    css=.btn-primary
+-     Get Text    id=gruss    ==    Willkommen im Shop
 
-*** Test Cases ***
-Titel der Anmeldung
-    New Page    anmeldung.html
-    Get Title    ==    Shop - Anmeldung
-
-Anmelden als anna
-    New Page    anmeldung.html
-    Fill Text    css=[data-testid="benutzername"]    anna
-    Fill Text    id=passwort    geheim
-    Click    css=.btn-primary
-
-Drei Artikel im Warenkorb
-    New Page    warenkorb.html
-    Get Element Count    css=li    ==    3
-
-Summe im Warenkorb
-    New Page    warenkorb.html
-    Get Text    css=strong    ==    55 EUR
 ```
 
 ```markdown merksatz
@@ -258,29 +164,16 @@ Der Warenkorb bekommt ein neues Layout: `warenkorb-neu.html` zeigt die Artikel a
 
 **Aufgabe:** Ersetze `css=li` und `css=strong` durch Selektoren mit `data-testid`. Dann sind alle Tests grün, auf der alten wie auf der neuen Seite.
 
-```robot start
-*** Settings ***
-Library    Uebungsbrowser    timeout=2s
-
-*** Test Cases ***
-Titel der Anmeldung
-    New Page    anmeldung.html
-    Get Title    ==    Shop - Anmeldung
-
-Anmelden als anna
-    New Page    anmeldung.html
-    Fill Text    css=[data-testid="benutzername"]    anna
-    Fill Text    id=passwort    geheim
-    Click    css=.btn-primary
-    Get Text    id=gruss    ==    Willkommen im Shop
-
-Drei Artikel im Warenkorb
-    New Page    warenkorb-neu.html
-    Get Element Count    css=li    ==    3
-
-Summe im Warenkorb
-    New Page    warenkorb-neu.html
-    Get Text    css=strong    ==    55 EUR
+```robot start aus=fehler-finden-benutzerfeld/loesung
+  Drei Artikel im Warenkorb
+-     New Page    warenkorb.html
++     New Page    warenkorb-neu.html
+      Get Element Count    css=li    ==    3
+@@
+  Summe im Warenkorb
+-     New Page    warenkorb.html
++     New Page    warenkorb-neu.html
+      Get Text    css=strong    ==    55 EUR
 ```
 
 ```robot beilage anmeldung.html
@@ -319,7 +212,7 @@ Vergleich die Seiten: Die Artikel haben auf beiden `data-testid="artikel"`, die 
 `Get Element Count    css=[data-testid="artikel"]    ==    3` und `Get Text    css=[data-testid="summe"]    ==    55 EUR`.
 ```
 
-```python check
+```python check name=skript
 pruefe(len(tests) == 4, f"Lass alle vier Tests stehen. Gefunden: {namen()}")
 pruefe(not rote(), f"Noch rot: {rote()}")
 pruefe("css=li" not in code and "css=strong" not in code, "Ersetze css=li und css=strong durch Selektoren mit data-testid.")
@@ -327,104 +220,43 @@ pruefe(code.count("data-testid") >= 3, "Nimm für die Artikel und die Summe Sele
 pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen.")
 ```
 
-```robot loesung
-*** Settings ***
-Library    Uebungsbrowser    timeout=2s
+```robot loesung aus=start
+      New Page    warenkorb-neu.html
+-     Get Element Count    css=li    ==    3
++     Get Element Count    css=[data-testid="artikel"]    ==    3
 
-*** Test Cases ***
-Titel der Anmeldung
-    New Page    anmeldung.html
-    Get Title    ==    Shop - Anmeldung
-
-Anmelden als anna
-    New Page    anmeldung.html
-    Fill Text    css=[data-testid="benutzername"]    anna
-    Fill Text    id=passwort    geheim
-    Click    css=.btn-primary
-    Get Text    id=gruss    ==    Willkommen im Shop
-
-Drei Artikel im Warenkorb
-    New Page    warenkorb-neu.html
-    Get Element Count    css=[data-testid="artikel"]    ==    3
-
-Summe im Warenkorb
-    New Page    warenkorb-neu.html
-    Get Text    css=[data-testid="summe"]    ==    55 EUR
+@@
+      New Page    warenkorb-neu.html
+-     Get Text    css=strong    ==    55 EUR
++     Get Text    css=[data-testid="summe"]    ==    55 EUR
 ```
 
-```robot richtig
-*** Settings ***
-Library    Uebungsbrowser    timeout=2s
+```robot richtig aus=start
+      New Page    warenkorb-neu.html
+-     Get Element Count    css=li    ==    3
++     Get Element Count    css=[data-testid=artikel]    ==    3
 
-*** Test Cases ***
-Titel der Anmeldung
-    New Page    anmeldung.html
-    Get Title    ==    Shop - Anmeldung
-
-Anmelden als anna
-    New Page    anmeldung.html
-    Fill Text    css=[data-testid="benutzername"]    anna
-    Fill Text    id=passwort    geheim
-    Click    css=.btn-primary
-    Get Text    id=gruss    ==    Willkommen im Shop
-
-Drei Artikel im Warenkorb
-    New Page    warenkorb-neu.html
-    Get Element Count    css=[data-testid=artikel]    ==    3
-
-Summe im Warenkorb
-    New Page    warenkorb-neu.html
-    Get Text    [data-testid=summe]    ==    55 EUR
+@@
+      New Page    warenkorb-neu.html
+-     Get Text    css=strong    ==    55 EUR
++     Get Text    [data-testid=summe]    ==    55 EUR
 ```
 
-```robot falsch
-*** Settings ***
-Library    Uebungsbrowser    timeout=2s
+```robot falsch aus=start
+      New Page    warenkorb-neu.html
+-     Get Element Count    css=li    ==    3
++     Get Element Count    css=tr    ==    3
 
-*** Test Cases ***
-Titel der Anmeldung
-    New Page    anmeldung.html
-    Get Title    ==    Shop - Anmeldung
-
-Anmelden als anna
-    New Page    anmeldung.html
-    Fill Text    css=[data-testid="benutzername"]    anna
-    Fill Text    id=passwort    geheim
-    Click    css=.btn-primary
-    Get Text    id=gruss    ==    Willkommen im Shop
-
-Drei Artikel im Warenkorb
-    New Page    warenkorb-neu.html
-    Get Element Count    css=tr    ==    3
-
-Summe im Warenkorb
-    New Page    warenkorb-neu.html
-    Get Text    css=b    ==    55 EUR
+@@
+      New Page    warenkorb-neu.html
+-     Get Text    css=strong    ==    55 EUR
++     Get Text    css=b    ==    55 EUR
 ```
 
-```robot falsch
-*** Settings ***
-Library    Uebungsbrowser    timeout=2s
-
-*** Test Cases ***
-Titel der Anmeldung
-    New Page    anmeldung.html
-    Get Title    ==    Shop - Anmeldung
-
-Anmelden als anna
-    New Page    anmeldung.html
-    Fill Text    css=[data-testid="benutzername"]    anna
-    Fill Text    id=passwort    geheim
-    Click    css=.btn-primary
-    Get Text    id=gruss    ==    Willkommen im Shop
-
-Drei Artikel im Warenkorb
-    New Page    warenkorb-neu.html
-    Get Element Count    css=[data-testid="artikel"]    ==    3
-
-Summe im Warenkorb
-    New Page    warenkorb-neu.html
-    Get Text    css=strong    ==    55 EUR
+```robot falsch aus=loesung
+      New Page    warenkorb-neu.html
+-     Get Text    css=[data-testid="summe"]    ==    55 EUR
++     Get Text    css=strong    ==    55 EUR
 ```
 
 ```markdown merksatz
@@ -465,58 +297,28 @@ Zur Kasse
     ___    css=[data-testid="kasse"]
 ```
 
-```robot start
-*** Settings ***
-Library    Uebungsbrowser    timeout=2s
-
-*** Test Cases ***
-Titel der Anmeldung
-    New Page    anmeldung.html
-    Get Title    ==    Shop - Anmeldung
-
-Anmelden als anna
-    New Page    anmeldung.html
-    Fill Text    css=[data-testid="benutzername"]    anna
-    Fill Text    id=passwort    geheim
-    Click    css=.btn-primary
-    Get Text    id=gruss    ==    Willkommen im Shop
-
-Drei Artikel im Warenkorb
-    New Page    warenkorb.html
-    Get Element Count    css=[data-testid="artikel"]    ==    3
-
-Summe im Warenkorb
-    New Page    warenkorb.html
-    Get Text    css=[data-testid="summe"]    ==    55 EUR
-
-Zur Kasse
-    New Page    warenkorb.html
-    # Text des Knopfs prüfen, dann klicken
+```robot start aus=das-neue-layout/loesung
+  Drei Artikel im Warenkorb
+-     New Page    warenkorb-neu.html
++     New Page    warenkorb.html
+      Get Element Count    css=[data-testid="artikel"]    ==    3
+@@
+  Summe im Warenkorb
+-     New Page    warenkorb-neu.html
++     New Page    warenkorb.html
+      Get Text    css=[data-testid="summe"]    ==    55 EUR
++
++ Zur Kasse
++     New Page    warenkorb.html
++     # Text des Knopfs prüfen, dann klicken
 ```
 
-```robot start-sicher
-*** Settings ***
-Library    Uebungsbrowser    timeout=2s
-
-*** Test Cases ***
-Titel der Anmeldung
-    New Page    anmeldung.html
-    Get Title    ==    Shop - Anmeldung
-
-Anmelden als anna
-    New Page    anmeldung.html
-    Fill Text    css=[data-testid="benutzername"]    anna
-    Fill Text    id=passwort    geheim
-    Click    css=.btn-primary
-    Get Text    id=gruss    ==    Willkommen im Shop
-
-Drei Artikel im Warenkorb
-    New Page    warenkorb.html
-    Get Element Count    css=[data-testid="artikel"]    ==    3
-
-Summe im Warenkorb
-    New Page    warenkorb.html
-    Get Text    css=[data-testid="summe"]    ==    55 EUR
+```robot start-sicher aus=start
+      Get Text    css=[data-testid="summe"]    ==    55 EUR
+-
+- Zur Kasse
+-     New Page    warenkorb.html
+-     # Text des Knopfs prüfen, dann klicken
 ```
 
 ```robot beilage anmeldung.html
@@ -561,123 +363,31 @@ pruefe(len(tests) == 5, "Lass die vier Tests des Kollegen stehen und ergänze ei
 pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen.")
 ```
 
-```robot loesung
-*** Settings ***
-Library    Uebungsbrowser    timeout=2s
-
-*** Test Cases ***
-Titel der Anmeldung
-    New Page    anmeldung.html
-    Get Title    ==    Shop - Anmeldung
-
-Anmelden als anna
-    New Page    anmeldung.html
-    Fill Text    css=[data-testid="benutzername"]    anna
-    Fill Text    id=passwort    geheim
-    Click    css=.btn-primary
-    Get Text    id=gruss    ==    Willkommen im Shop
-
-Drei Artikel im Warenkorb
-    New Page    warenkorb.html
-    Get Element Count    css=[data-testid="artikel"]    ==    3
-
-Summe im Warenkorb
-    New Page    warenkorb.html
-    Get Text    css=[data-testid="summe"]    ==    55 EUR
-
-Zur Kasse
-    New Page    warenkorb.html
-    Get Text    css=[data-testid="kasse"]    ==    Zur Kasse
-    Click    css=[data-testid="kasse"]
+```robot loesung aus=start
+      New Page    warenkorb.html
+-     # Text des Knopfs prüfen, dann klicken
++     Get Text    css=[data-testid="kasse"]    ==    Zur Kasse
++     Click    css=[data-testid="kasse"]
 ```
 
-```robot richtig
-*** Settings ***
-Library    Uebungsbrowser    timeout=2s
-
-*** Test Cases ***
-Titel der Anmeldung
-    New Page    anmeldung.html
-    Get Title    ==    Shop - Anmeldung
-
-Anmelden als anna
-    New Page    anmeldung.html
-    Fill Text    css=[data-testid="benutzername"]    anna
-    Fill Text    id=passwort    geheim
-    Click    css=.btn-primary
-    Get Text    id=gruss    ==    Willkommen im Shop
-
-Drei Artikel im Warenkorb
-    New Page    warenkorb.html
-    Get Element Count    css=[data-testid="artikel"]    ==    3
-
-Summe im Warenkorb
-    New Page    warenkorb.html
-    Get Text    css=[data-testid="summe"]    ==    55 EUR
-
-Zur Kasse
-    New Page    warenkorb.html
-    Get Text    css=[data-testid=kasse]    contains    Kasse
-    Click    "Zur Kasse"
+```robot richtig aus=start
+      New Page    warenkorb.html
+-     # Text des Knopfs prüfen, dann klicken
++     Get Text    css=[data-testid=kasse]    contains    Kasse
++     Click    "Zur Kasse"
 ```
 
-```robot falsch
-*** Settings ***
-Library    Uebungsbrowser    timeout=2s
-
-*** Test Cases ***
-Titel der Anmeldung
-    New Page    anmeldung.html
-    Get Title    ==    Shop - Anmeldung
-
-Anmelden als anna
-    New Page    anmeldung.html
-    Fill Text    css=[data-testid="benutzername"]    anna
-    Fill Text    id=passwort    geheim
-    Click    css=.btn-primary
-    Get Text    id=gruss    ==    Willkommen im Shop
-
-Drei Artikel im Warenkorb
-    New Page    warenkorb.html
-    Get Element Count    css=[data-testid="artikel"]    ==    3
-
-Summe im Warenkorb
-    New Page    warenkorb.html
-    Get Text    css=[data-testid="summe"]    ==    55 EUR
-
-Zur Kasse
-    New Page    warenkorb.html
-    Click    css=[data-testid="kasse"]
+```robot falsch aus=start
+      New Page    warenkorb.html
+-     # Text des Knopfs prüfen, dann klicken
++     Click    css=[data-testid="kasse"]
 ```
 
-```robot falsch
-*** Settings ***
-Library    Uebungsbrowser    timeout=2s
-
-*** Test Cases ***
-Titel der Anmeldung
-    New Page    anmeldung.html
-    Get Title    ==    Shop - Anmeldung
-
-Anmelden als anna
-    New Page    anmeldung.html
-    Fill Text    css=[data-testid="benutzername"]    anna
-    Fill Text    id=passwort    geheim
-    Click    css=.btn-primary
-    Get Text    id=gruss    ==    Willkommen im Shop
-
-Drei Artikel im Warenkorb
-    New Page    warenkorb.html
-    Get Element Count    css=[data-testid="artikel"]    ==    3
-
-Summe im Warenkorb
-    New Page    warenkorb.html
-    Get Text    css=[data-testid="summe"]    ==    55 EUR
-
-Zur Kasse
-    New Page    warenkorb.html
-    Get Text    css=.btn    ==    Zur Kasse
-    Click    css=[data-testid="kasse"]
+```robot falsch aus=start
+      New Page    warenkorb.html
+-     # Text des Knopfs prüfen, dann klicken
++     Get Text    css=.btn    ==    Zur Kasse
++     Click    css=[data-testid="kasse"]
 ```
 
 ```markdown merksatz
@@ -764,16 +474,9 @@ Neue Anmeldung
     Get Text    id=gruss    ==    Willkommen im Shop
 ```
 
-```robot falsch
-*** Settings ***
-Library    Uebungsbrowser    timeout=2s
-
-*** Test Cases ***
-Neue Anmeldung
-    New Page    anmeldung-neu.html
-    Fill Text    css=[data-testid="benutzername"]    anna
-    Fill Text    css=[data-testid="passwort"]    geheim
-    Click    css=[data-testid="login-absenden"]
+```robot falsch aus=loesung
+      Click    css=[data-testid="login-absenden"]
+-     Get Text    id=gruss    ==    Willkommen im Shop
 ```
 
 ```markdown merksatz

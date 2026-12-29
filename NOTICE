@@ -1,0 +1,9 @@
+Python-Lernpfad
+Copyright 2026 Kai Ehlig
+
+Code (src/, scripts/, tests/, static/ ohne Drittsoftware, Konfiguration): Apache License 2.0, siehe LICENSE.
+Lerninhalte (lessons/, docs/): Creative Commons Namensnennung 4.0 International (CC BY 4.0), siehe LICENSE-INHALTE.md.
+
+Mitgelieferte Drittsoftware steht unter eigenen Lizenzen: Pyodide (MPL-2.0), Robot Framework (Apache-2.0),
+Monaco Editor, React, marked (MIT), DOMPurify (MPL-2.0 oder Apache-2.0), IBM Plex (OFL-1.1).
+Die Lizenztexte stehen auf der Seite „Lizenzen und Hinweise“ (lizenzen.html, beim Build erzeugt) und in static/lizenzen/.

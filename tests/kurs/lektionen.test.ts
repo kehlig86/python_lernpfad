@@ -57,7 +57,7 @@ const VORSCHAU = new Set(planLektionen[0].fuehrt_ein);
 
 function markdownDateien(ordner: string): string[] {
   return readdirSync(ordner, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? markdownDateien(join(ordner, e.name)) : e.name.endsWith('.md') ? [join(ordner, e.name)] : [],
+    e.isDirectory() ? markdownDateien(join(ordner, e.name)) : e.name.endsWith('.md') && !e.name.endsWith('.quelle.md') ? [join(ordner, e.name)] : [],
   );
 }
 
