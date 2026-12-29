@@ -251,7 +251,11 @@ def get_variables(umgebung="dev"):
 ```python check
 t = test("Testbenutzer vorhanden")
 pruefe(benutzt(t, "Should Start With"), "Prüfe im Test „Testbenutzer vorhanden“ mit Should Start With.")
-pruefe(all(x["status"] == "PASS" for x in tests), f"Alle Tests sollen grün sein: {[x['message'] for x in tests if x['status'] != 'PASS']}")
+auswahl = []
+for x in tests:
+    if x['status'] != 'PASS':
+        auswahl.append(x['message'])
+pruefe(alle_gruen(), f"Alle Tests sollen grün sein: {auswahl}")
 pruefe("qa-" in code.split("Testbenutzer vorhanden")[1], "Prüfe, dass der Name mit qa- beginnt.")
 ```
 
@@ -435,11 +439,14 @@ Die Liste übergibst du als ein Argument: `${BEKANNT}`, nicht `@{BEKANNT}`.
 
 ```python check
 t = test("Umgebung ist bekannt")
-pruefe(t is not None, f"Es gibt noch keinen Test „Umgebung ist bekannt“. Gefunden: {[x['name'] for x in tests]}")
+pruefe(t is not None, f"Es gibt noch keinen Test „Umgebung ist bekannt“. Gefunden: {namen()}")
 pruefe(benutzt(t, "List Should Contain Value"), "Prüfe mit List Should Contain Value.")
 pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
 pruefe(t["message"] == "Umgebung qa", f"Die Meldung soll „Umgebung qa“ sein, sie ist „{t['message']}“.")
-meldung = [z for z in code.split("Umgebung ist bekannt")[1].splitlines() if "Set Test Message" in z]
+meldung = []
+for z in code.split("Umgebung ist bekannt")[1].splitlines():
+    if "Set Test Message" in z:
+        meldung.append(z)
 pruefe(meldung and "${UMGEBUNG}" in meldung[0], "Setze die Meldung mit ${UMGEBUNG}, nicht mit dem festen Text qa.")
 ```
 

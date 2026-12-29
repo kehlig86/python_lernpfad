@@ -132,7 +132,7 @@ Klick ans Ende der ersten Zeile, drück `Enter` und tippe: `print("Test bestande
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe("Test gestartet" in zeilen, "Die Zeile Test gestartet soll stehen bleiben.")
 pruefe("Test bestanden" in zeilen, "Die Zeile Test bestanden fehlt noch oder ist anders geschrieben.")
 pruefe(zeilen == ["Test gestartet", "Test bestanden"], "Erst Test gestartet, dann Test bestanden: Python arbeitet von oben nach unten.")

@@ -159,7 +159,7 @@ Eigene Keywords stehen in einem eigenen Abschnitt. Er heißt wie das, was darin 
 ```
 
 ```python check
-pruefe(len(tests) == 1, f"Es soll genau einen Test geben, gefunden: {[t['name'] for t in tests]}")
+pruefe(len(tests) == 1, f"Es soll genau einen Test geben, gefunden: {namen()}")
 t = test("Startseite prüfen")
 pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}")
 pruefe(benutzt(t, "Startseite Sollte Erreichbar Sein"), "Der Test soll das Keyword aufrufen.")
@@ -284,7 +284,7 @@ Beide Tests rufen es mit seinem Namen auf: `Umgebung Sollte QA Sein`.
 ```
 
 ```python check
-pruefe(test("Anmeldung") is not None and test("Suche") is not None, f"Es braucht die Tests Anmeldung und Suche. Gefunden: {[t['name'] for t in tests]}")
+pruefe(test("Anmeldung") is not None and test("Suche") is not None, f"Es braucht die Tests Anmeldung und Suche. Gefunden: {namen()}")
 for t in tests:
     pruefe(benutzt(t, "Umgebung Sollte QA Sein"), f"„{t['name']}“ soll das Keyword Umgebung Sollte QA Sein aufrufen.")
     pruefe(t["status"] == "PASS", f"„{t['name']}“ ist rot: {t['message']}")

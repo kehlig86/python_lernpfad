@@ -118,7 +118,10 @@ Startseite Sollte Begrüßen
 # Dein Code: keyword_stand(text)
 
 stand = keyword_stand(SUITE)
-offen = [name for name in stand if stand[name]]
+offen = []
+for name in stand:
+    if stand[name]:
+        offen.append(name)
 print(f"{len(offen)} von {len(stand)} Keywords offen: {', '.join(offen)}")
 ```
 
@@ -131,7 +134,7 @@ Eine eingerückte Zeile erkennst du an `zeile.startswith(" ")`. Steht darin `Noc
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["2 von 3 Keywords offen: Melde An, Startseite Sollte Begrüßen"], f"Die Ausgabe passt noch nicht: {zeilen}")
 probe = """*** Test Cases ***
 Offener Test
@@ -186,7 +189,10 @@ def keyword_stand(text):
     return stand
 
 stand = keyword_stand(SUITE)
-offen = [name for name in stand if stand[name]]
+offen = []
+for name in stand:
+    if stand[name]:
+        offen.append(name)
 print(f"{len(offen)} von {len(stand)} Keywords offen: {', '.join(offen)}")
 ```
 
@@ -223,7 +229,10 @@ def keyword_stand(text):
     return stand
 
 stand = keyword_stand(SUITE)
-offen = [name for name in stand if stand[name]]
+offen = []
+for name in stand:
+    if stand[name]:
+        offen.append(name)
 print(f"{len(offen)} von {len(stand)} Keywords offen: {', '.join(offen)}")
 ```
 
@@ -263,7 +272,10 @@ def keyword_stand(text):
     return stand
 
 stand = keyword_stand(SUITE)
-offen = [name for name in stand if stand[name]]
+offen = []
+for name in stand:
+    if stand[name]:
+        offen.append(name)
 print(f"{len(offen)} von {len(stand)} Keywords offen: {', '.join(offen)}")
 ```
 
@@ -307,7 +319,10 @@ def keyword_stand(text):
     return stand
 
 stand = keyword_stand(SUITE)
-offen = [name for name in stand if stand[name]]
+offen = []
+for name in stand:
+    if stand[name]:
+        offen.append(name)
 print(f"{len(offen)} von {len(stand)} Keywords offen: {', '.join(offen)}")
 ```
 

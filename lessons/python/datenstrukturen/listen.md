@@ -141,11 +141,11 @@ Den letzten Eintrag holst du mit `ports[-1]`, egal wie lang die Liste ist.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe("Erster Port: 8080" in zeilen, "Die Zeile Erster Port: 8080 fehlt noch. Der erste Eintrag hat den Index 0.")
 pruefe("Letzter Port: 9000" in zeilen, "Die Zeile Letzter Port: 9000 fehlt noch.")
 fall = nochmal(ports=[7000, 7001, 7002, 7003])
-pruefe("Letzter Port: 7003" in [z.strip() for z in fall.ausgabe.splitlines()], "Mit einer längeren Liste soll trotzdem der letzte Port erscheinen. Nimm den Index -1, dann passt es für jede Länge.")
+pruefe("Letzter Port: 7003" in alle_zeilen_von(fall.ausgabe), "Mit einer längeren Liste soll trotzdem der letzte Port erscheinen. Nimm den Index -1, dann passt es für jede Länge.")
 ```
 
 ```python loesung
@@ -198,10 +198,10 @@ Ein neuer Eintrag kommt mit Komma in die eckigen Klammern. Die Reihenfolge in de
 
 ```python check
 pruefe(umgebungen == ["DEV", "QA", "INT", "PROD"], "Die Liste soll DEV, QA, INT, PROD lauten, QA also an zweiter Stelle.")
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe("Anzahl Umgebungen: 4" in zeilen and "QA dabei: True" in zeilen, "Die Ausgabe soll Anzahl Umgebungen: 4 und QA dabei: True zeigen.")
 fall = nochmal(umgebungen=["DEV"])
-pruefe("Anzahl Umgebungen: 1" in [z.strip() for z in fall.ausgabe.splitlines()], "Lass len() und in die Arbeit machen, statt 4 und True fest hinzuschreiben.")
+pruefe("Anzahl Umgebungen: 1" in alle_zeilen_von(fall.ausgabe), "Lass len() und in die Arbeit machen, statt 4 und True fest hinzuschreiben.")
 ```
 
 ```python loesung
@@ -271,14 +271,14 @@ Vier Werkzeuge: `len()` zum Zählen, `[0]` für den ersten Eintrag, `[-1]` für 
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 for erwartet in ["Tests: 4", "Erster: PASS", "Letzter: SKIP", "Fehlschlag dabei: True"]:
     pruefe(erwartet in zeilen, f"Die Zeile {erwartet} fehlt noch.")
 fall = nochmal(ergebnisse=["FAIL", "PASS"])
-neu = [z.strip() for z in fall.ausgabe.splitlines()]
+neu = alle_zeilen_von(fall.ausgabe)
 pruefe("Tests: 2" in neu and "Erster: FAIL" in neu and "Letzter: PASS" in neu, "Mit einer anderen Liste stimmt die Auswertung nicht. Nimm len(), [0] und [-1] statt fester Werte.")
 fall = nochmal(ergebnisse=["PASS", "SKIP", "PASS"])
-pruefe("Fehlschlag dabei: False" in [z.strip() for z in fall.ausgabe.splitlines()], "Ohne FAIL in der Liste soll Fehlschlag dabei: False erscheinen. Prüfe mit in.")
+pruefe("Fehlschlag dabei: False" in alle_zeilen_von(fall.ausgabe), "Ohne FAIL in der Liste soll Fehlschlag dabei: False erscheinen. Prüfe mit in.")
 ```
 
 ```python loesung
@@ -344,11 +344,11 @@ Die Liste enthält Zahlen, `gesucht` ist Text. `in` vergleicht genau: `"8443"` i
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe("3 Ports, von 8080 bis 9000" in zeilen, "Die Zeile 3 Ports, von 8080 bis 9000 fehlt noch.")
 pruefe("8443 freigegeben: True" in zeilen, "Die Zeile 8443 freigegeben: True fehlt noch. Ist gesucht noch Text?")
 fall = nochmal(ports=[22, 443], gesucht="80")
-neu = [z.strip() for z in fall.ausgabe.splitlines()]
+neu = alle_zeilen_von(fall.ausgabe)
 pruefe("2 Ports, von 22 bis 443" in neu, "Mit anderen Ports stimmt die erste Zeile nicht. Nimm len(), [0] und [-1].")
 pruefe("80 freigegeben: False" in neu, "Mit gesucht = \"80\" soll 80 freigegeben: False erscheinen.")
 ```
@@ -454,9 +454,9 @@ ports = [8080, 8443, 9000]
 ```
 
 ```python check
-pruefe("Erster: 8080, letzter: 9000, Anzahl: 3" in [z.strip() for z in ausgabe.splitlines()], "Die Zeile Erster: 8080, letzter: 9000, Anzahl: 3 fehlt noch.")
+pruefe("Erster: 8080, letzter: 9000, Anzahl: 3" in alle_zeilen_von(ausgabe), "Die Zeile Erster: 8080, letzter: 9000, Anzahl: 3 fehlt noch.")
 fall = nochmal(ports=[1, 2])
-pruefe("Erster: 1, letzter: 2, Anzahl: 2" in [z.strip() for z in fall.ausgabe.splitlines()], "Nimm die Werte mit [0], [-1] und len() aus der Liste.")
+pruefe("Erster: 1, letzter: 2, Anzahl: 2" in alle_zeilen_von(fall.ausgabe), "Nimm die Werte mit [0], [-1] und len() aus der Liste.")
 ```
 
 ```python loesung

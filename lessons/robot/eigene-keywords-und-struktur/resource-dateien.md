@@ -288,7 +288,7 @@ Die Datei hat zwei Abschnitte: `*** Variables ***` und `*** Keywords ***`.
 ```
 
 ```python check
-pruefe(len(tests) == 2 and all(t["status"] == "PASS" for t in tests), f"Beide Tests sollen grün sein: {[(t['name'], t['message']) for t in tests if t['status'] != 'PASS']}")
+pruefe(len(tests) == 2 and alle_gruen(), f"Beide Tests sollen grün sein: {rote()}")
 pruefe("*** Test Cases ***" not in code, "In eine Resource-Datei gehören keine Tests.")
 ```
 

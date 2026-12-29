@@ -39,7 +39,7 @@ export const GLOSSAR: GlossarEintrag[] = [
   { begriff: 'Einrückung', bereich: 'python', lektion: 'entscheidungen-mit-if', erklaerung: 'Leerzeichen am Zeilenanfang. Sie zeigen, welche Zeilen zu einem `if`, einer Schleife oder einer Funktion gehören; üblich sind vier.' },
   { begriff: 'Schleife', bereich: 'python', lektion: 'for-schleifen', auch: ['for', 'while', 'break'], erklaerung: 'Wiederholt Code: `for` für jedes Element einer Liste, `while`, solange eine Bedingung gilt. `break` bricht die Schleife ab.' },
   { begriff: 'assert', bereich: 'python', lektion: 'zaehlen-und-sammeln', erklaerung: 'Prüft eine Bedingung und bricht mit `AssertionError` ab, wenn sie falsch ist.' },
-  { begriff: 'Comprehension', bereich: 'python', lektion: 'comprehensions', erklaerung: 'Baut eine Liste in einer Zeile: `[z.strip() for z in zeilen if z]`.' },
+  { begriff: 'Eingebaute Funktion', bereich: 'python', lektion: 'eingebaute-helfer', auch: ['sum', 'max', 'sorted', 'join'], erklaerung: 'Eine Funktion, die Python ohne import mitbringt, etwa `sum()`, `max()` oder `sorted()`.' },
   { begriff: 'Funktion', bereich: 'python', lektion: 'funktionen-definieren', auch: ['def'], erklaerung: 'Ein benannter Codeblock mit `def`, den man mehrfach aufruft. Sie bekommt Parameter und gibt mit `return` ein Ergebnis zurück.' },
   { begriff: 'Rückgabewert', bereich: 'python', lektion: 'funktionen-definieren', auch: ['return'], erklaerung: 'Was eine Funktion mit `return` zurückgibt. Ohne `return` gibt sie `None` zurück.' },
   { begriff: 'Parameter und Argument', bereich: 'python', lektion: 'parameter-und-standardwerte', erklaerung: 'Parameter sind die Namen in der Funktionsdefinition, Argumente die Werte beim Aufruf.' },

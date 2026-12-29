@@ -187,9 +187,15 @@ Setz das `#` ganz an den Anfang der Zeile, vor `print`, nicht in die Anführungs
 
 ```python check
 zeilen = ausgabe.splitlines()
-pruefe(not any("Debug" in z for z in zeilen), "Die Debug-Zeile erscheint noch. Setz ein # an den Anfang der Zeile, vor print.")
+treffer = []
+for z in zeilen:
+    treffer.append("Debug" in z)
+pruefe(not any(treffer), "Die Debug-Zeile erscheint noch. Setz ein # an den Anfang der Zeile, vor print.")
 pruefe(zeilen == ["Anmeldung als testuser", "Anmeldung erfolgreich"], "Die beiden anderen Zeilen sollen unverändert erscheinen.")
-abgeschaltet = [z for z in code.splitlines() if z.strip().startswith("#") and "Debug" in z]
+abgeschaltet = []
+for z in code.splitlines():
+    if z.strip().startswith("#") and "Debug" in z:
+        abgeschaltet.append(z)
 pruefe(abgeschaltet, "Lösch die Debug-Zeile nicht, mach sie mit # zum Kommentar. Dann kannst du sie später wieder einschalten.")
 ```
 
@@ -262,7 +268,10 @@ Die Reihenfolge der `print()`-Zeilen ist die Reihenfolge der Ausgabe.
 
 ```python check
 erwartet = ["Test: Anmeldung", "Schritt 1: Seite öffnen", "Schritt 2: Benutzer anmelden", "Ergebnis: PASS"]
-zeilen = [z.rstrip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = []
+for z in ausgabe.splitlines():
+    if z.strip():
+        zeilen.append(z.rstrip())
 for soll in erwartet:
     pruefe(soll in zeilen, f"Die Zeile {soll} fehlt noch oder ist anders geschrieben. Achte auf Doppelpunkt und Leerzeichen.")
 pruefe(zeilen == erwartet, "Alle Zeilen sind da, aber Reihenfolge oder Anzahl stimmen nicht. Python arbeitet von oben nach unten.")

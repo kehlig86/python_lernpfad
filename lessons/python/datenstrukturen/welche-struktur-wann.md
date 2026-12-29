@@ -149,9 +149,9 @@ Erst die Umgebung, dann das Feld: `umgebungen["INT"]["port"]`.
 ```
 
 ```python check
-pruefe("INT-Port: 8443" in [z.strip() for z in ausgabe.splitlines()], "Die Zeile INT-Port: 8443 fehlt noch.")
+pruefe("INT-Port: 8443" in alle_zeilen_von(ausgabe), "Die Zeile INT-Port: 8443 fehlt noch.")
 fall = nochmal(umgebungen={"INT": {"host": "x", "port": 1}})
-pruefe("INT-Port: 1" in [z.strip() for z in fall.ausgabe.splitlines()], "Schlag den Port in umgebungen nach, statt 8443 fest hinzuschreiben.")
+pruefe("INT-Port: 1" in alle_zeilen_von(fall.ausgabe), "Schlag den Port in umgebungen nach, statt 8443 fest hinzuschreiben.")
 ```
 
 ```python loesung
@@ -221,7 +221,7 @@ Einen neuen Eintrag legst du wie im Dictionary an: `umgebungen["QA"] = ...`. Der
 
 ```python check
 pruefe(umgebungen.get("QA") == {"host": "qa.example.com", "port": 8000}, "QA fehlt noch oder ist anders aufgebaut: ein Dictionary mit host und port, der Port als Zahl.")
-pruefe("3 Umgebungen: ['DEV', 'INT', 'QA']" in [z.strip() for z in ausgabe.splitlines()], "Die Ausgabe soll 3 Umgebungen: ['DEV', 'INT', 'QA'] zeigen. Steht die Zuweisung vor dem print?")
+pruefe("3 Umgebungen: ['DEV', 'INT', 'QA']" in alle_zeilen_von(ausgabe), "Die Ausgabe soll 3 Umgebungen: ['DEV', 'INT', 'QA'] zeigen. Steht die Zuweisung vor dem print?")
 fall = nochmal(umgebungen={})
 pruefe(fall.umgebungen == {"QA": {"host": "qa.example.com", "port": 8000}}, 'Ergänze QA mit umgebungen["QA"] = ..., statt das Dictionary oben neu zu schreiben.')
 ```
@@ -318,11 +318,11 @@ Erst die Umgebung holen, dann das Feld: `testdaten["INT"]["benutzer"]`. Eine Zwi
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe("INT: tester_int, Timeout 30 s" in zeilen, "Die Zeile INT: tester_int, Timeout 30 s fehlt noch.")
 pruefe("Umgebungen: 2" in zeilen, "Die Zeile Umgebungen: 2 fehlt noch.")
 fall = nochmal(testdaten={"INT": {"benutzer": "qa_user", "timeout": 5}})
-neu = [z.strip() for z in fall.ausgabe.splitlines()]
+neu = alle_zeilen_von(fall.ausgabe)
 pruefe("INT: qa_user, Timeout 5 s" in neu, "Schlag Benutzer und Timeout in testdaten nach, statt sie fest hinzuschreiben.")
 pruefe("Umgebungen: 1" in neu, "Umgebungen soll die Einträge der äußeren Ebene zählen: len(testdaten).")
 ```
@@ -414,11 +414,11 @@ pruefe(
     umgebungen == {"DEV": {"host": "dev.example.com", "port": 8080}, "INT": {"host": "int.example.com", "port": 8443}},
     "umgebungen soll genau DEV und INT enthalten, jeweils mit host und port.",
 )
-pruefe("INT: int.example.com:8443" in [z.strip() for z in ausgabe.splitlines()], "Die Zeile INT: int.example.com:8443 fehlt noch.")
+pruefe("INT: int.example.com:8443" in alle_zeilen_von(ausgabe), "Die Zeile INT: int.example.com:8443 fehlt noch.")
 fall = nochmal(ports={"INT": 9000})
 pruefe(fall.umgebungen["INT"]["port"] == 9000, "Übernimm die Ports aus ports, statt sie neu zu tippen.")
 pruefe(fall.umgebungen["DEV"]["port"] == 80, "Fehlt ein Port, soll 80 gelten.")
-pruefe("INT: int.example.com:9000" in [z.strip() for z in fall.ausgabe.splitlines()], "Die Ausgabe soll die Werte aus umgebungen zeigen.")
+pruefe("INT: int.example.com:9000" in alle_zeilen_von(fall.ausgabe), "Die Ausgabe soll die Werte aus umgebungen zeigen.")
 ```
 
 ```python loesung
@@ -546,9 +546,9 @@ benutzer = [
 ```
 
 ```python check
-pruefe("ben ist tester" in [z.strip() for z in ausgabe.splitlines()], "Die Zeile ben ist tester fehlt noch.")
+pruefe("ben ist tester" in alle_zeilen_von(ausgabe), "Die Zeile ben ist tester fehlt noch.")
 fall = nochmal(benutzer=[{"name": "x", "rolle": "y"}, {"name": "zoe", "rolle": "gast"}])
-pruefe("zoe ist gast" in [z.strip() for z in fall.ausgabe.splitlines()], "Nimm Name und Rolle aus dem zweiten Eintrag der Liste, statt sie fest hinzuschreiben.")
+pruefe("zoe ist gast" in alle_zeilen_von(fall.ausgabe), "Nimm Name und Rolle aus dem zweiten Eintrag der Liste, statt sie fest hinzuschreiben.")
 ```
 
 ```python loesung

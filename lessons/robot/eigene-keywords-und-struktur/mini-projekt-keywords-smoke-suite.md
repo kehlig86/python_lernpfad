@@ -168,7 +168,7 @@ Umgebungen vollständig
 ```
 
 ```python check
-pruefe(len(tests) == 3 and all(t["status"] == "PASS" for t in tests), f"Alle drei Tests sollen grün sein: {[(t['name'], t['message']) for t in tests if t['status'] != 'PASS']}")
+pruefe(len(tests) == 3 and alle_gruen(), f"Alle drei Tests sollen grün sein: {rote()}")
 pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 
@@ -293,7 +293,7 @@ Umgebung Sollte Bekannt Sein
 
 ```python check
 t = test("Umgebungen vollständig")
-pruefe(all(x["status"] == "PASS" for x in tests), "Alle Tests sollen grün bleiben.")
+pruefe(alle_gruen(), "Alle Tests sollen grün bleiben.")
 teil = code.split("Umgebungen vollständig")[1]
 pruefe(teil.count("Umgebung Sollte Bekannt Sein") == 2, "Rufe Umgebung Sollte Bekannt Sein zweimal auf, für QA und PROD.")
 pruefe("List Should Contain Value" not in teil, "Die doppelten Schritte mit List Should Contain Value sollen weg.")
@@ -467,7 +467,11 @@ Das neue Keyword steht unter den anderen im Abschnitt `*** Keywords ***`.
 ```python check
 t = test("Version prüfen")
 pruefe(t is not None and t["status"] == "PASS", f"„Version prüfen“ ist rot: {t['message'] if t else ''}")
-pruefe(all(x["status"] == "PASS" for x in tests), f"Alle Tests sollen grün sein: {[x['name'] for x in tests if x['status'] != 'PASS']}")
+auswahl = []
+for x in tests:
+    if x['status'] != 'PASS':
+        auswahl.append(x['name'])
+pruefe(alle_gruen(), f"Alle Tests sollen grün sein: {auswahl}")
 pruefe(benutzt(t, "Should Start With"), "Das Keyword prüft mit Should Start With.")
 pruefe("Version 8.0.1" in ausgabe, "Das Keyword schreibt „Version 8.0.1“ in die Konsole.")
 teil = code.split("Version Sollte Beginnen Mit")[1]
@@ -669,7 +673,7 @@ Die Rolle speicherst du wie in `Anmeldung Admin`: `${rolle}=    Rolle Von    gas
 
 ```python check
 t = test("Gast angemeldet")
-pruefe(t is not None, f"Es gibt noch keinen Test „Gast angemeldet“. Gefunden: {[x['name'] for x in tests]}")
+pruefe(t is not None, f"Es gibt noch keinen Test „Gast angemeldet“. Gefunden: {namen()}")
 pruefe(benutzt(t, "Rolle Von") and benutzt(t, "Umgebung Sollte Bekannt Sein"), "Nutze Rolle Von und Umgebung Sollte Bekannt Sein.")
 pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
 pruefe("INT bekannt" in ausgabe, "Prüfe die Umgebung INT.")

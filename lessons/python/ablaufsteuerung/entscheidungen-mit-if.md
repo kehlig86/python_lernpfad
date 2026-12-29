@@ -385,7 +385,7 @@ faelle = [
     ("QA", True, False, "Deploy erlaubt"),
 ]
 for u, t, f, soll in faelle:
-    zeilen = [z.strip() for z in nochmal(umgebung=u, tests_gruen=t, freigabe=f).ausgabe.splitlines() if z.strip()]
+    zeilen = zeilen_von(nochmal(umgebung=u, tests_gruen=t, freigabe=f).ausgabe)
     pruefe(zeilen == [soll], f"Bei umgebung = {u!r}, tests_gruen = {t}, freigabe = {f} soll genau {soll} erscheinen, nicht {zeilen}.")
 ```
 

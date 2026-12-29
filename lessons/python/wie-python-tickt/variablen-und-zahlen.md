@@ -239,13 +239,13 @@ Eine Minute hat 60 Sekunden: `gesamt // 60` sind die ganzen Minuten, `gesamt % 6
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe("Gesamt: 630 Sekunden" in zeilen, "Die Zeile Gesamt: 630 Sekunden fehlt noch oder ist anders geschrieben.")
 pruefe("Das sind 10 Minuten und 30 Sekunden" in zeilen, "Die Zeile Das sind 10 Minuten und 30 Sekunden fehlt noch. Tipp: // 60 und % 60.")
 fall = nochmal(tests=3)
-pruefe("Das sind 2 Minuten und 15 Sekunden" in [z.strip() for z in fall.ausgabe.splitlines()], "Mit 3 Tests stimmt die Rechnung nicht. Rechne mit den Variablen statt mit festen Zahlen.")
+pruefe("Das sind 2 Minuten und 15 Sekunden" in alle_zeilen_von(fall.ausgabe), "Mit 3 Tests stimmt die Rechnung nicht. Rechne mit den Variablen statt mit festen Zahlen.")
 fall = nochmal(tests=7, dauer=30)
-pruefe("Das sind 3 Minuten und 30 Sekunden" in [z.strip() for z in fall.ausgabe.splitlines()], "Mit 7 Tests zu je 30 Sekunden stimmt die Rechnung nicht: 210 Sekunden sind 3 Minuten und 30 Sekunden. Rechne mit tests und dauer, und nicht runden, sondern // 60 und % 60.")
+pruefe("Das sind 3 Minuten und 30 Sekunden" in alle_zeilen_von(fall.ausgabe), "Mit 7 Tests zu je 30 Sekunden stimmt die Rechnung nicht: 210 Sekunden sind 3 Minuten und 30 Sekunden. Rechne mit tests und dauer, und nicht runden, sondern // 60 und % 60.")
 ```
 
 ```python loesung
@@ -326,7 +326,7 @@ Die Quote in Prozent: `bestanden / gesamt * 100`.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 for soll in ["Bestanden: 37 von 40", "Fehlgeschlagen: 3", "Quote: 92.5 Prozent"]:
     pruefe(soll in zeilen, f"Die Zeile {soll} fehlt noch oder ist anders geschrieben.")
 fall = nochmal(gesamt=50, bestanden=30)

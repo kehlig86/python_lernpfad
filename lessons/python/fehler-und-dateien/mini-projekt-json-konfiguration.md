@@ -184,7 +184,11 @@ Was gibt dieser Ausschnitt aus?
 PFLICHT = ["umgebung", "url", "timeout"]
 
 def fehlende(konfig):
-    return [feld for feld in PFLICHT if feld not in konfig]
+    ergebnis = []
+    for feld in PFLICHT:
+        if feld not in konfig:
+            ergebnis.append(feld)
+    return ergebnis
 
 print(fehlende({"umgebung": "prod", "timeout": 5}))
 print(fehlende({}))
@@ -194,7 +198,7 @@ print(fehlende({}))
 ['umgebung', 'timeout']
 []
 ---
-Die Comprehension behält die Felder, die **nicht** in der Konfiguration stehen.
+Die Schleife behält die Felder, die **nicht** in der Konfiguration stehen.
 ```
 
 ```text denkfehler
@@ -279,7 +283,7 @@ Ein zweiter `except`-Zweig mit `FileNotFoundError` gibt `["Datei fehlt"]` zurüc
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ['test.json: OK', 'stage.json: url fehlt; umgebung unbekannt: stage; timeout ist keine ganze Zahl', 'kaputt.json: kein gültiges JSON', 'fehlt.json: Datei fehlt'], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(pruefe_datei("auch-nicht-da.json") == ["Datei fehlt"], "Jede fehlende Datei soll als 'Datei fehlt' gemeldet werden.")
 ```
@@ -531,7 +535,7 @@ Die neue Regel gehört vor `return gefunden`, wie die anderen Regeln auch.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ['test.json: OK', 'stage.json: url fehlt; umgebung unbekannt: stage; timeout ist keine ganze Zahl', 'kaputt.json: kein gültiges JSON', 'fehlt.json: Datei fehlt'], "Die Ausgabe des Startteils soll gleich bleiben.")
 pruefe(probleme({"umgebung": "dev", "url": "http://dev.example.com", "timeout": 5}) == ["url ohne https"], "Eine URL mit http:// soll 'url ohne https' ergeben.")
 pruefe(probleme({"umgebung": "dev", "timeout": 5}) == ["url fehlt"], "Ohne URL soll nur 'url fehlt' gemeldet werden.")
@@ -778,10 +782,16 @@ def pruefe_datei(pfad):
 
 def bericht(pfade, ziel):
     """Schreibt alle Probleme als JSON und zählt die Dateien mit Problemen."""
-    ergebnis = {pfad: pruefe_datei(pfad) for pfad in pfade}
+    ergebnis = {}
+    for pfad in pfade:
+        ergebnis[pfad] = pruefe_datei(pfad)
     with open(ziel, ___, encoding="utf-8") as datei:
         json.dump(ergebnis, datei, indent=___, ensure_ascii=False)
-    return len([p for p in ergebnis if ergebnis[p]])
+    gueltig = []
+    for p in ergebnis:
+        if ergebnis[p]:
+            gueltig.append(p)
+    return len(gueltig)
 
 
 if __name__ == "__main__":
@@ -924,7 +934,7 @@ if __name__ == "__main__":
 ```
 
 ```text tipp
-Eine Dictionary-Comprehension sammelt die Ergebnisse: `{pfad: pruefe_datei(pfad) for pfad in pfade}`.
+Ein Dictionary sammelt die Ergebnisse: vor der Schleife `ergebnisse = {}`, in der Schleife `ergebnisse[pfad] = pruefe_datei(pfad)`.
 ```
 
 ```text tipp
@@ -933,7 +943,7 @@ Frisch schreiben heißt Modus `"w"`. Dateien mit Problemen sind die, deren Liste
 
 ```python check
 import json
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ['test.json: OK', 'stage.json: url fehlt; umgebung unbekannt: stage; timeout ist keine ganze Zahl', 'kaputt.json: kein gültiges JSON', 'fehlt.json: Datei fehlt', 'Mit Problemen: 3'], f"Die Ausgabe passt noch nicht: {zeilen}")
 with open("pruefbericht.json", "w", encoding="utf-8") as datei:
     datei.write("ALT")
@@ -989,10 +999,16 @@ def pruefe_datei(pfad):
 
 def bericht(pfade, ziel):
     """Schreibt alle Probleme als JSON und zählt die Dateien mit Problemen."""
-    ergebnis = {pfad: pruefe_datei(pfad) for pfad in pfade}
+    ergebnis = {}
+    for pfad in pfade:
+        ergebnis[pfad] = pruefe_datei(pfad)
     with open(ziel, "w", encoding="utf-8") as datei:
         json.dump(ergebnis, datei, indent=2, ensure_ascii=False)
-    return len([p for p in ergebnis if ergebnis[p]])
+    gueltig = []
+    for p in ergebnis:
+        if ergebnis[p]:
+            gueltig.append(p)
+    return len(gueltig)
 
 
 if __name__ == "__main__":
@@ -1057,10 +1073,16 @@ def pruefe_datei(pfad):
 
 def bericht(pfade, ziel):
     """Schreibt alle Probleme als JSON und zählt die Dateien mit Problemen."""
-    ergebnis = {pfad: pruefe_datei(pfad) for pfad in pfade}
+    ergebnis = {}
+    for pfad in pfade:
+        ergebnis[pfad] = pruefe_datei(pfad)
     with open(ziel, "a", encoding="utf-8") as datei:
         json.dump(ergebnis, datei, indent=2, ensure_ascii=False)
-    return len([p for p in ergebnis if ergebnis[p]])
+    gueltig = []
+    for p in ergebnis:
+        if ergebnis[p]:
+            gueltig.append(p)
+    return len(gueltig)
 
 
 if __name__ == "__main__":
@@ -1125,7 +1147,9 @@ def pruefe_datei(pfad):
 
 def bericht(pfade, ziel):
     """Schreibt alle Probleme als JSON und zählt die Dateien mit Problemen."""
-    ergebnis = {pfad: pruefe_datei(pfad) for pfad in pfade}
+    ergebnis = {}
+    for pfad in pfade:
+        ergebnis[pfad] = pruefe_datei(pfad)
     with open(ziel, "w", encoding="utf-8") as datei:
         json.dump(ergebnis, datei, indent=2, ensure_ascii=False)
     return len(ergebnis)
@@ -1193,10 +1217,16 @@ def pruefe_datei(pfad):
 
 def bericht(pfade, ziel):
     """Schreibt alle Probleme als JSON und zählt die Dateien mit Problemen."""
-    ergebnis = {pfad: pruefe_datei(pfad) for pfad in pfade}
+    ergebnis = {}
+    for pfad in pfade:
+        ergebnis[pfad] = pruefe_datei(pfad)
     with open(ziel, "w", encoding="utf-8") as datei:
         json.dump(ergebnis, datei)
-    return len([p for p in ergebnis if ergebnis[p]])
+    gueltig = []
+    for p in ergebnis:
+        if ergebnis[p]:
+            gueltig.append(p)
+    return len(gueltig)
 
 
 if __name__ == "__main__":
@@ -1373,7 +1403,7 @@ Merk dir den Timeout zuerst in einer Variablen: `timeout = konfig.get("timeout",
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ['test.json: OK', 'stage.json: url fehlt; umgebung unbekannt: stage; timeout ist keine ganze Zahl', 'kaputt.json: kein gültiges JSON', 'fehlt.json: Datei fehlt'], "Die Ausgabe des Startteils soll gleich bleiben.")
 faelle = [
     ({"umgebung": "prod", "url": "https://p", "timeout": 90}, ["timeout 90 über Maximum 60 für prod"]),

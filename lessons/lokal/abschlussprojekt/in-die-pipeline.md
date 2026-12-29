@@ -135,7 +135,7 @@ Für den Namen schneidest du nacheinander an jedem der Zeichen ab: `for zeichen 
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Ohne feste Version: robotframework-browser, pytest"], f"Die Ausgabe passt noch nicht: {zeilen}")
 probe = ungepinnt("a==1  # fest\nb ~= 2.0\n   # nur Kommentar\nc!=3\n")
 pruefe(probe == ["b", "c"], f"Für eine Probe mit ~=, != und Kommentaren soll ['b', 'c'] herauskommen, nicht {probe}.")
@@ -226,7 +226,9 @@ requests==2.32.3  # für API-Tests
 TRENNZEICHEN = "=<>~! "
 
 def paketname(eintrag):
-    for position, zeichen in enumerate(eintrag):
+    position = -1
+    for zeichen in eintrag:
+        position += 1
         if zeichen in TRENNZEICHEN:
             return eintrag[:position]
     return eintrag

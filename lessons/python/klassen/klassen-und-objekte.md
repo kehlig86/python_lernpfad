@@ -211,7 +211,7 @@ Vergiss `self.timeout = timeout` nicht, und hänge in beiden `print`-Aufrufen `�
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["dev https://dev.example.com 30", "prod https://example.com 10"], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(Umgebung("a", "b").timeout == 30, "Ohne Angabe soll der Timeout 30 sein.")
 pruefe(Umgebung("a", "b", 5).timeout == 5, "Ein angegebener Timeout soll gespeichert werden.")
@@ -304,7 +304,7 @@ Der Standardwert gehört in die Parameterliste: `def __init__(self, name, priori
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["login: offen (P1)", "suche: offen (P2)"], f"Die Ausgabe passt noch nicht: {zeilen}")
 a = Testfall("a")
 b = Testfall("b", 3)
@@ -493,7 +493,11 @@ class Lauf:
         self.name = name
         self.ergebnisse = ergebnisse
         self.bestanden = len(ergebnisse)
-        self.fehlgeschlagen = [t for t in ergebnisse if ergebnisse[t] == "FAIL"]
+        auswahl = []
+        for t in ergebnisse:
+            if ergebnisse[t] == "FAIL":
+                auswahl.append(t)
+        self.fehlgeschlagen = auswahl
 
 lauf = Lauf("nachtlauf", ergebnisse)
 print(f"{lauf.name}: {lauf.bestanden} bestanden, fehlgeschlagen: {lauf.fehlgeschlagen}")
@@ -508,8 +512,13 @@ class Lauf:
             raise ValueError(name + ": keine Ergebnisse")
         self.name = name
         self.ergebnisse = ergebnisse
-        self.fehlgeschlagen = [t for t, s in ergebnisse.items() if s == "FAIL"]
-        self.bestanden = len([t for t, s in ergebnisse.items() if s == "PASS"])
+        self.fehlgeschlagen = []
+        self.bestanden = 0
+        for t, s in ergebnisse.items():
+            if s == "FAIL":
+                self.fehlgeschlagen.append(t)
+            if s == "PASS":
+                self.bestanden += 1
 
 lauf = Lauf("nachtlauf", ergebnisse)
 print(f"{lauf.name}: {lauf.bestanden} bestanden, fehlgeschlagen: {lauf.fehlgeschlagen}")
@@ -567,7 +576,10 @@ class Host:
         self.name = name
 
 hosts = [Host("dev"), Host("test")]
-print([h.name for h in hosts])
+auswahl = []
+for h in hosts:
+    auswahl.append(h.name)
+print(auswahl)
 ```
 
 ## Einstufung: Zwei Objekte {id=einstufung-zwei-objekte typ=vorhersage zweck=einstufung}

@@ -129,7 +129,10 @@ import json
 
 antwort = '{"benutzer": [{"name": "anna", "aktiv": true}, {"name": "ben", "aktiv": false}]}'
 daten = json.loads(antwort)
-aktive = [b["name"] for b in daten["benutzer"] if b["aktiv"] == "true"]
+aktive = []
+for b in daten["benutzer"]:
+    if b["aktiv"] == "true":
+        aktive.append(b["name"])
 print("Aktiv:", aktive)
 ```
 
@@ -152,7 +155,10 @@ import json
 
 antwort = '{"benutzer": [{"name": "anna", "aktiv": true}, {"name": "ben", "aktiv": false}]}'
 daten = json.loads(antwort)
-aktive = [b["name"] for b in daten["benutzer"] if b["aktiv"]]
+aktive = []
+for b in daten["benutzer"]:
+    if b["aktiv"]:
+        aktive.append(b["name"])
 print("Aktiv:", aktive)
 ```
 
@@ -161,7 +167,10 @@ import json
 
 antwort = '{"benutzer": [{"name": "anna", "aktiv": true}, {"name": "ben", "aktiv": false}]}'
 daten = json.loads(antwort)
-aktive = [b["name"] for b in daten["benutzer"] if b["aktiv"] != "false"]
+aktive = []
+for b in daten["benutzer"]:
+    if b["aktiv"] != "false":
+        aktive.append(b["name"])
 print("Aktiv:", aktive)
 ```
 
@@ -170,7 +179,10 @@ import json
 
 antwort = '{"benutzer": [{"name": "anna", "aktiv": true}, {"name": "ben", "aktiv": false}]}'
 daten = json.loads(antwort)
-aktive = [b["name"] for b in daten["benutzer"] if b["aktiv"] == "True"]
+aktive = []
+for b in daten["benutzer"]:
+    if b["aktiv"] == "True":
+        aktive.append(b["name"])
 print("Aktiv:", aktive)
 ```
 
@@ -251,7 +263,11 @@ ANTWORT = '''{"lauf": "nachtlauf", "tests": [
 
 def fehlgeschlagen(text):
     daten = json.___(text)
-    return [t["name"] for t in daten[___] if t["status"] == "FAIL"]
+    ergebnis = []
+    for t in daten[___]:
+        if t["status"] == "FAIL":
+            ergebnis.append(t["name"])
+    return ergebnis
 
 print("Fehlgeschlagen:", fehlgeschlagen(ANTWORT))
 ```
@@ -307,7 +323,11 @@ ANTWORT = '''{"lauf": "nachtlauf", "tests": [
 
 def fehlgeschlagen(text):
     daten = json.loads(text)
-    return [t["name"] for t in daten["tests"] if t["status"] == "FAIL"]
+    ergebnis = []
+    for t in daten["tests"]:
+        if t["status"] == "FAIL":
+            ergebnis.append(t["name"])
+    return ergebnis
 
 print("Fehlgeschlagen:", fehlgeschlagen(ANTWORT))
 ```
@@ -323,7 +343,11 @@ ANTWORT = '''{"lauf": "nachtlauf", "tests": [
 
 def fehlgeschlagen(text):
     daten = json.loads(text)
-    return [t["name"] for t in daten["tests"] if t["status"] != "PASS"]
+    ergebnis = []
+    for t in daten["tests"]:
+        if t["status"] != "PASS":
+            ergebnis.append(t["name"])
+    return ergebnis
 
 print("Fehlgeschlagen:", fehlgeschlagen(ANTWORT))
 ```
@@ -339,7 +363,11 @@ ANTWORT = '''{"lauf": "nachtlauf", "tests": [
 
 def fehlgeschlagen(text):
     daten = json.loads(text)
-    return [t for t in daten["tests"] if t["status"] == "FAIL"]
+    ergebnis = []
+    for t in daten["tests"]:
+        if t["status"] == "FAIL":
+            ergebnis.append(t)
+    return ergebnis
 
 print("Fehlgeschlagen:", fehlgeschlagen(ANTWORT))
 ```
@@ -354,7 +382,11 @@ ANTWORT = '''{"lauf": "nachtlauf", "tests": [
 ]}'''
 
 def fehlgeschlagen(text):
-    return [t["name"] for t in text if "FAIL" in t]
+    ergebnis = []
+    for t in text:
+        if "FAIL" in t:
+            ergebnis.append(t["name"])
+    return ergebnis
 
 print("Fehlgeschlagen:", fehlgeschlagen(ANTWORT))
 ```

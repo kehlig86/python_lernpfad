@@ -50,7 +50,7 @@ Python unterscheidet Groß- und Kleinschreibung. Die Funktion heißt `print`, kl
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe("Anmelden" in zeilen, "Die Zeile Anmelden fehlt noch. Was ist in Zeile 2 anders als in den anderen Zeilen?")
 pruefe(zeilen == ["Seite öffnen", "Anmelden", "Abmelden"], "Alle drei Zeilen sollen erscheinen, in dieser Reihenfolge.")
 ```
@@ -95,7 +95,7 @@ Am Ende von Zeile 2 fehlt die schließende Klammer: `print("Test bestanden")`
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Test gestartet", "Test bestanden"], "Beide Zeilen sollen erscheinen: erst Test gestartet, dann Test bestanden.")
 ```
 
@@ -172,7 +172,7 @@ Zeile 3 hat schräge Anführungszeichen, Zeile 4 eine fehlende Klammer, Zeile 2 
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 erwartet = ["Testlauf startet", "Seite öffnen", "Anmelden", "Testlauf fertig"]
 for soll in erwartet:
     pruefe(soll in zeilen, f"Die Zeile {soll} fehlt noch.")

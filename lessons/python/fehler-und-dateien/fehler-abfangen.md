@@ -211,7 +211,7 @@ Mehrere Fehlerarten stehen als Tupel in Klammern: `except (ValueError, TypeError
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe(zeilen == ["8443", "Ungültiger Port: 84a3", "None", "Ungültiger Port: None", "None"], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(lese_port("1") == 1, "Gültige Ports sollen weiter als Zahl zurückkommen.")
 ```
@@ -312,7 +312,7 @@ Im `except`-Block gibst du den Parameter `standard` zurück, nicht fest 0.
 for text, standard, soll in [("42", 0, 42), ("4,2", 0, 0), ("", 5, 5), ("-3", 9, -3), ("abc", -1, -1)]:
     pruefe(als_zahl(text, standard) == soll, f"als_zahl({text!r}, {standard}) soll {soll} liefern, nicht {als_zahl(text, standard)!r}.")
 pruefe(als_zahl("x") == 0, "Ohne Angabe soll der Standardwert 0 sein.")
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["42", "0", "5"], f"Die Ausgabe soll 42, 0 und 5 zeigen, nicht {zeilen}.")
 ```
 
@@ -405,8 +405,6 @@ Für die Zahl nimmst du `try` mit `int(...)` und `except ValueError`. `continue`
 ```
 
 ```python check
-def zeilen_von(text):
-    return [z.strip() for z in text.splitlines() if z.strip()]
 pruefe(zeilen_von(ausgabe) == ["Gültig: {'login': 850, 'logout': 1200}", "Fehler: ['suche: keine Zahl', 'export: kein =']"], f"Die Ausgabe passt noch nicht: {zeilen_von(ausgabe)}")
 fall = zeilen_von(nochmal(messwerte=["a=1", "b=2.5", "c=", "d"]).ausgabe)
 pruefe(fall == ["Gültig: {'a': 1}", "Fehler: ['b: keine Zahl', 'c: keine Zahl', 'd: kein =']"], f"Mit anderen Messwerten passt es nicht: {fall}")

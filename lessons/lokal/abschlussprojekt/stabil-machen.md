@@ -123,7 +123,7 @@ Danach entscheidest du pro Test: `rot == 0` heißt stabil, `rot == gesamt` heiß
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Anmelden: stabil (0 von 5 rot)", "Bestellen: wackelig (1 von 5 rot)", "Export: kaputt (5 von 5 rot)"], f"Die Ausgabe passt noch nicht: {zeilen}")
 teilweise = einordnen([{"A": "PASS"}, {"A": "FAIL", "B": "PASS"}])
 pruefe(teilweise.get("B") == "stabil (0 von 1 rot)", f"Zähl nur die Läufe, in denen der Test vorkommt. B ergibt: {teilweise.get('B')}")
@@ -275,7 +275,10 @@ from robot.api import ExecutionResult
 
 def status_aus(pfad):
     ergebnis = ExecutionResult(pfad)
-    return {test.name: test.status for test in ergebnis.suite.all_tests}
+    status_pro_test = {}
+    for test in ergebnis.suite.all_tests:
+        status_pro_test[test.name] = test.status
+    return status_pro_test
 ```
 
 Prüf damit, wie stabil dein Test ist:

@@ -322,7 +322,7 @@ Jede Zeile braucht am Ende `\n`, sonst kleben die Benutzer aneinander.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Geschrieben: 2", "name;rolle", "anna;admin", "ben;leser"], f"Die Ausgabe passt noch nicht: {zeilen}")
 with open("probe.csv", "w", encoding="utf-8") as datei:
     datei.write("ALT\n")
@@ -430,7 +430,7 @@ login: 2
 suche: 1
 ```
 
-Die Dienste stehen nach Häufigkeit sortiert. Die Funktion gibt die Zahl der Fehler zurück. Fehlt `quelle`, scheitert sie mit dem `FileNotFoundError` von `open`, und `ziel` bleibt unverändert. Ruf sie für `nachtlauf.log` und `zusammenfassung.txt` auf, gib `Fehler: <anzahl>` und danach den Inhalt von `zusammenfassung.txt` aus.
+Die Dienste stehen in der Reihenfolge, in der sie zuerst im Log auftauchen. Die Funktion gibt die Zahl der Fehler zurück. Fehlt `quelle`, scheitert sie mit dem `FileNotFoundError` von `open`, und `ziel` bleibt unverändert. Ruf sie für `nachtlauf.log` und `zusammenfassung.txt` auf, gib `Fehler: <anzahl>` und danach den Inhalt von `zusammenfassung.txt` aus.
 
 ```python start
 LOG = """08:00:04 ERROR login Timeout
@@ -449,11 +449,11 @@ with open("nachtlauf.log", "w", encoding="utf-8") as datei:
 ```
 
 ```text tipp
-`Counter` aus `collections` zählt die Dienste, `most_common()` liefert sie sortiert.
+Zähl die Dienste in einem Dictionary mit `.get(dienst, 0) + 1`, wie im Block „Ablaufsteuerung“. Ein Dictionary behält die Reihenfolge, in der die Schlüssel dazukamen.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Fehler: 3", "Fehler gesamt: 3", "login: 2", "suche: 1"], f"Die Ausgabe passt noch nicht: {zeilen}")
 with open("probe.log", "w", encoding="utf-8") as datei:
     datei.write("1 ERROR a x\n2 ERROR b y\n3 INFO a z\n4 ERROR b w\n")
@@ -462,7 +462,7 @@ with open("probe.txt", "w", encoding="utf-8") as datei:
 pruefe(fasse_zusammen("probe.log", "probe.txt") == 3, "fasse_zusammen soll die Zahl der Fehler zurückgeben.")
 with open("probe.txt", encoding="utf-8") as datei:
     inhalt = datei.read()
-pruefe(inhalt == "Fehler gesamt: 3\nb: 2\na: 1\n", f"In probe.txt steht {inhalt!r}.")
+pruefe(inhalt == "Fehler gesamt: 3\na: 1\nb: 2\n", f"In probe.txt steht {inhalt!r}.")
 try:
     fasse_zusammen("gibt-es-nicht.log", "probe.txt")
     meldung = "kein Fehler"
@@ -474,8 +474,6 @@ with open("probe.txt", encoding="utf-8") as datei:
 ```
 
 ```python loesung
-from collections import Counter
-
 LOG = """08:00:04 ERROR login Timeout
 08:00:09 WARN suche langsam
 08:00:12 ERROR suche HTTP 500
@@ -486,11 +484,16 @@ with open("nachtlauf.log", "w", encoding="utf-8") as datei:
 
 def fasse_zusammen(quelle, ziel):
     with open(quelle, encoding="utf-8") as datei:
-        dienste = [z.split()[2] for z in datei if " ERROR " in z]
-    zaehler = Counter(dienste)
+        dienste = []
+        for z in datei:
+            if " ERROR " in z:
+                dienste.append(z.split()[2])
+    zaehler = {}
+    for dienst in dienste:
+        zaehler[dienst] = zaehler.get(dienst, 0) + 1
     with open(ziel, "w", encoding="utf-8") as datei:
         datei.write(f"Fehler gesamt: {len(dienste)}\n")
-        for dienst, anzahl in zaehler.most_common():
+        for dienst, anzahl in zaehler.items():
             datei.write(f"{dienst}: {anzahl}\n")
     return len(dienste)
 
@@ -501,8 +504,6 @@ with open("zusammenfassung.txt", encoding="utf-8") as datei:
 ```
 
 ```python falsch
-from collections import Counter
-
 LOG = """08:00:04 ERROR login Timeout
 08:00:09 WARN suche langsam
 08:00:12 ERROR suche HTTP 500
@@ -511,12 +512,21 @@ LOG = """08:00:04 ERROR login Timeout
 with open("nachtlauf.log", "w", encoding="utf-8") as datei:
     datei.write(LOG)
 
+def zaehle(dienste):
+    zaehler = {}
+    for dienst in dienste:
+        zaehler[dienst] = zaehler.get(dienst, 0) + 1
+    return zaehler
+
 def fasse_zusammen(quelle, ziel):
     with open(ziel, "w", encoding="utf-8") as aus:
         with open(quelle, encoding="utf-8") as datei:
-            dienste = [z.split()[2] for z in datei if " ERROR " in z]
+            dienste = []
+            for z in datei:
+                if " ERROR " in z:
+                    dienste.append(z.split()[2])
         aus.write(f"Fehler gesamt: {len(dienste)}\n")
-        for dienst, anzahl in Counter(dienste).most_common():
+        for dienst, anzahl in zaehle(dienste).items():
             aus.write(f"{dienst}: {anzahl}\n")
     return len(dienste)
 
@@ -527,8 +537,6 @@ with open("zusammenfassung.txt", encoding="utf-8") as datei:
 ```
 
 ```python falsch
-from collections import Counter
-
 LOG = """08:00:04 ERROR login Timeout
 08:00:09 WARN suche langsam
 08:00:12 ERROR suche HTTP 500
@@ -537,15 +545,24 @@ LOG = """08:00:04 ERROR login Timeout
 with open("nachtlauf.log", "w", encoding="utf-8") as datei:
     datei.write(LOG)
 
+def zaehle(dienste):
+    zaehler = {}
+    for dienst in dienste:
+        zaehler[dienst] = zaehler.get(dienst, 0) + 1
+    return zaehler
+
 def fasse_zusammen(quelle, ziel):
     try:
         with open(quelle, encoding="utf-8") as datei:
-            dienste = [z.split()[2] for z in datei if " ERROR " in z]
+            dienste = []
+            for z in datei:
+                if " ERROR " in z:
+                    dienste.append(z.split()[2])
     except FileNotFoundError:
         dienste = []
     with open(ziel, "w", encoding="utf-8") as datei:
         datei.write(f"Fehler gesamt: {len(dienste)}\n")
-        for dienst, anzahl in Counter(dienste).most_common():
+        for dienst, anzahl in zaehle(dienste).items():
             datei.write(f"{dienst}: {anzahl}\n")
     return len(dienste)
 
@@ -556,8 +573,6 @@ with open("zusammenfassung.txt", encoding="utf-8") as datei:
 ```
 
 ```python falsch
-from collections import Counter
-
 LOG = """08:00:04 ERROR login Timeout
 08:00:09 WARN suche langsam
 08:00:12 ERROR suche HTTP 500
@@ -566,12 +581,20 @@ LOG = """08:00:04 ERROR login Timeout
 with open("nachtlauf.log", "w", encoding="utf-8") as datei:
     datei.write(LOG)
 
+def zaehle(dienste):
+    zaehler = {}
+    for dienst in dienste:
+        zaehler[dienst] = zaehler.get(dienst, 0) + 1
+    return zaehler
+
 def fasse_zusammen(quelle, ziel):
     with open(quelle, encoding="utf-8") as datei:
-        dienste = [z.split()[2] for z in datei]
+        dienste = []
+        for z in datei:
+            dienste.append(z.split()[2])
     with open(ziel, "w", encoding="utf-8") as datei:
         datei.write(f"Fehler gesamt: {len(dienste)}\n")
-        for dienst, anzahl in Counter(dienste).most_common():
+        for dienst, anzahl in zaehle(dienste).items():
             datei.write(f"{dienst}: {anzahl}\n")
     return len(dienste)
 
@@ -582,8 +605,6 @@ with open("zusammenfassung.txt", encoding="utf-8") as datei:
 ```
 
 ```python richtig
-from collections import Counter
-
 LOG = """08:00:04 ERROR login Timeout
 08:00:09 WARN suche langsam
 08:00:12 ERROR suche HTTP 500
@@ -593,17 +614,17 @@ with open("nachtlauf.log", "w", encoding="utf-8") as datei:
     datei.write(LOG)
 
 def fasse_zusammen(quelle, ziel):
-    zaehler = Counter()
+    zaehler = {}
     gesamt = 0
     with open(quelle, encoding="utf-8") as datei:
         for zeile in datei:
             teile = zeile.split()
             if len(teile) > 2 and teile[1] == "ERROR":
-                zaehler[teile[2]] += 1
+                zaehler[teile[2]] = zaehler.get(teile[2], 0) + 1
                 gesamt += 1
     with open(ziel, "w", encoding="utf-8") as datei:
         print("Fehler gesamt:", gesamt, file=datei)
-        for dienst, anzahl in zaehler.most_common():
+        for dienst, anzahl in zaehler.items():
             print(f"{dienst}: {anzahl}", file=datei)
     return gesamt
 

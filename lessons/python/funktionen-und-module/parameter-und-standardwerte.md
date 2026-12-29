@@ -137,7 +137,7 @@ Der Parameter heißt `port`. Ein Buchstabendreher genügt für den Abbruch.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe(zeilen == ["https://int.example.com:443", "https://dev.example.com:8080"], f"Erwartet sind https://int.example.com:443 und https://dev.example.com:8080, nicht {zeilen}.")
 pruefe(url_fuer("x") == "https://x:443", "Der Standardwert 443 soll bleiben.")
 ```
@@ -203,9 +203,12 @@ Danach heißen die ersten beiden Aufrufe nur noch `warte_auf("login")` und `wart
 
 ```python check
 pruefe(warte_auf("x") == "warte bis zu 30 s auf x", "warte_auf(\"x\") soll ohne Angabe 30 Sekunden nehmen.")
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe(zeilen == ["warte bis zu 30 s auf login", "warte bis zu 30 s auf suche", "warte bis zu 120 s auf export"], "Die Ausgabe soll gleich bleiben.")
-pruefe(not any(30 in pos[1:] or wort.get("sekunden") == 30 for pos, wort in argumente("warte_auf")), "Lass die 30 in den Aufrufen weg, jetzt, wo es der Standardwert ist.")
+treffer = []
+for pos, wort in argumente("warte_auf"):
+    treffer.append(30 in pos[1:] or wort.get("sekunden") == 30)
+pruefe(not any(treffer), "Lass die 30 in den Aufrufen weg, jetzt, wo es der Standardwert ist.")
 ```
 
 ```python loesung
@@ -299,7 +302,7 @@ Beim dritten Aufruf überspringst du `praefix`, indem du `domain` mit Namen angi
 pruefe(testnutzer(1) == "testuser1@example.com", f"testnutzer(1) liefert {testnutzer(1)!r}.")
 pruefe(testnutzer(7, "qa") == "qa7@example.com", "testnutzer(7, \"qa\") soll qa7@example.com liefern.")
 pruefe(testnutzer(2, domain="x.de") == "testuser2@x.de", "testnutzer(2, domain=\"x.de\") soll testuser2@x.de liefern.")
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["testuser1@example.com", "admin2@example.com", "testuser3@int.example.com"], f"Die Ausgabe passt noch nicht: {zeilen}")
 ```
 
@@ -458,7 +461,11 @@ print(filtere(log, "WARN"))
 log = ["ERROR login Timeout", "WARN suche langsam", "ERROR suche 500", "INFO login ok", "ERROR login 401"]
 
 def filtere(log, level="ERROR", dienst=None):
-    return [z for z in log if z.split()[0] == level and (dienst is None or z.split()[1] == dienst)]
+    ergebnis = []
+    for z in log:
+        if z.split()[0] == level and (dienst is None or z.split()[1] == dienst):
+            ergebnis.append(z)
+    return ergebnis
 
 print(filtere(log))
 print(filtere(log, dienst="login"))

@@ -631,7 +631,7 @@ Leg das Ergebnis im Abschnitt Ableiten ab und gib es im Bericht aus: `print(f"Fe
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 for soll in ["Umgebung: INT", "Adresse: https://int.example.com:8443", "Wartezeit: bis 7.5 s", "Ergebnis: 37/40 bestanden (92.5 %)", "Fehlgeschlagen: 3"]:
     pruefe(soll in zeilen, f"Die Zeile {soll} fehlt noch oder ist anders geschrieben.")
 fall = nochmal(gesamt_text="50", bestanden_text="30")
@@ -851,15 +851,15 @@ Der Pfad hat Leerzeichen am Rand: `pfad_text.strip()`.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe("Status-URL: https://int.example.com:8443/api/status" in zeilen, "Die Zeile Status-URL: https://int.example.com:8443/api/status fehlt noch oder ist anders geschrieben.")
 pruefe("Wartezeit in ms: 7500" in zeilen, "Die Zeile Wartezeit in ms: 7500 fehlt noch, als ganze Zahl.")
 fall = nochmal(pfad_text=" /health ", umgebung_text="qa", port_text="9443", timeout_text="0.4", versuche_text="5")
-neu = [z.strip() for z in fall.ausgabe.splitlines()]
+neu = alle_zeilen_von(fall.ausgabe)
 pruefe("Status-URL: https://qa.example.com:9443/health" in neu, "Mit anderer Umgebung, anderem Port und anderem Pfad stimmt die Status-URL nicht. Setze sie aus url und dem bereinigten Pfad zusammen.")
 pruefe("Wartezeit in ms: 2000" in neu, "Mit timeout_text = \"0.4\" und versuche_text = \"5\" sollen es 2000 ms sein. Rechne aus max_wartezeit.")
 krumm = nochmal(timeout_text="0.7", versuche_text="3")
-pruefe("Wartezeit in ms: 2100" in [z.strip() for z in krumm.ausgabe.splitlines()], "Mit timeout_text = \"0.7\" und versuche_text = \"3\" sollen es 2100 ms sein. Kommazahlen sind nicht ganz genau: 0.7 * 3 * 1000 ergibt 2099.9999…, und int() schneidet das auf 2099 ab. Runde mit round().")
+pruefe("Wartezeit in ms: 2100" in alle_zeilen_von(krumm.ausgabe), "Mit timeout_text = \"0.7\" und versuche_text = \"3\" sollen es 2100 ms sein. Kommazahlen sind nicht ganz genau: 0.7 * 3 * 1000 ergibt 2099.9999…, und int() schneidet das auf 2099 ab. Runde mit round().")
 ```
 
 ```python loesung

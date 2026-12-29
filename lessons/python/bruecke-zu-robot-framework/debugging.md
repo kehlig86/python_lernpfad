@@ -252,7 +252,7 @@ Im Format steht zwischen Stufe und Text `" | "`: `format="%(levelname)s | %(mess
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["INFO | Nachtlauf startet", "INFO | login fertig", "INFO | suche fertig", "WARNING | 1 Test langsam"], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(aufrufe("print") == 0 and aufrufe("debug") >= 1, "Lass die Meldungen bei logging, auch log.debug: Stell nur Level und Format in basicConfig um.")
 ```
@@ -336,7 +336,9 @@ def pruefe_antwort(antwort):
     return True
 
 antworten = [{"status": 200, "dauer": 850}, {"status": 200, "dauer": 2300}, {"status": 500, "dauer": 120}]
-ergebnisse = [pruefe_antwort(a) for a in antworten]
+ergebnisse = []
+for a in antworten:
+    ergebnisse.append(pruefe_antwort(a))
 print(ergebnisse)
 ```
 
@@ -349,7 +351,9 @@ log = logging.getLogger("monitor")
 # Funktion pruefe_antwort(antwort)
 
 antworten = [{"status": 200, "dauer": 850}, {"status": 200, "dauer": 2300}, {"status": 500, "dauer": 120}]
-ergebnisse = [pruefe_antwort(a) for a in antworten]
+ergebnisse = []
+for a in antworten:
+    ergebnisse.append(pruefe_antwort(a))
 print(ergebnisse)
 ```
 
@@ -372,9 +376,9 @@ Der Wert für `%s` kommt als zweites Argument: `log.warning("Antwort langsam: %s
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["INFO Antwort ok: 850 ms", "WARNING Antwort langsam: 2300 ms", "ERROR Antwort fehlerhaft: HTTP 500", "[True, True, False]"], f"Die Ausgabe passt noch nicht: {zeilen}")
-grenze = [z.strip() for z in nochmal(antworten=[{"status": 200, "dauer": 1000}, {"status": 404, "dauer": 5000}]).ausgabe.splitlines() if z.strip()]
+grenze = zeilen_von(nochmal(antworten=[{"status": 200, "dauer": 1000}, {"status": 404, "dauer": 5000}]).ausgabe)
 pruefe(grenze == ["INFO Antwort ok: 1000 ms", "ERROR Antwort fehlerhaft: HTTP 404", "[True, False]"], f"Genau 1000 ms gilt noch als ok, und ein Fehlerstatus wird nur als Fehler gemeldet. Ausgabe: {grenze}")
 import logging
 gesammelt = []
@@ -403,7 +407,9 @@ def pruefe_antwort(antwort):
     return True
 
 antworten = [{"status": 200, "dauer": 850}, {"status": 200, "dauer": 2300}, {"status": 500, "dauer": 120}]
-ergebnisse = [pruefe_antwort(a) for a in antworten]
+ergebnisse = []
+for a in antworten:
+    ergebnisse.append(pruefe_antwort(a))
 print(ergebnisse)
 ```
 
@@ -424,7 +430,9 @@ def pruefe_antwort(antwort):
     return True
 
 antworten = [{"status": 200, "dauer": 850}, {"status": 200, "dauer": 2300}, {"status": 500, "dauer": 120}]
-ergebnisse = [pruefe_antwort(a) for a in antworten]
+ergebnisse = []
+for a in antworten:
+    ergebnisse.append(pruefe_antwort(a))
 print(ergebnisse)
 ```
 
@@ -445,7 +453,9 @@ def pruefe_antwort(antwort):
     return True
 
 antworten = [{"status": 200, "dauer": 850}, {"status": 200, "dauer": 2300}, {"status": 500, "dauer": 120}]
-ergebnisse = [pruefe_antwort(a) for a in antworten]
+ergebnisse = []
+for a in antworten:
+    ergebnisse.append(pruefe_antwort(a))
 print(ergebnisse)
 ```
 
@@ -465,7 +475,9 @@ def pruefe_antwort(antwort):
     return True
 
 antworten = [{"status": 200, "dauer": 850}, {"status": 200, "dauer": 2300}, {"status": 500, "dauer": 120}]
-ergebnisse = [pruefe_antwort(a) for a in antworten]
+ergebnisse = []
+for a in antworten:
+    ergebnisse.append(pruefe_antwort(a))
 print(ergebnisse)
 ```
 
@@ -487,7 +499,9 @@ def pruefe_antwort(antwort):
     return status == 200
 
 antworten = [{"status": 200, "dauer": 850}, {"status": 200, "dauer": 2300}, {"status": 500, "dauer": 120}]
-ergebnisse = [pruefe_antwort(a) for a in antworten]
+ergebnisse = []
+for a in antworten:
+    ergebnisse.append(pruefe_antwort(a))
 print(ergebnisse)
 ```
 
@@ -533,9 +547,9 @@ Die Nummer zählst du selbst mit, in jeder Runde um 1, auch bei kaputten Einträ
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["lader ERROR Eintrag 2 ist kein JSON: Expecting property name enclosed in double quotes", "lader INFO 2 von 3 Einträgen geladen", "[{'a': 1}, [1, 2]]"], f"Die Ausgabe passt noch nicht: {zeilen}")
-fall = [z.strip() for z in nochmal(texte=["[", "2", "{}"]).ausgabe.splitlines() if z.strip()]
+fall = zeilen_von(nochmal(texte=["[", "2", "{}"]).ausgabe)
 pruefe(fall == ["lader ERROR Eintrag 1 ist kein JSON: Expecting value", "lader INFO 2 von 3 Einträgen geladen", "[2, {}]"], f"Mit anderen Texten passt es nicht: {fall}")
 try:
     lade_alle(["x", "y"])
@@ -774,7 +788,7 @@ log.info("Start")
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["DEBUG Details", "INFO Start"], f"Beide Meldungen sollen erscheinen, nicht {zeilen}.")
 ```
 

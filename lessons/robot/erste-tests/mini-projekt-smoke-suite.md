@@ -248,7 +248,10 @@ Zwei Werte ändern sich: der gespeicherte Wert und der erwartete Anfang.
 ```
 
 ```python check
-pruefe(len(tests) == 4 and all(t["status"] == "PASS" for t in tests), f"Alle vier Tests sollen grün sein: {[(t['name'], t['status']) for t in tests]}")
+auswahl = []
+for t in tests:
+    auswahl.append((t['name'], t['status']))
+pruefe(len(tests) == 4 and alle_gruen(), f"Alle vier Tests sollen grün sein: {auswahl}")
 t = test("Version prüfen")
 pruefe(t["message"] == "Version 8.0.0", f"Die Meldung des Tests soll „Version 8.0.0“ sein, sie ist „{t['message']}“.")
 pruefe("8." in code.split("Should Start With")[1].splitlines()[0], "Prüfe mit Should Start With, dass die Version mit 8. beginnt.")
@@ -395,12 +398,12 @@ Ein neuer Test beginnt mit seinem Namen ganz links, nach einer Leerzeile.
 
 ```python check
 t = test("Benutzer vollständig")
-pruefe(t is not None, f"Es gibt noch keinen Test „Benutzer vollständig“. Gefunden: {[x['name'] for x in tests]}")
+pruefe(t is not None, f"Es gibt noch keinen Test „Benutzer vollständig“. Gefunden: {namen()}")
 for kw in ["Create List", "Length Should Be", "List Should Contain Value", "Set Test Message"]:
     pruefe(benutzt(t, kw), f"Im Test fehlt noch {kw}.")
 pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
 pruefe(t["message"] == "2 Benutzer", f"Die Meldung soll „2 Benutzer“ sein, sie ist „{t['message']}“.")
-pruefe(all(x["status"] == "PASS" for x in tests), "Die anderen Tests sollen grün bleiben.")
+pruefe(alle_gruen(), "Die anderen Tests sollen grün bleiben.")
 pruefe(test("Startseite erreichbar") is not None and test("Umgebungen vollständig") is not None, "Lass die bisherigen Tests stehen.")
 ```
 

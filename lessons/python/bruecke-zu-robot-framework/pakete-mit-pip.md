@@ -147,7 +147,7 @@ for installiert, mindestens in pruefungen:
 ```
 
 ```text tipp
-Zerleg jede Version am Punkt und wandle die Teile in Zahlen um: `[int(teil) for teil in version.split(".")]`.
+Zerleg jede Version am Punkt und wandle die Teile in einer Schleife mit `int(teil)` in Zahlen um.
 ```
 
 ```text tipp
@@ -155,7 +155,7 @@ Listen und Tupel aus Zahlen vergleicht Python Stelle für Stelle. Eine kleine Hi
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["7.9.0 >= 7.1.0 : True", "7.10.0 >= 7.9.0 : True", "6.1.1 >= 7.0.0 : False"], f"Die Ausgabe passt noch nicht: {zeilen}")
 for installiert, mindestens, soll in [("1.10", "1.9", False), ("2.0", "10.0", True), ("1.2.10", "1.3.0", True), ("3.0", "3.0", False)]:
     pruefe(zu_alt(installiert, mindestens) == soll, f"zu_alt({installiert!r}, {mindestens!r}) soll {soll} liefern.")
@@ -163,7 +163,10 @@ for installiert, mindestens, soll in [("1.10", "1.9", False), ("2.0", "10.0", Tr
 
 ```python loesung
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 def zu_alt(installiert, mindestens):
     return als_zahlen(installiert) < als_zahlen(mindestens)
@@ -226,9 +229,9 @@ Im f-String wird aus `>=` einfach `==`.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["requests==2.32.3", "robotframework==7.5.1", "robotframework-browser==21.1.0"], f"Die Ausgabe passt noch nicht: {zeilen}")
-fall = [z.strip() for z in nochmal(installiert={"b": "1.0", "a": "2.0"}).ausgabe.splitlines() if z.strip()]
+fall = zeilen_von(nochmal(installiert={"b": "1.0", "a": "2.0"}).ausgabe)
 pruefe(fall == ["a==2.0", "b==1.0"], f"Mit anderen Paketen passt es nicht: {fall}")
 ```
 
@@ -492,11 +495,11 @@ Die ersten zwei Zeichen der Angabe sind der Operator, der Rest die Version: `spe
 ```
 
 ```text tipp
-Für `>=` brauchst du den Zahlenvergleich aus der Fehleraufgabe: `[int(teil) for teil in version.split(".")]` für beide Versionen.
+Für `>=` brauchst du den Zahlenvergleich aus der Fehleraufgabe: jede Version am Punkt zerlegen und die Teile mit `int(teil)` in eine Liste von Zahlen umwandeln, für beide Versionen.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["pyyaml: fehlt", "robotframework: 7.0.1 statt 7.5.1", "robotframework-requests: ~=0.9 nicht prüfbar"], f"Die Ausgabe passt noch nicht: {zeilen}")
 faelle = [
     (({"a": ">=1.10"}, {"a": "1.10"}), []),
@@ -508,7 +511,7 @@ faelle = [
 for argumente, soll in faelle:
     ist = vergleiche(*argumente)
     pruefe(ist == soll, f"vergleiche{argumente} soll {soll!r} liefern, nicht {ist!r}.")
-leer = [z.strip() for z in nochmal(anforderungen={"a": ""}, installiert={"a": "1"}).ausgabe.splitlines() if z.strip()]
+leer = zeilen_von(nochmal(anforderungen={"a": ""}, installiert={"a": "1"}).ausgabe)
 pruefe(leer == ["Alles passt"], f"Ohne Probleme soll 'Alles passt' erscheinen, nicht {leer}.")
 ```
 
@@ -517,7 +520,10 @@ anforderungen = {"robotframework": "==7.5.1", "robotframework-browser": ">=21.0"
 installiert = {"robotframework": "7.0.1", "robotframework-browser": "21.1.0", "requests": "2.32.3", "robotframework-requests": "0.9.7"}
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 def vergleiche(anforderungen, installiert):
     probleme = []
@@ -584,7 +590,10 @@ anforderungen = {"robotframework": "==7.5.1", "robotframework-browser": ">=21.0"
 installiert = {"robotframework": "7.0.1", "robotframework-browser": "21.1.0", "requests": "2.32.3", "robotframework-requests": "0.9.7"}
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 def vergleiche(anforderungen, installiert):
     probleme = []
@@ -619,7 +628,10 @@ anforderungen = {"robotframework": "==7.5.1", "robotframework-browser": ">=21.0"
 installiert = {"robotframework": "7.0.1", "robotframework-browser": "21.1.0", "requests": "2.32.3", "robotframework-requests": "0.9.7"}
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 def vergleiche(anforderungen, installiert):
     probleme = []
@@ -651,7 +663,10 @@ anforderungen = {"robotframework": "==7.5.1", "robotframework-browser": ">=21.0"
 installiert = {"robotframework": "7.0.1", "robotframework-browser": "21.1.0", "requests": "2.32.3", "robotframework-requests": "0.9.7"}
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 def problem(name, spez, ist):
     """Ein Problem als Text oder None, wenn alles passt."""
@@ -668,8 +683,14 @@ def problem(name, spez, ist):
     return None
 
 def vergleiche(anforderungen, installiert):
-    ergebnisse = [problem(name, anforderungen[name], installiert.get(name)) for name in sorted(anforderungen)]
-    return [text for text in ergebnisse if text is not None]
+    ergebnisse = []
+    for name in sorted(anforderungen):
+        ergebnisse.append(problem(name, anforderungen[name], installiert.get(name)))
+    probleme = []
+    for text in ergebnisse:
+        if text is not None:
+            probleme.append(text)
+    return probleme
 
 probleme = vergleiche(anforderungen, installiert)
 if probleme:
@@ -703,7 +724,10 @@ In der Pipeline steht vor dem Testlauf `python -m pip install -r requirements.tx
 ## Wiederholung {typ=karten}
 
 ```python karte
-print([int(t) for t in "7.10.2".split(".")])
+auswahl = []
+for t in "7.10.2".split("."):
+    auswahl.append(int(t))
+print(auswahl)
 ```
 
 ```python karte
@@ -723,7 +747,9 @@ Was gibt der Code aus?
 ```python code
 spez = "robotframework>=7.0"
 name, version = spez.split(">=")
-teile = [int(t) for t in version.split(".")]
+teile = []
+for t in version.split("."):
+    teile.append(int(t))
 print(name, teile, teile >= [6, 1])
 ```
 
@@ -752,7 +778,7 @@ for zeile in ["robotframework==7.5.1", "requests>=2.0", "pyyaml"]:
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["robotframework==7.5.1 True", "requests>=2.0 False", "pyyaml False"], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(gepinnt("a~=1.0") is False, "~= ist keine exakte Version.")
 ```

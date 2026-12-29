@@ -286,7 +286,7 @@ Was macht `#` am Anfang eines Werts in Robot Framework?
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 pruefe("55 EUR" in code, "Die Prüfung der Summe bleibt.")
 ```
@@ -436,7 +436,7 @@ Vergleich die beiden Seiten: ids, Texte und Klassen ändern sich, die `data-test
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 2 and not rot, f"Noch rot: {rot}")
 pruefe(benutzt(test("Neue Seite"), "Get Text"), "Prüf am Ende den Gruß mit Get Text.")
 ```
@@ -602,7 +602,7 @@ In der neuen Fassung gibt es keine Klasse `artikel` mehr, wohl aber `data-testid
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 2 and not rot, f"Noch rot: {rot}")
 pruefe(benutzt(test("Neuer Warenkorb"), "Get Element Count"), "Zähl die Artikel mit Get Element Count.")
 ```
@@ -720,7 +720,7 @@ Neue Anmeldeseite
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```

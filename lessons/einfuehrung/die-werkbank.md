@@ -71,7 +71,10 @@ Die fertigen Zeilen: `print("Umgebung: INT")` und `print("Status: bereit")`
 ```
 
 ```python check
-zeilen = [z.rstrip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = []
+for z in ausgabe.splitlines():
+    if z.strip():
+        zeilen.append(z.rstrip())
 pruefe("Umgebung: INT" in zeilen, "Die Zeile Umgebung: INT fehlt noch oder ist anders geschrieben. INT in Großbuchstaben.")
 pruefe("Status: bereit" in zeilen, "Die Zeile Status: bereit fehlt noch oder ist anders geschrieben.")
 pruefe(zeilen == ["Umgebung: INT", "Status: bereit"], "Gib genau diese zwei Zeilen aus, in dieser Reihenfolge.")
@@ -117,7 +120,10 @@ So sieht Zeile 2 danach aus: `print("Umgebung: QA")`
 ```
 
 ```python check
-zeilen = [z.rstrip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = []
+for z in ausgabe.splitlines():
+    if z.strip():
+        zeilen.append(z.rstrip())
 pruefe("Umgebung: INT" not in zeilen, "Es erscheint noch Umgebung: INT. Ändere diese Zeile, statt eine neue dazuzuschreiben.")
 pruefe("Umgebung: QA" in zeilen, "Die Zeile Umgebung: QA fehlt noch oder ist anders geschrieben.")
 pruefe(zeilen == ["Testlauf startet", "Umgebung: QA", "Testlauf fertig"], "Die erste und die letzte Zeile sollen bleiben, wie sie sind.")
@@ -170,7 +176,10 @@ Die zweite Zeile lautet `print("Schritt 1: Menü öffnen")`, die dritte schreibs
 
 ```python check
 erwartet = ["Test: Abmelden", "Schritt 1: Menü öffnen", "Ergebnis: PASS"]
-zeilen = [z.rstrip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = []
+for z in ausgabe.splitlines():
+    if z.strip():
+        zeilen.append(z.rstrip())
 for soll in erwartet:
     pruefe(soll in zeilen, f"Die Zeile {soll} fehlt noch oder ist anders geschrieben. Achte auf Doppelpunkt und Leerzeichen.")
 pruefe(zeilen == erwartet, "Alle Zeilen sind da, aber Reihenfolge oder Anzahl stimmen nicht.")

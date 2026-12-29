@@ -783,11 +783,11 @@ Leg das Ergebnis im Abschnitt Ableiten ab und gib es im Bericht aus: `gesperrt_h
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 for soll in ["Umgebung: INT (3 bekannt)", "Adresse: https://int.example.com:8443", "Timeout: 5 s", "Benutzer: 3 von 4 nutzbar", "Login: anna, Reserve: ['cem', 'dora']", "Gesperrt: ['ben']"]:
     pruefe(soll in zeilen, f"Die Zeile {soll} fehlt noch oder ist anders geschrieben.")
 fall = nochmal(gesperrt={"dora", "anna", "erik"})
-pruefe("Gesperrt: ['anna', 'dora']" in [z.strip() for z in fall.ausgabe.splitlines()], "Mit anderen gesperrten Konten soll Gesperrt: ['anna', 'dora'] erscheinen, sortiert und ohne erik. Rechne aus alle und gesperrt und sortiere mit sorted().")
+pruefe("Gesperrt: ['anna', 'dora']" in alle_zeilen_von(fall.ausgabe), "Mit anderen gesperrten Konten soll Gesperrt: ['anna', 'dora'] erscheinen, sortiert und ohne erik. Rechne aus alle und gesperrt und sortiere mit sorted().")
 ```
 
 ```python loesung
@@ -1046,13 +1046,13 @@ Pack das Tupel aus: `name, host, port = neu`. Mit `.upper()` passt der Name zu d
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe("Umgebung: INT (4 bekannt)" in zeilen, "Die neue Umgebung fehlt noch in umgebungen: Die Zeile Umgebung: INT (4 bekannt) erscheint noch nicht.")
 pruefe("Neu: stage mit 5 Benutzern" not in zeilen, "Der Name kommt klein aus der Pipeline. Mit .upper() passt er zu den anderen Schlüsseln: STAGE.")
 pruefe("Benutzer: 3 von 4 nutzbar" in zeilen, "INT hat jetzt mehr Benutzer: Die neue Umgebung und INT teilen sich dieselbe Liste. Nimm eine Kopie mit .copy(), bevor du pipeline-bot anhängst.")
 pruefe("Neu: STAGE mit 5 Benutzern" in zeilen, "Die Zeile Neu: STAGE mit 5 Benutzern fehlt noch.")
 fall = nochmal(neu=("perf", "perf.example.com", 6443), ziel_text="perf")
-neu_zeilen = [z.strip() for z in fall.ausgabe.splitlines()]
+neu_zeilen = alle_zeilen_von(fall.ausgabe)
 for soll in ["Umgebung: PERF (4 bekannt)", "Adresse: https://perf.example.com:6443", "Benutzer: 4 von 5 nutzbar", "Neu: PERF mit 5 Benutzern"]:
     pruefe(soll in neu_zeilen, f"Mit neu = (\"perf\", \"perf.example.com\", 6443) und ziel_text = \"perf\" fehlt die Zeile {soll}. Nimm Name, Host und Port aus dem Tupel und trag die Umgebung ein, bevor ausgewählt wird.")
 ```

@@ -129,7 +129,7 @@ Bei welcher Exception lässt Robot Framework den Namen im Report weg?
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 2 and not rot, f"Noch rot: {rot}")
 ```
 
@@ -181,7 +181,7 @@ Prüf mit `if "lieferdatum" not in antwort:`, bevor du zugreifst. Die Nummer ste
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 2 and not rot, f"Noch rot: {rot}")
 pruefe("Bestellung 7" not in code, "Nimm die Nummer aus der Antwort, statt 7 fest hineinzuschreiben.")
 ```
@@ -273,9 +273,9 @@ Ein f-String setzt Werte ein: `f"Prüfe Bestellung {antwort['id']}"`.
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 2 and not rot, f"Noch rot: {rot}")
-info = [m["text"] for m in meldungen(test("Versendet")) if m["stufe"] == "INFO"]
+info = texte(test("Versendet"), "INFO")
 pruefe("Prüfe Bestellung 7" in info, f"Im Log fehlt die INFO-Zeile „Prüfe Bestellung 7“. Gefunden: {info}")
 ```
 
@@ -358,11 +358,15 @@ Prüf zuerst die größere Grenze, sonst landet 1500 im Zweig für Warnungen.
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 3 and not rot, f"Noch rot: {rot}")
-warn = [m["text"] for m in meldungen(test("Langsam")) if m["stufe"] == "WARN"]
+warn = texte(test("Langsam"), "WARN")
 pruefe("Antwortzeit 700 ms ist langsam" in warn, f"Bei 700 ms fehlt die Warnung. Gefunden: {warn}")
-pruefe(not [m for m in meldungen(test("Schnell")) if m["stufe"] == "WARN"], "Bei 200 ms soll keine Warnung kommen.")
+auswahl = []
+for m in meldungen(test("Schnell")):
+    if m["stufe"] == "WARN":
+        auswahl.append(m)
+pruefe(not auswahl, "Bei 200 ms soll keine Warnung kommen.")
 ```
 
 ```robot loesung
@@ -453,7 +457,7 @@ Mit Preis
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 2 and not rot, f"Noch rot: {rot}")
 ```
 

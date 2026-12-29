@@ -313,8 +313,8 @@ Keine Nummer
 ```
 
 ```python check
-pruefe(len(tests) == 4, f"Es sollen vier Tests laufen. Gefunden: {[t['name'] for t in tests]}")
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+pruefe(len(tests) == 4, f"Es sollen vier Tests laufen. Gefunden: {namen()}")
+rot = rote()
 pruefe(not rot, f"Noch rot: {rot}")
 pruefe("def _" in code, "Die Prüfung eines Worts gehört in eine Hilfsfunktion mit _ vorne.")
 ```
@@ -334,11 +334,11 @@ def bestellnummer_aus_text(text):
 ```
 
 ```robot richtig
-import re
-
-
 def _passt(wort):
-    return re.fullmatch(r"B-\d+-\d+", wort) is not None
+    teile = wort.split("-")
+    if len(teile) != 3:
+        return False
+    return teile[0] == "B" and teile[1].isdigit() and teile[2].isdigit()
 
 
 def bestellnummer_aus_text(text: str) -> str:
@@ -423,8 +423,8 @@ Abweichung
 ```
 
 ```python check
-pruefe(len(tests) == 3, f"Es sollen drei Tests laufen. Gefunden: {[t['name'] for t in tests]}")
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+pruefe(len(tests) == 3, f"Es sollen drei Tests laufen. Gefunden: {namen()}")
+rot = rote()
 pruefe(not rot, f"Noch rot: {rot}")
 ```
 

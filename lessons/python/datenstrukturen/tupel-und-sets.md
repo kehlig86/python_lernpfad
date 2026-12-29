@@ -148,7 +148,7 @@ Den Host nimmst du aus dem alten Tupel: `ziel = (ziel[0], 9443)`.
 ```python check
 pruefe(type(ziel) is tuple, "ziel soll ein Tupel bleiben, also in runden Klammern stehen.")
 pruefe(ziel == ("int.example.com", 9443), "ziel soll danach ('int.example.com', 9443) sein.")
-pruefe("Ziel: int.example.com 9443" in [z.strip() for z in ausgabe.splitlines()], "Die Zeile Ziel: int.example.com 9443 fehlt noch.")
+pruefe("Ziel: int.example.com 9443" in alle_zeilen_von(ausgabe), "Die Zeile Ziel: int.example.com 9443 fehlt noch.")
 fall = nochmal(ziel=("qa.example.com", 8000))
 pruefe(fall.ziel == ("qa.example.com", 9443), "Übernimm den Host aus dem alten Tupel, etwa mit ziel[0], statt ihn neu zu tippen.")
 ```
@@ -206,11 +206,11 @@ Ein Set aus der Liste behält jeden Test nur einmal. `len()` zählt dann die ver
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe("Fehlschläge: 5" in zeilen, "Die erste Zeile soll weiter alle Fehlschläge zählen: Fehlschläge: 5.")
 pruefe("Betroffene Tests: 3" in zeilen, "Die Zeile Betroffene Tests: 3 fehlt noch.")
 fall = nochmal(fehlgeschlagen=["a", "a", "a"])
-pruefe("Betroffene Tests: 1" in [z.strip() for z in fall.ausgabe.splitlines()], "Lass ein Set zählen, statt 3 fest hinzuschreiben.")
+pruefe("Betroffene Tests: 1" in alle_zeilen_von(fall.ausgabe), "Lass ein Set zählen, statt 3 fest hinzuschreiben.")
 ```
 
 ```python loesung
@@ -281,14 +281,14 @@ Ein Set direkt auszugeben zeigt geschweifte Klammern und eine zufällige Reihenf
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe("Nicht gelaufen: ['kasse', 'logout']" in zeilen, "Die Zeile Nicht gelaufen: ['kasse', 'logout'] fehlt noch. Sortiert?")
 pruefe("Nicht geplant: ['hilfe']" in zeilen, "Die Zeile Nicht geplant: ['hilfe'] fehlt noch.")
 fall = nochmal(erwartet=["b", "a"], gelaufen=["b", "c", "c"])
-neu = [z.strip() for z in fall.ausgabe.splitlines()]
+neu = alle_zeilen_von(fall.ausgabe)
 pruefe("Nicht gelaufen: ['a']" in neu and "Nicht geplant: ['c']" in neu, "Mit anderen Listen stimmt die Ausgabe nicht. Rechne mit Sets statt mit festen Werten.")
 fall = nochmal(erwartet=["a"], gelaufen=["a", "a"])
-neu = [z.strip() for z in fall.ausgabe.splitlines()]
+neu = alle_zeilen_von(fall.ausgabe)
 pruefe("Nicht gelaufen: []" in neu and "Nicht geplant: []" in neu, "Ist alles wie geplant gelaufen, sollen beide Listen leer sein: [].")
 ```
 
@@ -357,12 +357,12 @@ Gegen das große X hilft `.lower()` vor dem `split`. `int()` macht aus den Texte
 ```python check
 pruefe(type(viewport) is tuple, "viewport soll ein Tupel sein: (breite, hoehe).")
 pruefe(viewport == (1366, 768), "viewport soll (1366, 768) sein, zwei ganze Zahlen.")
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe("Viewport: (1366, 768)" in zeilen, "Die Zeile Viewport: (1366, 768) fehlt noch.")
 pruefe("Fläche: 1049088 Pixel" in zeilen, "Die Zeile Fläche: 1049088 Pixel fehlt noch.")
 fall = nochmal(aufloesung="800X600")
 pruefe(fall.viewport == (800, 600), "Mit großem X, etwa 800X600, klappt es noch nicht.")
-pruefe("Fläche: 480000 Pixel" in [z.strip() for z in fall.ausgabe.splitlines()], "Mit 800X600 soll Fläche: 480000 Pixel erscheinen.")
+pruefe("Fläche: 480000 Pixel" in alle_zeilen_von(fall.ausgabe), "Mit 800X600 soll Fläche: 480000 Pixel erscheinen.")
 ```
 
 ```python loesung
@@ -479,9 +479,9 @@ lauf_2 = ["suche", "kasse"]
 ```
 
 ```python check
-pruefe("['suche']" in [z.strip() for z in ausgabe.splitlines()], "Die Ausgabe ['suche'] fehlt noch.")
+pruefe("['suche']" in alle_zeilen_von(ausgabe), "Die Ausgabe ['suche'] fehlt noch.")
 fall = nochmal(lauf_1=["b", "a"], lauf_2=["a", "c", "b"])
-pruefe("['a', 'b']" in [z.strip() for z in fall.ausgabe.splitlines()], "Mit anderen Läufen stimmt es nicht. Nimm die Schnittmenge zweier Sets und sorted().")
+pruefe("['a', 'b']" in alle_zeilen_von(fall.ausgabe), "Mit anderen Läufen stimmt es nicht. Nimm die Schnittmenge zweier Sets und sorted().")
 ```
 
 ```python loesung

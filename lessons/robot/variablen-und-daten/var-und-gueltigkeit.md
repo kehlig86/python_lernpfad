@@ -148,7 +148,10 @@ Damit eine Variable in den folgenden Tests der Datei gilt, braucht sie die Gült
 ```
 
 ```python check
-pruefe(len(tests) == 2 and all(t["status"] == "PASS" for t in tests), f"Beide Tests sollen grün sein: {[(t['name'], t['status'], t['message']) for t in tests]}")
+auswahl = []
+for t in tests:
+    auswahl.append((t['name'], t['status'], t['message']))
+pruefe(len(tests) == 2 and alle_gruen(), f"Beide Tests sollen grün sein: {auswahl}")
 ```
 
 ```robot loesung
@@ -274,7 +277,7 @@ Die Reihenfolge zählt: `Anmelden` muss vor `Profil öffnen` stehen.
 ```python check
 a = test("Anmelden")
 p = test("Profil öffnen")
-pruefe(a is not None and p is not None, f"Es braucht die Tests „Anmelden“ und „Profil öffnen“. Gefunden: {[t['name'] for t in tests]}")
+pruefe(a is not None and p is not None, f"Es braucht die Tests „Anmelden“ und „Profil öffnen“. Gefunden: {namen()}")
 pruefe(benutzt(p, "Should Start With") and benutzt(p, "Should Be Equal"), "„Profil öffnen“ prüft mit Should Start With und Should Be Equal.")
 pruefe(a["status"] == "PASS" and p["status"] == "PASS", f"Beide Tests sollen grün sein: {p['message']}")
 pruefe("VAR" in code.split("Profil öffnen")[0], "Lege die Sitzung im Test Anmelden mit VAR an.")
@@ -339,11 +342,11 @@ Eine Variable mit `scope=SUITE` gibt es erst, wenn der Test gelaufen ist, der si
 ```
 
 ```python check
-namen = [t["name"] for t in tests]
+namen = namen()
 pruefe(namen == ["Start", "Erhöhen", "Prüfen"], f"Es braucht die Tests Start, Erhöhen und Prüfen in dieser Reihenfolge. Gefunden: {namen}")
 pruefe(benutzt(test("Erhöhen"), "Evaluate"), "„Erhöhen“ rechnet mit Evaluate.")
 pruefe(benutzt(test("Prüfen"), "Should Be Equal As Integers"), "„Prüfen“ prüft mit Should Be Equal As Integers.")
-pruefe(all(t["status"] == "PASS" for t in tests), f"Alle drei Tests sollen grün sein: {[(t['name'], t['message']) for t in tests if t['status'] != 'PASS']}")
+pruefe(alle_gruen(), f"Alle drei Tests sollen grün sein: {rote()}")
 pruefe(code.count("scope=SUITE") >= 2, "Start und Erhöhen legen den Zähler beide mit scope=SUITE an.")
 ```
 
@@ -422,7 +425,10 @@ Kunde prüfen
 
 ```python check
 pruefe(len(tests) == 2, "Beide Tests bleiben.")
-pruefe(all(t["status"] == "PASS" for t in tests), f"Beide Tests sollen grün sein: {[t['message'] for t in tests]}")
+auswahl = []
+for t in tests:
+    auswahl.append(t['message'])
+pruefe(alle_gruen(), f"Beide Tests sollen grün sein: {auswahl}")
 ```
 
 ```robot loesung

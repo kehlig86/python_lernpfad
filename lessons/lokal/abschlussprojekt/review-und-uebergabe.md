@@ -105,7 +105,7 @@ for fund in pruefe_suite(SUITE):
 ```
 
 ```text tipp
-Sammle die Funde als Paare `(nummer, meldung)` und sortier sie am Ende mit `sorted`. `enumerate(text.splitlines(), 1)` liefert die Zeilennummern ab 1.
+Sammle die Funde als Paare `(nummer, meldung)` und sortier sie am Ende mit `sorted`. Die Zeilennummer zählst du selbst mit: vor der Schleife `nummer = 0`, in der Schleife zuerst `nummer += 1`.
 ```
 
 ```text tipp
@@ -113,7 +113,7 @@ Für Regel 3 merkst du dir den aktuellen Test: Name, Zeile und ob `[Documentatio
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Zeile 9: Sleep statt Warten auf einen Zustand", "Zeile 12: Test ohne [Documentation]: Abmelden", "Zeile 14: Absoluter XPath"], f"Die Ausgabe passt noch nicht: {zeilen}")
 probe = """*** Test Cases ***
 Mit Doku
@@ -152,7 +152,9 @@ def pruefe_suite(text):
     funde = []
     in_tests = False
     test = None
-    for nummer, zeile in enumerate(text.splitlines(), 1):
+    nummer = 0
+    for zeile in text.splitlines():
+        nummer += 1
         if zeile.startswith("***") or (in_tests and zeile.strip() and not zeile.startswith(" ")):
             if test is not None and not test["doku"]:
                 funde.append((test["zeile"], "Test ohne [Documentation]: " + test["name"]))
@@ -171,7 +173,10 @@ def pruefe_suite(text):
             test["doku"] = True
     if test is not None and not test["doku"]:
         funde.append((test["zeile"], "Test ohne [Documentation]: " + test["name"]))
-    return [f"Zeile {nummer}: {meldung}" for nummer, meldung in sorted(funde)]
+    ergebnis = []
+    for nummer, meldung in sorted(funde):
+        ergebnis.append(f"Zeile {nummer}: {meldung}")
+    return ergebnis
 
 for fund in pruefe_suite(SUITE):
     print(fund)
@@ -198,7 +203,9 @@ def pruefe_suite(text):
     funde = []
     in_tests = False
     test = None
-    for nummer, zeile in enumerate(text.splitlines(), 1):
+    nummer = 0
+    for zeile in text.splitlines():
+        nummer += 1
         if zeile.startswith("***") or (in_tests and zeile.strip() and not zeile.startswith(" ")):
             if test is not None and not test["doku"]:
                 funde.append((test["zeile"], "Test ohne [Documentation]: " + test["name"]))
@@ -215,7 +222,10 @@ def pruefe_suite(text):
             funde.append((nummer, "Absoluter XPath"))
         if test is not None and teile[0] == "[Documentation]":
             test["doku"] = True
-    return [f"Zeile {nummer}: {meldung}" for nummer, meldung in sorted(funde)]
+    ergebnis = []
+    for nummer, meldung in sorted(funde):
+        ergebnis.append(f"Zeile {nummer}: {meldung}")
+    return ergebnis
 
 for fund in pruefe_suite(SUITE):
     print(fund)
@@ -242,7 +252,9 @@ def pruefe_suite(text):
     funde = []
     in_tests = False
     test = None
-    for nummer, zeile in enumerate(text.splitlines(), 1):
+    nummer = 0
+    for zeile in text.splitlines():
+        nummer += 1
         if zeile.startswith("***") or (in_tests and zeile.strip() and not zeile.startswith(" ")):
             if test is not None and not test["doku"]:
                 funde.append(f"Zeile {test['zeile']}: Test ohne [Documentation]: {test['name']}")
@@ -288,7 +300,9 @@ def tests_ohne_doku(zeilen):
     funde = []
     abschnitt = ""
     tests = []
-    for nummer, zeile in enumerate(zeilen, 1):
+    nummer = 0
+    for zeile in zeilen:
+        nummer += 1
         if zeile.startswith("***"):
             abschnitt = zeile
         elif "Test Cases" in abschnitt and zeile.strip():
@@ -308,14 +322,19 @@ def tests_ohne_doku(zeilen):
 def pruefe_suite(text):
     zeilen = text.splitlines()
     funde = tests_ohne_doku(zeilen)
-    for nummer, zeile in enumerate(zeilen, 1):
+    nummer = 0
+    for zeile in zeilen:
+        nummer += 1
         erstes_wort = zeile.strip().split("    ")[0]
         if erstes_wort == "Sleep":
             funde.append((nummer, "Sleep statt Warten auf einen Zustand"))
         if "xpath=/html" in zeile:
             funde.append((nummer, "Absoluter XPath"))
     funde.sort()
-    return ["Zeile " + str(nummer) + ": " + meldung for nummer, meldung in funde]
+    ergebnis = []
+    for nummer, meldung in funde:
+        ergebnis.append("Zeile " + str(nummer) + ": " + meldung)
+    return ergebnis
 
 for fund in pruefe_suite(SUITE):
     print(fund)

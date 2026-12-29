@@ -128,7 +128,10 @@ Die Stufen heißen `INFO`, `WARN` und `ERROR`. Eine Warnung ist `WARN`.
 t = test("Mit Testdaten")
 pruefe(t is not None, "Der Test soll weiter „Mit Testdaten“ heißen.")
 pruefe(t["status"] == "PASS", f"Der Test ist rot: {t['message']}")
-warnungen = [m for m in meldungen(t) if m["stufe"] == "WARN"]
+warnungen = []
+for m in meldungen(t):
+    if m["stufe"] == "WARN":
+        warnungen.append(m)
 pruefe(warnungen, "Im Log steht noch keine Warnung. Setze level=WARN.")
 ```
 
@@ -174,8 +177,11 @@ Werte protokollieren
 t = test("Werte protokollieren")
 pruefe(t is not None, "Der Test soll weiter „Werte protokollieren“ heißen.")
 pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}")
-texte = [m["text"] for m in meldungen(t)]
-pruefe(all(w in texte for w in ["Umgebung", "QA", "Benutzer", "admin"]), f"Jeder der vier Werte soll eine eigene Meldung sein. Im Log stehen: {texte}")
+texte = texte(t)
+treffer = []
+for w in ["Umgebung", "QA", "Benutzer", "admin"]:
+    treffer.append(w in texte)
+pruefe(all(treffer), f"Jeder der vier Werte soll eine eigene Meldung sein. Im Log stehen: {texte}")
 ```
 
 ```robot loesung
@@ -239,7 +245,10 @@ pruefe(t is not None, "Der Test soll weiter „Anmeldung prüfen“ heißen.")
 pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}")
 pruefe(benutzt(t, "Prüfe Seitentitel"), "Der Test ruft weiter das Keyword Prüfe Seitentitel auf.")
 pruefe(not ungeprueft(), "Im Keyword soll weiter verglichen werden: Lass Should Be Equal stehen.")
-pruefe(any("${erwartet}" in a for a in argumente(t, "Should Be Equal")), "Vergleiche mit dem Wert aus dem Test: Nimm ${erwartet} statt eines festen Werts.")
+treffer = []
+for a in argumente(t, "Should Be Equal"):
+    treffer.append("${erwartet}" in a)
+pruefe(any(treffer), "Vergleiche mit dem Wert aus dem Test: Nimm ${erwartet} statt eines festen Werts.")
 ```
 
 ```robot loesung
@@ -362,11 +371,14 @@ In einer Meldung setzt Robot Framework Variablen ein: `Log    Umgebung: ${umgebu
 t = test("Umgebung protokollieren")
 pruefe(t is not None, "Der Test soll „Umgebung protokollieren“ heißen.")
 pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
-texte = [m["text"] for m in meldungen(t)]
+texte = texte(t)
 pruefe("Umgebung: INT" in texte, f"Im Log fehlt die Meldung „Umgebung: INT“. Im Log stehen: {texte}")
 pruefe(benutzt(t, "Should Be Equal"), "Prüfe die Umgebung mit Should Be Equal.")
 pruefe(t["message"] == "Geprüft auf INT", f"Die Meldung des Tests soll „Geprüft auf INT“ sein, sie ist „{t['message']}“.")
-pruefe(any("${umgebung}" in " ".join(a) for a in argumente(t, "Log")), "Setze in die Meldung von Log die Variable ${umgebung} ein, nicht den festen Text.")
+treffer = []
+for a in argumente(t, "Log"):
+    treffer.append("${umgebung}" in " ".join(a))
+pruefe(any(treffer), "Setze in die Meldung von Log die Variable ${umgebung} ein, nicht den festen Text.")
 ```
 
 ```robot loesung
@@ -453,7 +465,7 @@ t = test("Altes Passwort")
 pruefe(t is not None, "Der Test soll „Altes Passwort“ heißen.")
 pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
 pruefe(benutzt(t, "Should Be True"), "Prüfe das Alter mit Should Be True.")
-warnungen = [m["text"] for m in meldungen(t) if m["stufe"] == "WARN"]
+warnungen = texte(t, "WARN")
 pruefe("Passwort ist 85 Tage alt" in warnungen, f"Es fehlt die Warnung „Passwort ist 85 Tage alt“. Warnungen: {warnungen}")
 pruefe(t["message"] == "Passwort noch gültig", f"Die Meldung des Tests soll „Passwort noch gültig“ sein, sie ist „{t['message']}“.")
 ```
@@ -527,7 +539,11 @@ Speicherplatz
 ```python check
 t = test("Speicherplatz")
 pruefe(t is not None and t["status"] == "PASS", "Der Test soll grün sein.")
-pruefe([m for m in meldungen(t) if m["stufe"] == "WARN"], "Im Log steht noch keine Warnung.")
+auswahl = []
+for m in meldungen(t):
+    if m["stufe"] == "WARN":
+        auswahl.append(m)
+pruefe(auswahl, "Im Log steht noch keine Warnung.")
 ```
 
 ```robot loesung

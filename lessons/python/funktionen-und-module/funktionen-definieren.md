@@ -209,7 +209,7 @@ Hänge die Methoden hintereinander: `titel.strip().lower().replace(" ", "_")`.
 ```python check
 pruefe(testname("  Login prüfen ") == "login_prüfen", f"testname(\"  Login prüfen \") liefert {testname('  Login prüfen ')!r}, erwartet ist 'login_prüfen'.")
 pruefe(testname(" A B C ") == "a_b_c", "Auch für andere Titel soll die Funktion klein und mit Unterstrichen liefern. Änderst du die Funktion selbst?")
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe(zeilen == ["login_prüfen", "suche_leer"], "Die Ausgabe soll login_prüfen und suche_leer zeigen.")
 ```
 
@@ -285,7 +285,7 @@ Steht das letzte `return` ohne `if`, gilt es für alles, was übrig bleibt: grü
 ```python check
 for f, l, soll in [(0, 420, "grün"), (2, 420, "rot"), (0, 601, "gelb"), (0, 600, "grün"), (3, 900, "rot")]:
     pruefe(status_fuer(f, l) == soll, f"status_fuer({f}, {l}) soll {soll!r} zurückgeben, liefert aber {status_fuer(f, l)!r}.")
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["grün", "rot"], f"Die Ausgabe soll grün und rot zeigen, nicht {zeilen}.")
 ```
 
