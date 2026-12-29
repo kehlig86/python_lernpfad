@@ -195,10 +195,28 @@
     white-space: nowrap;
   }
 
+  /* Schmal stehen die Wörter ohne Symbole: So passen Glossar, Lernpfad und Fortschritt auch auf 360 px (UX-24).
+     Der Punkt „noch nicht gesichert“ sitzt dann oben rechts am Knopf. */
   .hauptnav-knopf {
+    position: relative;
     height: 44px;
-    padding: 0 13px;
-    gap: 7px;
+    padding: 0 12px;
+    gap: 0;
+    font-size: 14px;
+  }
+
+  .kopf-glossar > svg,
+  .hauptnav-knopf svg {
+    display: none;
+  }
+
+  .hauptnav-symbol {
+    position: static;
+  }
+
+  .ungesichert-punkt {
+    top: 6px;
+    right: 5px;
   }
 
   .kopf-rechts {
@@ -208,8 +226,7 @@
   /* Das Wort bleibt auch schmal stehen (UX-24): ein Symbol allein muss man sich merken. */
   .kopf-glossar {
     height: 44px;
-    padding: 0 10px;
-    gap: 6px;
+    padding: 0 12px;
     font-size: 14px;
   }
 
@@ -235,4 +252,16 @@
 .laden {
   padding: 48px;
   color: var(--tinte-3);
+}
+
+/* Sehr schmale Telefone (320 px): Kopf noch enger, damit nichts seitlich übersteht. */
+@media (max-width: 340px) {
+  .hauptnav-knopf,
+  .kopf-glossar {
+    padding: 0 7px;
+  }
+
+  .kopf-rechts {
+    gap: 4px;
+  }
 }

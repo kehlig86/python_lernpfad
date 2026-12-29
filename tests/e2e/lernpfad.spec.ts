@@ -191,6 +191,7 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg in Etappen
   await expect(page.locator('.zeitleiste .weg-meta')).toHaveText([/minuten/i, 'Pflicht, etwa 8 Stunden', 'Pflicht, etwa 18 Stunden', 'Vertiefung, etwa 8 Stunden', 'Vertiefung, etwa 6 Stunden']);
   await expect(page.locator('.zeitleiste')).not.toContainText(/Stufe \d/);
   await expect(page.locator('.start-fakten')).toContainText('Etappe 1 bis 3 komplett im Browser');
+  await expect(page.locator('.zielbild-ziel')).toHaveText('Dein ZielAm Ende von Etappe 2 schreibst du so einen Test selbst.');
   await expect(page.locator('.zielbild figcaption')).toContainText('PASS heißt bestanden');
   await expect(page).toHaveTitle('Lernpfad Testautomatisierung: Python und Robot Framework');
   // Jede Etappe genau einmal beschrieben (UX-01): aufklappbar in der Zeitleiste, kein zweiter Abschnitt darunter.
@@ -1861,4 +1862,13 @@ test('Befehle für das eigene Betriebssystem: Windows vorgewählt, Wahl gilt üb
   await page.reload();
   await page.locator('.schritt-knopf', { hasText: 'Installieren auf deinem Rechner' }).click();
   await expect(page.getByRole('button', { name: 'macOS / Linux' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Handy: Startseite und Kopf passen ohne seitliches Scrollen, auch mit Glossar als Wort (UX-24)', async ({ page }) => {
+  for (const breite of [390, 360, 320]) {
+    await page.setViewportSize({ width: breite, height: 800 });
+    await page.goto('./');
+    await expect(page.locator('.kopf-glossar')).toHaveText('Glossar');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `${breite} px`).toBeLessThanOrEqual(breite);
+  }
 });

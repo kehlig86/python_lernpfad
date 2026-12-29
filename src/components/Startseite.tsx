@@ -114,6 +114,11 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
           </ul>
         </div>
         <figure className="zielbild">
+          {/* Das Ziel steht über dem Beispiel, nicht als Fließtext darunter: Es ist das Versprechen der Seite. */}
+          <div className="zielbild-ziel">
+            <span className="etappe-marke">Dein Ziel</span>
+            <p>Am Ende von Etappe 2 schreibst du so einen Test selbst.</p>
+          </div>
           <div className="zielbild-code">
             <div className="zielbild-kopf">
               <span>{ZIELBILD.datei}</span>
@@ -138,8 +143,8 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
             </code>
           </div>
           <figcaption>
-            Dein Ziel: Tests wie diesen selbst schreiben, verstehen und reparieren. PASS heißt bestanden; wird ein Test rot (FAIL),
-            zeigt das Log, welcher Schritt fehlgeschlagen ist.
+            <span className="zielbild-pass">PASS</span> heißt bestanden. Wird ein Test rot (<span className="zielbild-fail">FAIL</span>), zeigt das Log, welcher
+            Schritt gebrochen ist.
           </figcaption>
         </figure>
       </section>
