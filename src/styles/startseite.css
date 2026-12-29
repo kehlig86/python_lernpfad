@@ -178,17 +178,6 @@
   color: var(--tinte-2);
 }
 
-.zielbild figcaption .zielbild-pass,
-.zielbild-fail {
-  padding: 1px 6px;
-  border-radius: 4px;
-  font: 500 12px/1.4 var(--mono);
-  color: #fff;
-}
-
-.zielbild-fail {
-  background: var(--fail-chip);
-}
 
 /* Erster Besuch: links „Wo fängst du an?“ als Liste von Sätzen, rechts der Weg als kurze Zeitleiste. */
 .start-wahl-weg {
