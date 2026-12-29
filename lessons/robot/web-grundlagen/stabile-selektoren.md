@@ -339,7 +339,10 @@ Summe prüfen
 
 Die neue Anmeldeseite `anmeldung-neu.html` kommt nächste Woche. Bis dahin soll derselbe Test auf beiden Seiten laufen.
 
-**Aufgabe:** Vervollständige beide Tests, je einen pro Seite: `anna` und `geheim` eintragen, auf den Knopf zum Anmelden klicken, den Gruß `Willkommen im Shop` in `id=gruss` prüfen. Nimm nur Selektoren, die auf **beiden** Seiten passen: Dann unterscheiden sich die Tests nur in der Seite. Die Tests heißen `Alte Seite` (`anmeldung.html`) und `Neue Seite` (`anmeldung-neu.html`).
+**Aufgabe:** Vervollständige beide Tests, je einen pro Seite: `anna` und `geheim` eintragen, auf den Knopf zum Anmelden klicken, den Gruß `Willkommen im Shop` in `id=gruss` prüfen.
+
+- Nimm nur Selektoren, die auf **beiden** Seiten passen: Dann unterscheiden sich die Tests nur in der Seite.
+- Die Tests heißen `Alte Seite` (`anmeldung.html`) und `Neue Seite` (`anmeldung-neu.html`).
 
 ```robot start-einstieg
 *** Settings ***

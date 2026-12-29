@@ -244,7 +244,9 @@ Im Abschnitt `*** Variables ***` macht `@{…}` eine Liste und `&{…}` ein Dict
 
 ## Zugangsdaten prüfen {id=zugangsdaten-pruefen typ=schreiben sprache=robot}
 
-**Aufgabe:** Lege im Abschnitt `*** Variables ***` das Dictionary `&{ZUGANG}` mit `benutzer=qa-bot` und `rolle=tester` an. Schreib den Test `Zugang vollständig`: Er prüft mit `Dictionary Should Contain Key` aus `Collections`, dass es den Schlüssel `rolle` gibt, und mit `Should Be Equal`, dass `${ZUGANG}[benutzer]` den Wert `qa-bot` hat.
+**Aufgabe:** Lege im Abschnitt `*** Variables ***` das Dictionary `&{ZUGANG}` mit `benutzer=qa-bot` und `rolle=tester` an.
+
+- Schreib den Test `Zugang vollständig`: Er prüft mit `Dictionary Should Contain Key` aus `Collections`, dass es den Schlüssel `rolle` gibt, und mit `Should Be Equal`, dass `${ZUGANG}[benutzer]` den Wert `qa-bot` hat.
 
 ```robot start-einstieg
 *** Settings ***
@@ -352,7 +354,11 @@ Zugang vollständig
 
 ## Herausforderung: Liste im Test bauen {id=herausforderung-liste-im-test typ=schreiben sprache=robot niveau=sicher}
 
-**Aufgabe:** Schreib den Test `Rollen sammeln` ganz ohne Abschnitt `*** Variables ***`: Er baut mit `Create List` die Liste `tester`, `admin`, `gast`, hängt mit `Append To List` aus `Collections` den Eintrag `support` an, prüft mit `Length Should Be`, dass es 4 Einträge sind, und mit `Should Be Equal`, dass der letzte Eintrag `support` ist.
+**Aufgabe:** Schreib den Test `Rollen sammeln` ganz ohne Abschnitt `*** Variables ***`:
+
+- Er baut mit `Create List` die Liste `tester`, `admin`, `gast`.
+- Er hängt mit `Append To List` aus `Collections` den Eintrag `support` an.
+- Er prüft mit `Length Should Be`, dass es 4 Einträge sind, und mit `Should Be Equal`, dass der letzte Eintrag `support` ist.
 
 ```robot start
 *** Test Cases ***

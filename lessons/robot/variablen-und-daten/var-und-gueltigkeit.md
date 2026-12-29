@@ -240,7 +240,10 @@ Zwei Browser
 
 ## Sitzung über zwei Tests {id=sitzung-ueber-zwei-tests typ=schreiben sprache=robot}
 
-**Aufgabe:** Schreib zwei Tests. `Anmelden` legt mit `VAR` die Variable `${SITZUNG}` mit dem Wert `abc-123` für die ganze Suite an. `Profil öffnen` prüft mit `Should Start With`, dass `${SITZUNG}` mit `abc` beginnt, und mit `Should Be Equal`, dass sie `abc-123` ist.
+**Aufgabe:** Schreib zwei Tests.
+
+- `Anmelden` legt mit `VAR` die Variable `${SITZUNG}` mit dem Wert `abc-123` für die ganze Suite an.
+- `Profil öffnen` prüft mit `Should Start With`, dass `${SITZUNG}` mit `abc` beginnt, und mit `Should Be Equal`, dass sie `abc-123` ist.
 
 ```robot start-einstieg
 *** Test Cases ***
@@ -330,7 +333,11 @@ Eine Variable mit `scope=SUITE` gibt es erst, wenn der Test gelaufen ist, der si
 
 ## Herausforderung: Zähler über drei Tests {id=herausforderung-zaehler typ=schreiben sprache=robot niveau=sicher}
 
-**Aufgabe:** Schreib drei Tests. `Start` legt `${ZAEHLER}` mit der Zahl 0 für die Suite an. `Erhöhen` rechnet mit `Evaluate` den Zähler plus 1 und legt `${ZAEHLER}` mit dem neuen Wert wieder für die Suite an. `Prüfen` prüft mit `Should Be Equal As Integers`, dass der Zähler 1 ist.
+**Aufgabe:** Schreib drei Tests.
+
+- `Start` legt `${ZAEHLER}` mit der Zahl 0 für die Suite an.
+- `Erhöhen` rechnet mit `Evaluate` den Zähler plus 1 und legt `${ZAEHLER}` mit dem neuen Wert wieder für die Suite an.
+- `Prüfen` prüft mit `Should Be Equal As Integers`, dass der Zähler 1 ist.
 
 ```robot start
 *** Test Cases ***

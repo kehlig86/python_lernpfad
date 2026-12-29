@@ -23,7 +23,7 @@ python -m pip install robotframework
 deactivate                        # wieder zum System-Python
 ```
 
-Nach dem Aktivieren steht `(.venv)` vor der Eingabezeile, und `python` meint das Python der venv. In der Werkbank im Browser kannst du keine Befehle im Terminal ausführen. Die Aufgaben üben darum die Logik dahinter in Python. Eingerichtet wird die venv auf deinem Rechner in Etappe 4, in der Lektion „Robot Framework installieren“.
+Nach dem Aktivieren steht `(.venv)` vor der Eingabezeile, und `python` meint das Python der venv. In der Werkbank im Browser kannst du keine Befehle im Terminal ausführen. Die Aufgaben üben darum die Logik dahinter in Python. Eingerichtet wird die venv auf deinem Rechner in der Etappe „Lokal und im Team“, Lektion „Robot Framework installieren“.
 
 ## Was eine venv ist {id=was-eine-venv-ist typ=info}
 

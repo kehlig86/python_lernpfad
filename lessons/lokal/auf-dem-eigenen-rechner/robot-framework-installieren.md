@@ -27,9 +27,9 @@ Du brauchst dafür:
 | VS Code mit der Erweiterung **RobotCode** | Farben, Vervollständigung und Fehler direkt im Editor |
 
 ```markdown hintergrund
-Robot Framework ist reines Python, ohne Java oder andere Laufzeit. Libraries wie die Browser Library bringen eigene Abhängigkeiten mit, für die Browser Library etwa Node.js. Darum kommt sie erst in Lektion 4.
+Robot Framework ist reines Python, ohne Java oder andere Laufzeit. Libraries wie die Browser Library bringen eigene Abhängigkeiten mit, für die Browser Library etwa Node.js. Darum kommt sie erst in der Lektion „Browser Library einrichten“.
 
-VS Code und RobotCode richtest du in der nächsten Lektion ein.
+VS Code und RobotCode richtest du in der Lektion „VS Code und RobotCode“ ein.
 ```
 
 ## Befehl nicht gefunden {id=befehl-nicht-gefunden typ=frage}
@@ -87,7 +87,10 @@ Robot Framework 7.5.1 (Python 3.12.3 on linux)
 
 Ein Einrichtungsskript soll prüfen, ob mindestens Robot Framework 7 und Python 3.10 laufen.
 
-**Aufgabe:** Schreib `versionen(zeile)`. Sie gibt ein Tupel aus zwei Tupeln zurück: die Version von Robot Framework und die von Python, jeweils als Zahlen, also `((7, 5, 1), (3, 12, 3))` für die Zeile oben. Prüfe damit `ZEILE` und gib aus:
+**Aufgabe:** Schreib `versionen(zeile)`.
+
+- Sie gibt ein Tupel aus zwei Tupeln zurück: die Version von Robot Framework und die von Python, jeweils als Zahlen, also `((7, 5, 1), (3, 12, 3))` für die Zeile oben.
+- Prüfe damit `ZEILE` und gib aus:
 
 ```text
 Robot Framework (7, 5, 1), Python (3, 12, 3)
@@ -199,7 +202,7 @@ Versionen vergleichst du als Zahlen-Tupel. Als Text wäre Python 3.9 „neuer“
 
 ## Installieren auf deinem Rechner {id=installieren-auf-deinem-rechner typ=lokal}
 
-Leg dir einen Übungsordner an, den du durch die ganze Etappe 4 benutzt. Im Terminal, im Ordner `robot-lernen`. Unter Windows in der Eingabeaufforderung (`cmd`):
+Leg dir einen Übungsordner an, den du durch die ganze Etappe „Lokal und im Team“ benutzt. Im Terminal, im Ordner `robot-lernen`. Unter Windows in der Eingabeaufforderung (`cmd`):
 
 ```text
 python -m venv .venv
@@ -227,7 +230,7 @@ Halte die Version fest, damit du sie später genauso wieder bekommst. Leg dazu e
 robotframework==7.5.1
 ```
 
-Leg zum Schluss eine leere Datei `test.robot` im Ordner an. In den nächsten Lektionen füllst du sie.
+Leg zum Schluss eine leere Datei `test.robot` im Ordner an. In den folgenden Lektionen dieses Blocks füllst du sie.
 
 ```markdown selbstcheck
 - `robot --version` meldet Robot Framework 7.5.1 oder neuer

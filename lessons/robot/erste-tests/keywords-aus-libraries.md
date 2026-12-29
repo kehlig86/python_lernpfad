@@ -17,7 +17,7 @@ Jedes Keyword stammt aus einer **Library**. Drei Sorten gibt es:
 | --- | --- | --- |
 | BuiltIn | `Log`, `Should Be Equal`, `Set Variable`, `Get Length` | nie nötig, ist immer da |
 | Standard-Libraries, kommen mit Robot Framework | `Collections`, `String`, `DateTime`, `OperatingSystem` | `Library    Collections` |
-| externe Libraries | `Browser`, `RequestsLibrary` | erst installieren (Etappe 4), dann `Library    Browser` |
+| externe Libraries | `Browser`, `RequestsLibrary` | erst installieren (Etappe „Lokal und im Team“), dann `Library    Browser` |
 
 ```robot
 *** Settings ***
@@ -272,7 +272,9 @@ Argumente in einer `.robot`-Datei sind Text. Zahlen vergleichst du mit `Should B
 
 ## Umgebungsliste prüfen {id=umgebungsliste-pruefen typ=schreiben sprache=robot}
 
-**Aufgabe:** Schreib den Test `Umgebungsliste stimmt`. Er legt mit `Create List` die Liste `dev`, `test`, `prod` an, zählt mit `Get Length`, prüft mit `Should Be Equal As Integers`, dass es 3 sind, und prüft mit `List Should Contain Value`, dass `prod` dabei ist.
+**Aufgabe:** Schreib den Test `Umgebungsliste stimmt`.
+
+- Er legt mit `Create List` die Liste `dev`, `test`, `prod` an, zählt mit `Get Length`, prüft mit `Should Be Equal As Integers`, dass es 3 sind, und prüft mit `List Should Contain Value`, dass `prod` dabei ist.
 
 ```robot start-einstieg
 *** Settings ***
@@ -385,7 +387,10 @@ Rückgabewerte speicherst du links mit `${name}=`. Keywords aus Standard-Librari
 
 Die Konfiguration liefert die Umgebungen als Text: `dev,test,prod`.
 
-**Aufgabe:** Schreib den Test `Umgebungen aus Text`. Er zerlegt den Text mit `Split String` aus der Library `String` am Komma, prüft mit `Length Should Be`, dass es 3 Einträge sind, und mit `Should Be Equal`, dass der erste Eintrag `dev` ist. Den ersten Eintrag holt `Get From List    ${teile}    0` aus `Collections`.
+**Aufgabe:** Schreib den Test `Umgebungen aus Text`.
+
+- Er zerlegt den Text mit `Split String` aus der Library `String` am Komma, prüft mit `Length Should Be`, dass es 3 Einträge sind, und mit `Should Be Equal`, dass der erste Eintrag `dev` ist.
+- Den ersten Eintrag holt `Get From List    ${teile}    0` aus `Collections`.
 
 ```robot start
 *** Test Cases ***

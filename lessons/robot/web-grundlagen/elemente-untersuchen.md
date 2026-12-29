@@ -558,7 +558,9 @@ Erst ins HTML schauen, dann den Selektor schreiben: `data-testid` ist für Tests
 
 ## Herausforderung: Anmelden mit Test-IDs {id=herausforderung-test-ids typ=schreiben sprache=robot niveau=sicher}
 
-**Aufgabe:** Schreib den Test `Anmelden mit Test-IDs`: Benutzer `anna` und Passwort `geheim` eintragen und auf „Anmelden“ klicken, jeweils mit `data-testid` als Selektor. Prüf am Ende den Gruß `Willkommen im Shop` in `id=gruss`.
+**Aufgabe:** Schreib den Test `Anmelden mit Test-IDs`: Benutzer `anna` und Passwort `geheim` eintragen und auf „Anmelden“ klicken, jeweils mit `data-testid` als Selektor.
+
+- Prüf am Ende den Gruß `Willkommen im Shop` in `id=gruss`.
 
 ```robot start
 *** Settings ***

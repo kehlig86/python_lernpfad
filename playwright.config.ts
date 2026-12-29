@@ -6,8 +6,14 @@ import { defineConfig, devices } from '@playwright/test';
 // Live-Check: LIVE_URL=https://…/python_lernpfad/ → gegen die ausgelieferte Seite, nur Tests mit @live,
 // kein lokaler Server. ERWARTETE_VERSION = Commit, der dort laufen soll (Meta-Tag lernpfad-version).
 const LIVE = process.env.LIVE_URL ? process.env.LIVE_URL.replace(/\/?$/, '/') : undefined;
-// iPhone (WebKit, der Safari-Unterbau): in Pipelines immer, lokal mit PW_WEBKIT=1. Nur Tests mit @iphone.
-const MIT_IPHONE = !!(process.env.CI || process.env.PW_WEBKIT);
+// Browser-Matrix (Beschluss 28.12.2026, Gutachten G-029): Chromium ist Pflicht und läuft immer vollständig.
+// Firefox als Smoke-Test (Tests mit @live) in jeder Pipeline, lokal mit PW_FIREFOX=1.
+// iPhone (WebKit, der Safari-Unterbau) seltener: nur im Live-Check nach dem Deploy, lokal mit PW_WEBKIT=1. Nur Tests mit @iphone.
+// Edge: braucht einen installierten Microsoft Edge (Kanal msedge), den das Playwright-Image nicht hat und den keine Pipeline
+// selbst installieren soll. Darum lokal mit PW_EDGE=1 und von Hand in Tor 1 auf dem Firmenrechner.
+const MIT_IPHONE = !!(LIVE || process.env.PW_WEBKIT);
+const MIT_FIREFOX = !!((process.env.CI && !LIVE) || process.env.PW_FIREFOX);
+const MIT_EDGE = !!process.env.PW_EDGE;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -34,6 +40,8 @@ export default defineConfig({
         launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
       },
     },
+    ...(MIT_FIREFOX ? [{ name: 'firefox', grep: /@live/, use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } } }] : []),
+    ...(MIT_EDGE ? [{ name: 'edge', grep: /@live/, use: { ...devices['Desktop Edge'], channel: 'msedge', viewport: { width: 1440, height: 900 } } }] : []),
     ...(MIT_IPHONE
       ? [{ name: 'iphone', grep: LIVE ? /(?=.*@live)(?=.*@iphone)/ : /@iphone/, use: { ...devices['iPhone 13'] } }]
       : []),

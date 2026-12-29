@@ -11,7 +11,7 @@ ziele:
 
 ## Der Befehl robot {id=der-befehl-robot typ=info}
 
-Robot Framework startet man mit einem Befehl. In der App steht er unter dem Editor, auf deinem Rechner tippst du ihn später im Terminal (Etappe 4):
+Robot Framework startet man mit einem Befehl. In der App steht er unter dem Editor, auf deinem Rechner tippst du ihn später im Terminal (Etappe „Lokal und im Team“):
 
 ```text
 robot tests.robot
@@ -321,7 +321,10 @@ Wer Tests mit `--test` auswählt, braucht sprechende Namen. Ein gemeinsamer Anfa
 
 Der Test wartet erst zehn Minuten und prüft dann. Ein Tippfehler im letzten Schritt fiele erst nach zehn Minuten auf. Der Befehl startet deshalb mit `--dryrun`: Robot Framework prüft nur, ob jedes Keyword existiert, und führt nichts aus.
 
-**Aufgabe:** Schreib den Test `Export prüfen` mit drei Schritten: `Sleep    10 min`, dann `${datei}=    Set Variable    bericht.csv`, dann `Should End With    ${datei}    .csv`. Der Trockenlauf muss grün sein. Lass `--dryrun` im Befehl.
+**Aufgabe:** Schreib den Test `Export prüfen` mit drei Schritten: `Sleep    10 min`, dann `${datei}=    Set Variable    bericht.csv`, dann `Should End With    ${datei}    .csv`.
+
+- Der Trockenlauf muss grün sein.
+- Lass `--dryrun` im Befehl.
 
 ```robot start
 *** Test Cases ***

@@ -85,7 +85,9 @@ An einer Stelle geändert, überall wirksam: Das ist der Grund für Variablen in
 
 Bei mehreren Keywords verliert man leicht den Überblick. Ein kleines Skript zeigt, welche noch nicht umgesetzt sind.
 
-**Aufgabe:** Schreib `keyword_stand(text)`. Die Funktion liest den Text einer `.robot`-Datei und gibt ein Dictionary zurück: für jedes Keyword aus dem Abschnitt `*** Keywords ***` den Namen und `True`, wenn in seinen Zeilen `Noch nicht umgesetzt` vorkommt, sonst `False`.
+**Aufgabe:** Schreib `keyword_stand(text)`.
+
+- Die Funktion liest den Text einer `.robot`-Datei und gibt ein Dictionary zurück: für jedes Keyword aus dem Abschnitt `*** Keywords ***` den Namen und `True`, wenn in seinen Zeilen `Noch nicht umgesetzt` vorkommt, sonst `False`.
 
 - Ein Abschnitt beginnt mit einer Zeile, die mit `***` anfängt, und endet mit dem nächsten.
 - Im Abschnitt Keywords ist jede nicht leere Zeile ohne Einrückung ein neuer Keyword-Name. Eingerückte Zeilen gehören zum Keyword davor.
@@ -378,7 +380,7 @@ Wie ihr Branches, Merge Requests und Reviews organisiert, klärt ihr im Team. Di
 ```
 
 ```text tipp
-Grün beim ersten Lauf ist schön, aber noch kein Beweis. Ob der Test zuverlässig ist, prüfst du in der nächsten Lektion.
+Grün beim ersten Lauf ist schön, aber noch kein Beweis. Ob der Test zuverlässig ist, prüfst du in „Abschlussprojekt: Stabil machen“.
 ```
 
 ```markdown merksatz

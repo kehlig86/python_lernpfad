@@ -251,7 +251,12 @@ Ein Unterstrich vorne macht eine Funktion privat: Robot Framework bietet sie nic
 
 Nach einer Bestellung zeigt die Anwendung eine Bestätigung. Der Test braucht die Bestellnummer daraus.
 
-**Aufgabe:** Schreib in `bestellung.py` die Funktion `bestellnummer_aus_text(text)`. Eine Bestellnummer hat drei Teile mit `-` dazwischen: `B`, eine Jahreszahl und eine laufende Nummer, beide nur aus Ziffern, etwa `B-2026-00042`. Satzzeichen `.`, `,` und `!` am Wortende gehören nicht dazu. Findet die Funktion keine Nummer, wirft sie `ValueError` mit dem Text `Keine Bestellnummer in: <text>`. Die Prüfung eines einzelnen Worts kommt in eine Hilfsfunktion, die **kein** Keyword werden soll.
+**Aufgabe:** Schreib in `bestellung.py` die Funktion `bestellnummer_aus_text(text)`.
+
+- Eine Bestellnummer hat drei Teile mit `-` dazwischen: `B`, eine Jahreszahl und eine laufende Nummer, beide nur aus Ziffern, etwa `B-2026-00042`.
+- Satzzeichen `.`, `,` und `!` am Wortende gehören nicht dazu.
+- Findet die Funktion keine Nummer, wirft sie `ValueError` mit dem Text `Keine Bestellnummer in: <text>`.
+- Die Prüfung eines einzelnen Worts kommt in eine Hilfsfunktion, die **kein** Keyword werden soll.
 
 ```robot start-einstieg
 def _ist_bestellnummer(wort):
@@ -396,7 +401,10 @@ Eine Library-Funktion bekommt Text, gibt mit `return` ein Ergebnis zurück und m
 
 ## Herausforderung: Typ-Hinweise {id=herausforderung-typ-hinweise typ=schreiben sprache=robot datei=pruefungen.py niveau=sicher}
 
-**Aufgabe:** Schreib in `pruefungen.py` das Keyword `summe_sollte_sein(betrag, erwartet)`. Beide Argumente sind ganze Zahlen; sorg mit Typ-Hinweisen dafür, dass `030` und `30` als gleich gelten. Weicht die Summe ab, wirft es `AssertionError` mit `Summe ist <betrag>, erwartet war <erwartet>`.
+**Aufgabe:** Schreib in `pruefungen.py` das Keyword `summe_sollte_sein(betrag, erwartet)`.
+
+- Beide Argumente sind ganze Zahlen; sorg mit Typ-Hinweisen dafür, dass `030` und `30` als gleich gelten.
+- Weicht die Summe ab, wirft es `AssertionError` mit `Summe ist <betrag>, erwartet war <erwartet>`.
 
 ```robot start
 # pruefungen.py

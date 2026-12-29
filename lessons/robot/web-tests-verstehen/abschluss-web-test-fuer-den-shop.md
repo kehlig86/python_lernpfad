@@ -65,7 +65,7 @@ Warenkorb
 
 Lies zuerst die Einstellungen in `tests.robot`, dann die Keywords in `shop.resource`. Frag dich bei jedem Schritt: Welche Seite ist offen, welches Element ist gemeint, und worauf wartet der Test?
 
-Auf deinem Rechner (Etappe 4) ersetzt du in `shop.resource` nur `Library    Uebungsbrowser` durch `Library    Browser` und die Dateinamen hinter `New Page` durch echte Adressen.
+Auf deinem Rechner (Etappe „Lokal und im Team“) ersetzt du in `shop.resource` nur `Library    Uebungsbrowser` durch `Library    Browser` und die Dateinamen hinter `New Page` durch echte Adressen.
 
 ## Was passiert bei einem roten Test? {id=was-passiert-bei-einem-roten-test typ=frage}
 
@@ -467,7 +467,9 @@ Was in mehreren Tests gleich ist, gehört in ein Keyword. Die Tests sagen dann n
 
 ## Ein neuer Test {id=ein-neuer-test typ=schreiben sprache=robot}
 
-**Aufgabe:** Ergänze den Test `Offene Bestellung` mit dem Tag `regression`: anmelden als `anna` mit `geheim`, Bestellungen laden, dann prüfen, dass der Eintrag `text=Bestellung 8` den Text `offen` enthält. Nutze die Keywords aus `shop.resource`.
+**Aufgabe:** Ergänze den Test `Offene Bestellung` mit dem Tag `regression`: anmelden als `anna` mit `geheim`, Bestellungen laden, dann prüfen, dass der Eintrag `text=Bestellung 8` den Text `offen` enthält.
+
+- Nutze die Keywords aus `shop.resource`.
 
 ```robot start-einstieg
 *** Settings ***
@@ -772,7 +774,9 @@ Ein neuer Test besteht aus vorhandenen Keywords und einer neuen Prüfung. So ble
 
 ## Herausforderung: ein Keyword für beide Warenkörbe {id=herausforderung-keyword-warenkoerbe typ=schreiben sprache=robot datei=shop.resource niveau=sicher}
 
-**Aufgabe:** Ergänze in `shop.resource` das Keyword `Warenkorb Prüfen` mit den Argumenten `${seite}`, `${anzahl}` und `${summe}`: Seite öffnen, Artikel zählen, Summe vergleichen. Es soll auf dem alten und dem neuen Warenkorb laufen.
+**Aufgabe:** Ergänze in `shop.resource` das Keyword `Warenkorb Prüfen` mit den Argumenten `${seite}`, `${anzahl}` und `${summe}`: Seite öffnen, Artikel zählen, Summe vergleichen.
+
+- Es soll auf dem alten und dem neuen Warenkorb laufen.
 
 ```robot start
 *** Settings ***
@@ -965,7 +969,7 @@ Warenkorb Prüfen
 ```
 
 ```markdown merksatz
-Ein Keyword mit Argumenten und stabilen Selektoren prüft viele Seiten. Das ist das Handwerkszeug für Etappe 4.
+Ein Keyword mit Argumenten und stabilen Selektoren prüft viele Seiten. Das ist das Handwerkszeug für die Etappe „Lokal und im Team“.
 ```
 
 ## Wiederholung {typ=karten}

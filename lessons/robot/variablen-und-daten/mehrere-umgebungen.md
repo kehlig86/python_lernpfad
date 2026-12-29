@@ -37,7 +37,7 @@ Einzelne Werte überschreibst du zusätzlich mit `--variable TIMEOUT:30s`. In de
 ```markdown hintergrund
 Ohne `get_variables` wird jede Variable der Python-Datei in Großbuchstaben eine Robot-Variable: `BASIS_URL = "https://qa.example.test"` ergibt `${BASIS_URL}`. Eine Variablendatei darf auch JSON sein: `--variablefile qa.json`.
 
-Passwörter gehören in keine Datei im Repository. Sie kommen aus Umgebungsvariablen, die die Pipeline als geheime Variable setzt: `%{TESTPASS}` liest die Umgebungsvariable `TESTPASS`. Seit Robot Framework 7.4 gibt es dafür den Typ `Secret`: `${PASSWORT: Secret}    %{TESTPASS}`. `Log` schreibt dann nur `<secret>` ins Log. Das übst du auf deinem Rechner in Etappe 4.
+Passwörter gehören in keine Datei im Repository. Sie kommen aus Umgebungsvariablen, die die Pipeline als geheime Variable setzt: `%{TESTPASS}` liest die Umgebungsvariable `TESTPASS`. Seit Robot Framework 7.4 gibt es dafür den Typ `Secret`: `${PASSWORT: Secret}    %{TESTPASS}`. `Log` schreibt dann nur `<secret>` ins Log. Das übst du auf deinem Rechner in der Etappe „Lokal und im Team“.
 ```
 
 ## Was zeigt die Konsole? {id=was-zeigt-die-konsole typ=vorhersage sprache=robot}
@@ -347,7 +347,9 @@ Eine Variablendatei ist normales Python. Scheitert sie, steht die Python-Meldung
 
 Die Testdatei daneben lädt `umgebung.py` für `qa` und prüft Adresse und Zeitlimit.
 
-**Aufgabe:** Schreib `umgebung.py` mit der Funktion `get_variables(umgebung="dev")`. Sie gibt für `dev` die Werte `BASIS_URL` = `https://dev.example.test` und `TIMEOUT` = `10s` zurück, für `qa` die Werte `BASIS_URL` = `https://qa.example.test` und `TIMEOUT` = `20s`.
+**Aufgabe:** Schreib `umgebung.py` mit der Funktion `get_variables(umgebung="dev")`.
+
+- Sie gibt für `dev` die Werte `BASIS_URL` = `https://dev.example.test` und `TIMEOUT` = `10s` zurück, für `qa` die Werte `BASIS_URL` = `https://qa.example.test` und `TIMEOUT` = `20s`.
 
 ```python start-einstieg
 UMGEBUNGEN = {
@@ -444,7 +446,9 @@ def get_variables(umgebung="dev"):
 
 Der Browser ist überall `chromium`, das Zeitlimit meist `10s`. Nur QA braucht `20s`. Doppelt pflegen will das niemand.
 
-**Aufgabe:** Schreib `umgebung.py` mit `GEMEINSAM` (`BROWSER` = `chromium`, `TIMEOUT` = `10s`) und `get_variables(umgebung="dev")`, die die gemeinsamen Werte mit denen der Umgebung ergänzt und überschreibt. `dev` hat `BASIS_URL` = `https://dev.example.test`, `qa` hat `BASIS_URL` = `https://qa.example.test` und `TIMEOUT` = `20s`.
+**Aufgabe:** Schreib `umgebung.py` mit `GEMEINSAM` (`BROWSER` = `chromium`, `TIMEOUT` = `10s`) und `get_variables(umgebung="dev")`, die die gemeinsamen Werte mit denen der Umgebung ergänzt und überschreibt.
+
+- `dev` hat `BASIS_URL` = `https://dev.example.test`, `qa` hat `BASIS_URL` = `https://qa.example.test` und `TIMEOUT` = `20s`.
 
 ```python start
 # GEMEINSAM, UMGEBUNGEN und get_variables(umgebung="dev")

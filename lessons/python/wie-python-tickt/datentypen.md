@@ -46,7 +46,7 @@ print(float("2.5") * 2) # 5.0
 ```markdown hintergrund
 In Python ist **alles ein Objekt**: jede Zahl, jeder Text, sogar `True`. Ein Objekt weiß, zu welcher Klasse es gehört. Darum zeigt `type()` etwas wie `<class 'int'>`.
 
-Die Klasse legt fest, was ein Objekt kann. Zahlen können rechnen, ein Text kann zum Beispiel eine Fassung von sich in Großbuchstaben liefern. Diese Fähigkeiten heißen Methoden, sie kommen in der nächsten Lektion.
+Die Klasse legt fest, was ein Objekt kann. Zahlen können rechnen, ein Text kann zum Beispiel eine Fassung von sich in Großbuchstaben liefern. Diese Fähigkeiten heißen Methoden, sie kommen in der Lektion „Strings – Text bearbeiten“.
 ```
 
 ## Was gibt der Code aus? {id=was-gibt-der-code-aus typ=vorhersage}

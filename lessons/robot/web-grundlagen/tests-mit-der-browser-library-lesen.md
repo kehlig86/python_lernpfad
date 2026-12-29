@@ -40,11 +40,11 @@ Anmelden
 | `Get Element Count    <selektor>    ==    <anzahl>` | zählt passende Elemente |
 | `Close Browser` | schließt den Browser |
 
-Der **Selektor** sagt, welches Element gemeint ist: `id=benutzer` ist das Element mit der id `benutzer`, `"Anmelden"` in Anführungszeichen das mit genau diesem Text, `id=anmeldung >> "Anmelden"` der Text „Anmelden“ innerhalb des Formulars. Wie man gute Selektoren findet, kommt in den nächsten Lektionen.
+Der **Selektor** sagt, welches Element gemeint ist: `id=benutzer` ist das Element mit der id `benutzer`, `"Anmelden"` in Anführungszeichen das mit genau diesem Text, `id=anmeldung >> "Anmelden"` der Text „Anmelden“ innerhalb des Formulars. Wie man gute Selektoren findet, kommt in den Lektionen „DevTools“ und „Stabile Selektoren“.
 
 Die `Get …`-Keywords lesen einen Wert. Ohne Operator geben sie ihn zurück (`${summe}=    Get Text    id=summe`). Mit einem Operator prüfen sie gleich: `==` gleich, `!=` ungleich, `contains` enthält, `^=` beginnt mit, `$=` endet mit.
 
-**In der App** gibt es keinen Browser, den Robot Framework steuern könnte. Hier steht darum `Library    Uebungsbrowser`: eine kleine Nachbildung mit denselben Keywords, die Übungsseiten aus `.html`-Dateien neben dem Test lädt. `New Page` nimmt den Dateinamen am Ende der Adresse. Auf deinem Rechner (Etappe 4) tauschst du nur die Zeile mit der Library.
+**In der App** gibt es keinen Browser, den Robot Framework steuern könnte. Hier steht darum `Library    Uebungsbrowser`: eine kleine Nachbildung mit denselben Keywords, die Übungsseiten aus `.html`-Dateien neben dem Test lädt. `New Page` nimmt den Dateinamen am Ende der Adresse. Auf deinem Rechner (Etappe „Lokal und im Team“) tauschst du nur die Zeile mit der Library.
 
 ```markdown hintergrund
 Der Übungsbrowser kann nur einen Teil der Browser Library: die Keywords dieser Lektion, `Wait For Elements State`, `Get Attribute`, `Set Browser Timeout` und `Take Screenshot` (nur ein Eintrag im Log). Selektoren mit `css=`, `id=` und Text, kein XPath. Die echte Library hat über hundert Keywords, etwa für Dateien, Tabs und Netzwerk.
@@ -304,7 +304,11 @@ Summe prüfen
 
 ## Der erste Web-Test {id=der-erste-web-test typ=schreiben sprache=robot}
 
-**Aufgabe:** Schreib den Test `Anmelden als anna` für `anmeldung.html`: Titel prüfen (`Shop - Anmeldung`), `anna` in `id=benutzer` und `geheim` in `id=passwort` eintragen, im Formular auf „Anmelden“ klicken, dann prüfen, dass `id=gruss` den Text `Willkommen im Shop` hat.
+**Aufgabe:** Schreib den Test `Anmelden als anna` für `anmeldung.html`:
+
+- Titel prüfen (`Shop - Anmeldung`).
+- `anna` in `id=benutzer` und `geheim` in `id=passwort` eintragen.
+- Im Formular auf „Anmelden“ klicken, dann prüfen, dass `id=gruss` den Text `Willkommen im Shop` hat.
 
 ```robot start-einstieg
 *** Settings ***

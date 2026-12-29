@@ -340,6 +340,14 @@ test('Fortschritt zurücksetzen: erst nach Rückfrage, danach alles leer', async
   expect(gespeichert.einstufung).toBeUndefined();
 });
 
+test('Lizenzen und Hinweise: Link auf der Startseite, Seite nennt die Drittsoftware mit Lizenztext (G-016)', { tag: ['@live'] }, async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Lizenzen und Hinweise' }).click();
+  await expect(page).toHaveTitle('Lizenzen und Hinweise');
+  for (const name of ['Pyodide', 'Robot Framework 7.5.1', 'Monaco Editor', 'IBM Plex']) await expect(page.locator('h2', { hasText: name })).toBeVisible();
+  await expect(page.locator('details pre').first()).toContainText('Mozilla Public License');
+});
+
 test('Content Security Policy ist gesetzt', { tag: ['@live'] }, async ({ page }) => {
   await page.goto('./');
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');

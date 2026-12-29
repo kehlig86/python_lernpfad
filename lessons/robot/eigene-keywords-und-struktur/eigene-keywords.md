@@ -240,7 +240,9 @@ Ein Keyword braucht eingerückte Schritte. `User keyword cannot be empty` heißt
 
 ## Ein Prüf-Keyword für zwei Tests {id=ein-pruef-keyword-fuer-zwei-tests typ=schreiben sprache=robot}
 
-**Aufgabe:** Schreib das Keyword `Umgebung Sollte QA Sein`: Es speichert `QA` in `${umgebung}`, prüft mit `Should Be Equal`, dass es `QA` ist, und schreibt `Umgebung geprüft` in die Konsole. Rufe es in beiden Tests auf.
+**Aufgabe:** Schreib das Keyword `Umgebung Sollte QA Sein`: Es speichert `QA` in `${umgebung}`, prüft mit `Should Be Equal`, dass es `QA` ist, und schreibt `Umgebung geprüft` in die Konsole.
+
+- Rufe es in beiden Tests auf.
 
 ```robot start-einstieg
 *** Test Cases ***
@@ -358,7 +360,12 @@ Was mehrere Tests gleich tun, gehört in ein Keyword. Ändert sich etwas, änder
 
 ## Herausforderung: Keywords bauen aufeinander auf {id=herausforderung-keywords-aufeinander typ=schreiben sprache=robot niveau=sicher}
 
-**Aufgabe:** Schreib zwei Keywords. `Öffne Stage Client` schreibt `Stage Client offen` in die Konsole. `Melde Admin An` ruft zuerst `Öffne Stage Client` auf und schreibt dann `Admin angemeldet`. Beide haben eine `[Documentation]`. Der Test `Login` ruft nur `Melde Admin An` auf.
+**Aufgabe:** Schreib zwei Keywords.
+
+- `Öffne Stage Client` schreibt `Stage Client offen` in die Konsole.
+- `Melde Admin An` ruft zuerst `Öffne Stage Client` auf und schreibt dann `Admin angemeldet`.
+- Beide haben eine `[Documentation]`.
+- Der Test `Login` ruft nur `Melde Admin An` auf.
 
 ```robot start
 *** Test Cases ***

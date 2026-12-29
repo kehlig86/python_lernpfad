@@ -219,7 +219,10 @@ Der Name des Tests steht in der Zeile mit FAIL; die Meldung nennt die beiden Wer
 
 ## Ein Test, der die Meldung vorbereitet {id=test-der-die-meldung-vorbereitet typ=schreiben sprache=robot}
 
-**Aufgabe:** Schreib den Test `Versand prüfen`. Er schreibt als Erstes `Umgebung: QA, Shop 2.3.1` ins Log, setzt `${status}` mit `Set Variable` auf `versendet` und prüft mit `Should Be Equal`, dass `${status}` gleich `versendet` ist. Das Tatsächliche steht zuerst, das Erwartete danach.
+**Aufgabe:** Schreib den Test `Versand prüfen`.
+
+- Er schreibt als Erstes `Umgebung: QA, Shop 2.3.1` ins Log, setzt `${status}` mit `Set Variable` auf `versendet` und prüft mit `Should Be Equal`, dass `${status}` gleich `versendet` ist.
+- Das Tatsächliche steht zuerst, das Erwartete danach.
 
 ```robot start-einstieg
 *** Test Cases ***
@@ -301,7 +304,11 @@ Umgebung zuerst ins Log, das Tatsächliche zuerst in die Prüfung: Dann liefert 
 
 ## Herausforderung: zwei Prüfungen, eine Meldung {id=herausforderung-zwei-pruefungen typ=schreiben sprache=robot niveau=sicher}
 
-**Aufgabe:** Schreib den Test `Bestellung prüfen`. Er schreibt als Erstes `Umgebung: QA, Shop 2.3.1` ins Log. Dann setzt er `${summe}` auf `10,80 EUR` und `${status}` auf `bezahlt` und prüft beide mit `Should Be Equal`, jeweils das Tatsächliche zuerst. Zum Schluss setzt er mit `Set Test Message` die Meldung `Summe und Status geprüft`.
+**Aufgabe:** Schreib den Test `Bestellung prüfen`.
+
+- Er schreibt als Erstes `Umgebung: QA, Shop 2.3.1` ins Log.
+- Dann setzt er `${summe}` auf `10,80 EUR` und `${status}` auf `bezahlt` und prüft beide mit `Should Be Equal`, jeweils das Tatsächliche zuerst.
+- Zum Schluss setzt er mit `Set Test Message` die Meldung `Summe und Status geprüft`.
 
 ```robot start
 *** Test Cases ***

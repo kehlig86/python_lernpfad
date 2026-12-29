@@ -245,7 +245,10 @@ Ein `while` braucht eine Zeile, die der Bedingung näherkommt. Fehlt sie oder re
 
 Die Liste `antworten` enthält die Antwort des Servers pro Versuch. Irgendwo kommt sicher eine `200`.
 
-**Aufgabe:** Gib für jede Antwort vor der ersten `200` die Zeile `warte, Antwort 503` aus (mit dem jeweiligen Code). Danach folgt `Server bereit beim Versuch 3`, mit der richtigen Nummer. Die Daten: `antworten = [503, 503, 200, 503]`.
+**Aufgabe:** Gib für jede Antwort vor der ersten `200` die Zeile `warte, Antwort 503` aus (mit dem jeweiligen Code).
+
+- Danach folgt `Server bereit beim Versuch 3`, mit der richtigen Nummer.
+- Die Daten: `antworten = [503, 503, 200, 503]`.
 
 ```python start-einstieg
 antworten = [503, 503, 200, 503]
@@ -337,7 +340,9 @@ for code in antworten:
 
 Ein Log soll bis zur ersten `FATAL`-Zeile ausgewertet werden. Leere Zeilen und Kommentare mit `#` am Anfang zählen nicht als Meldung, wohl aber für die Zeilennummer (ab 1).
 
-**Aufgabe:** Kommt eine `FATAL`-Zeile, gib zuerst `Abbruch in Zeile <Nr>: <Zeile>` aus und danach `<n> Fehler davor`, gezählt werden die `ERROR`-Zeilen vor dem Abbruch. Ohne `FATAL` gib `Kein Abbruch, <n> Fehler` aus.
+**Aufgabe:** Kommt eine `FATAL`-Zeile, gib zuerst `Abbruch in Zeile <Nr>: <Zeile>` aus und danach `<n> Fehler davor`, gezählt werden die `ERROR`-Zeilen vor dem Abbruch.
+
+- Ohne `FATAL` gib `Kein Abbruch, <n> Fehler` aus.
 
 ```python start
 log = ["INFO Start", "", "ERROR Timeout", "# Retry", "ERROR Timeout", "FATAL Datenbank weg", "ERROR danach"]

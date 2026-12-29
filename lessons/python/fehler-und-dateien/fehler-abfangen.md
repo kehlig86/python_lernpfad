@@ -384,7 +384,11 @@ Erst versuchen, dann reagieren: `try` mit genau dem Schritt, der scheitern kann,
 
 Messwerte kommen als Text der Form `name=millisekunden`. Manche Einträge sind kaputt.
 
-**Aufgabe:** Lies alle Einträge ein. Gültige landen in einem Dictionary von Name auf Zahl. Für kaputte merkst du dir einen Grund: `export: kein =`, wenn das Gleichheitszeichen fehlt, und `suche: keine Zahl`, wenn der Wert keine ganze Zahl ist. Gib zum Schluss aus:
+**Aufgabe:** Lies alle Einträge ein.
+
+- Gültige landen in einem Dictionary von Name auf Zahl.
+- Für kaputte merkst du dir einen Grund: `export: kein =`, wenn das Gleichheitszeichen fehlt, und `suche: keine Zahl`, wenn der Wert keine ganze Zahl ist.
+- Gib zum Schluss aus:
 
 ```text
 Gültig: {'login': 850, 'logout': 1200}

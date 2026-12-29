@@ -814,7 +814,12 @@ Erst alle Prüfungen, dann die Änderung am Zustand. Sonst steht eine ungültige
 
 Zu Beginn jedes Laufs soll eine Übersicht aller Umgebungen im Log stehen.
 
-**Aufgabe:** Ergänze in `Verwaltung` die Methode `uebersicht()`. Sie gibt eine Liste von Textzeilen zurück, eine pro Umgebung, nach Namen sortiert, in der Form `dev: https://dev.example.com (30 s)`. Bei Produktionsumgebungen hängt ` [PROD]` an. Im Startteil kommen am Ende die Zeilen der Übersicht dazu. Die ganze Ausgabe sieht dann so aus:
+**Aufgabe:** Ergänze in `Verwaltung` die Methode `uebersicht()`.
+
+- Sie gibt eine Liste von Textzeilen zurück, eine pro Umgebung, nach Namen sortiert, in der Form `dev: https://dev.example.com (30 s)`.
+- Bei Produktionsumgebungen hängt ` [PROD]` an.
+- Im Startteil kommen am Ende die Zeilen der Übersicht dazu.
+- Die ganze Ausgabe sieht dann so aus:
 
 ```text
 3 Umgebungen
@@ -1442,7 +1447,12 @@ Eine Methode, die Zeilen zurückgibt statt sie auszugeben, kann das Log, eine Da
 
 Die Verwaltung soll sich als JSON-Datei speichern lassen, damit eine andere Pipeline-Stufe dieselben Umgebungen lädt.
 
-**Aufgabe:** Ergänze in `Verwaltung` die Methode `als_json()`. Sie gibt alle Umgebungen als JSON-Liste zurück, nach Namen sortiert, mit `indent=2`. Jede Umgebung erscheint dort als Dictionary mit allen vier Feldern. Was `als_json` liefert, muss `lade_json` in einer neuen Verwaltung wieder genauso einlesen. Schreib im Startteil den Text in die Datei `umgebungen.json`, lade die Datei in eine neue Verwaltung und gib aus:
+**Aufgabe:** Ergänze in `Verwaltung` die Methode `als_json()`.
+
+- Sie gibt alle Umgebungen als JSON-Liste zurück, nach Namen sortiert, mit `indent=2`.
+- Jede Umgebung erscheint dort als Dictionary mit allen vier Feldern.
+- Was `als_json` liefert, muss `lade_json` in einer neuen Verwaltung wieder genauso einlesen.
+- Schreib im Startteil den Text in die Datei `umgebungen.json`, lade die Datei in eine neue Verwaltung und gib aus:
 
 ```text
 Gespeichert und geladen: True
@@ -1945,7 +1955,7 @@ Nachtlauf läuft nie gegen Produktion
     Should Not Contain    ${namen}    prod
 ```
 
-Hier lädt der Test die Umgebungen selbst. Soll das einmal im `Suite Setup` passieren, braucht die Klasse `ROBOT_LIBRARY_SCOPE = "SUITE"` aus Lektion 2. Sonst bekommt jeder Test ein frisches, leeres Objekt.
+Hier lädt der Test die Umgebungen selbst. Soll das einmal im `Suite Setup` passieren, braucht die Klasse `ROBOT_LIBRARY_SCOPE = "SUITE"` (Lektion „Library als Klasse“ im Block „Eigene Python-Libraries“). Sonst bekommt jeder Test ein frisches, leeres Objekt.
 
 ## Wiederholung {typ=karten}
 

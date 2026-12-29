@@ -680,7 +680,11 @@ Eine Änderung an einer Stelle im Modul wirkt in jedem Skript, das es importiert
 
 Für Tickets will das Team wissen, wann der erste und der letzte Fehler auftrat.
 
-**Aufgabe:** Ergänze vor dem Startteil die Funktion `zeitraum(eintraege)`. Sie gibt ein Tupel aus erster und letzter Zeit zurück, bei einer leeren Liste `None`. Im Startteil kommt als letzte Zeile der Zeitraum der Fehler aus `fehler` dazu. Die ganze Ausgabe sieht dann so aus:
+**Aufgabe:** Ergänze vor dem Startteil die Funktion `zeitraum(eintraege)`.
+
+- Sie gibt ein Tupel aus erster und letzter Zeit zurück, bei einer leeren Liste `None`.
+- Im Startteil kommt als letzte Zeile der Zeitraum der Fehler aus `fehler` dazu.
+- Die ganze Ausgabe sieht dann so aus:
 
 ```text
 Einträge: 4 Fehler: 3

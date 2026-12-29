@@ -222,6 +222,15 @@ describe('Auswertungsskript', () => {
     expect(aus).toContain('- Pflichtweg (Etappe 1 und 2) erreicht: 0 von 1');
   });
 
+  it('aggregiert: nur Zahlen für alle, keine Namen und keine Abschnitte pro Person (G-017)', () => {
+    const { code, aus } = aufruf({ 'anna.json': anna, 'ben.json': { ...anna, startweg: 'lektion-1' } }, '--aggregiert', '--code');
+    expect(code).toBe(0);
+    expect(aus).toContain('## Gesamt');
+    expect(aus).toContain('- Pflichtweg (Etappe 1 und 2) erreicht: 0 von 2');
+    expect(aus).not.toMatch(/^## (anna|ben)$/m);
+    expect(aus).not.toContain('anna');
+  });
+
   it('meldet eine zu lange Einstufung und überspringt unbrauchbare Dateien', () => {
     const lang = { ...anna, einstufungsLaeufe: [lauf(600, 'abgebrochen', ['offen']), lauf(2700, 'uebernommen', ['richtig'])] };
     const { code, aus, fehler } = aufruf({ 'lang.json': lang, 'kaputt.json': '{kein json', 'fremd.json': { hallo: 1 }, 'alt.json': { ...anna, version: 2 } });

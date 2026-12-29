@@ -271,7 +271,7 @@ Such dir deinen Testfall aus und beschreib ihn in `robot-lernen/docs/abschlusspr
 ```text
 # Abschlussprojekt: <Name des Testfalls>
 
-Quelle: <Zephyr-Schlüssel oder "eigener Testfall">
+Quelle: <Schlüssel aus dem Testmanagement, etwa Zephyr, oder "eigener Testfall">
 Zweck: <was dieser Test absichert, ein Satz>
 Vorbedingungen: <Benutzer, Rechte, Daten, die vorher da sein müssen>
 
@@ -294,7 +294,7 @@ Sprich den Plan kurz mit jemandem aus dem Team durch, der die Anwendung gut kenn
 ```
 
 ```text tipp
-Ist ein Testfall in Zephyr sehr lang, nimm für den Anfang nur den ersten sinnvollen Abschnitt, etwa bis zur ersten Prüfung. Den Rest automatisierst du, wenn die Strecke steht.
+Ist ein Testfall im Testmanagement sehr lang, nimm für den Anfang nur den ersten sinnvollen Abschnitt, etwa bis zur ersten Prüfung. Den Rest automatisierst du, wenn die Strecke steht.
 ```
 
 ```text tipp

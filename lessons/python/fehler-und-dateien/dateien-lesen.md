@@ -269,7 +269,11 @@ Gelesene Zeilen tragen ihren Umbruch mit. `strip()` beim Einlesen und ein Filter
 
 Die Testkonfiguration liegt als Textdatei mit Zeilen der Form `name=wert` vor. Kommentare beginnen mit `#`.
 
-**Aufgabe:** Lies `KONFIG` über `with io.StringIO(KONFIG) as datei:` Zeile für Zeile in das Dictionary `konfig` ein. Überspringe leere Zeilen und Kommentare. Trenne jede Zeile am **ersten** `=`, denn auch Werte können ein `=` enthalten. Erwartet:
+**Aufgabe:** Lies `KONFIG` über `with io.StringIO(KONFIG) as datei:` Zeile für Zeile in das Dictionary `konfig` ein.
+
+- Überspringe leere Zeilen und Kommentare.
+- Trenne jede Zeile am **ersten** `=`, denn auch Werte können ein `=` enthalten.
+- Erwartet:
 
 ```text
 {'url': 'https://test.example.com', 'timeout': '30', 'user': 'tester'}
@@ -451,7 +455,12 @@ Eine Datei einlesen heißt fast immer: Zeile säubern, Unwichtiges überspringen
 
 Eine Ergebnisdatei enthält pro Zeile einen Test und sein Ergebnis. Steht dort etwas anderes als `PASS` oder `FAIL`, soll das Einlesen mit Zeilennummer scheitern.
 
-**Aufgabe:** Schreib `lies_ergebnisse(datei)`. Sie bekommt eine geöffnete Datei und gibt ein Dictionary `{"PASS": [...], "FAIL": [...]}` mit den Testnamen zurück. Leere Zeilen überspringt sie, zählt sie aber bei der Zeilennummer mit. Bei einem anderen Ergebnis löst sie `ValueError("Zeile <nummer>: unbekanntes Ergebnis <ergebnis>")` aus. Lies damit `ERGEBNISSE` ein und gib aus:
+**Aufgabe:** Schreib `lies_ergebnisse(datei)`.
+
+- Sie bekommt eine geöffnete Datei und gibt ein Dictionary `{"PASS": [...], "FAIL": [...]}` mit den Testnamen zurück.
+- Leere Zeilen überspringt sie, zählt sie aber bei der Zeilennummer mit.
+- Bei einem anderen Ergebnis löst sie `ValueError("Zeile <nummer>: unbekanntes Ergebnis <ergebnis>")` aus.
+- Lies damit `ERGEBNISSE` ein und gib aus:
 
 ```text
 Bestanden: ['login', 'export']

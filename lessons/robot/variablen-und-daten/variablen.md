@@ -306,7 +306,9 @@ Läuft gegen QA
 
 ## Adresse aus Variablen {id=adresse-aus-variablen typ=schreiben sprache=robot}
 
-**Aufgabe:** Lege im Abschnitt `*** Variables ***` die Variablen `${HOST}` mit `stage.example.test` und `${PORT}` mit der **Zahl** 8443 an. Schreib dann den Test `Adresse stimmt`: Er setzt `${url}` auf `https://${HOST}:${PORT}`, prüft mit `Should Be Equal`, dass das `https://stage.example.test:8443` ergibt, und mit `Should Be True`, dass `${PORT}` größer als 1024 ist.
+**Aufgabe:** Lege im Abschnitt `*** Variables ***` die Variablen `${HOST}` mit `stage.example.test` und `${PORT}` mit der **Zahl** 8443 an.
+
+- Schreib dann den Test `Adresse stimmt`: Er setzt `${url}` auf `https://${HOST}:${PORT}`, prüft mit `Should Be Equal`, dass das `https://stage.example.test:8443` ergibt, und mit `Should Be True`, dass `${PORT}` größer als 1024 ist.
 
 ```robot start-einstieg
 *** Variables ***
@@ -406,7 +408,9 @@ Werte, die sich ändern können, stehen als Variable oben in der Datei. Zahlen i
 
 ## Herausforderung: nächste Version berechnen {id=herausforderung-naechste-version typ=schreiben sprache=robot niveau=sicher}
 
-**Aufgabe:** Lege `${MAJOR}` mit der Zahl 7 und `${MINOR}` mit der Zahl 5 an. Schreib den Test `Nächste Version`: Er berechnet mit `Evaluate    ${MINOR} + 1` die nächste Unterversion, setzt daraus `${version}` als `7.6` zusammen (`${MAJOR}.${neu}`) und prüft mit `Should Be Equal`, dass es `7.6` ist.
+**Aufgabe:** Lege `${MAJOR}` mit der Zahl 7 und `${MINOR}` mit der Zahl 5 an.
+
+- Schreib den Test `Nächste Version`: Er berechnet mit `Evaluate    ${MINOR} + 1` die nächste Unterversion, setzt daraus `${version}` als `7.6` zusammen (`${MAJOR}.${neu}`) und prüft mit `Should Be Equal`, dass es `7.6` ist.
 
 ```robot start
 *** Test Cases ***

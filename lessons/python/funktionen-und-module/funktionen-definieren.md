@@ -245,7 +245,9 @@ Eine Regel gehört in die Funktion. Änderst du sie dort, profitiert jeder Aufru
 
 Aus dem Block „Ablaufsteuerung“ kennst du die Regel für den Status einer Testumgebung: rot bei Fehlern, gelb bei mehr als 600 Sekunden, sonst grün. Jetzt soll sie als Funktion wiederverwendbar sein.
 
-**Aufgabe:** Schreib die Funktion `status_fuer(fehler, laufzeit)`, die `"rot"`, `"gelb"` oder `"grün"` **zurückgibt**. Darunter rufst du sie zweimal auf und gibst die Ergebnisse aus: `print(status_fuer(0, 420))` und `print(status_fuer(2, 420))`.
+**Aufgabe:** Schreib die Funktion `status_fuer(fehler, laufzeit)`, die `"rot"`, `"gelb"` oder `"grün"` **zurückgibt**.
+
+- Darunter rufst du sie zweimal auf und gibst die Ergebnisse aus: `print(status_fuer(0, 420))` und `print(status_fuer(2, 420))`.
 
 ```python start-einstieg
 def status_fuer(fehler, laufzeit):

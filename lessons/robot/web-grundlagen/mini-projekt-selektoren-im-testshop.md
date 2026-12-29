@@ -58,7 +58,7 @@ Brüchig sind Selektoren, die am Aufbau der Seite hängen statt an einem Merkmal
 
 ## Welcher Test wird rot? {id=welcher-test-wird-rot typ=frage}
 
-Die Suite läuft gegen `anmeldung.html` und `warenkorb.html` wie in den letzten Lektionen. Welcher Test wird rot?
+Die Suite läuft gegen `anmeldung.html` und `warenkorb.html` wie in den Lektionen dieses Blocks. Welcher Test wird rot?
 
 ```text wahl-richtig
 `Anmelden als anna`: `css=input` trifft zwei Felder, im strikten Modus scheitert `Fill Text`.

@@ -31,7 +31,7 @@ Danach hilft der Editor beim Schreiben:
 | Test starten | grünes Dreieck links neben dem Testnamen oder die Ansicht „Testing“ |
 
 ```markdown hintergrund
-Es gibt mehrere Erweiterungen für Robot Framework. RobotCode ist verbreitet und wird aktiv gepflegt; das Team nutzt sie, damit alle dieselben Hilfen sehen.
+Es gibt mehrere Erweiterungen für Robot Framework. RobotCode ist verbreitet und wird aktiv gepflegt. Nutzt euer Team eine andere Erweiterung, nimm die: Wichtig ist, dass alle dieselben Hilfen sehen.
 
 Welche Libraries und Keywords der Editor kennt, liest er aus der gewählten Python-Umgebung. Zeigt er nach einem `pip install` noch Fehler, hilft oft ein Neuladen des Fensters (`Strg+Shift+P`, „Developer: Reload Window“).
 ```

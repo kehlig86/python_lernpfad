@@ -148,7 +148,7 @@ Code braucht Zeichen, die man sonst selten tippt. So findest du sie auf einer de
 | `%` Prozent | Umschalt + 5 | Umschalt + 5 |
 | `\` Backslash | AltGr + ß | Option + Umschalt + 7 |
 
-Unter Windows geht statt `AltGr` auch `Strg` + `Alt`. Die Option-Taste auf dem Mac trägt auch die Aufschrift `alt` oder `⌥`. Eckige und geschweifte Klammern brauchst du ab Lektion 4, du musst sie dir jetzt nicht merken.
+Unter Windows geht statt `AltGr` auch `Strg` + `Alt`. Die Option-Taste auf dem Mac trägt auch die Aufschrift `alt` oder `⌥`. Eckige und geschweifte Klammern brauchst du erst im Block „Datenstrukturen“, du musst sie dir jetzt nicht merken.
 
 ## Drei Fehler nacheinander {id=drei-fehler typ=bug}
 

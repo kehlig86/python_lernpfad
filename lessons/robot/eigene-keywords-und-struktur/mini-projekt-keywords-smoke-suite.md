@@ -347,7 +347,9 @@ Gibt es für Schritte schon ein Keyword, ruf es auf statt sie zu kopieren. Ände
 
 Der neue Test `Version prüfen` in `tests.robot` ruft `Version Sollte Beginnen Mit    8.0.1    8.` auf. Das Keyword fehlt noch.
 
-**Aufgabe:** Ergänze in `smoke.resource` das Keyword `Version Sollte Beginnen Mit` mit `[Documentation]` und den Argumenten `${version}` und `${anfang}`. Es prüft mit `Should Start With` und schreibt `Version <version>` in die Konsole.
+**Aufgabe:** Ergänze in `smoke.resource` das Keyword `Version Sollte Beginnen Mit` mit `[Documentation]` und den Argumenten `${version}` und `${anfang}`.
+
+- Es prüft mit `Should Start With` und schreibt `Version <version>` in die Konsole.
 
 ```robot start-einstieg
 *** Settings ***
@@ -619,7 +621,9 @@ Neue Prüfungen kommen als Keyword in die Resource-Datei. Die Tests rufen sie mi
 
 ## Herausforderung: ein Test aus Bausteinen {id=herausforderung-test-aus-bausteinen typ=schreiben sprache=robot niveau=sicher}
 
-**Aufgabe:** Ergänze in `tests.robot` den Test `Gast angemeldet`: Er holt mit `Rolle Von` die Rolle von `gast`, prüft, dass sie `GAST` ist, und prüft mit `Umgebung Sollte Bekannt Sein`, dass es `INT` gibt. Nutze nur Keywords aus `smoke.resource` und `Should Be Equal`.
+**Aufgabe:** Ergänze in `tests.robot` den Test `Gast angemeldet`: Er holt mit `Rolle Von` die Rolle von `gast`, prüft, dass sie `GAST` ist, und prüft mit `Umgebung Sollte Bekannt Sein`, dass es `INT` gibt.
+
+- Nutze nur Keywords aus `smoke.resource` und `Should Be Equal`.
 
 ```robot start
 *** Settings ***

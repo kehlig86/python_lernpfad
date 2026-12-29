@@ -257,7 +257,10 @@ Sammeln heißt: leere Liste davor, `if` drin, `.append()` im `if`. Was nicht pas
 
 Im Nachtlauf dürfen höchstens zwei Tests fehlschlagen, sonst gilt der Lauf als kaputt.
 
-**Aufgabe:** Sammle die Namen der Tests mit `FAIL` in einer Liste `rot` und gib sie mit `print("Rot:", rot)` aus. Prüf danach mit `assert`, dass höchstens zwei Tests rot sind, mit der Meldung `zu viele rote Tests`. Die Daten stehen in `ergebnisse = {"Login": "PASS", "Suche": "FAIL", "Export": "PASS", "Logout": "PASS"}`.
+**Aufgabe:** Sammle die Namen der Tests mit `FAIL` in einer Liste `rot` und gib sie mit `print("Rot:", rot)` aus.
+
+- Prüf danach mit `assert`, dass höchstens zwei Tests rot sind, mit der Meldung `zu viele rote Tests`.
+- Die Daten stehen in `ergebnisse = {"Login": "PASS", "Suche": "FAIL", "Export": "PASS", "Logout": "PASS"}`.
 
 ```python start-einstieg
 ergebnisse = {"Login": "PASS", "Suche": "FAIL", "Export": "PASS", "Logout": "PASS"}
@@ -361,7 +364,10 @@ Erst das Ergebnis bauen, dann mit `assert` prüfen. Die Meldung hinter dem Komma
 
 Jede Logzeile hat die Form `LEVEL dienst text`. Du willst wissen, welcher Dienst wie oft Fehler hatte.
 
-**Aufgabe:** Zähle nur die `ERROR`-Zeilen pro Dienst und gib je Dienst eine Zeile wie `login: 2` aus, in der Reihenfolge des ersten Auftretens. Danach folgt `Mehrfach: ['login', 'suche']` mit allen Diensten, die mindestens zwei Fehler hatten. Prüf am Ende mit `assert`, dass die Summe aller Zähler der Zahl der `ERROR`-Zeilen entspricht.
+**Aufgabe:** Zähle nur die `ERROR`-Zeilen pro Dienst und gib je Dienst eine Zeile wie `login: 2` aus, in der Reihenfolge des ersten Auftretens.
+
+- Danach folgt `Mehrfach: ['login', 'suche']` mit allen Diensten, die mindestens zwei Fehler hatten.
+- Prüf am Ende mit `assert`, dass die Summe aller Zähler der Zahl der `ERROR`-Zeilen entspricht.
 
 ```python start
 log = ["ERROR login Timeout", "INFO suche ok", "ERROR suche 500", "ERROR login Timeout",

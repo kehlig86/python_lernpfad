@@ -138,6 +138,7 @@ let fuehreRobotAus: (
 ) => string;
 let konzepteVon: (code: string) => string[];
 let robotModellFehler: (code: string) => string[];
+let robotKonzepteVon: (code: string) => string[];
 let alleKonzeptNamen: string[];
 const lauf = (code: string, check?: string): Ergebnis => JSON.parse(fuehreAus(code, check ?? null));
 const laufRobot = (code: string, check?: string): Ergebnis => JSON.parse(fuehreRobotAus(code, check ?? null, false));
@@ -176,9 +177,37 @@ def robot_modellfehler(text):
             super().generic_visit(node)
     Sammler().visit(get_model(text, data_only=False))
     return json.dumps(fehler)
+
+# Robot-Konzepte eines Codestücks (G-011), Namen wie im Lehrplan (rf-…). Nur, was sich an der Syntax erkennen lässt.
+ROBOT_KNOTEN = {
+    'For': 'rf-kontrollfluss', 'If': 'rf-kontrollfluss', 'Try': 'rf-kontrollfluss', 'While': 'rf-kontrollfluss',
+    'Var': 'rf-gueltigkeit', 'KeywordSection': 'rf-keywords', 'Arguments': 'rf-argumente', 'ReturnStatement': 'rf-argumente',
+    'Return': 'rf-argumente', 'ResourceImport': 'rf-resources', 'VariablesImport': 'rf-umgebungen', 'VariableSection': 'rf-variablen',
+    'Setup': 'rf-setup', 'Teardown': 'rf-setup', 'SuiteSetup': 'rf-setup', 'SuiteTeardown': 'rf-setup', 'TestSetup': 'rf-setup',
+    'TestTeardown': 'rf-setup', 'Tags': 'rf-tags', 'TestTags': 'rf-tags', 'DefaultTags': 'rf-tags', 'ForceTags': 'rf-tags',
+    'Template': 'rf-daten', 'TestTemplate': 'rf-daten',
+}
+
+def robot_konzepte(text):
+    gefunden = set()
+    class Sammler(ModelVisitor):
+        def generic_visit(self, node):
+            art = ROBOT_KNOTEN.get(type(node).__name__)
+            if art:
+                gefunden.add(art)
+            if type(node).__name__ == 'LibraryImport' and node.name in ('Browser', 'Uebungsbrowser'):
+                gefunden.add('rf-browser')
+            super().generic_visit(node)
+    try:
+        Sammler().visit(get_model(text, data_only=False))
+    except Exception:
+        return json.dumps([])
+    return json.dumps(sorted(gefunden))
 `);
   const modell = pyodide.globals.get('robot_modellfehler');
   robotModellFehler = (code) => JSON.parse(modell(code));
+  const rk = pyodide.globals.get('robot_konzepte');
+  robotKonzepteVon = (code) => JSON.parse(rk(code));
   const k = pyodide.pyimport('konzepte');
   konzepteVon = (code) => JSON.parse(k.konzepte(code));
   alleKonzeptNamen = JSON.parse(k.alle_namen());
@@ -264,11 +293,8 @@ describe('Lehrplan', () => {
     }
   });
 
-  it('Aufgaben in aufgeräumten Blöcken: Satz nach „Aufgabe:“ höchstens 200 Zeichen, mehr als Liste (F97)', () => {
-    // Bisher umgestellt; weitere Blöcke kommen dazu, sobald sie umgebaut sind.
-    const ordner = ['lessons/einfuehrung', 'lessons/python/wie-python-tickt', 'lessons/python/datenstrukturen'];
-    const zuLang = ordner
-      .flatMap((o) => markdownDateien(join(WURZEL, o)))
+  it('Aufgaben in allen Lektionen: Satz nach „Aufgabe:“ höchstens 200 Zeichen, mehr als Liste (F97, G-028)', () => {
+    const zuLang = markdownDateien(join(WURZEL, 'lessons'))
       .flatMap((pfad) => [...readFileSync(pfad, 'utf8').matchAll(/^\*\*Aufgabe:\*\*(.*)$/gm)].filter((m) => m[1].length > 200).map((m) => `${relative(WURZEL, pfad)}: ${m[1].slice(0, 60)}…`));
     expect(zuLang).toEqual([]);
   });
@@ -294,6 +320,17 @@ describe('Lehrplan', () => {
           .map((z) => `${relative(WURZEL, pfad)}: ${z.slice(0, 80)}`),
       );
     expect(verweise).toEqual([]);
+  });
+
+  it('Verweise nennen Titel statt Positionen: kein „Etappe 4“, „Lektion 3“, „nächste Lektion“ (G-013)', () => {
+    const muster = /\bEtappe \d\b|\bLektion \d+\b|\b(nächsten|letzten|vorigen) Lektion/;
+    const funde = markdownDateien(join(WURZEL, 'lessons')).flatMap((pfad) =>
+      readFileSync(pfad, 'utf8')
+        .split('\n')
+        .filter((z) => muster.test(z))
+        .map((z) => `${relative(WURZEL, pfad)}: ${z.slice(0, 80)}`),
+    );
+    expect(funde).toEqual([]);
   });
 
   it('jeder Block-Titel, auf den eine Lektion mit „Block „…““ verweist, steht im Lehrplan (F116)', () => {
@@ -324,6 +361,28 @@ describe('Lehrplan', () => {
   it('die Code-Analyse kennt nur Konzepte aus dem Lehrplan', () => {
     const unbekannt = alleKonzeptNamen.filter((k) => k !== 'input' && !(k in lehrplan.konzepte));
     expect(unbekannt).toEqual([]);
+  });
+
+  it('Robot-Code in Aufgaben und Karten nutzt nur Robot-Konzepte früherer Lektionen plus die eigenen (G-011)', () => {
+    // Geprüft wird, was Lernende bearbeiten oder vorhersagen: Startcode jeder Stufe, Lösung, richtig-Varianten, Code zum
+    // Vorhersagen, Robot-Beilagen und Karten. Skizzen im Fließtext und „Wofür in Robot Framework?“ zeigen bewusst, was kommt.
+    // Bewusste Vorgriffe, im Text erklärt: Hier wird ein fertiges Keyword nur gelesen und repariert (F126).
+    const vorgriffe: Record<string, string[]> = { 'log-und-report-lesen': ['rf-keywords', 'rf-argumente'] };
+    const funde = lektionen.flatMap((l) => {
+      const erlaubt = new Set([...l.braucht, ...l.fuehrtEin, ...(vorgriffe[l.id] ?? [])]);
+      const stuecke = [...l.schritte, ...l.einstufung]
+        .filter((s) => s.sprache === 'robot')
+        .flatMap((s) => [
+          ...Object.entries({ ...alleStarts(s), loesung: s.loesung, code: s.code }),
+          ...s.richtig.map((r, i) => [`richtig ${i + 1}`, r] as const),
+          ...s.beilagen.filter((b) => /\.(robot|resource)$/.test(b.name)).map((b) => [b.name, b.inhalt] as const),
+        ].map(([rolle, code]) => ({ wo: `${s.titel} (${rolle})`, code })));
+      const karten = l.karten.filter((k) => k.sprache === 'robot').map((k, i) => ({ wo: `Karte ${i + 1}`, code: k.code }));
+      return [...stuecke, ...karten]
+        .filter((x): x is { wo: string; code: string } => typeof x.code === 'string')
+        .flatMap(({ wo, code }) => robotKonzepteVon(code).filter((k) => !erlaubt.has(k)).map((k) => `${l.id}: ${wo}: ${k}`));
+    });
+    expect([...new Set(funde)]).toEqual([]);
   });
 
   it('keine Comprehension in irgendeinem Code der Lektionen, auch nicht im Prüf-Code (G-005)', () => {

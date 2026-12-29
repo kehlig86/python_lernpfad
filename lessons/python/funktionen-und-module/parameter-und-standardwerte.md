@@ -359,7 +359,11 @@ Standardwerte für den Normalfall, Namen beim Aufruf für die Ausnahme: So bleib
 
 Logzeilen haben die Form `LEVEL dienst text`.
 
-**Aufgabe:** Schreib `filtere(log, level="ERROR", dienst=None)`. Sie gibt die Liste der Zeilen mit diesem Level zurück. Ist `dienst` angegeben, nur die Zeilen dieses Dienstes; bei `None` alle Dienste. Gib danach aus:
+**Aufgabe:** Schreib `filtere(log, level="ERROR", dienst=None)`.
+
+- Sie gibt die Liste der Zeilen mit diesem Level zurück.
+- Ist `dienst` angegeben, nur die Zeilen dieses Dienstes; bei `None` alle Dienste.
+- Gib danach aus:
 
 ```python
 print(filtere(log))

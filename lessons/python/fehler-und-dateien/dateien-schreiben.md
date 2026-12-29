@@ -274,7 +274,11 @@ with open("protokoll.txt", encoding="utf-8") as datei:
 
 Ein anderes Werkzeug erwartet die Testbenutzer als Datei mit einer Kopfzeile und einer Zeile pro Benutzer, getrennt durch `;`.
 
-**Aufgabe:** Schreib `schreibe_benutzer(pfad, benutzer)`. Sie schreibt bei jedem Aufruf eine frische Datei: zuerst die Zeile `name;rolle`, dann pro Benutzer `name;rolle` mit seinen Werten. Sie gibt die Zahl der Benutzer zurück. Das Skript darunter soll ausgeben:
+**Aufgabe:** Schreib `schreibe_benutzer(pfad, benutzer)`.
+
+- Sie schreibt bei jedem Aufruf eine frische Datei: zuerst die Zeile `name;rolle`, dann pro Benutzer `name;rolle` mit seinen Werten.
+- Sie gibt die Zahl der Benutzer zurück.
+- Das Skript darunter soll ausgeben:
 
 ```text
 Geschrieben: 2
