@@ -1,64 +1,88 @@
-import roh from '../../lessons/lehrplan.json';
-import type { Lektion } from './lektion';
+import roh from '../../lessons/lehrplan.json' with { type: 'json' };
+
+// Der Lehrplan ist verschachtelt: Etappe → Block → Lektion. Die Reihenfolge in der Datei ist die Lernreihenfolge;
+// Nummern (Etappe 1, Lektion 3 im Block) entstehen nur hier für die Anzeige (Gutachten G-010).
+
+/** Fach eines Blocks: Python, Robot Framework im Browser oder auf dem eigenen Rechner. Bestimmt nicht die Reihenfolge. */
+export type Fach = 'python' | 'robot' | 'lokal';
 
 interface PlanLektion {
+  /** Dateiname ohne .md unter lessons/<fach>/<block-id>/. */
   id: string;
   titel: string;
+  dauer_min: number;
   /** "projekt" = Mini-Projekt am Blockende; fehlt bei regulären Lektionen. */
   art?: 'projekt';
   fuehrt_ein: string[];
 }
 
-export interface PlanBlock {
-  /** Fach und Kennung: 1 Python, 2 Robot Framework im Browser, 3 lokal. Bestimmt nicht die Reihenfolge. */
-  stufe: number;
-  block: number;
-  /** Etappe, zu der der Block gehört; die Reihenfolge der Blöcke im Lehrplan ist die Lernreihenfolge. */
-  etappe: number;
+interface RohBlock {
+  id: string;
+  fach: Fach;
   titel: string;
   /** 2 bis 3 Sätze „Das kannst du jetzt“ für den Abschluss des Blocks. */
   kannst: string[];
   lektionen: PlanLektion[];
 }
 
-export interface PlanEtappe {
-  nummer: number;
+export interface PlanBlock extends RohBlock {
+  /** Nummer der Etappe, zu der der Block gehört (aus der Position im Lehrplan). */
+  etappe: number;
+}
+
+interface RohEtappe {
   titel: string;
   /** Etappe 1 und 2 sind der gemeinsame Pflichtweg, 3 und 4 Vertiefung (Beschluss 28.12.2026, G-001). */
   art: 'Pflicht' | 'Vertiefung';
   ziel: string;
+  bloecke: RohBlock[];
 }
 
-/** Freiwillige Einführung vor Stufe 1: führt keine Konzepte ein. */
+export interface PlanEtappe extends Omit<RohEtappe, 'bloecke'> {
+  /** 1, 2, …: Position im Lehrplan. */
+  nummer: number;
+}
+
+/** Freiwillige Einführung vor Etappe 1: führt keine Konzepte ein. */
 interface PlanEinfuehrung {
   titel: string;
-  lektionen: { id: string; titel: string }[];
+  lektionen: { id: string; titel: string; dauer_min: number }[];
 }
 
-export const lehrplan = roh as { konzepte: Record<string, string>; einfuehrung: PlanEinfuehrung; etappen: PlanEtappe[]; bloecke: PlanBlock[] };
+const plan = roh as { konzepte: Record<string, string>; einfuehrung: PlanEinfuehrung; einstufung_teil_1: string[]; etappen: RohEtappe[] };
 
-/** Etikett eines Blocks nach seinem Fach: So bleibt sichtbar, worum es geht, ohne Stufen-Nummern (F118). */
-export const ETIKETT: Record<number, string> = { 1: 'Python', 2: 'Robot Framework', 3: 'Lokal' };
+export const lehrplan = {
+  konzepte: plan.konzepte,
+  einfuehrung: plan.einfuehrung,
+  /** Blöcke, die Teil 1 der Einstufung prüft. */
+  einstufungTeil1: plan.einstufung_teil_1,
+  etappen: plan.etappen.map(({ bloecke: _b, ...e }, i): PlanEtappe => ({ ...e, nummer: i + 1 })),
+  /** Alle Blöcke in Lernreihenfolge, mit ihrer Etappe. */
+  bloecke: plan.etappen.flatMap((e, i) => e.bloecke.map((b): PlanBlock => ({ ...b, etappe: i + 1 }))),
+};
+
+/** Etikett eines Blocks nach seinem Fach: So bleibt sichtbar, worum es geht (F118). */
+export const ETIKETT: Record<Fach, string> = { python: 'Python', robot: 'Robot Framework', lokal: 'Lokal' };
+
+const reihe = [...lehrplan.einfuehrung.lektionen, ...lehrplan.bloecke.flatMap((b) => b.lektionen)];
 
 /** Position jeder Lektion in der Lernreihenfolge: Einführung zuerst, dann die Blöcke in Lehrplan-Reihenfolge. */
-const RANG = new Map<string, number>(
-  [...lehrplan.einfuehrung.lektionen, ...lehrplan.bloecke.flatMap((b) => b.lektionen)].map((l, i) => [l.id, i]),
-);
+const RANG = new Map<string, number>(reihe.map((l, i) => [l.id, i]));
 
 /** Rang in der Lernreihenfolge; unbekannte Lektionen ganz ans Ende. */
 export function kursRang(id: string): number {
   return RANG.get(id) ?? Number.MAX_SAFE_INTEGER;
 }
 
-/** Block des Lehrplans zu Stufe und Blocknummer. */
-export function planBlock(stufe: number, block: number): PlanBlock | undefined {
-  return lehrplan.bloecke.find((b) => b.stufe === stufe && b.block === block);
+/** Block des Lehrplans zu seiner ID. */
+export function planBlock(id: string): PlanBlock | undefined {
+  return lehrplan.bloecke.find((b) => b.id === id);
 }
 
 /** Etappe einer Lektion (über ihren Block); undefined für die Einführung. */
-export function etappeVon(l: { stufe: number; block: number }): PlanEtappe | undefined {
-  const b = planBlock(l.stufe, l.block);
-  return b && lehrplan.etappen.find((e) => e.nummer === b.etappe);
+export function etappeVon(l: { blockId: string }): PlanEtappe | undefined {
+  const b = planBlock(l.blockId);
+  return b && lehrplan.etappen[b.etappe - 1];
 }
 
 /** Blöcke einer Etappe in Lernreihenfolge. */
@@ -66,18 +90,35 @@ export function etappenBloecke(nummer: number): PlanBlock[] {
   return lehrplan.bloecke.filter((b) => b.etappe === nummer);
 }
 
-/**
- * Geplante Lektionen, die Vorwissen für `lektion` einführen, aber noch nicht vorhanden sind.
- * Verschwindet von selbst, sobald diese Lektionen im Repo liegen.
- */
-export function fehlendesVorwissen(lektion: Lektion, vorhanden: Lektion[]): PlanLektion[] {
-  const da = new Set(vorhanden.map((l) => l.id));
-  const einfuehrung = new Map<string, PlanLektion>();
-  for (const block of lehrplan.bloecke) for (const l of block.lektionen) for (const k of l.fuehrt_ein) einfuehrung.set(k, l);
-  const fehlend = new Map<string, PlanLektion>();
-  for (const k of lektion.braucht) {
-    const l = einfuehrung.get(k);
-    if (l && !da.has(l.id)) fehlend.set(l.id, l);
+/** Was der Lehrplan über eine Lektion weiß: Block, Fach, Nummer im Block und die erlaubten Konzepte. */
+export interface PlanInfo {
+  fach: Fach | 'einfuehrung';
+  blockId: string;
+  blockTitel: string;
+  /** Position im Block (bzw. in der Einführung), ab 1. */
+  nummer: number;
+  /**
+   * Konzepte aus allen früheren Lektionen, berechnet statt gepflegt: Eine Lektion darf alles nutzen, was vor ihr
+   * eingeführt ist, plus ihre eigenen Konzepte (G-010).
+   */
+  braucht: string[];
+}
+
+const INFO = new Map<string, PlanInfo>();
+{
+  lehrplan.einfuehrung.lektionen.forEach((l, i) =>
+    INFO.set(l.id, { fach: 'einfuehrung', blockId: 'einfuehrung', blockTitel: lehrplan.einfuehrung.titel, nummer: i + 1, braucht: [] }),
+  );
+  const bisher: string[] = [];
+  for (const b of lehrplan.bloecke) {
+    b.lektionen.forEach((l, i) => {
+      INFO.set(l.id, { fach: b.fach, blockId: b.id, blockTitel: b.titel, nummer: i + 1, braucht: [...bisher] });
+      bisher.push(...l.fuehrt_ein);
+    });
   }
-  return [...fehlend.values()];
+}
+
+/** Lehrplan-Daten einer Lektion; undefined, wenn sie nicht im Lehrplan steht. */
+export function planInfo(id: string): PlanInfo | undefined {
+  return INFO.get(id);
 }

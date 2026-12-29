@@ -1,4 +1,4 @@
-// Einstufungstest (Stufe 0): eine Aufgabe nach der anderen, ohne Tipps und ohne Musterlösung.
+// Einstufungstest: eine Aufgabe nach der anderen, ohne Tipps und ohne Musterlösung.
 // Das Ergebnis wird erst gespeichert, wenn die Person es übernimmt.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -19,9 +19,7 @@ import {
   weiterpruefenNach,
   type Antwort,
   type Auswertung,
-  type BlockSchluessel,
   type EinstufungsAufgabe,
-  type EinstufungsStufe,
 } from '../lib/einstufung';
 import type { EinstufungsLauf, Fortschritt } from '../lib/fortschritt';
 import type { Lektion, Niveau } from '../lib/lektion';
@@ -46,16 +44,14 @@ interface Uebernahme {
   niveau?: Niveau;
   /** Direkt diese Lektion öffnen („Übernehmen und starten“). */
   startId?: string;
-  /** Direkt mit dem Block-Check dieses Blocks weitermachen. */
-  weiterMit?: BlockSchluessel;
+  /** Direkt mit dem Block-Check dieses Blocks (ID) weitermachen. */
+  weiterMit?: string;
 }
 
 interface Props {
   aufgaben: EinstufungsAufgabe[];
-  /** Abgedeckte Blöcke: Teil 1 (Block 1 und 2) oder ein einzelner Block-Check. */
-  bloecke: number[];
-  /** Stufe der Blöcke; Teil 1 gibt es nur in Stufe 1. */
-  stufe: EinstufungsStufe;
+  /** Abgedeckte Blöcke (IDs): Teil 1 oder ein einzelner Block-Check. */
+  bloecke: readonly string[];
   /** Aus einem vorigen Abschnitt heraus: gleich mit der ersten Aufgabe beginnen. */
   direkt: boolean;
   /** Bisher gespeichertes Ergebnis pro Konzept, für Empfehlung und Weiterprüfen nach einem Block-Check. */
@@ -172,21 +168,20 @@ function StartZeile({ startTitel }: { startTitel: string | null }) {
 const STARTEN_OHNE_NACHTEIL = 'Auf dem Niveau Einstieg zu starten ist kein Nachteil: Du lernst dasselbe, nur mit mehr Erklärung und früheren Tipps.';
 
 /** Angebot, mit dem nächsten Block weiterzuprüfen: freiwillig, mit Zeitangabe, auch später im Lernpfad möglich. */
-function Weiterpruefen({ nach, stufe, naechster, lektionen, onWeiter }: {
-  nach: number;
-  stufe: EinstufungsStufe;
-  /** Nächster Block in der Lernreihenfolge, auch aus der anderen Stufe. */
-  naechster: BlockSchluessel;
+function Weiterpruefen({ nach, naechster, lektionen, onWeiter }: {
+  nach: string;
+  /** Nächster Block in der Lernreihenfolge, auch aus dem anderen Fach. */
+  naechster: string;
   lektionen: Lektion[];
   onWeiter: () => void;
 }) {
-  const aufgaben = einstufungsAufgaben(lektionen, [naechster.block], naechster.stufe);
-  const neuerName = blockName(naechster.block, naechster.stufe);
+  const aufgaben = einstufungsAufgaben(lektionen, [naechster]);
+  const neuerName = blockName(naechster);
   return (
     <section className="einstufung-weiter" aria-labelledby="weiterpruefen-titel">
       <h2 id="weiterpruefen-titel">Willst du mehr prüfen?</h2>
       <p>
-        {blockName(nach, stufe)} sitzt. Mit {neuerName} wird dein Weg genauer: {aufgaben.length} Aufgaben, etwa{' '}
+        {blockName(nach)} sitzt. Mit {neuerName} wird dein Weg genauer: {aufgaben.length} Aufgaben, etwa{' '}
         {geschaetzteMinuten(aufgaben)} Minuten. Du kannst auch später weitermachen, im Lernpfad bei {neuerName}.
       </p>
       <div>
@@ -204,14 +199,14 @@ function aufzaehlung(teile: string[]): string {
 }
 
 export default function EinstufungsAnsicht(props: Props) {
-  const { aufgaben, bloecke, stufe, direkt, gespeichert, lektionen, pyZustand, allgemein, neu, nurNiveau, fokusNiveau, einfuehrung, onUebernehmen, onAbbrechen, onLauf } =
+  const { aufgaben, bloecke, direkt, gespeichert, lektionen, pyZustand, allgemein, neu, nurNiveau, fokusNiveau, einfuehrung, onUebernehmen, onAbbrechen, onLauf } =
     props;
   // Teil 1 bleibt, wie er im Pilot getestet wird. Ein Block-Check ist ein eigener kurzer Abschnitt mit eigenen Texten.
-  const teil1 = stufe === 1 && bloecke.some((b) => TEIL_1.includes(b));
-  const block = Math.max(...bloecke);
-  const name = blockName(block, stufe);
+  const teil1 = bloecke.some((b) => TEIL_1.includes(b));
+  const block = bloecke.at(-1)!;
+  const name = blockName(block);
   // Ein Block-Check empfiehlt nur Lektionen ab dem geprüften Block: Frühere hat er nicht geprüft.
-  const startAb = teil1 ? undefined : { stufe, block: Math.min(...bloecke) };
+  const startAb = teil1 ? undefined : bloecke[0];
   const [phase, setPhase] = useState<'start' | 'test' | 'angebot' | 'ergebnis'>(direkt ? 'test' : 'start');
   const [angebotGezeigt, setAngebotGezeigt] = useState(false);
   const [index, setIndex] = useState(0);
@@ -276,7 +271,7 @@ export default function EinstufungsAnsicht(props: Props) {
   // Ergebnis übernehmen, auf Wunsch direkt in der Startlektion. Was die Einstufung nicht geprüft hat, läuft auf Einstieg
   // (F129, Beschluss 27.12.): Teil 1 schlägt höchstens vor, ein höheres allgemeines Niveau auf Einstieg zurückzusetzen.
   // Ein Block-Check ändert das allgemeine Niveau nicht.
-  const uebernehmen = (auswertung: Auswertung, start?: Lektion, weiterMit?: BlockSchluessel | null) => {
+  const uebernehmen = (auswertung: Auswertung, start?: Lektion, weiterMit?: string | null) => {
     melden('uebernommen');
     onUebernehmen({
       konzepte: auswertung.konzepte,
@@ -521,8 +516,8 @@ export default function EinstufungsAnsicht(props: Props) {
     const auswertung = auswerten(aufgaben, antworten);
     const alle = gesamt(auswertung);
     const start = empfohlenerStart(lektionen, alle, startAb);
-    const gespart = ersparnis(bloecke, lektionen, alle, stufe);
-    const weiterMit = weiterpruefenNach(bloecke, lektionen, alle, stufe);
+    const gespart = ersparnis(bloecke, lektionen, alle);
+    const weiterMit = weiterpruefenNach(bloecke, lektionen, alle);
     const startTitel = start?.titel ?? '';
     return (
       <div className="abschluss einstufung-ergebnis">
@@ -546,7 +541,7 @@ export default function EinstufungsAnsicht(props: Props) {
             }}
           />
         </section>
-        {weiterMit && <Weiterpruefen nach={block} stufe={stufe} naechster={weiterMit} lektionen={lektionen} onWeiter={() => uebernehmen(auswertung, undefined, weiterMit)} />}
+        {weiterMit && <Weiterpruefen nach={block} naechster={weiterMit} lektionen={lektionen} onWeiter={() => uebernehmen(auswertung, undefined, weiterMit)} />}
         <ErgebnisGruppen auswertung={auswertung} />
       </div>
     );
@@ -607,7 +602,7 @@ export default function EinstufungsAnsicht(props: Props) {
             }}
           />
         </section>
-        {weiterMit && <Weiterpruefen nach={block} stufe={stufe} naechster={weiterMit} lektionen={lektionen} onWeiter={() => uebernehmen(auswertung, undefined, weiterMit)} />}
+        {weiterMit && <Weiterpruefen nach={block} naechster={weiterMit} lektionen={lektionen} onWeiter={() => uebernehmen(auswertung, undefined, weiterMit)} />}
         <ErgebnisGruppen auswertung={auswertung} />
         {proben.length > 0 && (
           <p className="abschluss-hinweis einstufung-praxisprobe">

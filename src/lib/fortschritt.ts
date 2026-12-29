@@ -60,8 +60,8 @@ export type Startweg = 'einfuehrung' | 'lektion-1' | 'einstufung' | 'niveau';
 const STARTWEGE: Startweg[] = ['einfuehrung', 'lektion-1', 'einstufung', 'niveau'];
 
 export interface Fortschritt {
-  /** Formatversion des gespeicherten Fortschritts. */
-  version: 1 | 2;
+  /** Formatversion des gespeicherten Fortschritts: 3 seit dem neuen Lehrplan mit Slugs (G-010). */
+  version: 3;
   lektionen: Record<string, LektionStand>;
   /** Allgemeines Niveau, auf der Startseite gewählt. */
   niveau?: Niveau;
@@ -81,12 +81,14 @@ export interface Fortschritt {
   geaendertAm: string;
 }
 
-// Das ":v1" im Schlüssel ist historisch und bleibt: Ein neuer Schlüssel würde gespeicherten Fortschritt verlieren.
-// Die Formatversion steht im Feld `version` (aktuell 2), Umstellungen erledigt migriere().
-export const SCHLUESSEL = 'python-lernpfad:fortschritt:v1';
+// Mit dem neuen Lehrplan (Lektions-IDs aus Dateinamen, G-010) beginnt der Fortschritt neu: Format 3 unter einem neuen
+// Schlüssel. Stände unter dem alten Schlüssel (Format 1 und 2) bleiben unangetastet liegen und werden nicht gelesen.
+export const SCHLUESSEL = 'python-lernpfad:fortschritt:v3';
+/** Formatversion, die diese App schreibt und liest. */
+const FORMAT = 3;
 
 export function leererFortschritt(): Fortschritt {
-  return { version: 2, lektionen: {}, geaendertAm: new Date().toISOString() };
+  return { version: FORMAT, lektionen: {}, geaendertAm: new Date().toISOString() };
 }
 
 const istObjekt = (w: unknown): w is Record<string, unknown> => !!w && typeof w === 'object' && !Array.isArray(w);
@@ -95,7 +97,7 @@ function istFortschritt(wert: unknown): wert is Fortschritt {
   if (!istObjekt(wert)) return false;
   const f = wert as Partial<Fortschritt>;
   // Ein Array als lektionen ist kein Export dieser App: Angenommen würde es den Fortschritt durch einen leeren ersetzen.
-  return (f.version === 1 || f.version === 2) && istObjekt(f.lektionen);
+  return f.version === FORMAT && istObjekt(f.lektionen);
 }
 const istNiveau = (w: unknown): w is Niveau => NIVEAUS.includes(w as Niveau);
 const alsText = (w: unknown): string | undefined => (typeof w === 'string' ? w : undefined);
@@ -377,36 +379,27 @@ export function importiereFortschritt(text: string): Fortschritt {
   } catch {
     throw new Error('Die Datei ist kein gültiges JSON.');
   }
+  if (istObjekt(wert) && (wert.version === 1 || wert.version === 2) && istObjekt(wert.lektionen)) {
+    throw new Error('Diese Sicherung stammt aus der Zeit vor dem neuen Lehrplan (Dezember 2026) und passt nicht mehr zu den Lektionen.');
+  }
   if (!istFortschritt(wert)) throw new Error('Die Datei ist kein Export aus dem Python-Lernpfad.');
   return bereinige(wert);
 }
 
 /**
- * Bringt gespeicherten Fortschritt auf den Stand der aktuellen Lektionen:
- * - Fortschritt unter alten Schritt-IDs (alt=…) wandert zur neuen ID.
- * - Hat sich die Inhaltsversion einer Lektion geändert, wird gespeicherter Code offener Schritte
- *   verworfen (er passt nicht mehr zur Aufgabe). Erledigte Schritte bleiben erledigt.
+ * Hat sich die Inhaltsversion einer Lektion geändert, wird gespeicherter Code offener Schritte verworfen: Er passt nicht
+ * mehr zur Aufgabe. Erledigte Schritte bleiben erledigt. (Alte Schritt-IDs und alte Formate gibt es seit G-010 nicht mehr.)
  */
-export function migriere(fortschritt: Fortschritt, lektionen: Lektion[]): Fortschritt {
+export function anInhaltAnpassen(fortschritt: Fortschritt, lektionen: Lektion[]): Fortschritt {
   const lektionenNeu = { ...fortschritt.lektionen };
   for (const lektion of lektionen) {
     const alt = lektionenNeu[lektion.id];
-    if (!alt) continue;
+    if (!alt || (alt.version ?? 1) === lektion.version) continue;
     const schritte = { ...alt.schritte };
-    let aktiv = alt.aktiv;
-    for (const schritt of lektion.schritte) {
-      for (const alteId of schritt.alt) {
-        if (schritte[alteId] && !schritte[schritt.slug]) schritte[schritt.slug] = schritte[alteId];
-        delete schritte[alteId];
-        if (aktiv === alteId) aktiv = schritt.slug;
-      }
+    for (const [id, stand] of Object.entries(schritte)) {
+      if (!stand.erledigt && stand.code !== undefined) schritte[id] = { ...stand, code: undefined };
     }
-    if ((alt.version ?? 1) !== lektion.version) {
-      for (const [id, stand] of Object.entries(schritte)) {
-        if (!stand.erledigt && stand.code !== undefined) schritte[id] = { ...stand, code: undefined };
-      }
-    }
-    lektionenNeu[lektion.id] = { ...alt, schritte, aktiv, version: lektion.version };
+    lektionenNeu[lektion.id] = { ...alt, schritte, version: lektion.version };
   }
-  return { ...fortschritt, version: 2, lektionen: lektionenNeu };
+  return { ...fortschritt, lektionen: lektionenNeu };
 }

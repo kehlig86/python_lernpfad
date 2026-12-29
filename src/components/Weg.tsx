@@ -1,6 +1,6 @@
 // „Dein Weg“ auf der Startseite: für Neue eine kurze Zeitleiste der Etappen und darunter, was jede Etappe bringt,
 // für Wiederkehrende der Lernpfad mit Fortschritt, gegliedert nach Etappen und Blöcken.
-import { blockCheckAnbieten, einstufungsAufgaben, geschaetzteMinuten, istUeberspringbar, type EinstufungsStufe } from '../lib/einstufung';
+import { blockCheckAnbieten, einstufungsAufgaben, geschaetzteMinuten, istUeberspringbar } from '../lib/einstufung';
 import type { Fortschritt } from '../lib/fortschritt';
 import { ETAPPEN_HINWEIS, WARUM_PYTHON, ZIEL } from '../lib/kurs';
 import { ETIKETT, etappenBloecke, lehrplan, type PlanBlock, type PlanEtappe } from '../lib/lehrplan';
@@ -89,7 +89,7 @@ function umfangText(etappe: PlanEtappe, lektionen: Lektion[]): string {
 
 /** Fach eines Blocks als kleines Etikett: Python, Robot Framework oder Lokal (F118). */
 function Etikett({ block }: { block: PlanBlock }) {
-  return <span className={`block-etikett block-etikett-${block.stufe}`}>{ETIKETT[block.stufe]}</span>;
+  return <span className={`block-etikett block-etikett-${block.fach}`}>{ETIKETT[block.fach]}</span>;
 }
 
 /** Eine Etappe in der Zeitleiste: Etappe 1 als erstes Ziel mit Ziel-Satz, die übrigen mit Titel und Umfang (F93). */
@@ -194,7 +194,7 @@ export function EtappenDetails({ fortschritt, lektionen, onOeffne }: WegProps) {
                 <p className="weg-zwischen">Danach kannst du</p>
                 <ul className="weg-nutzen">
                   {bloecke.map((b) => (
-                    <li key={`${b.stufe}-${b.block}`}>{b.kannst[0]}</li>
+                    <li key={b.id}>{b.kannst[0]}</li>
                   ))}
                 </ul>
               </div>
@@ -211,7 +211,7 @@ export function EtappenDetails({ fortschritt, lektionen, onOeffne }: WegProps) {
             </div>
             <ul className={`weg-bloecke weg-bloecke-${bloecke.length}`} aria-label={`Blöcke von Etappe ${e.nummer}`}>
               {bloecke.map((b) => (
-                <li key={`${b.stufe}-${b.block}`} className="weg-block weg-block-bereit">
+                <li key={b.id} className="weg-block weg-block-bereit">
                   <Etikett block={b} />
                   {b.titel}
                 </li>
@@ -220,7 +220,7 @@ export function EtappenDetails({ fortschritt, lektionen, onOeffne }: WegProps) {
             <details className="lektionen-liste">
               <summary>Lektionen von Etappe {e.nummer} ansehen</summary>
               {bloecke.map((b) => (
-                <div key={`${b.stufe}-${b.block}`} className="lektionen-block">
+                <div key={b.id} className="lektionen-block">
                   <h4>{b.titel}</h4>
                   <Lektionsliste block={b} verfuegbar={verfuegbar} fortschritt={fortschritt} onOeffne={onOeffne} />
                 </div>
@@ -296,8 +296,8 @@ function BlockKarte({ titel, block, verfuegbar, fortschritt, onOeffne, spaeter =
 /** Die Einführung im Lernpfad: als Block, sobald sie angefangen ist; sonst eingeklappt als freiwilliges Angebot. */
 function EinfuehrungsKarte({ fortschritt, lektionen, verfuegbar, onOeffne }: Omit<BlockProps, 'block'> & { lektionen: Lektion[] }) {
   const block: PlanBlock = {
-    stufe: 0,
-    block: 0,
+    id: 'einfuehrung',
+    fach: 'python',
     etappe: 0,
     kannst: [],
     titel: lehrplan.einfuehrung.titel,
@@ -352,7 +352,7 @@ function Gesamtfortschritt({ fortschritt, lektionen }: { fortschritt: Fortschrit
 export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onEinstufung, onBlockCheck }: WegProps & {
   onNiveau: () => void;
   onEinstufung: (() => void) | null;
-  onBlockCheck: ((block: number, stufe: EinstufungsStufe) => void) | null;
+  onBlockCheck: ((block: string) => void) | null;
 }) {
   const verfuegbar = new Map(lektionen.map((l) => [l.id, l]));
   const niveau: Niveau = fortschritt.niveau ?? 'einstieg';
@@ -361,18 +361,16 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
   const weg = lehrplan.bloecke.filter(vorhanden);
   // Blöcke bis zur nächsten Lektion stehen offen, spätere eingeklappt: So bleibt der Lernpfad überschaubar.
   const naechste = naechsteLektion(fortschritt, lektionen);
-  const aktuell = Math.max(0, weg.findIndex((b) => b.stufe === naechste?.stufe && b.block === naechste.block));
+  const aktuell = Math.max(0, weg.findIndex((b) => b.id === naechste?.blockId));
   // Block-Check nur am Block, der an der Reihe ist, solange er weder geprüft noch angefangen ist (Python und Robot im Browser).
   const check = (b: PlanBlock): BlockCheck | undefined => {
-    if (!onBlockCheck || (b.stufe !== 1 && b.stufe !== 2) || weg.indexOf(b) !== aktuell) return undefined;
-    const stufe: EinstufungsStufe = b.stufe;
-    if (!blockCheckAnbieten(b.block, lektionen, fortschritt, stufe)) return undefined;
-    const aufgaben = einstufungsAufgaben(lektionen, [b.block], stufe);
-    return { aufgaben: aufgaben.length, minuten: geschaetzteMinuten(aufgaben), onClick: () => onBlockCheck(b.block, stufe) };
+    if (!onBlockCheck || weg.indexOf(b) !== aktuell || !blockCheckAnbieten(b.id, lektionen, fortschritt)) return undefined;
+    const aufgaben = einstufungsAufgaben(lektionen, [b.id]);
+    return { aufgaben: aufgaben.length, minuten: geschaetzteMinuten(aufgaben), onClick: () => onBlockCheck(b.id) };
   };
   const karte = (b: PlanBlock) => (
     <BlockKarte
-      key={`${b.stufe}-${b.block}`}
+      key={b.id}
       titel={b.titel}
       block={b}
       verfuegbar={verfuegbar}

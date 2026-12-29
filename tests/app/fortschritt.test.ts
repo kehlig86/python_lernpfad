@@ -7,7 +7,7 @@ import {
   speicherDauerhaft,
   standAusAnderemTab,
   ladeFortschritt,
-  migriere,
+  anInhaltAnpassen,
   sicherungFaellig,
   verwirfDefektenStand,
   type Fortschritt,
@@ -16,23 +16,17 @@ import { fortschrittReducer } from '../../src/lib/fortschrittReducer';
 import { parseLektion } from '../../src/lib/lektion';
 
 const lektion = parseLektion(
-  readFileSync(join(__dirname, '../../lessons/stufe-1/b02-datenstrukturen/l03-dictionaries.md'), 'utf8'),
-  'l03',
+  readFileSync(join(__dirname, '../../lessons/python/datenstrukturen/dictionaries.md'), 'utf8'),
+  'python/datenstrukturen/dictionaries.md',
 );
 
 function stand(schritte: Fortschritt['lektionen'][string]['schritte'], extra = {}): Fortschritt {
-  return { version: 1, geaendertAm: '2026-12-01T00:00:00Z', lektionen: { [lektion.id]: { schritte, ...extra } } };
+  return { version: 3, geaendertAm: '2026-12-01T00:00:00Z', lektionen: { [lektion.id]: { schritte, ...extra } } };
 }
 
-describe('migriere', () => {
-  it('übernimmt Fortschritt unter alten Schritt-IDs', () => {
-    const alt = stand({ 'selbst-schreiben-server-steckbrief': { erledigt: true, versuche: 2 } }, { aktiv: 'selbst-schreiben-server-steckbrief' });
-    const neu = migriere(alt, [lektion]);
-    const l = neu.lektionen[lektion.id];
-    expect(l.schritte['server-steckbrief']).toEqual({ erledigt: true, versuche: 2 });
-    expect(l.schritte['selbst-schreiben-server-steckbrief']).toBeUndefined();
-    expect(l.aktiv).toBe('server-steckbrief');
-    expect(neu.version).toBe(2);
+describe('anInhaltAnpassen', () => {
+  it('die ID einer Lektion ist ihr Dateiname, Block und Nummer kommen aus dem Lehrplan (G-010)', () => {
+    expect(lektion).toMatchObject({ id: 'dictionaries', fach: 'python', blockId: 'datenstrukturen' });
   });
 
   it('verwirft gespeicherten Code offener Schritte, wenn sich die Lektion geändert hat', () => {
@@ -40,7 +34,7 @@ describe('migriere', () => {
       'neue-umgebung-qa': { erledigt: false, versuche: 1, code: 'status["QA"] = "gelb"' },
       'fehler-finden-schluessel-fehlt': { erledigt: true, versuche: 2, code: 'print(1)' },
     });
-    const l = migriere(alt, [lektion]).lektionen[lektion.id];
+    const l = anInhaltAnpassen(alt, [lektion]).lektionen[lektion.id];
     expect(l.schritte['neue-umgebung-qa'].code).toBeUndefined();
     expect(l.schritte['fehler-finden-schluessel-fehlt']).toMatchObject({ erledigt: true, code: 'print(1)' });
     expect(l.version).toBe(lektion.version);
@@ -48,13 +42,19 @@ describe('migriere', () => {
 
   it('lässt aktuellen Fortschritt unverändert', () => {
     const aktuell = stand({ 'neue-umgebung-qa': { erledigt: false, versuche: 0, code: 'x = 1' } }, { version: lektion.version });
-    const l = migriere(aktuell, [lektion]).lektionen[lektion.id];
+    const l = anInhaltAnpassen(aktuell, [lektion]).lektionen[lektion.id];
     expect(l.schritte['neue-umgebung-qa'].code).toBe('x = 1');
   });
 });
 
 describe('Import bereinigt fremde oder kaputte Werte', () => {
-  const datei = (extra: object) => JSON.stringify({ version: 2, geaendertAm: '2026-12-01T00:00:00Z', lektionen: {}, ...extra });
+  const datei = (extra: object) => JSON.stringify({ version: 3, geaendertAm: '2026-12-01T00:00:00Z', lektionen: {}, ...extra });
+
+  it('lehnt Sicherungen aus der Zeit vor dem neuen Lehrplan mit eigener Meldung ab (G-010)', () => {
+    for (const version of [1, 2]) {
+      expect(() => importiereFortschritt(datei({ version }))).toThrow('vor dem neuen Lehrplan');
+    }
+  });
 
   it('lehnt Arrays statt Objekten ab, statt den Fortschritt durch einen leeren zu ersetzen (F60)', () => {
     const fehler = 'Die Datei ist kein Export aus dem Python-Lernpfad.';
@@ -69,12 +69,12 @@ describe('Import bereinigt fremde oder kaputte Werte', () => {
       datei({
         niveau: 'experte',
         einstufung: { print: 'experte', strings: 'sicher' },
-        lektionen: { 's1-b01-l01': { niveau: 'profi', schritte: {} } },
+        lektionen: { 'ausgabe-und-kommentare': { niveau: 'profi', schritte: {} } },
       }),
     );
     expect(f.niveau).toBeUndefined();
     expect(f.einstufung).toEqual({ strings: 'sicher' });
-    expect(f.lektionen['s1-b01-l01'].niveau).toBeUndefined();
+    expect(f.lektionen['ausgabe-und-kommentare'].niveau).toBeUndefined();
   });
 
   it('repariert kaputte Schritte, Lektionen und Karten', () => {
@@ -98,22 +98,22 @@ describe('Import bereinigt fremde oder kaputte Werte', () => {
 
   it('lässt einen gültigen Export unverändert', () => {
     const gueltig = {
-      version: 2 as const,
+      version: 3 as const,
       geaendertAm: '2026-12-01T00:00:00Z',
       niveau: 'basis' as const,
       einstufung: { print: 'sicher' as const },
       eingestuftAm: '2026-12-01T00:00:00Z',
-      zuletzt: 's1-b01-l01',
+      zuletzt: 'ausgabe-und-kommentare',
       gesichertAm: '2026-11-30T08:00:00Z',
       lektionen: {
-        's1-b01-l01': {
+        'ausgabe-und-kommentare': {
           version: 1,
           aktiv: 'testprotokoll-ausgeben',
           niveau: 'sicher' as const,
           schritte: { 'mehrere-teile': { erledigt: true, versuche: 1, vorhersage: 'x', vorhersageRichtig: false, tippsGezeigt: 1 } },
         },
       },
-      karten: { 's1-b01-l01#0': { box: 2, faellig: '2026-12-24', richtig: 2, falsch: 1 } },
+      karten: { 'ausgabe-und-kommentare#0': { box: 2, faellig: '2026-12-24', richtig: 2, falsch: 1 } },
     };
     expect(importiereFortschritt(JSON.stringify(gueltig))).toEqual(gueltig);
   });
@@ -121,7 +121,7 @@ describe('Import bereinigt fremde oder kaputte Werte', () => {
 
 describe('Erinnerung zum Sichern', () => {
   const mit = (extra: Partial<Fortschritt>, erledigt = true): Fortschritt => ({
-    version: 2,
+    version: 3,
     geaendertAm: '2026-12-10T12:00:00Z',
     lektionen: { a: { schritte: { x: { erledigt, versuche: 1 } }, ...(erledigt && { abgeschlossenAm: '2026-12-10T11:00:00Z' }) } },
     ...extra,
@@ -133,7 +133,7 @@ describe('Erinnerung zum Sichern', () => {
   });
 
   it('schweigt bei erledigten Schritten ohne abgeschlossene Lektion (F131)', () => {
-    const f: Fortschritt = { version: 2, geaendertAm: '2026-12-10T12:00:00Z', lektionen: { a: { schritte: { x: { erledigt: true, versuche: 1 } } } } };
+    const f: Fortschritt = { version: 3, geaendertAm: '2026-12-10T12:00:00Z', lektionen: { a: { schritte: { x: { erledigt: true, versuche: 1 } } } } };
     expect(sicherungFaellig(f, jetzt)).toBe(false);
   });
 
@@ -164,7 +164,7 @@ describe('Erinnerung zum Sichern', () => {
 });
 
 describe('ladeFortschritt', () => {
-  const SCHLUESSEL = 'python-lernpfad:fortschritt:v1';
+  const SCHLUESSEL = 'python-lernpfad:fortschritt:v3';
   function speicher(start: Record<string, string>) {
     const daten = new Map(Object.entries(start));
     vi.stubGlobal('localStorage', {
@@ -200,16 +200,24 @@ describe('ladeFortschritt', () => {
     speicher({});
     ladeFortschritt();
     expect(defekterStand()).toBeNull();
-    speicher({ [SCHLUESSEL]: JSON.stringify({ version: 2, geaendertAm: '2026-12-01T00:00:00Z', lektionen: {} }) });
+    speicher({ [SCHLUESSEL]: JSON.stringify({ version: 3, geaendertAm: '2026-12-01T00:00:00Z', lektionen: {} }) });
     ladeFortschritt();
     expect(defekterStand()).toBeNull();
+  });
+
+  it('liest einen alten Stand unter dem alten Schlüssel nicht und lässt ihn liegen (G-010)', () => {
+    const alt = JSON.stringify({ version: 2, geaendertAm: '2026-12-01T00:00:00Z', lektionen: { 's1-b01-l01': { schritte: {} } } });
+    const daten = speicher({ 'python-lernpfad:fortschritt:v1': alt });
+    expect(ladeFortschritt().lektionen).toEqual({});
+    expect(defekterStand()).toBeNull();
+    expect(daten.get('python-lernpfad:fortschritt:v1')).toBe(alt);
   });
 });
 
 describe('Stand aus einem anderen Tab (F36) und dauerhafter Speicher (F42)', () => {
   it('liest den Stand des anderen Tabs, ignoriert Unlesbares, null heißt zurückgesetzt', () => {
-    const roh = JSON.stringify({ version: 2, geaendertAm: '2026-12-25T10:00:00Z', lektionen: { 's1-b01-l01': { schritte: {}, version: 1 } } });
-    expect(Object.keys(standAusAnderemTab(roh)!.lektionen)).toEqual(['s1-b01-l01']);
+    const roh = JSON.stringify({ version: 3, geaendertAm: '2026-12-25T10:00:00Z', lektionen: { 'ausgabe-und-kommentare': { schritte: {}, version: 1 } } });
+    expect(Object.keys(standAusAnderemTab(roh)!.lektionen)).toEqual(['ausgabe-und-kommentare']);
     expect(standAusAnderemTab('{"kaputt')).toBeNull();
     expect(standAusAnderemTab(JSON.stringify({ version: 2, lektionen: [] }))).toBeNull();
     expect(standAusAnderemTab(null)!.lektionen).toEqual({});

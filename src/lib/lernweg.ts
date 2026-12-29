@@ -135,9 +135,9 @@ export interface Meilenstein {
  */
 export function meilensteinNach(lektion: Lektion, f: Fortschritt, lektionen: Lektion[]): Meilenstein | null {
   if (lektion.einfuehrung) return null;
-  const block = planBlock(lektion.stufe, lektion.block);
+  const block = planBlock(lektion.blockId);
   if (!block || block.lektionen.at(-1)?.id !== lektion.id) return null;
-  const imBlock = lektionen.filter((l) => l.stufe === lektion.stufe && l.block === lektion.block);
+  const imBlock = lektionen.filter((l) => l.blockId === lektion.blockId);
   const geschafft = imBlock.every((l) => f.lektionen[l.id]?.abgeschlossenAm || istUeberspringbar(l, f.einstufung, lektionen));
   if (!geschafft) return null;
   const etappe = etappenStand(block.etappe, f, lektionen);

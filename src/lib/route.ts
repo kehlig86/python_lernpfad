@@ -1,15 +1,13 @@
 /**
- * Ansichten als Hash in der Adresse (#/lektion/s1-b01-l01): Browser-Zurück bleibt in der App, Lektionen lassen sich verlinken.
+ * Ansichten als Hash in der Adresse (#/lektion/ausgabe-und-kommentare): Browser-Zurück bleibt in der App, Lektionen lassen sich verlinken.
  * Hash statt Pfad, weil GitHub Pages unbekannte Pfade nicht auf index.html umleitet.
  */
-import type { EinstufungsStufe } from './einstufung';
-
 export type Route =
   | { art: 'start' }
   | { art: 'lektion'; id: string }
   | { art: 'wiederholung' }
-  /** Ohne bloecke: Teil 1. Mit bloecke: Block-Check in `stufe`. */
-  | { art: 'einstufung'; fokusNiveau?: boolean; bloecke?: number[]; stufe?: EinstufungsStufe }
+  /** Ohne bloecke: Teil 1. Mit bloecke: Block-Check für diesen Block (ID aus dem Lehrplan). */
+  | { art: 'einstufung'; fokusNiveau?: boolean; bloecke?: string[] }
   | { art: 'fortschritt' };
 
 export function routeZuHash(route: Route): string {
@@ -24,7 +22,7 @@ export function routeZuHash(route: Route): string {
       return '#/fortschritt';
     case 'einstufung':
       if (route.fokusNiveau) return '#/einstufung/niveau';
-      if (route.bloecke?.length === 1) return `#/einstufung/stufe-${route.stufe ?? 1}/block-${route.bloecke[0]}`;
+      if (route.bloecke?.length === 1) return `#/einstufung/${encodeURIComponent(route.bloecke[0])}`;
       return '#/einstufung';
   }
 }
@@ -35,13 +33,13 @@ export interface RoutenPruefung {
   /** Ist die Einstufung (Teil 1) erreichbar? Die Niveau-Wahl ist es immer. */
   einstufung: boolean;
   /** Gibt es für diesen Block Einstufungsaufgaben? */
-  blockCheck: (block: number, stufe: EinstufungsStufe) => boolean;
+  blockCheck: (block: string) => boolean;
 }
 
 /** Liest den Hash. Unbekanntes oder nicht Erreichbares führt zur Startseite. */
 export function hashZuRoute(hash: string, pruefung: RoutenPruefung): Route {
   const teile = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-  const [art, a, b] = teile;
+  const [art, a] = teile;
   if (art === 'lektion' && a && teile.length === 2) {
     const id = decodeURIComponent(a);
     if (pruefung.lektion(id)) return { art: 'lektion', id };
@@ -51,11 +49,8 @@ export function hashZuRoute(hash: string, pruefung: RoutenPruefung): Route {
   if (art === 'einstufung') {
     if (teile.length === 1 && pruefung.einstufung) return { art: 'einstufung' };
     if (a === 'niveau' && teile.length === 2) return { art: 'einstufung', fokusNiveau: true };
-    const stufe = Number(/^stufe-([12])$/.exec(a ?? '')?.[1]) as EinstufungsStufe;
-    const block = Number(/^block-(\d{1,2})$/.exec(b ?? '')?.[1]);
-    if (pruefung.einstufung && stufe && block && teile.length === 3 && pruefung.blockCheck(block, stufe)) {
-      return { art: 'einstufung', bloecke: [block], stufe };
-    }
+    const block = a && decodeURIComponent(a);
+    if (pruefung.einstufung && block && teile.length === 2 && pruefung.blockCheck(block)) return { art: 'einstufung', bloecke: [block] };
   }
   return { art: 'start' };
 }

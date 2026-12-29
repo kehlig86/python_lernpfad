@@ -97,9 +97,10 @@ def lade_lehrplan(pfad=LEHRPLAN):
 
 
 def plan_aus(roh):
-    """Lektionen aus lehrplan.json: Titel, Block und neue Konzepte pro Lektions-ID, in Kursreihenfolge.
+    """Lektionen aus lehrplan.json (Etappe → Block → Lektion): Titel, Block und neue Konzepte pro Lektions-ID,
+    in Kursreihenfolge. Etappen sind nach ihrer Position nummeriert; "pflicht" sagt, ob sie zum Pflichtweg gehört.
 
-    Die freiwillige Einführung steht vorn (Stufe 0, Block 0); sie führt keine Konzepte ein und ist nie überspringbar.
+    Die freiwillige Einführung steht vorn (Etappe 0); sie führt keine Konzepte ein und ist nie überspringbar.
     """
     plan = {}
     einfuehrung = roh.get("einfuehrung") or {"titel": "Einführung", "lektionen": []}
@@ -107,23 +108,24 @@ def plan_aus(roh):
         plan[lektion["id"]] = {
             "titel": f'{einfuehrung["titel"]}: {lektion["titel"]}',
             "dauer_min": lektion.get("dauer_min"),
-            "stufe": 0,
-            "block": 0,
+            "block": "einfuehrung",
             "etappe": 0,
+            "pflicht": False,
             "projekt": False,
             "fuehrt_ein": [],
         }
-    for block in roh["bloecke"]:
-        for lektion in block["lektionen"]:
-            plan[lektion["id"]] = {
-                "titel": lektion["titel"],
-                "dauer_min": lektion.get("dauer_min"),
-                "stufe": block["stufe"],
-                "block": block["block"],
-                "etappe": block.get("etappe", 0),
-                "projekt": lektion.get("art") == "projekt",
-                "fuehrt_ein": lektion["fuehrt_ein"],
-            }
+    for nummer, etappe in enumerate(roh["etappen"], 1):
+        for block in etappe["bloecke"]:
+            for lektion in block["lektionen"]:
+                plan[lektion["id"]] = {
+                    "titel": lektion["titel"],
+                    "dauer_min": lektion.get("dauer_min"),
+                    "block": block["id"],
+                    "etappe": nummer,
+                    "pflicht": etappe.get("art") == "Pflicht",
+                    "projekt": lektion.get("art") == "projekt",
+                    "fuehrt_ein": lektion["fuehrt_ein"],
+                }
     return plan
 
 
@@ -137,7 +139,7 @@ def ueberspringbar(einstufung, plan):
         if not info["projekt"]:
             ok = regulaer(info)
         else:
-            block = [i for i in plan.values() if not i["projekt"] and (i["stufe"], i["block"]) == (info["stufe"], info["block"])]
+            block = [i for i in plan.values() if not i["projekt"] and i["block"] == info["block"]]
             ok = bool(block) and all(regulaer(i) for i in block)
         if ok:
             ids.append(lid)
@@ -152,7 +154,8 @@ def etappen(daten, plan, frei):
         ids = [lid for lid, i in plan.items() if i["etappe"] == nummer]
         f = sum(1 for lid in ids if lid in fertig)
         e = sum(1 for lid in ids if lid not in fertig and lid in frei)
-        stand.append({"nummer": nummer, "gesamt": len(ids), "fertig": f, "per_einstufung": e, "erreicht": f + e == len(ids)})
+        pflicht = any(plan[lid]["pflicht"] for lid in ids)
+        stand.append({"nummer": nummer, "gesamt": len(ids), "fertig": f, "per_einstufung": e, "erreicht": f + e == len(ids), "pflicht": pflicht})
     return stand
 
 
@@ -391,6 +394,8 @@ def bericht(a, plan, mit_code=False):
             z.append(f"- Einstufung über {EINSTUFUNG_GRENZE_MIN} Min: {', '.join(g['einstufung_zu_lang'])}")
     erreicht = sum(1 for t in a["personen"] if t["etappen"] and t["etappen"][0]["erreicht"])
     z.append(f"- Etappe 1 (Grundlagen) erreicht: {erreicht} von {g['anzahl']}")
+    pflicht = sum(1 for t in a["personen"] if t["etappen"] and all(e["erreicht"] for e in t["etappen"] if e["pflicht"]))
+    z.append(f"- Pflichtweg (Etappe 1 und 2) erreicht: {pflicht} von {g['anzahl']}")
     if g["praxisproben"]:
         z.append(f"- Mini-Projekte abgeschlossen: {g['praxisproben']}, davon ohne Tipps und Musterlösung: {g['praxisproben_ohne_hilfe']}")
     z.append("")
@@ -444,7 +449,7 @@ def bericht(a, plan, mit_code=False):
 
     for t in a["personen"]:
         z += [f"## {t['name']}", ""]
-        z.append(f"- Startweg: {STARTWEG_TEXT.get(t['startweg'], 'unbekannt')}; allgemeines Niveau: {t['niveau'] or 'nicht gewählt'}")
+        z.append(f"- Startweg: {STARTWEG_TEXT.get(t['startweg'], 'unbekannt')}; Standard-Niveau: {t['niveau'] or 'nicht gewählt'}")
         z.append(f"- Umgebung: Stand {t['version']}, Fenster {t['fenster']}, {t['browser']}")
         if t["einstufung"]:
             for i, l in enumerate(t["einstufung"], 1):
@@ -504,6 +509,8 @@ def lies_export(text):
         return None, "kein gültiges JSON"
     if not isinstance(daten, dict) or not isinstance(daten.get("lektionen"), dict):
         return None, "keine Exportdatei des Python-Lernpfads"
+    if daten.get("version") in (1, 2):
+        return None, "Export aus der Zeit vor dem neuen Lehrplan (Dezember 2026), passt nicht zu den Lektionen"
     return daten, None
 
 

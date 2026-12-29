@@ -9,7 +9,8 @@ process.env.TZ = 'Europe/Berlin';
 
 const WURZEL = join(__dirname, '../..');
 const lehrplan = JSON.parse(readFileSync(join(WURZEL, 'lessons/lehrplan.json'), 'utf8')) as {
-  bloecke: { stufe: number; block: number; lektionen: { fuehrt_ein: string[] }[] }[];
+  einstufung_teil_1: string[];
+  etappen: { bloecke: { id: string; lektionen: { fuehrt_ein: string[] }[] }[] }[];
 };
 
 let py: PyodideInterface;
@@ -42,23 +43,26 @@ with contextlib.redirect_stdout(aus), contextlib.redirect_stderr(fehler):
   return { code, aus, fehler };
 }
 
-const alleKonzepteBis2 = lehrplan.bloecke.filter((b) => b.stufe === 1 && b.block <= 2).flatMap((b) => b.lektionen.flatMap((l) => l.fuehrt_ein));
+const alleKonzepteBis2 = lehrplan.etappen
+  .flatMap((e) => e.bloecke)
+  .filter((b) => lehrplan.einstufung_teil_1.includes(b.id))
+  .flatMap((b) => b.lektionen.flatMap((l) => l.fuehrt_ein));
 const lauf = (aktivSek: number, ende: string, antworten: string[]) => ({
   begonnenAm: '2027-01-11T09:00:00.000Z',
   aktivSek,
   ende,
-  aufgaben: Object.fromEntries(antworten.map((a, i) => [`s1-b01-l01#einstufung-${i}`, { antwort: a, sek: 60 }])),
+  aufgaben: Object.fromEntries(antworten.map((a, i) => [`ausgabe-und-kommentare#einstufung-${i}`, { antwort: a, sek: 60 }])),
 });
 
 const anna = {
-  version: 2,
+  version: 3,
   startweg: 'einstufung',
   niveau: 'sicher',
   eingestuftAm: '2027-01-11T09:40:00.000Z',
   einstufung: Object.fromEntries(alleKonzepteBis2.map((k) => [k, 'sicher'])),
   einstufungsLaeufe: [lauf(1920, 'uebernommen', [...Array(16).fill('richtig'), 'falsch', 'offen'])],
   lektionen: {
-    's1-b02-l06': {
+    'mini-projekt-testdaten-pro-umgebung': {
       schritte: {
         'was-gibt-das-skript-aus': { erledigt: true, versuche: 1, aktivSek: 240 },
         'fehler-finden-abbruch-login': { erledigt: true, versuche: 5, aktivSek: 900 },
@@ -69,7 +73,7 @@ const anna = {
     {
       zeit: '2027-01-11T10:02:00.000Z',
       art: 'fehlversuch',
-      lektion: 's1-b02-l06',
+      lektion: 'mini-projekt-testdaten-pro-umgebung',
       schritt: 'fehler-finden-abbruch-login',
       status: 'nicht_bestanden',
       meldung: 'Das Skript läuft, aber nutzbar ist weiter ein Set.\nmehr Text',
@@ -80,10 +84,10 @@ const anna = {
 };
 
 const ben = {
-  version: 2,
+  version: 3,
   startweg: 'lektion-1',
   lektionen: {
-    's1-b01-l01': {
+    'ausgabe-und-kommentare': {
       abgeschlossenAm: '2027-01-12T10:00:00.000Z',
       schritte: {
         a: { erledigt: true, versuche: 1, aktivSek: 1500 },
@@ -96,7 +100,7 @@ const ben = {
     {
       zeit: '2027-01-12T09:40:00.000Z',
       art: 'fehlversuch',
-      lektion: 's1-b02-l06',
+      lektion: 'mini-projekt-testdaten-pro-umgebung',
       schritt: 'fehler-finden-abbruch-login',
       status: 'fehler',
       meldung: 'Syntaxfehler in Zeile 3.',
@@ -124,10 +128,10 @@ describe('Auswertungsskript', () => {
 
   it('führt die Einführung als eigenen Startweg und ihre Lektionen vor Stufe 1', () => {
     const cleo = {
-      version: 2,
+      version: 3,
       startweg: 'einfuehrung',
       lektionen: {
-        'e-l01': {
+        'was-ist-ein-programm': {
           abgeschlossenAm: '2027-01-13T09:20:00.000Z',
           schritte: { programm: { erledigt: true, versuche: 1, aktivSek: 300 }, 'erste-luecke': { erledigt: true, versuche: 2, aktivSek: 540 } },
         },
@@ -168,8 +172,8 @@ describe('Auswertungsskript', () => {
       ...ben,
       lektionen: {
         ...ben.lektionen,
-        's1-b01-l02': { schritte: { a: { erledigt: false, versuche: 0, aktivSek: 20 } } },
-        's1-b01-l03': { schritte: { a: { erledigt: false, versuche: 3, aktivSek: 300 } } },
+        'variablen-und-zahlen': { schritte: { a: { erledigt: false, versuche: 0, aktivSek: 20 } } },
+        'datentypen': { schritte: { a: { erledigt: false, versuche: 3, aktivSek: 300 } } },
       },
     };
     const { aus } = aufruf({ 'ben.json': kurz });
@@ -215,17 +219,19 @@ describe('Auswertungsskript', () => {
     expect(zeile).toMatch(/^- Etappen: 1: \d+ von 16 \(\+11 laut Einstufung\); 2: /);
     expect(zeile).not.toContain('erreicht');
     expect(aus).toContain('- Etappe 1 (Grundlagen) erreicht: 0 von 1');
+    expect(aus).toContain('- Pflichtweg (Etappe 1 und 2) erreicht: 0 von 1');
   });
 
   it('meldet eine zu lange Einstufung und überspringt unbrauchbare Dateien', () => {
     const lang = { ...anna, einstufungsLaeufe: [lauf(600, 'abgebrochen', ['offen']), lauf(2700, 'uebernommen', ['richtig'])] };
-    const { code, aus, fehler } = aufruf({ 'lang.json': lang, 'kaputt.json': '{kein json', 'fremd.json': { hallo: 1 } });
+    const { code, aus, fehler } = aufruf({ 'lang.json': lang, 'kaputt.json': '{kein json', 'fremd.json': { hallo: 1 }, 'alt.json': { ...anna, version: 2 } });
     expect(code).toBe(0);
     expect(aus).toContain('Median 45 Min');
     expect(aus).toContain(': zu lang');
     expect(aus).toContain('- Einstufung über 40 Min: lang');
     expect(fehler).toContain('Übersprungen: /pilot/kaputt.json');
     expect(fehler).toContain('Übersprungen: /pilot/fremd.json (keine Exportdatei des Python-Lernpfads)');
+    expect(fehler).toContain('Übersprungen: /pilot/alt.json (Export aus der Zeit vor dem neuen Lehrplan');
     expect(aufruf({ 'kaputt.json': '{' }).code).toBe(1);
   });
 });
@@ -270,20 +276,20 @@ describe('Auswertungsskript auf der Auswertungsseite', () => {
       aufgaben: Object.fromEntries(Object.entries(antworten).map(([k, a]) => [k, { antwort: a, sek: 30 }])),
     });
     const cem = {
-      version: 2,
+      version: 3,
       startweg: 'einstufung',
       einstufungsLaeufe: [
-        durchgang({ 's1-b01-l01#a': 'falsch', 's1-b01-l01#b': 'offen', 's1-b02-l01#a': 'richtig' }),
-        durchgang({ 's1-b01-l01#a': 'richtig', 's1-b01-l01#b': 'richtig', 's1-b02-l01#a': 'richtig', 's1-b02-l03#a': 'richtig' }),
+        durchgang({ 'ausgabe-und-kommentare#a': 'falsch', 'ausgabe-und-kommentare#b': 'offen', 'listen#a': 'richtig' }),
+        durchgang({ 'ausgabe-und-kommentare#a': 'richtig', 'ausgabe-und-kommentare#b': 'richtig', 'listen#a': 'richtig', 'dictionaries#a': 'richtig' }),
       ],
       lektionen: {
-        's1-b01-l05': { abgeschlossenAm: '2027-01-12T10:00:00.000Z', schritte: { a: { erledigt: true, versuche: 1, aktivSek: 600 } } },
-        's1-b02-l06': { abgeschlossenAm: '2027-01-13T10:00:00.000Z', schritte: { a: { erledigt: true, versuche: 2, aktivSek: 900, tippsGezeigt: 2 } } },
+        'mini-projekt-konfig-skript': { abgeschlossenAm: '2027-01-12T10:00:00.000Z', schritte: { a: { erledigt: true, versuche: 1, aktivSek: 600 } } },
+        'mini-projekt-testdaten-pro-umgebung': { abgeschlossenAm: '2027-01-13T10:00:00.000Z', schritte: { a: { erledigt: true, versuche: 2, aktivSek: 900, tippsGezeigt: 2 } } },
       },
     };
     const { aus } = aufruf({ 'cem.json': cem });
     expect(aus).toContain('Einstufung, erster gegen letzter Durchgang');
-    // Nur Aufgaben aus beiden Durchgängen; s1-b02-l03 kam erst im zweiten dazu.
+    // Nur Aufgaben aus beiden Durchgängen; dictionaries kam erst im zweiten dazu.
     expect(aus).toMatch(/\| Ausgabe und Kommentare \| 2 \| 0 \| 2 \|/);
     expect(aus).toMatch(/\| Listen \| 1 \| 1 \| 1 \|/);
     expect(aus).not.toMatch(/\| Dictionaries[^|]*\| 1 \|/);

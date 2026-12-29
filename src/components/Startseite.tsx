@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { aenderungenAlsGelesen, aenderungenGesehen, neueAenderungen } from '../lib/aenderungen';
 import { ablauf } from '../lib/ablauf';
-import { geschaetzteMinuten, type EinstufungsAufgabe, type EinstufungsStufe } from '../lib/einstufung';
+import { geschaetzteMinuten, type EinstufungsAufgabe } from '../lib/einstufung';
 import { istNeu, sicherungFaellig, type Fortschritt } from '../lib/fortschritt';
 import { ZIELBILD } from '../lib/kurs';
 import { planBlock } from '../lib/lehrplan';
@@ -24,7 +24,7 @@ interface Props {
   onLektion1: () => void;
   onEinstufung: () => void;
   /** Block-Check für einen Block ab 3 starten; null, solange die Einstufung nicht freigeschaltet ist. */
-  onBlockCheck: ((block: number, stufe: EinstufungsStufe) => void) | null;
+  onBlockCheck: ((block: string) => void) | null;
   onNiveau: () => void;
   onWiederholen: (alle: boolean) => void;
   onExport: () => void;
@@ -226,8 +226,8 @@ function WeiterKarte({ fortschritt, lektionen, onOeffne }: Pick<Props, 'fortschr
   const schritte = sichtbareSchritte(lektion, niveau);
   const { aktivIndex, erledigt } = ablauf(schritte, stand);
   // Ort mit Block-Titel statt Stufen-Nummern (F104, F118), dazu der Stand der Etappe als Marke.
-  const block = planBlock(lektion.stufe, lektion.block);
-  const nr = (block?.lektionen.findIndex((p) => p.id === lektion.id) ?? -1) + 1;
+  const block = planBlock(lektion.blockId);
+  const nr = lektion.nummer;
   const ort = lektion.einfuehrung
     ? `Einführung, Lektion ${lektion.nummer} von ${einfuehrungsLektionen(lektionen).length}`
     : `${block?.titel}, Lektion ${nr} von ${block?.lektionen.length}`;

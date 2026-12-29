@@ -147,7 +147,7 @@ function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilen
   const { block, etappe, etappeGeschafft, naechsteEtappe } = meilenstein;
   const vorschlag = mitNiveau(lektion) ? niveauVorschlag(niveau, schritte, stand) : null;
   const naechste = kursWeiter?.lektion;
-  const naechsterBlock = naechste && planBlock(naechste.stufe, naechste.block);
+  const naechsterBlock = naechste && planBlock(naechste.blockId);
   return (
     <div className={etappeGeschafft ? 'abschluss abschluss-meilenstein abschluss-etappe' : 'abschluss abschluss-meilenstein'}>
       <p className="abschluss-ort">
