@@ -507,7 +507,7 @@ Warenkorb prüfen
 ```robot karte
 *** Test Cases ***
 T
-    VAR    ${text}    55 EUR
+    ${text}=    Set Variable    55 EUR
     Should Start With    ${text}    55
     Log To Console    ${text} ok
 ```
@@ -515,7 +515,7 @@ T
 ```robot karte
 *** Test Cases ***
 T
-    VAR    @{artikel}    Buch    Stift    Lampe
+    ${artikel}=    Create List    Buch    Stift    Lampe
     ${n}=    Get Length    ${artikel}
     Log To Console    ${n} Artikel
 ```

@@ -339,7 +339,7 @@ Summe prüfen
 
 Die neue Anmeldeseite `anmeldung-neu.html` kommt nächste Woche. Bis dahin soll derselbe Test auf beiden Seiten laufen.
 
-**Aufgabe:** Schreib das Keyword `Anmelden Auf` mit dem Argument `${seite}`: Seite öffnen, `anna` und `geheim` eintragen, auf den Knopf zum Anmelden klicken, den Gruß `Willkommen im Shop` in `id=gruss` prüfen. Nimm nur Selektoren, die auf **beiden** Seiten passen.
+**Aufgabe:** Vervollständige beide Tests, je einen pro Seite: `anna` und `geheim` eintragen, auf den Knopf zum Anmelden klicken, den Gruß `Willkommen im Shop` in `id=gruss` prüfen. Nimm nur Selektoren, die auf **beiden** Seiten passen: Dann unterscheiden sich die Tests nur in der Seite. Die Tests heißen `Alte Seite` (`anmeldung.html`) und `Neue Seite` (`anmeldung-neu.html`).
 
 ```robot start-einstieg
 *** Settings ***
@@ -347,15 +347,14 @@ Library    Uebungsbrowser    timeout=2s
 
 *** Test Cases ***
 Alte Seite
-    Anmelden Auf    anmeldung.html
+    New Page    anmeldung.html
+    Fill Text    css=[data-testid="benutzername"]    anna
+    Fill Text    css=[data-testid="___"]    geheim
+    Click    css=[data-testid="___"]
+    Get Text    id=gruss    ==    Willkommen im Shop
 
 Neue Seite
-    Anmelden Auf    anmeldung-neu.html
-
-*** Keywords ***
-Anmelden Auf
-    [Arguments]    ${seite}
-    New Page    ${seite}
+    New Page    anmeldung-neu.html
     Fill Text    css=[data-testid="benutzername"]    anna
     Fill Text    css=[data-testid="___"]    geheim
     Click    css=[data-testid="___"]
@@ -368,31 +367,17 @@ Library    Uebungsbrowser    timeout=2s
 
 *** Test Cases ***
 Alte Seite
-    Anmelden Auf    anmeldung.html
+    New Page    anmeldung.html
+    # Benutzer anna, Passwort geheim, Knopf klicken, Gruß prüfen: nur Selektoren, die es auf beiden Seiten gibt
 
 Neue Seite
-    Anmelden Auf    anmeldung-neu.html
-
-*** Keywords ***
-Anmelden Auf
-    [Arguments]    ${seite}
-    New Page    ${seite}
+    New Page    anmeldung-neu.html
     # Benutzer anna, Passwort geheim, Knopf klicken, Gruß prüfen: nur Selektoren, die es auf beiden Seiten gibt
 ```
 
 ```robot start-sicher
 *** Settings ***
 Library    Uebungsbrowser    timeout=2s
-
-*** Test Cases ***
-Alte Seite
-    Anmelden Auf    anmeldung.html
-
-Neue Seite
-    Anmelden Auf    anmeldung-neu.html
-
-*** Keywords ***
-# Anmelden Auf
 ```
 
 ```robot beilage anmeldung.html
@@ -447,15 +432,14 @@ Library    Uebungsbrowser    timeout=2s
 
 *** Test Cases ***
 Alte Seite
-    Anmelden Auf    anmeldung.html
+    New Page    anmeldung.html
+    Fill Text    css=[data-testid="benutzername"]    anna
+    Fill Text    css=[data-testid="passwort"]    geheim
+    Click    css=[data-testid="login-absenden"]
+    Get Text    id=gruss    ==    Willkommen im Shop
 
 Neue Seite
-    Anmelden Auf    anmeldung-neu.html
-
-*** Keywords ***
-Anmelden Auf
-    [Arguments]    ${seite}
-    New Page    ${seite}
+    New Page    anmeldung-neu.html
     Fill Text    css=[data-testid="benutzername"]    anna
     Fill Text    css=[data-testid="passwort"]    geheim
     Click    css=[data-testid="login-absenden"]
@@ -468,15 +452,14 @@ Library    Uebungsbrowser    timeout=2s
 
 *** Test Cases ***
 Alte Seite
-    Anmelden Auf    anmeldung.html
+    New Page    anmeldung.html
+    Fill Text    [data-testid=benutzername]    anna
+    Fill Text    css=[data-testid="passwort"]    geheim
+    Click    css=button[type="submit"]
+    Get Text    id=gruss    ==    Willkommen im Shop
 
 Neue Seite
-    Anmelden Auf    anmeldung-neu.html
-
-*** Keywords ***
-Anmelden Auf
-    [Arguments]    ${seite}
-    New Page    ${seite}
+    New Page    anmeldung-neu.html
     Fill Text    [data-testid=benutzername]    anna
     Fill Text    css=[data-testid="passwort"]    geheim
     Click    css=button[type="submit"]
@@ -489,15 +472,14 @@ Library    Uebungsbrowser    timeout=2s
 
 *** Test Cases ***
 Alte Seite
-    Anmelden Auf    anmeldung.html
+    New Page    anmeldung.html
+    Fill Text    id=benutzer    anna
+    Fill Text    css=[data-testid="passwort"]    geheim
+    Click    css=[data-testid="login-absenden"]
+    Get Text    id=gruss    ==    Willkommen im Shop
 
 Neue Seite
-    Anmelden Auf    anmeldung-neu.html
-
-*** Keywords ***
-Anmelden Auf
-    [Arguments]    ${seite}
-    New Page    ${seite}
+    New Page    anmeldung-neu.html
     Fill Text    id=benutzer    anna
     Fill Text    css=[data-testid="passwort"]    geheim
     Click    css=[data-testid="login-absenden"]
@@ -510,15 +492,14 @@ Library    Uebungsbrowser    timeout=2s
 
 *** Test Cases ***
 Alte Seite
-    Anmelden Auf    anmeldung.html
+    New Page    anmeldung.html
+    Fill Text    css=[data-testid="benutzername"]    anna
+    Fill Text    css=[data-testid="passwort"]    geheim
+    Click    "Anmelden"
+    Get Text    id=gruss    ==    Willkommen im Shop
 
 Neue Seite
-    Anmelden Auf    anmeldung-neu.html
-
-*** Keywords ***
-Anmelden Auf
-    [Arguments]    ${seite}
-    New Page    ${seite}
+    New Page    anmeldung-neu.html
     Fill Text    css=[data-testid="benutzername"]    anna
     Fill Text    css=[data-testid="passwort"]    geheim
     Click    "Anmelden"
@@ -531,15 +512,13 @@ Library    Uebungsbrowser    timeout=2s
 
 *** Test Cases ***
 Alte Seite
-    Anmelden Auf    anmeldung.html
+    New Page    anmeldung.html
+    Fill Text    css=[data-testid="benutzername"]    anna
+    Fill Text    css=[data-testid="passwort"]    geheim
+    Click    css=[data-testid="login-absenden"]
 
 Neue Seite
-    Anmelden Auf    anmeldung-neu.html
-
-*** Keywords ***
-Anmelden Auf
-    [Arguments]    ${seite}
-    New Page    ${seite}
+    New Page    anmeldung-neu.html
     Fill Text    css=[data-testid="benutzername"]    anna
     Fill Text    css=[data-testid="passwort"]    geheim
     Click    css=[data-testid="login-absenden"]
@@ -553,7 +532,7 @@ Ein Test, der den nächsten Umbau übersteht, nutzt Merkmale, die für Tests ged
 
 Auch der Warenkorb bekommt ein neues Layout: `warenkorb-neu.html` zeigt die Artikel als Tabelle.
 
-**Aufgabe:** Schreib das Keyword `Summe Sollte Sein` mit den Argumenten `${seite}` und `${summe}`. Es öffnet die Seite, prüft, dass es drei Artikel sind, und vergleicht die Summe. Beide Tests sollen grün werden.
+**Aufgabe:** Vervollständige beide Tests: Jeder prüft, dass es drei Artikel sind, und vergleicht die Summe mit `55 EUR`. Nimm Selektoren, die auf beiden Seiten passen. Beide Tests sollen grün werden.
 
 ```robot start
 *** Settings ***
@@ -561,13 +540,12 @@ Library    Uebungsbrowser    timeout=2s
 
 *** Test Cases ***
 Alter Warenkorb
-    Summe Sollte Sein    warenkorb.html    55 EUR
+    New Page    warenkorb.html
+    # Schritte wie im Aufgabentext, mit Selektoren für beide Fassungen
 
 Neuer Warenkorb
-    Summe Sollte Sein    warenkorb-neu.html    55 EUR
-
-*** Keywords ***
-# Summe Sollte Sein
+    New Page    warenkorb-neu.html
+    # Schritte wie im Aufgabentext, mit Selektoren für beide Fassungen
 ```
 
 ```robot beilage warenkorb.html
@@ -613,17 +591,14 @@ Library    Uebungsbrowser    timeout=2s
 
 *** Test Cases ***
 Alter Warenkorb
-    Summe Sollte Sein    warenkorb.html    55 EUR
+    New Page    warenkorb.html
+    Get Element Count    css=[data-testid="artikel"]    ==    3
+    Get Text    css=[data-testid="summe"]    ==    55 EUR
 
 Neuer Warenkorb
-    Summe Sollte Sein    warenkorb-neu.html    55 EUR
-
-*** Keywords ***
-Summe Sollte Sein
-    [Arguments]    ${seite}    ${summe}
-    New Page    ${seite}
+    New Page    warenkorb-neu.html
     Get Element Count    css=[data-testid="artikel"]    ==    3
-    Get Text    css=[data-testid="summe"]    ==    ${summe}
+    Get Text    css=[data-testid="summe"]    ==    55 EUR
 ```
 
 ```robot richtig
@@ -632,17 +607,14 @@ Library    Uebungsbrowser    timeout=2s
 
 *** Test Cases ***
 Alter Warenkorb
-    Summe Sollte Sein    warenkorb.html    55 EUR
+    New Page    warenkorb.html
+    Get Element Count    css=[data-testid="artikel"]    ==    3
+    Get Text    id=summe    ==    55 EUR
 
 Neuer Warenkorb
-    Summe Sollte Sein    warenkorb-neu.html    55 EUR
-
-*** Keywords ***
-Summe Sollte Sein
-    [Arguments]    ${seite}    ${summe}
-    New Page    ${seite}
+    New Page    warenkorb-neu.html
     Get Element Count    css=[data-testid="artikel"]    ==    3
-    Get Text    id=summe    ==    ${summe}
+    Get Text    id=summe    ==    55 EUR
 ```
 
 ```robot falsch
@@ -651,17 +623,14 @@ Library    Uebungsbrowser    timeout=2s
 
 *** Test Cases ***
 Alter Warenkorb
-    Summe Sollte Sein    warenkorb.html    55 EUR
+    New Page    warenkorb.html
+    Get Element Count    css=.artikel    ==    3
+    Get Text    css=[data-testid="summe"]    ==    55 EUR
 
 Neuer Warenkorb
-    Summe Sollte Sein    warenkorb-neu.html    55 EUR
-
-*** Keywords ***
-Summe Sollte Sein
-    [Arguments]    ${seite}    ${summe}
-    New Page    ${seite}
+    New Page    warenkorb-neu.html
     Get Element Count    css=.artikel    ==    3
-    Get Text    css=[data-testid="summe"]    ==    ${summe}
+    Get Text    css=[data-testid="summe"]    ==    55 EUR
 ```
 
 ```markdown merksatz
@@ -673,15 +642,15 @@ Summe Sollte Sein
 ```robot karte
 *** Test Cases ***
 T
-    VAR    ${selektor}    css=#summe
+    ${selektor}=    Set Variable    css=#summe
     Log To Console    ${selektor}
 ```
 
 ```robot karte
 *** Test Cases ***
 T
-    VAR    ${a}    id=summe
-    VAR    ${b}    css=[data-testid="summe"]
+    ${a}=    Set Variable    id=summe
+    ${b}=    Set Variable    css=[data-testid="summe"]
     Log To Console    ${a} | ${b}
 ```
 

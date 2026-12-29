@@ -59,6 +59,7 @@
     "rf-ausfuehren": "Tests starten und auswählen",
     "rf-projekt": "Aufbau eines Testprojekts",
     "rf-log": "Log und Report",
+    "rf-fehlerbericht": "Einen Fehler werkzeugneutral beschreiben: Titel, Schritte, erwartet gegen tatsächlich, Umgebung und Version, Anhang",
     "rf-libraries": "Libraries einbinden",
     "rf-variablen": "Variablen in Robot",
     "rf-keywords": "Eigene Keywords",
@@ -244,7 +245,7 @@
           "titel": "Erste Tests",
           "kannst": [
             "Im Log den Schritt finden, an dem ein Test gebrochen ist",
-            "Einen Robot-Test lesen, starten und das Ergebnis ablesen",
+            "Einen Fehler so beschreiben, dass andere ihn nachstellen können",
             "Einfache Fehler in Tests selbst reparieren"
           ],
           "lektionen": [
@@ -281,6 +282,14 @@
               ]
             },
             {
+              "id": "fehler-beschreiben",
+              "titel": "Fehler beschreiben",
+              "dauer_min": 30,
+              "fuehrt_ein": [
+                "rf-fehlerbericht"
+              ]
+            },
+            {
               "id": "mini-projekt-smoke-suite",
               "titel": "Mini-Projekt: Smoke-Suite lesen und reparieren",
               "dauer_min": 40,
@@ -296,6 +305,49 @@
       "art": "Pflicht",
       "ziel": "Du schreibst und strukturierst Tests für die Suite, auch Web-Tests.",
       "bloecke": [
+        {
+          "id": "web-grundlagen",
+          "fach": "robot",
+          "titel": "Web-Grundlagen",
+          "kannst": [
+            "Einen Web-Test mit der Browser Library lesen und schreiben",
+            "In den DevTools Elemente untersuchen und eindeutige Selektoren finden",
+            "Selektoren wählen, die ein neues Layout überstehen"
+          ],
+          "lektionen": [
+            {
+              "id": "tests-mit-der-browser-library-lesen",
+              "titel": "Tests mit der Browser Library lesen",
+              "dauer_min": 35,
+              "fuehrt_ein": [
+                "rf-browser"
+              ]
+            },
+            {
+              "id": "elemente-untersuchen",
+              "titel": "DevTools",
+              "dauer_min": 35,
+              "fuehrt_ein": [
+                "rf-devtools"
+              ]
+            },
+            {
+              "id": "stabile-selektoren",
+              "titel": "Stabile Selektoren",
+              "dauer_min": 40,
+              "fuehrt_ein": [
+                "rf-selektoren"
+              ]
+            },
+            {
+              "id": "mini-projekt-selektoren-im-testshop",
+              "titel": "Mini-Projekt: Selektoren im Testshop",
+              "dauer_min": 35,
+              "fuehrt_ein": [],
+              "art": "projekt"
+            }
+          ]
+        },
         {
           "id": "ablaufsteuerung",
           "fach": "python",
@@ -576,37 +628,12 @@
         {
           "id": "web-tests-verstehen",
           "fach": "robot",
-          "titel": "Web-Tests verstehen",
+          "titel": "Web-Tests: Warten und Abschluss",
           "kannst": [
-            "Web-Tests mit der Browser Library lesen",
-            "Stabile Selektoren in den DevTools finden",
-            "Auf Zustände warten, statt mit Sleep zu raten"
+            "Statt fester Pausen auf den Zustand einer Seite warten",
+            "Einen vollständigen Web-Test für den Shop schreiben"
           ],
           "lektionen": [
-            {
-              "id": "tests-mit-der-browser-library-lesen",
-              "titel": "Tests mit der Browser Library lesen",
-              "dauer_min": 35,
-              "fuehrt_ein": [
-                "rf-browser"
-              ]
-            },
-            {
-              "id": "elemente-untersuchen",
-              "titel": "DevTools",
-              "dauer_min": 35,
-              "fuehrt_ein": [
-                "rf-devtools"
-              ]
-            },
-            {
-              "id": "stabile-selektoren",
-              "titel": "Stabile Selektoren",
-              "dauer_min": 40,
-              "fuehrt_ein": [
-                "rf-selektoren"
-              ]
-            },
             {
               "id": "warten-statt-schlafen",
               "titel": "Warten statt schlafen",

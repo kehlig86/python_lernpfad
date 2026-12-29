@@ -4,18 +4,18 @@ Für den Pilot sammelt die App Messwerte, nur im Browser. Verschickt wird nichts
 
 ## Umfang
 
-Der Pilot testet **Etappe 1 „Grundlagen“** komplett: die Einführung, Python Block 1 und 2 und „Erste Tests“ mit Robot Framework (16 Lektionen plus Einführung, etwa 8 Stunden, bei 1 Stunde pro Woche etwa 2 Monate). Alles danach ist sichtbar und klickbar, gehört aber nicht zur Auswertung. Eine Frage ist, ob die Karten „Block geschafft“ und „Etappe 1 geschafft“ beim Weitermachen helfen; Tor 1 prüft vorher einen Robot-Lauf auf dem Firmenrechner.
+Der Pilot testet **Etappe 1 „Grundlagen“** komplett: die Einführung, Python Block 1 und 2 und „Erste Tests“ mit Robot Framework (17 Lektionen plus Einführung, etwa 8 Stunden, bei 1 Stunde pro Woche etwa 2 Monate). Alles danach ist sichtbar und klickbar, gehört aber nicht zur Auswertung. Eine Frage ist, ob die Karten „Block geschafft“ und „Etappe 1 geschafft“ beim Weitermachen helfen; Tor 1 prüft vorher einen Robot-Lauf auf dem Firmenrechner.
 
 ## Für Coaches: Zeit und Voraussetzungen
 
 | Etappe | Lektionen | Zeit (Plan aus dauer_min) | Läuft |
 | --- | --- | --- | --- |
-| 1 Grundlagen, Pflicht | 16 plus Einführung | etwa 8 Stunden | im Browser |
-| 2 Tests schreiben, Pflicht | 32 | etwa 17 Stunden | im Browser |
+| 1 Grundlagen, Pflicht | 17 plus Einführung | etwa 8 Stunden | im Browser |
+| 2 Tests schreiben, Pflicht | 33 | etwa 18 Stunden | im Browser |
 | 3 Libraries in Python, Vertiefung | 18 | etwa 8 Stunden | im Browser |
 | 4 Lokal und im Team, Vertiefung | 10 | etwa 6 Stunden | auf dem eigenen Rechner |
 
-Der Pflichtweg (Etappe 1 und 2) sind rund 25 Stunden, alles rund 39 Stunden; bei 1 Stunde pro Woche ist der Pflichtweg etwa ein halbes Jahr. Die Werte sind geschätzt, der Pilot misst die Zeit pro Lektion. Ein zweiter Pilot für Etappe 2 folgt (G-019). Etappe 1 bis 3 brauchen nur einen aktuellen Browser. Für Etappe 4 früh mit der IT klären (L6): Python (Mindestversion noch offen, getestet wird mit 3.14; G-014), das Recht, Pakete mit pip zu installieren, Zugang zu PyPI hinter dem Proxy, VS Code mit der Erweiterung RobotCode und für die Browser Library Node.js. Ohne diese Rechte endet der Kurs für die Person nach Etappe 3.
+Der Pflichtweg (Etappe 1 und 2) sind mit Einführung rund 26 Stunden, alles rund 40 Stunden; bei 1 Stunde pro Woche ist der Pflichtweg etwa ein halbes Jahr. Die Werte sind geschätzt, der Pilot misst die Zeit pro Lektion. Ein zweiter Pilot für Etappe 2 folgt (G-019). Etappe 1 bis 3 brauchen nur einen aktuellen Browser. Für Etappe 4 früh mit der IT klären (L6): Python (Mindestversion noch offen, getestet wird mit 3.14; G-014), das Recht, Pakete mit pip zu installieren, Zugang zu PyPI hinter dem Proxy, VS Code mit der Erweiterung RobotCode und für die Browser Library Node.js. Ohne diese Rechte endet der Kurs für die Person nach Etappe 3.
 
 ## Was die App misst
 

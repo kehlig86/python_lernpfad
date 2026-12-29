@@ -202,6 +202,30 @@ Nach Dem Test
 Steht der Fehler-Test genau auf einer Grenze, prüf die Bedingung: `>` oder `>=`? Grenzwerte gehören in jede Datentabelle.
 ```
 
+## Den Fehler melden {id=den-fehler-melden typ=frage}
+
+Angenommen, du findest den Rabatt-Fehler nicht selbst und gibst ihn an die Entwicklung. Welche Meldung schickst du? Zur Erinnerung die fünf Teile aus „Fehler beschreiben“: Titel, Schritte, erwartet gegen tatsächlich, Umgebung und Version, Anhang.
+
+```text wahl-richtig
+Rabatt ab 10 Artikeln fehlt. Schritte: 10 Artikel zu je 10 EUR bestellen. Erwartet 90 EUR, tatsächlich 100 EUR. QA, Regressionslauf von heute. Logzeile `100 != 90` und Foto angehängt.
+```
+
+```text wahl
+Regressionslauf rot, Rabatt geht nicht.
+---
+Der Titel ist ein Anfang, aber es fehlen Schritte, erwartet gegen tatsächlich, Umgebung und ein Beleg.
+```
+
+```text wahl
+`100 != 90` in Rabatt ab zehn, bitte prüfen.
+---
+Die Logzeile ist ein guter Beleg. Ohne Schritte und Umgebung muss die Entwicklung aber erst nachfragen, was getestet wurde und wo.
+```
+
+```markdown erklaerung
+Die erste Meldung lässt sich nachstellen, ohne dich zu fragen. Das Foto aus dem Teardown und die FAIL-Zeile sind der Anhang; die Schritte sind die Daten der Tabellenzeile, in Alltagssprache.
+```
+
 ## Einzelne Tests in eine Tabelle {id=einzelne-tests-in-tabelle typ=aendern sprache=robot}
 
 Eine ältere Fassung der Suite ruft das Keyword in jedem Test einzeln auf.

@@ -25,8 +25,8 @@ Typische Ursachen und was hilft:
 
 | Ursache | Erkennst du an | Abhilfe |
 |---|---|---|
-| Zu frühes Prüfen | `TimeoutError` oder ein alter Wert in der Meldung | Auf einen Zustand warten, nie `Sleep` („Web-Tests verstehen“) |
-| Wackeliger Selektor | `strict mode violation` oder falsches Element | Stabiles Attribut wie `data-testid` („Web-Tests verstehen“) |
+| Zu frühes Prüfen | `TimeoutError` oder ein alter Wert in der Meldung | Auf einen Zustand warten, nie `Sleep` („Warten statt Schlafen“) |
+| Wackeliger Selektor | `strict mode violation` oder falsches Element | Stabiles Attribut wie `data-testid` („Web-Grundlagen“) |
 | Geteilte Testdaten | Rot nur nach einem bestimmten anderen Test | Eigene Daten anlegen und im Teardown entfernen („Ablauf und Organisation“) |
 | Langsame Umgebung | Rot nur auf TEST oder in der Pipeline | Zeitlimit aus der Variablendatei („Variablen und Daten“) |
 

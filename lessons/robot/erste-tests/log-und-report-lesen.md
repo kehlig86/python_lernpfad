@@ -331,7 +331,7 @@ Erst prüfen, ob es `id=kasse` auf der Seite überhaupt noch gibt. Oft hat sich 
 ```
 
 ```markdown erklaerung
-Lies solche Meldungen von oben: `locator.click` ist der Schritt, `Timeout 10000ms exceeded` der Grund, `waiting for locator('id=kasse')` das gesuchte Element. Häufige Ursachen: Der Selektor passt nicht mehr, oder das Element lädt später. Wie du das untersuchst, zeigt Etappe 2 in „Web-Tests verstehen“.
+Lies solche Meldungen von oben: `locator.click` ist der Schritt, `Timeout 10000ms exceeded` der Grund, `waiting for locator('id=kasse')` das gesuchte Element. Häufige Ursachen: Der Selektor passt nicht mehr, oder das Element lädt später. Wie du das untersuchst, zeigt der Block „Web-Grundlagen“.
 ```
 
 ## Ein Test, der sich erklärt {id=ein-test-der-sich-erklaert typ=schreiben sprache=robot}

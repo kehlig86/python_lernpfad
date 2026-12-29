@@ -490,11 +490,11 @@ describe('Stufe 2: Frage und Übung auf dem eigenen Rechner', () => {
     expect(robot.length).toBeGreaterThan(0);
     expect(robot.filter((l) => l.blockId === 'erste-tests').every((l) => mitNiveau(l))).toBe(true);
     expect(alleLektionen.filter((l) => l.fach === 'lokal').every((l) => !mitNiveau(l))).toBe(true);
-    // Lernreihenfolge nach Etappen: „Erste Tests“ folgt direkt auf „Datenstrukturen“, danach „Ablaufsteuerung“.
+    // Lernreihenfolge nach Etappen: „Erste Tests“ folgt direkt auf „Datenstrukturen“, danach beginnt Etappe 2 mit „Web-Grundlagen“ (G-006).
     const letzteDaten = alleLektionen.filter((l) => l.blockId === 'datenstrukturen').at(-1)!;
     expect(alleLektionen.indexOf(robot[0])).toBe(alleLektionen.indexOf(letzteDaten) + 1);
     const ersteTests = alleLektionen.filter((l) => l.blockId === 'erste-tests');
-    expect(alleLektionen[alleLektionen.indexOf(ersteTests.at(-1)!) + 1].blockId).toBe('ablaufsteuerung');
+    expect(alleLektionen[alleLektionen.indexOf(ersteTests.at(-1)!) + 1].blockId).toBe('web-grundlagen');
   });
 });
 
@@ -639,7 +639,7 @@ describe('Lernpfad: Gesamtfortschritt und Wiederholung empfohlen (F53, O8)', () 
     expect(stand.fertig).toBe(3);
     expect(stand.proEtappe.map((s) => [s.etappe.nummer, s.fertig])).toEqual([[1, 2], [2, 1], [3, 0], [4, 0]]);
     expect(stand.proEtappe.reduce((n, s) => n + s.gesamt, 0)).toBe(kurs.length);
-    expect(stand.proEtappe[0]).toMatchObject({ gesamt: 16, erreicht: false, perEinstufung: 0 });
+    expect(stand.proEtappe[0]).toMatchObject({ gesamt: 17, erreicht: false, perEinstufung: 0 });
     expect(stand.ueberspringbar).toBe(0);
   });
 
