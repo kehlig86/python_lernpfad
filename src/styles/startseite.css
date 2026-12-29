@@ -156,10 +156,38 @@
   color: #8ec5ff;
 }
 
+/* „Dein Ziel“ über dem Beispiel: Marke wie „Dein erstes Ziel“ im Weg, darunter das Versprechen in einem Satz. */
+.zielbild-ziel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.zielbild-ziel p {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--tinte);
+}
+
 .zielbild figcaption {
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--tinte-2);
+}
+
+.zielbild figcaption .zielbild-pass,
+.zielbild-fail {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font: 500 12px/1.4 var(--mono);
+  color: #fff;
+}
+
+.zielbild-fail {
+  background: var(--fail-chip);
 }
 
 /* Erster Besuch: links „Wo fängst du an?“ als Liste von Sätzen, rechts der Weg als kurze Zeitleiste. */
