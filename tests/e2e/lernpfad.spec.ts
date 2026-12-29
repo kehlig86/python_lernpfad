@@ -196,6 +196,8 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg in Etappen
   // Jede Etappe genau einmal beschrieben (UX-01): aufklappbar in der Zeitleiste, kein zweiter Abschnitt darunter.
   await expect(page.getByRole('heading', { name: 'Was du in den Etappen lernst' })).toHaveCount(0);
   await expect(page.locator('.start-lead')).toHaveText('Am Ende schreibst, startest und reparierst du die Robot-Tests deines Teams selbst.');
+  // Jede Etappe klappt mit derselben Beschriftung auf: Drin steckt überall dasselbe.
+  await expect(page.locator('details.etappe-mehr > summary')).toHaveText(Array(4).fill('Was du lernst und die Lektionen'));
   const etappe1 = page.locator('.zeitleiste-ziel-erst details.etappe-mehr');
   await etappe1.locator('> summary').click();
   await expect(etappe1.locator('.weg-nutzen li')).toHaveCount(3);

@@ -113,7 +113,8 @@ function ZeitleisteEtappe({ etappe, lektionen, fortschritt, onOeffne }: { etappe
         <p className="weg-meta">{umfangText(etappe, lektionen)}</p>
         {erste && <p className="weg-rhythmus">Zum Beispiel {rhythmusText(etappenUmfang(1, lektionen).stunden)}.</p>}
         <details className="etappe-mehr">
-          <summary>{erste ? 'Was du lernst, Blöcke und Lektionen' : 'Was du lernst'}</summary>
+          {/* Bei jeder Etappe gleich: Drin steckt überall dasselbe (Ziel, Danach kannst du, Blöcke, Lektionen). */}
+          <summary>Was du lernst und die Lektionen</summary>
           <p className="etappe-ziel">{etappe.ziel}</p>
           <p className="weg-zwischen">Danach kannst du</p>
           <ul className="weg-nutzen">
