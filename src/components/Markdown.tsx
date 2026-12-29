@@ -1,6 +1,7 @@
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { beobachteBetriebssystem, betriebssystem, setzeBetriebssystem, type Betriebssystem } from '../lib/ansicht';
 import { monaco } from '../lib/monaco';
 
 // Lektionstexte kommen per Merge Request ins Repo. DOMPurify entfernt trotzdem Skripte und Event-Handler,
@@ -50,7 +51,35 @@ export function Markdown({ text, className = '', kopieren = false }: { text: str
     });
   }, [html, kopieren]);
 
-  return <div ref={ref} className={`prosa ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
+  const mitOs = html.includes('language-windows') || html.includes('language-unix');
+  const os = useSyncExternalStore(beobachteBetriebssystem, betriebssystem);
+  if (!mitOs) return <div ref={ref} className={`prosa ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
+  return (
+    <>
+      <OsWahl os={os} />
+      <div ref={ref} className={`prosa ${className}`} data-os={os} dangerouslySetInnerHTML={{ __html: html }} />
+    </>
+  );
+}
+
+/**
+ * Umschalter für Befehle, die je nach Betriebssystem anders lauten (UX-20). Windows ist vorgewählt: Am Firmenrechner
+ * ist es fast immer Windows. Die Wahl gilt für alle Lektionen.
+ */
+function OsWahl({ os }: { os: Betriebssystem }) {
+  const wahl: [Betriebssystem, string][] = [
+    ['windows', 'Windows'],
+    ['unix', 'macOS / Linux'],
+  ];
+  return (
+    <div className="os-wahl" role="group" aria-label="Befehle für dein Betriebssystem">
+      {wahl.map(([wert, name]) => (
+        <button key={wert} type="button" aria-pressed={os === wert} onClick={() => setzeBetriebssystem(wert)}>
+          {name}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 /** Kurzer Text in einer Zeile, etwa eine Antwort in einem Knopf: nur Inline-Markdown (Code, fett, kursiv). */

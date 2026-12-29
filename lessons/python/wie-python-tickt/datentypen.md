@@ -220,7 +220,7 @@ Werte von außen, aus Dateien, Eingaben oder Robot-Variablen, sind oft Text. Vor
 
 **Aufgabe:** Wandle `port` in eine ganze Zahl und `timeout` in eine Kommazahl um. Gib dann aus:
 
-```text
+```ausgabe
 Nächster Port: 8444
 Timeout doppelt: 5.0
 ```
@@ -307,7 +307,7 @@ Die Antwortzeit eines Servers kommt als Text in Millisekunden, mit Nachkommastel
 
 **Aufgabe:** Gib die Antwortzeit in ganzen Sekunden und restlichen Millisekunden aus, ohne Nachkommastellen:
 
-```text
+```ausgabe
 Antwortzeit: 1 s 234 ms
 ```
 
@@ -366,7 +366,7 @@ Text mit Nachkommastellen erst mit `float()` umwandeln, dann mit `int()` abschne
 
 ## Wofür in Robot Framework? {id=wofuer-in-robot-framework typ=robot}
 
-In Robot Framework ist ein Wert erst einmal **Text**. `${PORT}` mit dem Wert `8443` ist ein String. Eine Zahl schreibst du als `${8443}`.
+In Robot Framework ist ein Wert erst einmal Text. `${PORT}` mit dem Wert `8443` ist ein String. Eine Zahl schreibst du als `${8443}`.
 
 ```robot
 *** Variables ***

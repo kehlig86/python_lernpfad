@@ -319,7 +319,7 @@ Der Nachtlauf startet um 22:00 Uhr, die Tests laufen nacheinander.
 
 **Aufgabe:** Gib für jeden Test aus, wann er endet, und zum Schluss Endzeit und Gesamtdauer:
 
-```text
+```ausgabe
 Test 1 endet 22:05:00
 Test 2 endet 22:26:00
 Test 3 endet 22:26:45
@@ -419,7 +419,7 @@ Zeitpunkte sind `datetime`, Zeitspannen `timedelta`. Wer immer die laufende Zeit
 
 ## Wofür in Robot Framework? {id=wofuer-in-robot-framework typ=robot}
 
-In Robot Framework heißen Module **Libraries**. Du bindest sie im Abschnitt `*** Settings ***` ein, wie `import` ganz oben im Skript:
+In Robot Framework heißen Module Libraries. Du bindest sie im Abschnitt `* Settings *` ein, wie `import` ganz oben im Skript:
 
 ```robot
 *** Settings ***

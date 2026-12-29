@@ -308,7 +308,11 @@ Läuft gegen QA
 
 **Aufgabe:** Lege im Abschnitt `*** Variables ***` die Variablen `${HOST}` mit `stage.example.test` und `${PORT}` mit der **Zahl** 8443 an.
 
-- Schreib dann den Test `Adresse stimmt`: Er setzt `${url}` auf `https://${HOST}:${PORT}`, prüft mit `Should Be Equal`, dass das `https://stage.example.test:8443` ergibt, und mit `Should Be True`, dass `${PORT}` größer als 1024 ist.
+Schreib dann den Test `Adresse stimmt`:
+
+1. Setze `${url}` auf `https://${HOST}:${PORT}`.
+2. Prüfe mit `Should Be Equal`, dass das `https://stage.example.test:8443` ergibt.
+3. Prüfe mit `Should Be True`, dass `${PORT}` größer als 1024 ist.
 
 ```robot start-einstieg
 *** Variables ***

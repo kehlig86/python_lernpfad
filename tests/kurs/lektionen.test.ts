@@ -216,6 +216,10 @@ def robot_konzepte(text):
 });
 
 describe('Lehrplan', () => {
+  it('jede Etappe nennt genau drei Sätze „Danach kannst du“ für die Startseite (UX-04)', () => {
+    for (const e of lehrplan.etappen) expect(e.danach, e.titel).toHaveLength(3);
+  });
+
   it('Lektions-IDs sind eindeutig, auch über Einführung und Fächer hinweg, und nennen keine Position (G-010)', () => {
     const ids = [...einfuehrungsPlan, ...planLektionen].map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -315,6 +319,36 @@ describe('Lehrplan', () => {
     const zuLang = markdownDateien(join(WURZEL, 'lessons'))
       .flatMap((pfad) => [...readFileSync(pfad, 'utf8').matchAll(/^\*\*Aufgabe:\*\*(.*)$/gm)].filter((m) => m[1].length > 200).map((m) => `${relative(WURZEL, pfad)}: ${m[1].slice(0, 60)}…`));
     expect(zuLang).toEqual([]);
+  });
+
+  it('höchstens drei fett gesetzte Fachbegriffe pro Schritt im Fließtext; Listen-Labels und Tabellen zählen nicht (UX-32)', () => {
+    const funde = lektionen.flatMap((l) =>
+      l.schritte.flatMap((s) => {
+        const prosa = s.text.replace(/^```[^\n]*\n[\s\S]*?\n```/gm, '');
+        const begriffe = new Set(
+          prosa
+            .split('\n')
+            .filter((z) => !z.trimStart().startsWith('|') && !/^\s*(-|\d+\.)\s+\*\*/.test(z))
+            .flatMap((z) => [...z.replace(/`[^`]*`/g, '').matchAll(/\*\*([^*]+)\*\*/g)].map((m) => m[1]))
+            .filter((b) => !/[:?.,]$/.test(b.trim()) && !b.startsWith('Aufgabe')),
+        );
+        return begriffe.size > 3 ? [`${l.id}/${s.slug}: ${[...begriffe].join(', ')}`] : [];
+      }),
+    );
+    expect(funde).toEqual([]);
+  });
+
+  it('Ausgaben im Lektionstext stehen als ```ausgabe, nicht als ```text: Sie sollen nicht wie Code aussehen (UX-08)', () => {
+    const vor = /(erscheint|erscheinen|ausgeben|gibt[^.]*aus|so aus):\s*$/i;
+    const funde = markdownDateien(join(WURZEL, 'lessons')).flatMap((pfad) => {
+      const zeilen = readFileSync(pfad, 'utf8').split('\n');
+      return zeilen.flatMap((z, i) => {
+        if (z.trim() !== '```text') return [];
+        const davor = zeilen.slice(0, i).reverse().find((x) => x.trim());
+        return davor && vor.test(davor) ? [`${relative(WURZEL, pfad)}:${i + 1}`] : [];
+      });
+    });
+    expect(funde).toEqual([]);
   });
 
   it('Schritte auf dem eigenen Rechner: Befehle stehen als Codezeile zum Kopieren, nicht nur im Satz (F98)', () => {

@@ -1,7 +1,7 @@
 ---
 titel: Was ist ein Programm?
 dauer_min: 15
-version: 1
+version: 2
 art: einfuehrung
 fuehrt_ein: []
 ziele:
@@ -19,8 +19,6 @@ print("Testlauf startet")
 print("Anmeldung prüfen")
 print("Testlauf fertig")
 ```
-
-Liegt ein Programm in einer eigenen Datei, sagt man auch **Skript**. Python-Skripte enden auf `.py`. In dieser App heißt die Datei `dein_code.py`, so steht es über dem Editor. Fehlermeldungen nennen sie kurz `<dein_code>`.
 
 ```markdown hintergrund
 Python ist eine **Programmiersprache**: eine Schreibweise, die Menschen lesen und der Computer ausführen kann. Robot Framework, mit dem Tests geschrieben werden, ist selbst in Python gebaut. Darum lernst du zuerst Python.
@@ -75,6 +73,8 @@ Python bringt viele Funktionen mit, `print()` ist nur die erste. Später schreib
 ```
 
 ## Lücke füllen: dein erster Code {id=erste-luecke typ=luecke}
+
+Rechts steht jetzt ein Editor. Über ihm steht `dein_code.py`: Ein Programm in einer eigenen Datei heißt **Skript**, Python-Skripte enden auf `.py`.
 
 **Aufgabe:**
 

@@ -72,6 +72,10 @@ function DeinStand({ fortschritt, lektionen }: { fortschritt: Fortschritt; lekti
               {e.erreicht ? '✓ geschafft' : `${e.fertig} von ${e.gesamt} Lektionen`}
               {!e.erreicht && e.perEinstufung > 0 && `, ${e.perEinstufung} überspringbar`}
             </span>
+            {/* Balken pro Etappe wie im Lernpfad (UX-22). */}
+            <span className="balken stand-balken" aria-hidden="true">
+              <span style={{ width: `${((e.fertig + e.perEinstufung) / Math.max(1, e.gesamt)) * 100}%` }} />
+            </span>
           </li>
         ))}
       </ul>
@@ -190,7 +194,8 @@ export function FortschrittSeite({ fortschritt, lektionen, onExport, onExportAus
             <>
               <p>Löscht alles in diesem Browser und startet wieder beim ersten Besuch.</p>
               <div className="abschluss-knoepfe">
-                <button type="button" className="knopf knopf-hell" onClick={() => setBestaetigen(true)}>
+                {/* Die einzige Aktion, die alles löscht, sieht auch so aus (UX-23). */}
+                <button type="button" className="knopf knopf-gefahr-leise" onClick={() => setBestaetigen(true)}>
                   Fortschritt zurücksetzen …
                 </button>
               </div>

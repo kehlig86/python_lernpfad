@@ -275,7 +275,7 @@ Die Testkonfiguration liegt als Textdatei mit Zeilen der Form `name=wert` vor. K
 - Trenne jede Zeile am **ersten** `=`, denn auch Werte können ein `=` enthalten.
 - Erwartet:
 
-```text
+```ausgabe
 {'url': 'https://test.example.com', 'timeout': '30', 'user': 'tester'}
 ```
 
@@ -462,7 +462,7 @@ Eine Ergebnisdatei enthält pro Zeile einen Test und sein Ergebnis. Steht dort e
 - Bei einem anderen Ergebnis löst sie `ValueError("Zeile <nummer>: unbekanntes Ergebnis <ergebnis>")` aus.
 - Lies damit `ERGEBNISSE` ein und gib aus:
 
-```text
+```ausgabe
 Bestanden: ['login', 'export']
 Fehlgeschlagen: ['suche']
 ```

@@ -1,7 +1,7 @@
 ---
 titel: "Abschlussprojekt: In die Pipeline"
 dauer_min: 40
-version: 1
+version: 2
 art: projekt
 fuehrt_ein: []
 ziele:
@@ -102,155 +102,102 @@ Ein falsches Passwort lässt die Anmeldung scheitern, nicht den Import einer Lib
 Ohne feste Version installiert `pip` immer die neueste. Mit `robotframework-browser==21.1.0` bekommt jeder Lauf dieselbe Version, und ein Update ist eine bewusste Änderung im Repository, die man testen kann.
 ```
 
-## Versionen prüfen {id=versionen-pruefen typ=schreiben}
+## Smoke-Tests für die Pipeline {id=smoke-tests-fuer-die-pipeline typ=aendern sprache=robot}
 
-Ein kleines Skript soll in der Pipeline warnen, wenn in `requirements.txt` eine Version nicht festgelegt ist.
+Die Pipeline startet bei jedem Push zuerst die schnellen, wichtigen Tests. Sie tragen das Tag `smoke`, der Befehl wählt sie mit `--include smoke` aus.
 
-**Aufgabe:** Schreib `ungepinnt(text)`.
+**Aufgabe:** Der Befehl unten startet nur Tests mit dem Tag `smoke`, bisher hat keiner eins.
 
-- Die Funktion gibt die Namen der Pakete zurück, die keine feste Version mit `==` haben.
-- Leere Zeilen und Kommentare ab `#` zählen nicht.
-- Der Name eines Pakets endet vor dem ersten `=`, `<`, `>`, `~`, `!` oder Leerzeichen.
-- Die Ausgabe:
+1. Gib den Tests `Anmeldung` und `Suche` das Tag `smoke` mit `[Tags]`.
+2. `Export als PDF` bekommt kein `smoke`: Er ist langsam und läuft nur nachts.
 
-```text
-Ohne feste Version: robotframework-browser, pytest
+```robot start
+*** Test Cases ***
+Anmeldung
+    ${titel}=    Set Variable    Startseite
+    Should Be Equal    ${titel}    Startseite
+
+Suche
+    ${treffer}=    Set Variable    3
+    Should Be True    ${treffer} > 0
+
+Export als PDF
+    ${datei}=    Set Variable    bericht.pdf
+    Should End With    ${datei}    .pdf
 ```
 
-```python start
-REQUIREMENTS = """# Testwerkzeuge
-robotframework==7.5.1
-robotframework-browser>=21
-pytest
-
-requests==2.32.3  # für API-Tests
-"""
-
-# Dein Code: ungepinnt(text)
-
-print("Ohne feste Version: " + ", ".join(ungepinnt(REQUIREMENTS)))
-```
-
-```text tipp
-`zeile.split("#")[0].strip()` entfernt einen Kommentar und die Leerzeichen drumherum. Bleibt nichts übrig, geht es mit `continue` weiter.
+```text befehl
+robot --include smoke tests.robot
 ```
 
 ```text tipp
-Für den Namen schneidest du nacheinander an jedem der Zeichen ab: `for zeichen in "=<>~! ":` und darin `name = name.split(zeichen)[0]`.
+`[Tags]    smoke` steht als erste Zeile unter dem Namen des Tests, eingerückt wie die Schritte.
+```
+
+```text tipp
+Läuft gar kein Test, passt kein Tag zur Auswahl. Der Befehl bleibt, wie er ist.
 ```
 
 ```python check
-zeilen = zeilen_von(ausgabe)
-pruefe(zeilen == ["Ohne feste Version: robotframework-browser, pytest"], f"Die Ausgabe passt noch nicht: {zeilen}")
-probe = ungepinnt("a==1  # fest\nb ~= 2.0\n   # nur Kommentar\nc!=3\n")
-pruefe(probe == ["b", "c"], f"Für eine Probe mit ~=, != und Kommentaren soll ['b', 'c'] herauskommen, nicht {probe}.")
-pruefe(ungepinnt("") == [], "Eine leere Datei hat keine Pakete.")
+pruefe("--include smoke" in befehl or "-i smoke" in befehl, "Lass den Befehl bei robot --include smoke tests.robot.")
+pruefe(sorted(namen()) == ["Anmeldung", "Suche"], f"Mit --include smoke sollen genau Anmeldung und Suche laufen. Gelaufen: {namen()}")
+pruefe(alle_gruen(), f"Ein Test ist rot: {rote()}")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen.")
 ```
 
-```python loesung
-REQUIREMENTS = """# Testwerkzeuge
-robotframework==7.5.1
-robotframework-browser>=21
-pytest
+```robot loesung
+*** Test Cases ***
+Anmeldung
+    [Tags]    smoke
+    ${titel}=    Set Variable    Startseite
+    Should Be Equal    ${titel}    Startseite
 
-requests==2.32.3  # für API-Tests
-"""
+Suche
+    [Tags]    smoke
+    ${treffer}=    Set Variable    3
+    Should Be True    ${treffer} > 0
 
-def ungepinnt(text):
-    offen = []
-    for zeile in text.splitlines():
-        zeile = zeile.split("#")[0].strip()
-        if not zeile or "==" in zeile:
-            continue
-        name = zeile
-        for zeichen in "=<>~! ":
-            name = name.split(zeichen)[0]
-        offen.append(name)
-    return offen
-
-print("Ohne feste Version: " + ", ".join(ungepinnt(REQUIREMENTS)))
+Export als PDF
+    ${datei}=    Set Variable    bericht.pdf
+    Should End With    ${datei}    .pdf
 ```
 
-```python falsch
-REQUIREMENTS = """# Testwerkzeuge
-robotframework==7.5.1
-robotframework-browser>=21
-pytest
+```robot falsch
+*** Test Cases ***
+Anmeldung
+    [Tags]    smoke
+    ${titel}=    Set Variable    Startseite
+    Should Be Equal    ${titel}    Startseite
 
-requests==2.32.3  # für API-Tests
-"""
+Suche
+    [Tags]    smoke
+    ${treffer}=    Set Variable    3
+    Should Be True    ${treffer} > 0
 
-def ungepinnt(text):
-    offen = []
-    for zeile in text.splitlines():
-        zeile = zeile.split("#")[0].strip()
-        if not zeile or "=" in zeile:
-            continue
-        name = zeile
-        for zeichen in "=<>~! ":
-            name = name.split(zeichen)[0]
-        offen.append(name)
-    return offen
-
-print("Ohne feste Version: " + ", ".join(ungepinnt(REQUIREMENTS)))
+Export als PDF
+    [Tags]    smoke
+    ${datei}=    Set Variable    bericht.pdf
+    Should End With    ${datei}    .pdf
 ```
 
-```python falsch
-REQUIREMENTS = """# Testwerkzeuge
-robotframework==7.5.1
-robotframework-browser>=21
-pytest
+```robot falsch
+*** Test Cases ***
+Anmeldung
+    [Tags]    smoke
+    ${titel}=    Set Variable    Startseite
+    Should Be Equal    ${titel}    Startseite
 
-requests==2.32.3  # für API-Tests
-"""
+Suche
+    ${treffer}=    Set Variable    3
+    Should Be True    ${treffer} > 0
 
-def ungepinnt(text):
-    offen = []
-    for zeile in text.splitlines():
-        zeile = zeile.strip()
-        if not zeile or "==" in zeile:
-            continue
-        name = zeile
-        for zeichen in "=<>~! ":
-            name = name.split(zeichen)[0]
-        offen.append(name)
-    return offen
-
-print("Ohne feste Version: " + ", ".join(ungepinnt(REQUIREMENTS)))
-```
-
-```python richtig
-REQUIREMENTS = """# Testwerkzeuge
-robotframework==7.5.1
-robotframework-browser>=21
-pytest
-
-requests==2.32.3  # für API-Tests
-"""
-
-TRENNZEICHEN = "=<>~! "
-
-def paketname(eintrag):
-    position = -1
-    for zeichen in eintrag:
-        position += 1
-        if zeichen in TRENNZEICHEN:
-            return eintrag[:position]
-    return eintrag
-
-def ungepinnt(text):
-    ergebnis = []
-    for zeile in text.splitlines():
-        eintrag = zeile.split("#")[0].strip()
-        if eintrag and "==" not in eintrag:
-            ergebnis.append(paketname(eintrag))
-    return ergebnis
-
-print("Ohne feste Version: " + ", ".join(ungepinnt(REQUIREMENTS)))
+Export als PDF
+    ${datei}=    Set Variable    bericht.pdf
+    Should End With    ${datei}    .pdf
 ```
 
 ```markdown merksatz
-Die Pipeline braucht alles aus dem Repository: feste Versionen, Variablendatei, Passwort aus einer geschützten Variable. Log und Report hebt sie mit `when: always` auf.
+Tags wählen aus, was die Pipeline wann startet. Schnelle, wichtige Tests tragen `smoke`.
 ```
 
 ## Bereit für die Pipeline {id=bereit-fuer-die-pipeline typ=lokal}
@@ -263,7 +210,7 @@ Bereite dein Projekt vor:
 pip freeze
 ```
 
-2. Lass dein Skript aus der Aufgabe über `requirements.txt` laufen.
+2. Prüf in `requirements.txt`, dass jede Zeile eine feste Version mit `==` hat.
 3. Starte lokal genau den Befehl, den die Pipeline nutzen wird:
 
 ```text
@@ -271,7 +218,7 @@ robot --outputdir ergebnisse --xunit xunit.xml --variablefile variablen/umgebung
 ```
 
 ```markdown selbstcheck
-- Dein Skript meldet keine Pakete ohne feste Version
+- Jede Zeile in `requirements.txt` hat eine feste Version mit `==`
 - Der Befehl läuft lokal ohne `headless=False` und ist grün
 - In `ergebnisse/` liegen `log.html`, `report.html`, `output.xml` und `xunit.xml`
 - `ergebnisse/` steht in `.gitignore`
@@ -297,7 +244,9 @@ Bring den Test in die Pipeline. Arbeite dabei mit der Vorlage und den Regeln dei
 2. Lass dir die geschützte Variable `TESTPASS` einrichten, falls du das nicht selbst darfst.
 3. Push deinen Stand und beobachte den Job.
 4. Lade das Artefakt herunter und öffne `log.html`.
-5. Mach auf deinem eigenen Branch einmal absichtlich einen Test rot, push, sieh dir den roten Job und sein Artefakt an, und mach die Änderung wieder rückgängig. Nie auf `main`: Dort würde der rote Lauf alle im Team treffen.
+5. Mach auf deinem eigenen Branch einmal absichtlich einen Test rot und push. Nie auf `main`: Dort würde der rote Lauf alle im Team treffen.
+6. Sieh dir den roten Job und sein Artefakt an.
+7. Mach die Änderung wieder rückgängig und push erneut.
 
 ```markdown selbstcheck
 - Der Job ist grün und zeigt in der Ausgabe die Zusammenfassung von `robot`

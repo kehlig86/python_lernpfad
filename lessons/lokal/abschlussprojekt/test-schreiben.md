@@ -1,13 +1,12 @@
 ---
 titel: "Abschlussprojekt: Test schreiben"
 dauer_min: 40
-version: 1
+version: 2
 art: projekt
 fuehrt_ein: []
 ziele:
   - Die Keywords des Gerüsts eins nach dem anderen umsetzen, bis der Test grün ist
   - Test, Resource-Datei, Variablen und Selektoren sauber trennen
-  - Den eigenen Fortschritt mit einem kleinen Skript sichtbar machen
 ---
 
 ## Vom Gerüst zum grünen Test {id=vom-geruest-zum-gruenen-test typ=info}
@@ -16,7 +15,7 @@ Jetzt füllst du das Gerüst. Dabei hilft eine klare Aufteilung:
 
 - Die **Testdatei** in `tests/06__abschluss/` enthält nur fachliche Schritte, so wie im Plan.
 - Die **Resource-Datei** in `resources/` enthält die Keywords und oben die Selektoren als Variablen.
-- **Adressen und Zeitlimits** kommen aus der Variablendatei aus „Variablen und Daten“, das **Passwort** aus einer Umgebungsvariable.
+- **Adressen und Zeitlimits** kommen aus der Variablendatei aus „Variablen und Daten“, das Passwort aus einer Umgebungsvariable.
 
 So sieht das für die Anmeldung auf der Übungsseite aus:
 
@@ -81,255 +80,93 @@ Die Variablendatei enthält, was sich zwischen DEV und TEST unterscheidet. Ein S
 An einer Stelle geändert, überall wirksam: Das ist der Grund für Variablen in der Resource-Datei. Der Test selbst bleibt frei von technischen Details und liest sich wie der Testfall.
 ```
 
-## Was ist noch offen? {id=was-ist-noch-offen typ=schreiben}
+## Adressen an eine Stelle {id=adressen-an-eine-stelle typ=aendern sprache=robot}
 
-Bei mehreren Keywords verliert man leicht den Überblick. Ein kleines Skript zeigt, welche noch nicht umgesetzt sind.
+Im Test und in den Keywords sollen keine festen Adressen stehen. Was sich pro Umgebung ändert, steht einmal als Variable: Für TEST statt DEV änderst du dann nur eine Zeile.
 
-**Aufgabe:** Schreib `keyword_stand(text)`.
+**Aufgabe:** Die Adresse `https://dev.example.test` steht dreimal fest im Code.
 
-- Die Funktion liest den Text einer `.robot`-Datei und gibt ein Dictionary zurück: für jedes Keyword aus dem Abschnitt `*** Keywords ***` den Namen und `True`, wenn in seinen Zeilen `Noch nicht umgesetzt` vorkommt, sonst `False`.
+1. Leg unter `*** Variables ***` die Variable `${BASIS_URL}` mit `https://dev.example.test` an.
+2. Ersetze die Adresse im Test und im Keyword durch `${BASIS_URL}`.
 
-- Ein Abschnitt beginnt mit einer Zeile, die mit `***` anfängt, und endet mit dem nächsten.
-- Im Abschnitt Keywords ist jede nicht leere Zeile ohne Einrückung ein neuer Keyword-Name. Eingerückte Zeilen gehören zum Keyword davor.
+```robot start
+*** Variables ***
 
-Die Ausgabe:
-
-```text
-2 von 3 Keywords offen: Melde An, Startseite Sollte Begrüßen
-```
-
-```python start
-SUITE = """*** Test Cases ***
-Anmelden und Startseite prüfen
-    Öffne Anmeldeseite
-    Melde An    anna    ${PASSWORT}
-    Startseite Sollte Begrüßen    anna
+*** Test Cases ***
+Anmeldeseite hat die richtige Adresse
+    ${adresse}=    Adresse Der Anmeldeseite
+    Should Be Equal    ${adresse}    https://dev.example.test/anmelden
 
 *** Keywords ***
-Öffne Anmeldeseite
-    New Page    ${BASIS_URL}
-    Get Element States    ${KNOPF_ANMELDEN}    contains    visible
-Melde An
-    [Arguments]    ${wert1}    ${wert2}
-    Fail    Noch nicht umgesetzt: Startseite wird geladen
-Startseite Sollte Begrüßen
-    [Arguments]    ${wert1}
-    Fail    Noch nicht umgesetzt: Willkommen anna
-"""
-
-# Dein Code: keyword_stand(text)
-
-stand = keyword_stand(SUITE)
-offen = []
-for name in stand:
-    if stand[name]:
-        offen.append(name)
-print(f"{len(offen)} von {len(stand)} Keywords offen: {', '.join(offen)}")
+Adresse Der Anmeldeseite
+    Log To Console    Öffne https://dev.example.test/anmelden
+    RETURN    https://dev.example.test/anmelden
 ```
 
 ```text tipp
-Merk dir zwei Dinge, während du `text.splitlines()` durchgehst: ob du gerade im Abschnitt Keywords bist und wie das aktuelle Keyword heißt. Bei einer Zeile mit `***` am Anfang prüfst du mit `"Keywords" in zeile`, welcher Abschnitt beginnt.
+Eine Variable legst du so an: `${BASIS_URL}    https://dev.example.test`, ganz links unter `*** Variables ***`.
 ```
 
 ```text tipp
-Eine eingerückte Zeile erkennst du an `zeile.startswith(" ")`. Steht darin `Noch nicht umgesetzt`, setzt du für das aktuelle Keyword `True`.
+Robot setzt Variablen auch mitten im Text ein: `${BASIS_URL}/anmelden` wird zu `https://dev.example.test/anmelden`.
 ```
 
 ```python check
-zeilen = zeilen_von(ausgabe)
-pruefe(zeilen == ["2 von 3 Keywords offen: Melde An, Startseite Sollte Begrüßen"], f"Die Ausgabe passt noch nicht: {zeilen}")
-probe = """*** Test Cases ***
-Offener Test
-    # Noch nicht umgesetzt
-    Melde An
+pruefe(alle_gruen(), f"Ein Test ist rot: {rote()}")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass Should Be Equal stehen.")
+variablen = code.split("*** Test Cases ***")[0]
+pruefe("${BASIS_URL}" in variablen, "Leg unter *** Variables *** die Variable ${BASIS_URL} an.")
+pruefe(code.count("dev.example.test") == 1, "Die Adresse soll nur noch einmal im Code stehen: als Wert von ${BASIS_URL}.")
+pruefe("Öffne https://dev.example.test/anmelden" in ausgabe, "Die Konsole soll weiter die volle Adresse zeigen.")
+```
 
-*** Keywords ***
-Melde An
-
-    Fill Text    a    b
+```robot loesung
 *** Variables ***
-${X}    Noch nicht umgesetzt
-"""
-pruefe(keyword_stand(probe) == {"Melde An": False}, f"Nur der Abschnitt Keywords zählt, und er endet beim nächsten ***. Ergebnis: {keyword_stand(probe)}")
-pruefe(keyword_stand("*** Test Cases ***\nT\n    Log    x\n") == {}, "Ohne Abschnitt Keywords gibt es ein leeres Dictionary.")
-```
+${BASIS_URL}    https://dev.example.test
 
-```python loesung
-SUITE = """*** Test Cases ***
-Anmelden und Startseite prüfen
-    Öffne Anmeldeseite
-    Melde An    anna    ${PASSWORT}
-    Startseite Sollte Begrüßen    anna
+*** Test Cases ***
+Anmeldeseite hat die richtige Adresse
+    ${adresse}=    Adresse Der Anmeldeseite
+    Should Be Equal    ${adresse}    ${BASIS_URL}/anmelden
 
 *** Keywords ***
-Öffne Anmeldeseite
-    New Page    ${BASIS_URL}
-    Get Element States    ${KNOPF_ANMELDEN}    contains    visible
-Melde An
-    [Arguments]    ${wert1}    ${wert2}
-    Fail    Noch nicht umgesetzt: Startseite wird geladen
-Startseite Sollte Begrüßen
-    [Arguments]    ${wert1}
-    Fail    Noch nicht umgesetzt: Willkommen anna
-"""
-
-def keyword_stand(text):
-    stand = {}
-    im_abschnitt = False
-    aktuell = None
-    for zeile in text.splitlines():
-        if zeile.startswith("***"):
-            im_abschnitt = "Keywords" in zeile
-            aktuell = None
-        elif not im_abschnitt or zeile.strip() == "":
-            continue
-        elif not zeile.startswith(" "):
-            aktuell = zeile.strip()
-            stand[aktuell] = False
-        elif aktuell is not None and "Noch nicht umgesetzt" in zeile:
-            stand[aktuell] = True
-    return stand
-
-stand = keyword_stand(SUITE)
-offen = []
-for name in stand:
-    if stand[name]:
-        offen.append(name)
-print(f"{len(offen)} von {len(stand)} Keywords offen: {', '.join(offen)}")
+Adresse Der Anmeldeseite
+    Log To Console    Öffne ${BASIS_URL}/anmelden
+    RETURN    ${BASIS_URL}/anmelden
 ```
 
-```python falsch
-SUITE = """*** Test Cases ***
-Anmelden und Startseite prüfen
-    Öffne Anmeldeseite
-    Melde An    anna    ${PASSWORT}
-    Startseite Sollte Begrüßen    anna
+```robot falsch
+*** Variables ***
+${BASIS_URL}    https://dev.example.test
+
+*** Test Cases ***
+Anmeldeseite hat die richtige Adresse
+    ${adresse}=    Adresse Der Anmeldeseite
+    Should Be Equal    ${adresse}    ${BASIS_URL}/anmelden
 
 *** Keywords ***
-Öffne Anmeldeseite
-    New Page    ${BASIS_URL}
-    Get Element States    ${KNOPF_ANMELDEN}    contains    visible
-Melde An
-    [Arguments]    ${wert1}    ${wert2}
-    Fail    Noch nicht umgesetzt: Startseite wird geladen
-Startseite Sollte Begrüßen
-    [Arguments]    ${wert1}
-    Fail    Noch nicht umgesetzt: Willkommen anna
-"""
-
-def keyword_stand(text):
-    stand = {}
-    aktuell = None
-    for zeile in text.splitlines():
-        if zeile.startswith("***") or zeile.strip() == "":
-            continue
-        if not zeile.startswith(" "):
-            aktuell = zeile.strip()
-            stand[aktuell] = False
-        elif "Noch nicht umgesetzt" in zeile:
-            stand[aktuell] = True
-    return stand
-
-stand = keyword_stand(SUITE)
-offen = []
-for name in stand:
-    if stand[name]:
-        offen.append(name)
-print(f"{len(offen)} von {len(stand)} Keywords offen: {', '.join(offen)}")
+Adresse Der Anmeldeseite
+    Log To Console    Öffne https://dev.example.test/anmelden
+    RETURN    https://dev.example.test/anmelden
 ```
 
-```python falsch
-SUITE = """*** Test Cases ***
-Anmelden und Startseite prüfen
-    Öffne Anmeldeseite
-    Melde An    anna    ${PASSWORT}
-    Startseite Sollte Begrüßen    anna
+```robot falsch
+*** Variables ***
+${BASIS_URL}    https://dev.example.test
+
+*** Test Cases ***
+Anmeldeseite hat die richtige Adresse
+    ${adresse}=    Adresse Der Anmeldeseite
+    Should Be Equal    ${adresse}    ${BASE_URL}/anmelden
 
 *** Keywords ***
-Öffne Anmeldeseite
-    New Page    ${BASIS_URL}
-    Get Element States    ${KNOPF_ANMELDEN}    contains    visible
-Melde An
-    [Arguments]    ${wert1}    ${wert2}
-    Fail    Noch nicht umgesetzt: Startseite wird geladen
-Startseite Sollte Begrüßen
-    [Arguments]    ${wert1}
-    Fail    Noch nicht umgesetzt: Willkommen anna
-"""
-
-def keyword_stand(text):
-    stand = {}
-    im_abschnitt = False
-    aktuell = None
-    for zeile in text.splitlines():
-        if zeile.startswith("*** Keywords"):
-            im_abschnitt = True
-        elif not im_abschnitt or zeile.strip() == "":
-            continue
-        elif not zeile.startswith(" "):
-            aktuell = zeile.strip()
-            stand[aktuell] = False
-        elif "Noch nicht umgesetzt" in zeile:
-            stand[aktuell] = True
-    return stand
-
-stand = keyword_stand(SUITE)
-offen = []
-for name in stand:
-    if stand[name]:
-        offen.append(name)
-print(f"{len(offen)} von {len(stand)} Keywords offen: {', '.join(offen)}")
-```
-
-```python richtig
-SUITE = """*** Test Cases ***
-Anmelden und Startseite prüfen
-    Öffne Anmeldeseite
-    Melde An    anna    ${PASSWORT}
-    Startseite Sollte Begrüßen    anna
-
-*** Keywords ***
-Öffne Anmeldeseite
-    New Page    ${BASIS_URL}
-    Get Element States    ${KNOPF_ANMELDEN}    contains    visible
-Melde An
-    [Arguments]    ${wert1}    ${wert2}
-    Fail    Noch nicht umgesetzt: Startseite wird geladen
-Startseite Sollte Begrüßen
-    [Arguments]    ${wert1}
-    Fail    Noch nicht umgesetzt: Willkommen anna
-"""
-
-def keyword_stand(text):
-    abschnitt = ""
-    zeilen_pro_keyword = {}
-    name = ""
-    for zeile in text.splitlines():
-        if zeile.startswith("***"):
-            abschnitt = zeile
-            continue
-        if "Keywords" not in abschnitt or not zeile.strip():
-            continue
-        if zeile[0] != " ":
-            name = zeile.strip()
-            zeilen_pro_keyword[name] = []
-        else:
-            zeilen_pro_keyword[name].append(zeile)
-    stand = {}
-    for name, inhalt in zeilen_pro_keyword.items():
-        stand[name] = "Noch nicht umgesetzt" in "\n".join(inhalt)
-    return stand
-
-stand = keyword_stand(SUITE)
-offen = []
-for name in stand:
-    if stand[name]:
-        offen.append(name)
-print(f"{len(offen)} von {len(stand)} Keywords offen: {', '.join(offen)}")
+Adresse Der Anmeldeseite
+    Log To Console    Öffne ${BASIS_URL}/anmelden
+    RETURN    ${BASIS_URL}/anmelden
 ```
 
 ```markdown merksatz
-Der Test erzählt den Ablauf, die Resource-Datei weiß, wie es technisch geht. Setz ein Keyword nach dem anderen um und starte nach jedem.
+Was sich pro Umgebung ändert, steht einmal als Variable. Test und Keywords benutzen nur ihren Namen.
 ```
 
 ## Keywords umsetzen {id=keywords-umsetzen typ=lokal}
@@ -339,11 +176,11 @@ Füll dein Gerüst aus der ersten Lektion des Abschlussprojekts:
 1. Leg `resources/<fachgebiet>.resource` an, mit `Library    Browser` und den Selektoren aus deinem Plan als Variablen.
 2. Verschieb das erste Keyword aus der Testdatei dorthin, setz es um und binde die Resource-Datei im Test ein.
 3. Starte nur deinen Test mit `--test`. Ist das Keyword grün, nimm das nächste.
-4. Lass dein Skript aus der Aufgabe zwischendurch über Testdatei und Resource-Datei laufen.
+4. Zieh Adressen und Zeitlimits aus Test und Keywords in Variablen, wie in der Aufgabe.
 
 ```markdown selbstcheck
 - Die Testdatei enthält keine Selektoren und keine Adressen
-- Kein Keyword enthält noch `Noch nicht umgesetzt`, dein Skript meldet `0 von …`
+- Kein Keyword enthält noch `Noch nicht umgesetzt`
 - Die Argumente haben sprechende Namen statt `${wert1}`
 - Jedes Keyword endet mit einer Prüfung
 ```

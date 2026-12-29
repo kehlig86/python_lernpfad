@@ -35,6 +35,17 @@
   color: var(--tinte-2);
 }
 
+.niveau-zeile {
+  margin: -12px 0 0;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--tinte-2);
+}
+
+.niveau-zeile .knopf-link {
+  font-size: 13px;
+}
+
 .niveau-wahl-hinweis {
   margin: 0;
   font-weight: 400;
@@ -76,7 +87,31 @@
   position: relative;
 }
 
+/* Schritte als verbundene Linie wie „Dein Weg“ (UX-09): ein Strich hinter den Markern. */
+.schritt-liste li {
+  position: relative;
+}
+
+.schritt-liste li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 22px;
+  top: 34px;
+  bottom: -10px;
+  width: 2px;
+  background: var(--linie);
+}
+
+.schritt-liste li:has(.marker-erledigt):not(:last-child)::before {
+  background: var(--pass);
+}
+
+.seite-zu .schritt-liste li::before {
+  display: none;
+}
+
 .schritt-knopf {
+  position: relative;
   display: grid;
   grid-template-columns: 28px 1fr;
   gap: 12px;
@@ -133,7 +168,7 @@
 .marker-aktiv {
   border-color: var(--tinte);
   color: var(--tinte);
-  box-shadow: 0 0 0 3px var(--gelb);
+  box-shadow: 0 0 0 3px var(--blau-hell);
 }
 
 .marker-gesperrt {
@@ -161,16 +196,6 @@
 .schritt-typ {
   font-size: 13px;
   color: var(--tinte-3);
-}
-
-.fortschritt {
-  margin-top: auto;
-  font-size: 13px;
-  color: var(--tinte-2);
-}
-
-.fortschritt p {
-  margin: 8px 0 0;
 }
 
 .balken {
@@ -247,7 +272,7 @@
 
 /* Eingeklappt (breit): schmale Leiste mit den Schrittmarkern; Titel bleiben für Screenreader und als Tooltip. */
 .rumpf.seite-zu {
-  grid-template-columns: 64px minmax(0, 1fr);
+  --seite-breite: 64px;
 }
 
 .seite-zu .seite {
@@ -261,7 +286,7 @@
 
 .seite-zu .lektion-karte,
 .seite-zu .niveau-wahl,
-.seite-zu .fortschritt p {
+.seite-zu .niveau-zeile {
   display: none;
 }
 
@@ -291,6 +316,11 @@
 
 .schritt-kopf {
   margin-bottom: 24px;
+}
+
+.schritt-balken {
+  max-width: 480px;
+  margin: 0 0 10px;
 }
 
 .schritt-ort {
@@ -425,6 +455,61 @@
   padding: 0;
   background: none;
   color: inherit;
+}
+
+/* Ausgabe im Lektionstext (UX-08): helle Konsole mit Label, damit sie nicht wie ein zweites Programm aussieht. */
+.prosa pre:has(> code.language-ausgabe) {
+  padding: 0;
+  border: 1px solid var(--linie);
+  background: #fff;
+  color: var(--tinte);
+}
+
+.prosa pre:has(> code.language-ausgabe)::before {
+  content: 'Ausgabe';
+  display: block;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--linie);
+  background: var(--flaeche);
+  font: 600 12px/1.4 var(--sans);
+  color: var(--tinte-3);
+}
+
+.prosa pre > code.language-ausgabe {
+  display: block;
+  padding: 10px 14px;
+}
+
+/* Befehle pro Betriebssystem (UX-20): nur die gewählte Fassung steht da. */
+.prosa[data-os='windows'] :is(pre, .code-mit-kopieren):has(code.language-unix),
+.prosa[data-os='unix'] :is(pre, .code-mit-kopieren):has(code.language-windows) {
+  display: none;
+}
+
+.os-wahl {
+  display: inline-flex;
+  margin: 0 0 14px;
+  border: 1px solid var(--knopf-rand);
+  border-radius: var(--knopf-radius);
+  overflow: hidden;
+}
+
+.os-wahl button {
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 0;
+  background: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.os-wahl button + button {
+  border-left: 1px solid var(--knopf-rand);
+}
+
+.os-wahl button[aria-pressed='true'] {
+  background: var(--tinte);
+  color: #fff;
 }
 
 /* Tabellen im Lektionstext: schlicht, linksbündig, auf schmalen Bildschirmen seitlich scrollbar. */
@@ -684,4 +769,58 @@
 
 .vorhersage textarea::placeholder {
   color: #66737f;
+}
+
+/* Hinweis beim ersten Kontakt (UX-28): blau-grau wie alle neutralen Hinweise, einmal gezeigt. */
+.erst-hinweis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--blau);
+  border-radius: 0 6px 6px 0;
+  background: #eef3f8;
+  font-size: 14px;
+  color: var(--tinte);
+}
+
+.erst-hinweis p {
+  flex: 1 1 240px;
+  margin: 0;
+}
+
+.erst-hinweis-dunkel {
+  margin: 0 16px 12px;
+  border-left-color: #7fa7d1;
+  background: var(--werkbank-2);
+  color: var(--werkbank-text);
+}
+
+.erst-hinweis-dunkel .knopf-link {
+  color: #9cc3ea;
+}
+
+/* Nachschlagewissen eingeklappt (UX-30): Im Schritt steht nur, was gleich gebraucht wird. */
+.prosa details.spickzettel {
+  margin: 0 0 1.2em;
+  padding: 10px 14px;
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  background: var(--flaeche);
+}
+
+.prosa details.spickzettel > summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--blau);
+}
+
+.prosa details.spickzettel[open] > summary {
+  margin-bottom: 10px;
+}
+
+.prosa details.spickzettel table {
+  margin-bottom: 0;
 }

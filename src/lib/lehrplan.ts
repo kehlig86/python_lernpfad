@@ -35,6 +35,8 @@ interface RohEtappe {
   /** Etappe 1 und 2 sind der gemeinsame Pflichtweg, 3 und 4 Vertiefung (Beschluss 28.12.2026, G-001). */
   art: 'Pflicht' | 'Vertiefung';
   ziel: string;
+  /** Drei Sätze „Danach kannst du“ für die Startseite (UX-04); die Blöcke haben ihre eigenen. */
+  danach: string[];
   bloecke: RohBlock[];
 }
 

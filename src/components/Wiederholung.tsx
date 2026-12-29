@@ -87,7 +87,7 @@ export function Wiederholung({ karten, pyZustand, onBewertet, onFertig }: Props)
               onClick={vergleichen}
               disabled={leer || laeuft || pyZustand !== 'bereit'}
             >
-              {pyZustand === 'laedt' || pyZustand === 'aus' ? 'Python lädt …' : leer ? 'Tippe zuerst deine Vorhersage' : 'Vergleichen'}
+              {pyZustand === 'laedt' || pyZustand === 'aus' ? 'Startet …' : leer ? 'Tippe zuerst deine Vorhersage' : 'Vergleichen'}
             </button>
           ) : (
             <button type="button" className="knopf knopf-weiter" onClick={naechste}>

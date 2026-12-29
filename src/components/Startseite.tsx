@@ -7,12 +7,12 @@ import { geschaetzteMinuten, type EinstufungsAufgabe } from '../lib/einstufung';
 import { istNeu, sicherungFaellig, type Fortschritt } from '../lib/fortschritt';
 import { ZIELBILD } from '../lib/kurs';
 import { planBlock } from '../lib/lehrplan';
-import { einfuehrungsLektionen, ersteLektion, etappenStand, naechsteLektion } from '../lib/lernweg';
+import { einfuehrungsLektionen, ersteLektion, etappenStand, naechsteLektion, restText } from '../lib/lernweg';
 import { mitNiveau, sichtbareSchritte, type Lektion } from '../lib/lektion';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
 import { angelegteKarten, faelligeKarten } from '../lib/wiederholung';
 import { ImportKnopf } from './ImportKnopf';
-import { einfuehrungsDauer, EtappenDetails, WegFortschritt, WegKurz } from './Weg';
+import { einfuehrungsDauer, WegFortschritt, WegKurz } from './Weg';
 
 interface Props {
   fortschritt: Fortschritt;
@@ -90,9 +90,7 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
         <div className="start-held-text">
           <h1>Von null zum eigenen Robot-Test</h1>
           <p className="start-lead">
-            Am Ende schreibst, startest und reparierst du die Robot-Tests deines Teams selbst. Etappe 1 und 2 sind der gemeinsame
-            Pflichtweg: Du verstehst, wo ein Test bricht, und schreibst eigene Tests. Etappe 3 und 4 vertiefen: eigene Python-Keywords
-            und die Arbeit im Team.
+            Am Ende schreibst, startest und reparierst du die Robot-Tests deines Teams selbst.
           </p>
           <ul className="start-fakten">
             <li>
@@ -196,10 +194,8 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
             </ImportKnopf>
           </div>
         </section>
-        <WegKurz lektionen={lektionen} einstufungMinuten={einstufung ? geschaetzteMinuten(einstufung) : null} />
+        <WegKurz lektionen={lektionen} fortschritt={fortschritt} onOeffne={onOeffne} einstufungMinuten={einstufung ? geschaetzteMinuten(einstufung) : null} />
       </div>
-
-      <EtappenDetails fortschritt={fortschritt} lektionen={lektionen} onOeffne={onOeffne} />
 
       <p className="start-fuss">
         Dein Fortschritt liegt nur in diesem Browser. Sichere ihn unter „Fortschritt“, bevor du das Gerät wechselst.
@@ -258,6 +254,7 @@ function WeiterKarte({ fortschritt, lektionen, onOeffne }: Pick<Props, 'fortschr
       {begonnen && (
         <p className="weiter-meta">
           Schritt {aktivIndex + 1} von {schritte.length}: {schritte[aktivIndex].titel}
+          {erledigt > 0 && ` · noch ${restText(Math.max(1, lektion.dauerMin * (1 - erledigt / schritte.length)))}`}
         </p>
       )}
       {begonnen && (

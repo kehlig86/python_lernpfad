@@ -227,7 +227,7 @@ Die Klasse `Umgebung` hat nur `__init__`, sonst nichts. Ihre Ausgabe ist unlesba
 
 **Aufgabe:** Ersetze die Klasse durch eine dataclass mit denselben Feldern und demselben Standardwert. Die drei Zeilen darunter bleiben. Danach soll erscheinen:
 
-```text
+```ausgabe
 Umgebung(name='dev', url='https://dev.example.com', timeout=30)
 True
 ```
@@ -314,7 +314,7 @@ Testergebnisse kommen als Dictionaries aus einer API. Im Skript sollen sie als O
 
 Das Skript darunter soll ausgeben:
 
-```text
+```ausgabe
 Ergebnis(name='suche', status='FAIL', dauer=3.4)
 ['suche']
 ```
@@ -546,7 +546,7 @@ Unveränderlich wird eine dataclass mit `@dataclass(frozen=True)`: Jede Zuweisun
 
 Das Skript darunter soll ausgeben:
 
-```text
+```ausgabe
 Konfig(umgebung='test', url='https://test.example.com', timeout=30)
 {"umgebung": "test", "url": "https://test.example.com", "timeout": 30}
 unveränderlich

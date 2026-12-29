@@ -202,8 +202,21 @@ function istSichtbar(schritt: Schritt, niveau: Niveau): boolean {
   return !schritt.niveaus || schritt.niveaus.includes(niveau);
 }
 
+/**
+ * Ausblick am Ende einer Python-Lektion: „Wofür in Robot Framework?“ zeigt nur, wie das Gelernte in Robot aussieht,
+ * und wird nicht geübt. Darum kein Schritt, sondern eine freiwillige Karte am Lektionsende (UX-16): Das Letzte, was
+ * hängen bleibt, ist dann die eigene Aufgabe und nicht eine Liste neuer Begriffe.
+ */
+function istAusblick(lektion: Pick<Lektion, 'fach'>, schritt: Schritt): boolean {
+  return lektion.fach === 'python' && schritt.typ === 'robot';
+}
+
+export function ausblickVon(lektion: Lektion): Schritt | undefined {
+  return lektion.schritte.find((s) => istAusblick(lektion, s));
+}
+
 export function sichtbareSchritte(lektion: Lektion, niveau: Niveau): Schritt[] {
-  return lektion.schritte.filter((s) => istSichtbar(s, niveau));
+  return lektion.schritte.filter((s) => istSichtbar(s, niveau) && !istAusblick(lektion, s));
 }
 
 /** Startcode für ein Niveau; ohne eigene Variante gilt "start". */

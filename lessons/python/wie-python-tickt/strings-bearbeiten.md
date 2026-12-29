@@ -247,7 +247,7 @@ Aus einem Titel mit Leerzeichen und Großbuchstaben soll ein Testname werden, wi
 
 **Aufgabe:** Bereite `titel` auf und gib aus:
 
-```text
+```ausgabe
 Testname: login_mit_falschem_passwort
 ```
 
@@ -315,7 +315,7 @@ Für einen Testbericht soll eine einheitliche Zeile entstehen: Name in Großbuch
 
 **Aufgabe:** Gib genau aus:
 
-```text
+```ausgabe
 LOGIN: 2.35 s, 37/40 bestanden (92.5 %)
 ```
 

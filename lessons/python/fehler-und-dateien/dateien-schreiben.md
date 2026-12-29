@@ -280,7 +280,7 @@ Ein anderes Werkzeug erwartet die Testbenutzer als Datei mit einer Kopfzeile und
 - Sie gibt die Zahl der Benutzer zurück.
 - Das Skript darunter soll ausgeben:
 
-```text
+```ausgabe
 Geschrieben: 2
 name;rolle
 anna;admin

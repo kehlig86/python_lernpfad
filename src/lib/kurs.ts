@@ -20,5 +20,5 @@ export const WARUM_PYTHON =
 
 /** Hinweis über den Blöcken einer Etappe im Lernpfad; nur, wo er etwas sagt. */
 export const ETAPPEN_HINWEIS: Record<number, string> = {
-  4: 'Läuft auf deinem eigenen Rechner: Du brauchst Python 3.10 oder neuer und das Recht, Pakete zu installieren.',
+  4: 'Läuft auf deinem eigenen Rechner: Du brauchst Python (getestet mit 3.14) und das Recht, Pakete zu installieren.',
 };

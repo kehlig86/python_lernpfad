@@ -1,7 +1,7 @@
 ---
 titel: Tests mit der Browser Library lesen
 dauer_min: 35
-version: 1
+version: 2
 fuehrt_ein: [rf-browser]
 ziele:
   - Einen Web-Test mit der Browser Library lesen und sagen, was er im Browser tut
@@ -29,6 +29,11 @@ Anmelden
     Close Browser
 ```
 
+Jede Zeile ist ein Schritt, wie ein Mensch ihn am Bildschirm macht. Was jedes Keyword tut, steht im Spickzettel zum Nachschlagen:
+
+<details class="spickzettel">
+<summary>Spickzettel: die acht Keywords dieser Lektion</summary>
+
 | Keyword | Was es tut |
 | --- | --- |
 | `New Browser    chromium` | startet einen Browser |
@@ -39,6 +44,8 @@ Anmelden
 | `Get Title    ==    <erwartet>` | liest den Titel der Seite |
 | `Get Element Count    <selektor>    ==    <anzahl>` | zählt passende Elemente |
 | `Close Browser` | schließt den Browser |
+
+</details>
 
 Der **Selektor** sagt, welches Element gemeint ist: `id=benutzer` ist das Element mit der id `benutzer`, `"Anmelden"` in Anführungszeichen das mit genau diesem Text, `id=anmeldung >> "Anmelden"` der Text „Anmelden“ innerhalb des Formulars. Wie man gute Selektoren findet, kommt in den Lektionen „DevTools“ und „Stabile Selektoren“.
 

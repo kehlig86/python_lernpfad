@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { pruefeSelektor, zieleEntfernen, type SelektorPruefung, type Uebungsseite } from '../lib/selektor';
 import { Markdown } from './Markdown';
 import { Merksatz, StatusChip } from './Protokoll';
-import { Hintergrund, TippLeiste, type SchrittProps } from './Schritte';
+import { Hintergrund, TippLeiste, useSchmal, type SchrittProps } from './Schritte';
 
 interface Fassung {
   seite: Uebungsseite;
@@ -73,7 +73,8 @@ function Seite({ fassung, titel, treffer }: { fassung: Fassung; titel: string; t
         </span>
       </figcaption>
       <div ref={box} className="uebungsseite-inhalt" aria-label={`${titel}, gerendert`} />
-      <details className="uebungsseite-quelle" open>
+      {/* Eingeklappt: Erst die Seite ansehen, das HTML bei Bedarf (UX-19). */}
+      <details className="uebungsseite-quelle">
         <summary>HTML der Seite, wie in den DevTools</summary>
         <Markdown text={'```html\n' + fassung.html.trim() + '\n```'} />
       </details>
@@ -98,6 +99,16 @@ export function SelektorSchritt({ schritt, stand, niveau, weiterText, onStand, o
     onStand((s) => (s.erledigt ? { code: eingabe } : { code: eingabe, versuche: s.versuche + 1, erledigt: p.bestanden, ...(p.bestanden ? { mitLoesung: !!s.loesungGeladen } : {}) }));
   };
 
+  const schmal = useSchmal();
+  const tippLeiste = !stand.erledigt && (
+    <TippLeiste
+      tipps={schritt.tipps}
+      gezeigt={tippsGezeigt}
+      fehlversuche={stand.versuche}
+      niveau={niveau}
+      onZeigen={() => onStand((s) => ({ tippsGezeigt: (s.tippsGezeigt ?? 0) + 1 }))}
+    />
+  );
   const loesungAnbieten = !stand.erledigt && stand.versuche >= 2 && tippsGezeigt >= schritt.tipps.length && eingabe !== schritt.loesung;
 
   return (
@@ -105,12 +116,10 @@ export function SelektorSchritt({ schritt, stand, niveau, weiterText, onStand, o
       <section className="lesen">
         <Markdown text={schritt.text} />
         <Hintergrund text={schritt.hintergrund} niveau={niveau} />
+        {!schmal && tippLeiste}
       </section>
       <div className="werkbank-spalte">
         <section className="werkbank werkbank-selektor" aria-label="Übungsseite">
-          {fassungen.map((f, i) => (
-            <Seite key={f.seite.name} fassung={f} titel={f.seite.name === 'Übungsseite' ? 'Übungsseite' : `Seite ${f.seite.name}`} treffer={pruefung?.treffer[i]} />
-          ))}
           <form className="selektor-zeile" onSubmit={pruefe}>
             <label htmlFor={`selektor-${schritt.slug}`}>Selektor</label>
             <input
@@ -157,16 +166,14 @@ export function SelektorSchritt({ schritt, stand, niveau, weiterText, onStand, o
               {(pruefung?.bestanden || (!pruefung && stand.erledigt)) && <Merksatz text={schritt.merksatz} />}
             </section>
           )}
+          {/* Eingabe und Ergebnis oben, auf Höhe der Aufgabe; die Seiten darunter, zwei Fassungen nebeneinander (UX-19). */}
+          <div className={fassungen.length > 1 ? 'uebungsseiten uebungsseiten-zwei' : 'uebungsseiten'}>
+            {fassungen.map((f, i) => (
+              <Seite key={f.seite.name} fassung={f} titel={f.seite.name === 'Übungsseite' ? 'Übungsseite' : `Seite ${f.seite.name}`} treffer={pruefung?.treffer[i]} />
+            ))}
+          </div>
         </section>
-        {!stand.erledigt && (
-          <TippLeiste
-            tipps={schritt.tipps}
-            gezeigt={tippsGezeigt}
-            fehlversuche={stand.versuche}
-            niveau={niveau}
-            onZeigen={() => onStand((s) => ({ tippsGezeigt: (s.tippsGezeigt ?? 0) + 1 }))}
-          />
-        )}
+        {schmal && tippLeiste}
       </div>
     </div>
   );

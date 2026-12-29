@@ -469,7 +469,7 @@ print(f"timeout={wirksam['timeout']} retries={wirksam['retries']} log={wirksam['
 
 ## Wofür in Robot Framework? {id=wofuer-in-robot-framework typ=robot}
 
-In Robot Framework heißen Dictionaries **Dictionary-Variablen**. Sie beginnen mit `&` statt `$`. Auf einen Wert greifst du wie in Python mit eckigen Klammern zu.
+In Robot Framework heißen Dictionaries Dictionary-Variablen. Sie beginnen mit `&` statt `$`. Auf einen Wert greifst du wie in Python mit eckigen Klammern zu.
 
 ```robot
 *** Variables ***

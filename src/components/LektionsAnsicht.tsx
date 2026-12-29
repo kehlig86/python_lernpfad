@@ -11,7 +11,7 @@ import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
 import { faelligeKarten } from '../lib/wiederholung';
 import { useAktiveZeit } from '../lib/zeit';
 import { beobachteSchmal, istSchmal, merkeSeiteEingeklappt, seiteEingeklapptGemerkt } from '../lib/ansicht';
-import { einfuehrungsLektionen, ersteLektion, meilensteinNach, naechsteLektion } from '../lib/lernweg';
+import { einfuehrungsLektionen, ersteLektion, etappenRest, etappenStand, meilensteinNach, naechsteLektion } from '../lib/lernweg';
 import { Abschluss, type EinfuehrungWeiter } from './Abschluss';
 import { AufgabeSchritt, FrageSchritt, InfoSchritt, LokalSchritt, VorhersageSchritt } from './Schritte';
 import { SelektorSchritt } from './SelektorSchritt';
@@ -29,9 +29,14 @@ const TYP_NAME: Record<SchrittTyp, string> = {
   selektor: 'Selektor finden',
 };
 
-/** Bezeichnung im Niveau: Hat der Startcode Lücken, ist es für dieses Niveau eine Lückenaufgabe. */
+/**
+ * Bezeichnung im Niveau: Hat der Startcode Lücken, ist es für dieses Niveau eine Lückenaufgabe. Eine Schreibaufgabe
+ * bleibt eine Schreibaufgabe, mit Gerüst: So passt die Marke zum Aufgabentext „Schreib …“ (UX-12).
+ */
 function typName(schritt: Schritt, niveau: Niveau): string {
-  if (istAufgabe(schritt.typ) && schritt.typ !== 'luecke' && startFuer(schritt, niveau).includes('___')) return 'Lücken füllen';
+  if (istAufgabe(schritt.typ) && schritt.typ !== 'luecke' && startFuer(schritt, niveau).includes('___')) {
+    return schritt.typ === 'schreiben' ? 'Selbst schreiben, mit Gerüst' : 'Lücken füllen';
+  }
   return TYP_NAME[schritt.typ];
 }
 
@@ -66,6 +71,62 @@ function useSeitenleiste() {
     if (istSchmal()) setEingeklappt(true);
   };
   return { eingeklappt, umschalten, nachSchrittwahl };
+}
+
+/**
+ * Niveau als eine Zeile (UX-10): Wer nichts ändern will, muss nichts entscheiden. „ändern“ öffnet die Auswahl;
+ * wer den Standard wählt, hebt die Wahl für diese Lektion auf.
+ */
+function NiveauZeile({ lektion, gewaehlt, standard, dispatch }: {
+  lektion: Lektion;
+  gewaehlt: Niveau;
+  standard: ReturnType<typeof standardNiveau>;
+  dispatch: (aktion: Aktion) => void;
+}) {
+  const [offen, setOffen] = useState(false);
+  if (!offen) {
+    return (
+      <p className="niveau-zeile">
+        Niveau: {NIVEAU_INFO[gewaehlt].name}
+        {' · '}
+        <button type="button" className="knopf-link" aria-expanded={false} aria-controls="niveau-lektion" onClick={() => setOffen(true)}>
+          ändern
+        </button>
+      </p>
+    );
+  }
+  return (
+    <div className="niveau-wahl">
+      <label htmlFor="niveau-lektion">Niveau</label>
+      <select
+        id="niveau-lektion"
+        aria-describedby="niveau-lektion-hinweis"
+        value={gewaehlt}
+        // Nach dem Öffnen steht der Fokus in der Auswahl.
+        ref={(e) => e?.focus()}
+        onChange={(e) => {
+          const n = e.target.value as Niveau;
+          dispatch({ typ: 'lektions-niveau', lektion, niveau: n === standard.niveau ? undefined : n });
+          setOffen(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') setOffen(false);
+        }}
+      >
+        {NIVEAUS.map((n) => (
+          <option key={n} value={n}>
+            {NIVEAU_INFO[n].name}: {NIVEAU_KURZ[n]}
+          </option>
+        ))}
+      </select>
+      <p id="niveau-lektion-hinweis" className="niveau-wahl-hinweis">
+        Gilt nur für diese Lektion.{' '}
+        {standard.quelle === 'einstufung'
+          ? `Empfohlen für dich: ${NIVEAU_INFO[standard.niveau].name}.`
+          : `Dein Standard ist ${NIVEAU_INFO[standard.niveau].name}.`}
+      </p>
+    </div>
+  );
 }
 
 interface Props {
@@ -171,34 +232,7 @@ export default function LektionsAnsicht(props: Props) {
             <span className="lektion-meta">ca. {lektion.dauerMin} Min</span>
           </div>
 
-          {mitNiveau(lektion) && (
-            <div className="niveau-wahl">
-              {/* Drei Niveaus mit kurzer Beschreibung, darunter nur, was gilt: keine doppelte Benennung (G-023).
-                  Wer den Standard wählt, hebt die Wahl für diese Lektion auf. */}
-              <label htmlFor="niveau-lektion">Niveau</label>
-              <select
-                id="niveau-lektion"
-                aria-describedby="niveau-lektion-hinweis"
-                value={stand?.niveau ?? standard.niveau}
-                onChange={(e) => {
-                  const n = e.target.value as Niveau;
-                  dispatch({ typ: 'lektions-niveau', lektion, niveau: n === standard.niveau ? undefined : n });
-                }}
-              >
-                {NIVEAUS.map((n) => (
-                  <option key={n} value={n}>
-                    {NIVEAU_INFO[n].name}: {NIVEAU_KURZ[n]}
-                  </option>
-                ))}
-              </select>
-              <p id="niveau-lektion-hinweis" className="niveau-wahl-hinweis">
-                Gilt nur für diese Lektion.{' '}
-                {standard.quelle === 'einstufung'
-                  ? `Empfohlen für dich: ${NIVEAU_INFO[standard.niveau].name}.`
-                  : `Dein Standard ist ${NIVEAU_INFO[standard.niveau].name}.`}
-              </p>
-            </div>
-          )}
+          {mitNiveau(lektion) && <NiveauZeile lektion={lektion} gewaehlt={stand?.niveau ?? standard.niveau} standard={standard} dispatch={dispatch} />}
 
           <ol className="schritt-liste" aria-label="Schritte dieser Lektion">
             {schritte.map((s, i) => {
@@ -254,21 +288,6 @@ export default function LektionsAnsicht(props: Props) {
             </p>
           )}
 
-          <div className="fortschritt">
-            <div
-              className="balken"
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={schritte.length}
-              aria-valuenow={erledigt}
-              aria-label="Fortschritt in dieser Lektion"
-            >
-              <span style={{ width: `${(erledigt / schritte.length) * 100}%` }} />
-            </div>
-            <p>
-              {erledigt} von {schritte.length} Schritten erledigt
-            </p>
-          </div>
         </div>
       </aside>
 
@@ -287,6 +306,11 @@ export default function LektionsAnsicht(props: Props) {
             einfuehrung={einfuehrungWeiter}
             kursWeiter={naechsteImKurs && { lektion: naechsteImKurs, onOeffne }}
             meilenstein={zeigeAbschluss ? meilensteinNach(lektion, fortschritt, lektionen) : null}
+            etappe={
+              etappeVon(lektion) && !lektion.einfuehrung
+                ? { stand: etappenStand(etappeVon(lektion)!.nummer, fortschritt, lektionen), rest: etappenRest(etappeVon(lektion)!.nummer, fortschritt, lektionen) }
+                : null
+            }
           />
         ) : (
           <>
@@ -306,6 +330,17 @@ export default function LektionsAnsicht(props: Props) {
                 Schritt {aktivIndex + 1} von {schritte.length}
                 <span className={`typ-marke typ-${schritt.typ}`}>{typName(schritt, niveau)}</span>
               </p>
+              {/* Fortschritt der Lektion direkt am Schritt, nicht unten in der Seitenleiste (UX-09). */}
+              <div
+                className="balken schritt-balken"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={schritte.length}
+                aria-valuenow={erledigt}
+                aria-label={`${erledigt} von ${schritte.length} Schritten erledigt`}
+              >
+                <span style={{ width: `${(erledigt / schritte.length) * 100}%` }} />
+              </div>
               <h1 ref={kopf} tabIndex={-1}>
                 {schritt.titel}
               </h1>

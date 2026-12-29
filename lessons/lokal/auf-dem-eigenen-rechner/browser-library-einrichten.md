@@ -57,7 +57,7 @@ Standardmäßig schließt die Browser Library Seiten und Kontexte, die ein Test 
 
 Ein Kollege hat `robotframework-browser` mit pip installiert und startet sofort einen Test. Robot Framework meldet:
 
-```text
+```ausgabe
 RF-Browser dependencies not found in installation path!
 Run `rfbrowser init` to install.
 ```

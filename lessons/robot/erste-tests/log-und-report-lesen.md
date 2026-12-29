@@ -309,7 +309,7 @@ Steht die Meldung an einem eigenen Keyword, klapp es im Log auf: Der rote Schrit
 
 Bei Web-Tests kommen die Meldungen oft von der Browser Library. Sie sind länger, das Muster bleibt: Was wurde versucht, und woran ist es gescheitert? Ein Test im Team ist rot mit dieser Meldung:
 
-```text
+```ausgabe
 TimeoutError: locator.click: Timeout 10000ms exceeded.
 Call log:
   - waiting for locator('id=kasse')
@@ -341,7 +341,10 @@ Lies solche Meldungen von oben: `locator.click` ist der Schritt, `Timeout 10000m
 
 **Aufgabe:** Schreib den Test `Umgebung protokollieren`.
 
-- Er speichert `INT` in `${umgebung}`, schreibt mit `Log` die Meldung `Umgebung: INT` (mit der Variablen), prüft mit `Should Be Equal`, dass `${umgebung}` den Wert `INT` hat, und setzt mit `Set Test Message` die Meldung `Geprüft auf INT`.
+1. Speichere `INT` in `${umgebung}`.
+2. Schreib mit `Log` die Meldung `Umgebung: INT`, mit der Variablen.
+3. Prüfe mit `Should Be Equal`, dass `${umgebung}` den Wert `INT` hat.
+4. Setze mit `Set Test Message` die Meldung `Geprüft auf INT`.
 
 ```robot start-einstieg
 *** Test Cases ***
@@ -456,7 +459,10 @@ Umgebung protokollieren
 
 **Aufgabe:** Schreib den Test `Altes Passwort`.
 
-- Er speichert `85` in `${tage}` (Alter des Passworts in Tagen), prüft mit `Should Be True    ${tage} < 90`, dass es jünger als 90 Tage ist, schreibt die Warnung `Passwort ist 85 Tage alt` (mit `${tage}`) und setzt die Meldung `Passwort noch gültig`.
+1. Speichere `85` in `${tage}`, das Alter des Passworts in Tagen.
+2. Prüfe mit `Should Be True    ${tage} < 90`, dass es jünger als 90 Tage ist.
+3. Schreib die Warnung `Passwort ist 85 Tage alt`, mit `${tage}`.
+4. Setze die Meldung `Passwort noch gültig`.
 
 ```robot start
 *** Test Cases ***

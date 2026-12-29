@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { istHolprig, schrittStand } from '../lib/ablauf';
 import { dauerText } from '../lib/einstufung';
 import type { LektionStand, SchrittStand } from '../lib/fortschritt';
-import { ANTWORT_TYPEN, mitNiveau, NIVEAUS, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
+import { ANTWORT_TYPEN, ausblickVon, mitNiveau, NIVEAUS, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
 import { planBlock } from '../lib/lehrplan';
-import type { Meilenstein } from '../lib/lernweg';
+import { restText, type EtappenStand, type Meilenstein } from '../lib/lernweg';
 import { NIVEAU_INFO, niveauVorschlag } from '../lib/niveau';
 import { weiche as weicheVon, type Weiche } from '../lib/weiche';
+import { Markdown } from './Markdown';
 
 /** Wie es nach einer Lektion der Einführung weitergeht. */
 export interface EinfuehrungWeiter {
@@ -35,6 +36,13 @@ interface Props {
   kursWeiter?: { lektion: Lektion; onOeffne: (id: string) => void };
   /** Letzte Lektion eines geschafften Blocks: Die Karte „Block geschafft“ ersetzt den Abschluss (F119). */
   meilenstein?: Meilenstein | null;
+  /** Stand der Etappe nach dieser Lektion; fehlt in der Einführung. */
+  etappe?: EtappeNachLektion | null;
+}
+
+interface EtappeNachLektion {
+  stand: EtappenStand;
+  rest: { offen: number; minuten: number };
 }
 
 /**
@@ -77,6 +85,22 @@ function beschreibe(typ: SchrittTyp, s: SchrittStand): string {
   const versuche = s.versuche === 1 ? 'beim ersten Versuch' : `nach ${s.versuche} Versuchen`;
   const tipps = s.tippsGezeigt ? `, ${s.tippsGezeigt} ${s.tippsGezeigt === 1 ? 'Tipp' : 'Tipps'}` : '';
   return versuche + tipps;
+}
+
+/** Freiwilliger Ausblick am Ende einer Python-Lektion (UX-16): eingeklappt, nur zum Wiedererkennen, nicht zum Lernen. */
+function Ausblick({ lektion }: { lektion: Lektion }) {
+  const ausblick = ausblickVon(lektion);
+  if (!ausblick) return null;
+  return (
+    <details className="ausblick">
+      <summary>
+        <span className="ausblick-titel">Ausblick: {ausblick.titel}</span>
+        <span className="ausblick-meta">freiwillig, etwa 2 Minuten</span>
+      </summary>
+      <p className="ausblick-hinweis">Nur zum Wiedererkennen: Geübt wird das in den Robot-Blöcken.</p>
+      <Markdown text={ausblick.text} />
+    </details>
+  );
 }
 
 function KartenHinweis({ lektion, schritte, stand }: Pick<Props, 'lektion' | 'schritte' | 'stand'>) {
@@ -250,9 +274,10 @@ function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilen
           <p>{naechsteEtappe.ziel}</p>
         </section>
       )}
+      <Ausblick lektion={lektion} />
 
       {vorschlag && (
-        <section className="vorschlag">
+        <section className={NIVEAUS.indexOf(vorschlag) > NIVEAUS.indexOf(niveau) ? 'vorschlag vorschlag-lob' : 'vorschlag'}>
           <p>Willst du die nächsten Lektionen auf {NIVEAU_INFO[vorschlag].name} machen?</p>
           <button type="button" className="knopf knopf-hell" onClick={() => onNiveau(vorschlag)}>
             Auf {NIVEAU_INFO[vorschlag].name} umstellen
@@ -276,8 +301,62 @@ function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilen
   );
 }
 
+/** Bilanz der Aufgaben einer Lektion (UX-17): wie viele gelöst, wie viele davon glatt beim ersten Versuch. */
+function bilanz(schritte: Schritt[], stand: LektionStand | undefined) {
+  const aufgaben = schritte.filter((s) => s.typ !== 'info' && s.typ !== 'robot' && s.typ !== 'lokal');
+  const glatt = aufgaben.filter((s) => {
+    const st = schrittStand(stand, s.slug);
+    return ANTWORT_TYPEN.includes(s.typ) ? !!st.vorhersageRichtig : st.versuche === 1 && !st.tippsGezeigt && !st.mitLoesung;
+  }).length;
+  const sek = schritte.reduce((summe, s) => summe + (schrittStand(stand, s.slug).aktivSek ?? 0), 0);
+  return { aufgaben: aufgaben.length, glatt, aktivMin: Math.round(sek / 60) };
+}
+
+function bilanzText({ aufgaben, glatt }: { aufgaben: number; glatt: number }): string {
+  if (aufgaben === 0) return 'Alles durchgearbeitet.';
+  const wort = aufgaben === 1 ? 'Aufgabe' : 'Aufgaben';
+  if (glatt === aufgaben) return aufgaben === 1 ? 'Die Aufgabe beim ersten Versuch, ohne Tipps.' : `Alle ${aufgaben} ${wort} beim ersten Versuch, ohne Tipps.`;
+  if (glatt === 0) return `${aufgaben} ${wort} gelöst. Dranbleiben zahlt sich aus: Die Wiederholungskarten helfen beim Festigen.`;
+  return `${aufgaben} ${wort} gelöst, ${glatt} davon beim ersten Versuch.`;
+}
+
+/** Etappenbalken nach der Lektion: bisher grün, diese Lektion hell abgesetzt, dazu was noch offen ist (UX-17, UX-21). */
+function EtappenFortschritt({ etappe }: { etappe: EtappeNachLektion }) {
+  const { stand, rest } = etappe;
+  const breite = (n: number) => `${(n / Math.max(1, stand.gesamt)) * 100}%`;
+  const vorher = Math.max(0, stand.fertig - 1);
+  return (
+    <div className="erfolg-etappe">
+      <div className="erfolg-etappe-kopf">
+        <span>
+          Etappe {stand.etappe.nummer}: {stand.etappe.titel}
+        </span>
+        <span className="erfolg-zahl">
+          {stand.fertig} von {stand.gesamt}
+        </span>
+      </div>
+      <div
+        className="erfolg-balken"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={stand.gesamt}
+        aria-valuenow={stand.fertig}
+        aria-label={`Etappe ${stand.etappe.nummer}: Lektionen abgeschlossen`}
+      >
+        <span className="erfolg-balken-vorher" style={{ width: breite(vorher + stand.perEinstufung) }} />
+        <span className="erfolg-balken-neu" style={{ width: breite(stand.fertig - vorher) }} />
+      </div>
+      <p className="erfolg-rest">
+        {rest.offen === 0
+          ? 'Damit ist in dieser Etappe nichts mehr offen.'
+          : `Noch ${rest.offen} ${rest.offen === 1 ? 'Lektion' : 'Lektionen'}, ${restText(rest.minuten)}.`}
+      </p>
+    </div>
+  );
+}
+
 export function Abschluss(props: Props) {
-  const { lektion, schritte, stand, niveau, onZuSchritt, onNiveau, onLernpfad, sicherungFaellig, onExport, einfuehrung, kursWeiter, meilenstein } = props;
+  const { lektion, schritte, stand, niveau, onZuSchritt, onNiveau, onLernpfad, sicherungFaellig, onExport, einfuehrung, kursWeiter, meilenstein, etappe } = props;
   if (einfuehrung && !einfuehrung.naechste) return <EinfuehrungGeschafft {...props} weiter={einfuehrung} />;
   if (meilenstein) return <BlockGeschafft {...props} meilenstein={meilenstein} />;
   // Die Einführung hat kein Niveau: kein Vorschlag, eins höher oder tiefer zu gehen.
@@ -285,12 +364,25 @@ export function Abschluss(props: Props) {
   const naechste = einfuehrung?.naechste ?? kursWeiter?.lektion;
   const oeffne = einfuehrung?.onOeffne ?? kursWeiter?.onOeffne;
   const weiche = weicheVon(lektion, stand);
+  const b = bilanz(schritte, stand);
+  const allesGlatt = b.aufgaben > 0 && b.glatt === b.aufgaben;
   return (
     <div className="abschluss">
-      <h1 ref={(h) => h?.focus({ preventScroll: true })} tabIndex={-1}>
-        Lektion abgeschlossen
-      </h1>
-      <p className="abschluss-lead">{lektion.titel}</p>
+      {/* Erfolgsmoment (UX-17): PASS wie im Robot-Report, Bilanz der Aufgaben, Etappe wächst um eins. */}
+      <section className="erfolg" aria-labelledby="erfolg-titel">
+        <p className="erfolg-ort">
+          <span className="chip chip-pass">PASS</span>
+          <span>
+            {lektion.titel}
+            {b.aktivMin >= 1 && ` · ${dauerText(b.aktivMin)} aktiv`}
+          </span>
+        </p>
+        <h1 id="erfolg-titel" ref={(h) => h?.focus({ preventScroll: true })} tabIndex={-1}>
+          Lektion geschafft
+        </h1>
+        <p className={allesGlatt ? 'erfolg-bilanz erfolg-bilanz-glatt' : 'erfolg-bilanz'}>{bilanzText(b)}</p>
+        {etappe && <EtappenFortschritt etappe={etappe} />}
+      </section>
 
       {weiche && <WeicheErgebnis weiche={weiche} lektion={lektion} />}
 
@@ -303,11 +395,13 @@ export function Abschluss(props: Props) {
         </ul>
       </section>
 
+      <Ausblick lektion={lektion} />
+
       {vorschlag && (
-        <section className="vorschlag">
+        <section className={NIVEAUS.indexOf(vorschlag) > NIVEAUS.indexOf(niveau) ? 'vorschlag vorschlag-lob' : 'vorschlag'}>
           <p>
             {NIVEAUS.indexOf(vorschlag) > NIVEAUS.indexOf(niveau)
-              ? `Das lief glatt: alles beim ersten Versuch, ohne Tipps. Willst du die nächsten Lektionen auf ${NIVEAU_INFO[vorschlag].name} machen?`
+              ? `Stark: alles beim ersten Versuch, ohne Tipps. Willst du die nächsten Lektionen auf ${NIVEAU_INFO[vorschlag].name} machen?`
               : `Hier hast du öfter die Musterlösung gebraucht. Willst du die nächsten Lektionen auf ${NIVEAU_INFO[vorschlag].name} machen?`}
           </p>
           <button type="button" className="knopf knopf-hell" onClick={() => onNiveau(vorschlag)}>
@@ -316,31 +410,36 @@ export function Abschluss(props: Props) {
         </section>
       )}
 
-      <ol className="abschluss-liste">
-        {schritte.map((s, i) => {
-          const st = schrittStand(stand, s.slug);
-          const schwach = (ANTWORT_TYPEN.includes(s.typ) && !st.vorhersageRichtig) || st.mitLoesung;
-          return (
-            <li key={s.slug}>
-              <button type="button" className="abschluss-zeile" onClick={() => onZuSchritt(i)}>
-                <span className="abschluss-titel">{s.titel}</span>
-                <span className={schwach ? 'abschluss-wert schwach' : 'abschluss-wert'}>{beschreibe(s.typ, st)}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-      <KartenHinweis lektion={lektion} schritte={schritte} stand={stand} />
       <WeiterKnoepfe
         weiche={weiche}
         naechste={naechste}
-        weiterText={`Nächste Lektion: ${naechste?.titel}`}
+        weiterText={naechste ? `Weiter: ${naechste.titel} · ${naechste.dauerMin} Min` : ''}
         trotzdemText={`Trotzdem weiter: ${naechste?.titel}`}
         oeffne={oeffne}
         onLernpfad={onLernpfad}
         vonVorn={lektion.etappenAbschluss ? 'Abschluss von vorn' : 'Lektion von vorn ansehen'}
         onVonVorn={() => onZuSchritt(0)}
       />
+      <KartenHinweis lektion={lektion} schritte={schritte} stand={stand} />
+
+      {/* Der Rückblick Schritt für Schritt bleibt erreichbar, aber eingeklappt: Er ist Nachschlagen, nicht der Moment. */}
+      <details className="abschluss-details">
+        <summary>Schritte ansehen</summary>
+        <ol className="abschluss-liste">
+          {schritte.map((s, i) => {
+            const st = schrittStand(stand, s.slug);
+            const schwach = (ANTWORT_TYPEN.includes(s.typ) && !st.vorhersageRichtig) || st.mitLoesung;
+            return (
+              <li key={s.slug}>
+                <button type="button" className="abschluss-zeile" onClick={() => onZuSchritt(i)}>
+                  <span className="abschluss-titel">{s.titel}</span>
+                  <span className={schwach ? 'abschluss-wert schwach' : 'abschluss-wert'}>{beschreibe(s.typ, st)}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </details>
       <Sichern faellig={sicherungFaellig} onExport={onExport} />
     </div>
   );

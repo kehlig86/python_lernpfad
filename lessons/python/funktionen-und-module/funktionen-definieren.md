@@ -487,7 +487,7 @@ Kleine Funktionen, die zusammenarbeiten: Eine rechnet, eine formuliert. Sonderf√
 
 ## Wof√ºr in Robot Framework? {id=wofuer-in-robot-framework typ=robot}
 
-Eigene Keywords in Robot Framework sind dasselbe wie Funktionen. Sie stehen im Abschnitt `*** Keywords ***`:
+Eigene Keywords in Robot Framework sind dasselbe wie Funktionen. Sie stehen im Abschnitt `* Keywords *`:
 
 ```robot
 *** Keywords ***

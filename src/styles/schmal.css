@@ -57,7 +57,6 @@
   }
 
   .start-wahl-weg,
-  .weg-spalten,
   .abschluss-wege {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -89,9 +88,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .weg-karte {
-    padding: 18px;
-  }
 
   .start {
     gap: 48px;
@@ -100,6 +96,7 @@
 
   .rumpf {
     grid-template-columns: minmax(0, 1fr);
+    background: none;
   }
 
   .seite {
@@ -189,7 +186,6 @@
     padding: 0 16px;
   }
 
-  .kopf-glossar-text,
   .marke-text {
     position: absolute;
     width: 1px;
@@ -209,9 +205,12 @@
     gap: 8px;
   }
 
+  /* Das Wort bleibt auch schmal stehen (UX-24): ein Symbol allein muss man sich merken. */
   .kopf-glossar {
     height: 44px;
-    padding: 0 12px;
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 14px;
   }
 
   .vergleich {

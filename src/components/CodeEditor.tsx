@@ -61,7 +61,8 @@ export function CodeEditor({ wert, label, sprache = 'python', nurLesen, fehlerZe
       renderLineHighlight: nurLesen ? 'none' : 'line',
       // Lesecode umbrechen: Auf dem Handy wäre sonst genau der gefragte Teil rechts abgeschnitten (F130).
       wordWrap: nurLesen ? 'on' : 'off',
-      wrappingIndent: 'indent',
+      // Umbrochene Lesezeilen tief eingerückt: Sie sehen nicht aus wie eine neue Zeile Code (UX-25).
+      wrappingIndent: nurLesen ? 'deepIndent' : 'indent',
       padding: { top: 12, bottom: 12 },
       scrollbar: { alwaysConsumeMouseWheel: false },
       // Achtung: .haupt ist ein Container (container-type) und damit Bezugsrahmen für position: fixed.

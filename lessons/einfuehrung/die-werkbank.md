@@ -1,7 +1,7 @@
 ---
 titel: Die Werkbank
 dauer_min: 15
-version: 1
+version: 2
 art: einfuehrung
 fuehrt_ein: []
 ziele:
@@ -12,11 +12,7 @@ ziele:
 
 ## Links lesen, rechts tun {id=links-lesen-rechts-tun typ=info}
 
-Jede Lektion besteht aus kleinen Schritten. Bei einer Aufgabe steht links der Text und rechts die **Werkbank**: oben der **Editor**, in dem du Code schreibst, darunter die Knöpfe und das **Protokoll**.
-
-- **Ausführen** startet deinen Code und prüft ihn gleich. Schneller geht es mit `Strg` + `Enter`, auf dem Mac mit `⌘` + `Enter`. Im Editor rückt `Tab` ein; mit `Esc` kommst du aus dem Editor heraus.
-- Im Protokoll steht, was dein Code ausgibt und ob die Aufgabe gelöst ist: **PASS** heißt gelöst, **FAIL** heißt noch nicht.
-- Erst nach einem PASS geht es zum nächsten Schritt. Wie oft du vorher ausführst, ist egal.
+Jede Lektion besteht aus kleinen Schritten. Bei einer Aufgabe steht links der Text und rechts die **Werkbank**: Dort schreibst du Code und führst ihn aus. Was die Knöpfe tun, zeigt dir die Werkbank selbst, wenn du sie zum ersten Mal brauchst.
 
 Alle Schritte der Lektion stehen in der Seitenleiste, auf dem Handy oben unter „Schritte“.
 
@@ -52,7 +48,7 @@ Drei Unterstriche `___` markieren eine **Lücke**. Solange eine offen ist, melde
 
 **Aufgabe:** Fülle beide Lücken, sodass genau diese zwei Zeilen erscheinen:
 
-```text
+```ausgabe
 Umgebung: INT
 Status: bereit
 ```
@@ -156,7 +152,7 @@ Bei „Selbst schreiben“ steht nur wenig Code im Editor, den Rest schreibst du
 
 **Aufgabe:** Gib genau dieses Protokoll aus:
 
-```text
+```ausgabe
 Test: Abmelden
 Schritt 1: Menü öffnen
 Ergebnis: PASS
@@ -214,11 +210,9 @@ Ein `print()` pro Zeile. Was zwischen den Anführungszeichen steht, erscheint ge
 
 ## Nach der Lektion {id=nach-der-lektion typ=info}
 
-Nach dem letzten Schritt schließt du die Lektion ab. Dann legt die App **Wiederholungskarten** an: kurze Code-Stücke, deren Ausgabe du vorhersagst. Sie werden nach und nach fällig, die Startseite zeigt sie unter „Wiederholung“. Ein paar Minuten Wiederholung halten das Gelernte frisch.
+Nach dem letzten Schritt schließt du die Lektion ab. Dann legt die App **Wiederholungskarten** an: kurze Code-Stücke, deren Ausgabe du vorhersagst. Die Startseite zeigt sie, sobald sie fällig sind.
 
-Ab der ersten Lektion nach der Einführung hat jede Lektion ein **Niveau**: Einstieg, Basis oder Sicher. Alle lernen dasselbe, das Niveau ändert nur, wie viel erklärt wird und wie viel du selbst schreibst. Nach der Einführung startest du auf Einstieg. In der Seitenleiste kannst du unter „Niveau“ jederzeit wechseln.
-
-Dein Fortschritt bleibt in diesem Browser. Unter „Fortschritt“ oben rechts sicherst du ihn als Datei.
+Ab der ersten Lektion nach der Einführung hat jede Lektion ein Niveau. Du startest auf Einstieg; in der Seitenleiste steht „Niveau: Einstieg · ändern“, falls du wechseln willst. Dein Fortschritt bleibt in diesem Browser, unter „Fortschritt“ sicherst du ihn als Datei.
 
 ## Ausführen und prüfen in Robot Framework {id=robot-framework typ=robot}
 

@@ -260,7 +260,7 @@ Für Tickets will das Team wissen, wann der erste und der letzte Fehler auftrat.
 - Im Startteil kommt als letzte Zeile der Zeitraum der Fehler aus `fehler` dazu.
 - Die ganze Ausgabe sieht dann so aus:
 
-```text
+```ausgabe
 Einträge: 4 Fehler: 3
 login: 2
 suche: 1

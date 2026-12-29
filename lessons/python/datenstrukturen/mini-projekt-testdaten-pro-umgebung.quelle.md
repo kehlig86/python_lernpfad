@@ -377,7 +377,7 @@ Das Team will im Bericht sehen, welche Konten der gewählten Umgebung gesperrt s
 
 **Aufgabe:** Erweitere das Skript. Der Bericht soll danach so aussehen:
 
-```text
+```ausgabe
 Umgebung: INT (3 bekannt)
 Adresse: https://int.example.com:8443
 Timeout: 5 s
@@ -497,7 +497,7 @@ Die Pipeline legt eine Umgebung für Lasttests an und meldet sie als Tupel: Name
 
 Gib am Ende diese Zeile aus:
 
-```text
+```ausgabe
 Neu: STAGE mit 5 Benutzern
 ```
 
@@ -596,7 +596,7 @@ Eine Liste unter neuem Namen ist dieselbe Liste. Soll die neue Umgebung eigene B
 
 ## Wofür in Robot Framework? {id=wofuer-in-robot-framework typ=robot}
 
-In Robot-Projekten liegen Testdaten oft genau so in einer Python-Datei. Robot Framework lädt sie als **Variablendatei**: Jede Variable darin wird zur Robot-Variablen.
+In Robot-Projekten liegen Testdaten oft genau so in einer Python-Datei. Robot Framework lädt sie als Variablendatei: Jede Variable darin wird zur Robot-Variablen.
 
 ```python
 # testdaten.py

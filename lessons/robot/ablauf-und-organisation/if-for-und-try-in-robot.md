@@ -261,7 +261,8 @@ Umgebungen sind Großbuchstaben
 
 **Aufgabe:** Schreib den Test `Codes bewerten`.
 
-- Er läuft mit `FOR` über die Codes `200`, `404` und `503` und schreibt für jeden Code mit `IF`, `ELSE IF` und `ELSE`: `<code> ok` unter 300, `<code> Aufruf` unter 500, sonst `<code> Server`.
+1. Lauf mit `FOR` über die Codes `200`, `404` und `503`.
+2. Schreib für jeden Code mit `IF`, `ELSE IF` und `ELSE` eine Zeile: `<code> ok` unter 300, `<code> Aufruf` unter 500, sonst `<code> Server`.
 
 ```robot start-einstieg
 *** Test Cases ***

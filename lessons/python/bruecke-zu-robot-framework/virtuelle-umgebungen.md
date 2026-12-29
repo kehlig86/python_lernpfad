@@ -15,10 +15,16 @@ Projekt A braucht Robot Framework 7, Projekt B noch Version 6. Installierst du b
 
 So legst du sie im Terminal an und nutzt sie:
 
-```text
+```windows
 python -m venv .venv              # einmal pro Projekt: Ordner .venv anlegen
-source .venv/bin/activate         # Linux und macOS: aktivieren
-.venv\Scripts\activate            # Windows: aktivieren
+.venv\Scripts\activate            # aktivieren
+python -m pip install robotframework
+deactivate                        # wieder zum System-Python
+```
+
+```unix
+python3 -m venv .venv             # einmal pro Projekt: Ordner .venv anlegen
+source .venv/bin/activate         # aktivieren
 python -m pip install robotframework
 deactivate                        # wieder zum System-Python
 ```
@@ -199,7 +205,7 @@ Ein Startskript warnt, wenn keine venv aktiv ist. Die Warnung soll gleich sagen,
 
 **Aufgabe:** Ändere `venv_warnung` so, dass sie ohne venv `Keine virtuelle Umgebung aktiv. Anlegen: python -m venv .venv` zurückgibt und mit venv `venv aktiv: <prefix>` statt `None`. Erwartet:
 
-```text
+```ausgabe
 Keine virtuelle Umgebung aktiv. Anlegen: python -m venv .venv
 venv aktiv: /projekt/.venv
 Keine virtuelle Umgebung aktiv. Anlegen: python -m venv .venv
@@ -287,7 +293,7 @@ Eine Anleitung für neue Teammitglieder soll den passenden Befehl zum Aktivieren
 
 Bei einer anderen Shell löst sie `ValueError("Unbekannte Shell: <shell>")` aus. Das Skript darunter soll ausgeben:
 
-```text
+```ausgabe
 bash: source .venv/bin/activate
 powershell: .venv\Scripts\Activate.ps1
 cmd: .venv\Scripts\activate.bat
@@ -440,7 +446,7 @@ Bevor die Tests starten, soll ein Skript prüfen, ob es in einer venv und mit ei
 
 Prüfe damit die Fälle in `faelle` und zuletzt die Werkbank selbst mit `sys.prefix`, `sys.base_prefix` und `sys.version_info[:2]`. Erwartet:
 
-```text
+```ausgabe
 Pipeline: OK
 Alter Rechner: Python 3.9 zu alt, mindestens 3.10
 Laptop: keine virtuelle Umgebung; Python 3.8 zu alt, mindestens 3.10
@@ -634,7 +640,7 @@ Ein Skript, das seine Umgebung vor dem Lauf prüft, erspart rätselhafte Fehler 
 
 Robot Framework und seine Libraries installierst du immer in eine venv. Eine Pipeline-Stufe sieht typischerweise so aus:
 
-```text
+```ausgabe
 python -m venv .venv
 .venv/bin/python -m pip install robotframework robotframework-browser
 .venv/bin/rfbrowser init

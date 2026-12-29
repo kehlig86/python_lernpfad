@@ -21,7 +21,7 @@ Du brauchst dafür:
 
 | Was | Wofür |
 | --- | --- |
-| Python 3.10 oder neuer | Robot Framework ist ein Python-Paket |
+| Python (getestet mit 3.14) | Robot Framework ist ein Python-Paket |
 | eine venv pro Projekt | damit Versionen sich nicht in die Quere kommen („Brücke zu Robot Framework“) |
 | `robotframework` aus PyPI | das Werkzeug selbst |
 | VS Code mit der Erweiterung **RobotCode** | Farben, Vervollständigung und Fehler direkt im Editor |
@@ -81,7 +81,7 @@ Die Aktivierung gilt nur für das Terminal, in dem sie lief. Das Paket liegt in 
 
 `robot --version` antwortet mit einer Zeile wie dieser:
 
-```text
+```ausgabe
 Robot Framework 7.5.1 (Python 3.12.3 on linux)
 ```
 
@@ -92,7 +92,7 @@ Ein Einrichtungsskript soll prüfen, ob mindestens Robot Framework 7 und Python 
 - Sie gibt ein Tupel aus zwei Tupeln zurück: die Version von Robot Framework und die von Python, jeweils als Zahlen, also `((7, 5, 1), (3, 12, 3))` für die Zeile oben.
 - Prüfe damit `ZEILE` und gib aus:
 
-```text
+```ausgabe
 Robot Framework (7, 5, 1), Python (3, 12, 3)
 passt: True
 ```
@@ -202,9 +202,9 @@ Versionen vergleichst du als Zahlen-Tupel. Als Text wäre Python 3.9 „neuer“
 
 ## Installieren auf deinem Rechner {id=installieren-auf-deinem-rechner typ=lokal}
 
-Leg dir einen Übungsordner an, den du durch die ganze Etappe „Lokal und im Team“ benutzt. Im Terminal, im Ordner `robot-lernen`. Unter Windows in der Eingabeaufforderung (`cmd`):
+Leg dir einen Übungsordner an, den du durch die ganze Etappe „Lokal und im Team“ benutzt. Im Terminal, im Ordner `robot-lernen`:
 
-```text
+```windows
 python -m venv .venv
 .venv\Scripts\activate.bat
 python -m pip install --upgrade pip
@@ -212,9 +212,7 @@ python -m pip install robotframework
 robot --version
 ```
 
-Unter macOS und Linux:
-
-```text
+```unix
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
@@ -222,7 +220,7 @@ python -m pip install robotframework
 robot --version
 ```
 
-In PowerShell heißt die zweite Zeile `.venv\Scripts\Activate.ps1`.
+Unter Windows gilt das für die Eingabeaufforderung (`cmd`). In PowerShell heißt die zweite Zeile `.venv\Scripts\Activate.ps1`.
 
 Halte die Version fest, damit du sie später genauso wieder bekommst. Leg dazu eine Datei `requirements.txt` an, mit der Version, die `robot --version` gemeldet hat, etwa:
 
@@ -258,7 +256,7 @@ Ein Projekt, eine venv, eine `requirements.txt`. Damit baut jede Kollegin und je
 
 Dein Übungsordner sieht jetzt so aus:
 
-```text
+```ausgabe
 robot-lernen/
 ├── .venv/
 ├── requirements.txt

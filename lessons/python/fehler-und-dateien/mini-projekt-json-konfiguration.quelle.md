@@ -432,7 +432,7 @@ Die Pipeline soll das Ergebnis der Prüfung als Datei aufbewahren, damit man es 
 - Im Startteil kommt am Ende die Zahl für dieselben vier Pfade und die Zieldatei `pruefbericht.json` dazu.
 - Die ganze Ausgabe sieht dann so aus:
 
-```text
+```ausgabe
 test.json: OK
 stage.json: url fehlt; umgebung unbekannt: stage; timeout ist keine ganze Zahl
 kaputt.json: kein gültiges JSON

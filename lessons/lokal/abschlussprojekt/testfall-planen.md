@@ -1,13 +1,13 @@
 ---
 titel: "Abschlussprojekt: Testfall planen"
 dauer_min: 40
-version: 1
+version: 2
 art: projekt
 fuehrt_ein: []
 ziele:
   - Einen Testfall auswählen, der sich für die erste Automatisierung eignet
   - Schritte, Testdaten und erwartete Ergebnisse so beschreiben, dass daraus Keywords werden
-  - Aus dem Plan ein lauffähiges Testgerüst erzeugen
+  - Aus dem Plan ein lauffähiges Testgerüst schreiben
 ---
 
 ## Dein Abschlussprojekt {id=dein-abschlussprojekt typ=info}
@@ -63,205 +63,143 @@ Prüfen, ob die neue Startseite ansprechend aussieht.
 Die Anmeldung kommt in fast jedem späteren Test vor, das erwartete Ergebnis steht auf der Seite, und niemand muss helfen. Ihr Keyword `Melde An` wirst du in vielen weiteren Tests wiederverwenden.
 ```
 
-## Vom Plan zum Gerüst {id=vom-plan-zum-geruest typ=schreiben}
+## Vom Plan zum Gerüst {id=vom-plan-zum-geruest typ=schreiben sprache=robot}
 
-Ein kleines Skript soll aus einem beschriebenen Testfall ein Testgerüst machen, das sofort läuft.
+Aus dem Plan wird ein Test, der sich wie der Testfall liest. Die Keywords stehen schon als Gerüst bereit: Jedes meldet vorerst nur in der Konsole, was es später tun soll.
 
-**Aufgabe:** Schreib `als_geruest(testfall)`. Die Funktion gibt eine Liste von Zeilen zurück:
+**Aufgabe:** Schreib den Test `Anmeldung mit gültigem Benutzer`.
 
-- `*** Test Cases ***`, dann der Name des Testfalls, dann für jeden Schritt eine Zeile mit vier Leerzeichen, dem Keyword und den Daten, alles getrennt durch vier Leerzeichen
-- eine leere Zeile und `*** Keywords ***`
-- für jedes Keyword **einmal**, in der Reihenfolge des ersten Auftretens: der Name, bei Daten eine Zeile `[Arguments]` mit `${wert1}`, `${wert2}` und so weiter, dann `Fail    Noch nicht umgesetzt: <erwartet>`
+1. Öffne die Anmeldeseite mit `Öffne Anmeldeseite`.
+2. Melde den Benutzer `anna` mit `Melde An` an.
+3. Prüfe mit `Startseite Sollte Begrüßen`, dass `anna` begrüßt wird.
 
-Die Ausgabe:
-
-```text
+```robot start
 *** Test Cases ***
-Anmelden und Startseite prüfen
+# Test „Anmeldung mit gültigem Benutzer“
+
+*** Keywords ***
+Öffne Anmeldeseite
+    Log To Console    Noch nicht umgesetzt: Anmeldeseite öffnen
+
+Melde An
+    [Arguments]    ${benutzer}
+    Log To Console    Noch nicht umgesetzt: als ${benutzer} anmelden
+
+Startseite Sollte Begrüßen
+    [Arguments]    ${benutzer}
+    Should Not Be Empty    ${benutzer}
+    Log To Console    Noch nicht umgesetzt: Begrüßung für ${benutzer} prüfen
+```
+
+```text tipp
+Der Test steht unter `*** Test Cases ***`: der Name ganz links, darunter eingerückt die drei Keywords in der Reihenfolge aus dem Plan.
+```
+
+```text tipp
+Der Benutzer ist ein Argument: `Melde An    anna` und `Startseite Sollte Begrüßen    anna`, mit vier Leerzeichen dazwischen.
+```
+
+```python check
+t = test("Anmeldung mit gültigem Benutzer")
+pruefe(t is not None, f"Es braucht den Test Anmeldung mit gültigem Benutzer. Gefunden: {namen()}")
+pruefe(t["status"] == "PASS", f"Der Test ist rot: {t['message']}")
+pruefe(benutzt(t, "Öffne Anmeldeseite"), "Der Test soll zuerst die Anmeldeseite öffnen: Öffne Anmeldeseite.")
+pruefe(argumente(t, "Melde An") == [["anna"]], f"Melde An soll einmal mit anna laufen. Gelaufen: {argumente(t, 'Melde An')}")
+pruefe(argumente(t, "Startseite Sollte Begrüßen") == [["anna"]], "Startseite Sollte Begrüßen soll prüfen, dass anna begrüßt wird.")
+stellen = []
+for schritt in ["Anmeldeseite öffnen", "als anna anmelden", "Begrüßung für anna prüfen"]:
+    stellen.append(ausgabe.find(schritt))
+pruefe(-1 not in stellen and stellen == sorted(stellen), "Die Schritte laufen in der Reihenfolge aus dem Plan: öffnen, anmelden, prüfen.")
+pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfung in Startseite Sollte Begrüßen stehen.")
+```
+
+```robot loesung
+*** Test Cases ***
+Anmeldung mit gültigem Benutzer
     Öffne Anmeldeseite
-    Melde An    anna    ${PASSWORT}
+    Melde An    anna
     Startseite Sollte Begrüßen    anna
 
 *** Keywords ***
 Öffne Anmeldeseite
-    Fail    Noch nicht umgesetzt: Anmeldemaske ist sichtbar
+    Log To Console    Noch nicht umgesetzt: Anmeldeseite öffnen
+
 Melde An
-    [Arguments]    ${wert1}    ${wert2}
-    Fail    Noch nicht umgesetzt: Startseite wird geladen
+    [Arguments]    ${benutzer}
+    Log To Console    Noch nicht umgesetzt: als ${benutzer} anmelden
+
 Startseite Sollte Begrüßen
-    [Arguments]    ${wert1}
-    Fail    Noch nicht umgesetzt: Willkommen anna
+    [Arguments]    ${benutzer}
+    Should Not Be Empty    ${benutzer}
+    Log To Console    Noch nicht umgesetzt: Begrüßung für ${benutzer} prüfen
 ```
 
-```python start
-TESTFALL = {
-    "name": "Anmelden und Startseite prüfen",
-    "schritte": [
-        {"keyword": "Öffne Anmeldeseite", "daten": [], "erwartet": "Anmeldemaske ist sichtbar"},
-        {"keyword": "Melde An", "daten": ["anna", "${PASSWORT}"], "erwartet": "Startseite wird geladen"},
-        {"keyword": "Startseite Sollte Begrüßen", "daten": ["anna"], "erwartet": "Willkommen anna"},
-    ],
-}
+```robot richtig
+*** Test Cases ***
+Anmeldung mit gültigem Benutzer
+    [Documentation]    Zephyr: PRJ-T123
+    öffne anmeldeseite
+    melde an    anna
+    startseite sollte begrüßen    anna
 
-# Dein Code: als_geruest(testfall)
+*** Keywords ***
+Öffne Anmeldeseite
+    Log To Console    Noch nicht umgesetzt: Anmeldeseite öffnen
 
-for zeile in als_geruest(TESTFALL):
-    print(zeile)
+Melde An
+    [Arguments]    ${benutzer}
+    Log To Console    Noch nicht umgesetzt: als ${benutzer} anmelden
+
+Startseite Sollte Begrüßen
+    [Arguments]    ${benutzer}
+    Should Not Be Empty    ${benutzer}
+    Log To Console    Noch nicht umgesetzt: Begrüßung für ${benutzer} prüfen
 ```
 
-```text tipp
-Für die Testzeile setzt `"    " + "    ".join([schritt["keyword"]] + schritt["daten"])` Keyword und Daten zusammen. Für die Argumente baust du mit `range(1, len(schritt["daten"]) + 1)` die Namen `"${wert" + str(nummer) + "}"`.
+```robot falsch
+*** Test Cases ***
+Anmeldung mit gültigem Benutzer
+    Melde An    anna
+    Öffne Anmeldeseite
+    Startseite Sollte Begrüßen    anna
+
+*** Keywords ***
+Öffne Anmeldeseite
+    Log To Console    Noch nicht umgesetzt: Anmeldeseite öffnen
+
+Melde An
+    [Arguments]    ${benutzer}
+    Log To Console    Noch nicht umgesetzt: als ${benutzer} anmelden
+
+Startseite Sollte Begrüßen
+    [Arguments]    ${benutzer}
+    Should Not Be Empty    ${benutzer}
+    Log To Console    Noch nicht umgesetzt: Begrüßung für ${benutzer} prüfen
 ```
 
-```text tipp
-Damit jedes Keyword nur einmal im Abschnitt `*** Keywords ***` steht, merkst du dir die schon geschriebenen Namen in einer Liste und überspringst sie mit `continue`.
-```
+```robot falsch
+*** Test Cases ***
+Anmeldung mit gültigem Benutzer
+    Öffne Anmeldeseite
+    Melde An    admin
+    Startseite Sollte Begrüßen    admin
 
-```python check
-pruefe(ausgabe.splitlines() == ["*** Test Cases ***", "Anmelden und Startseite prüfen", "    Öffne Anmeldeseite", "    Melde An    anna    ${PASSWORT}", "    Startseite Sollte Begrüßen    anna", "", "*** Keywords ***", "Öffne Anmeldeseite", "    Fail    Noch nicht umgesetzt: Anmeldemaske ist sichtbar", "Melde An", "    [Arguments]    ${wert1}    ${wert2}", "    Fail    Noch nicht umgesetzt: Startseite wird geladen", "Startseite Sollte Begrüßen", "    [Arguments]    ${wert1}", "    Fail    Noch nicht umgesetzt: Willkommen anna"], "Die Ausgabe passt noch nicht. Achte auf die vier Leerzeichen und die leere Zeile vor *** Keywords ***.")
-doppelt = {"name": "Zweimal", "schritte": [{"keyword": "Klicke", "daten": ["a"], "erwartet": "x"}, {"keyword": "Klicke", "daten": ["b"], "erwartet": "y"}]}
-ergebnis = als_geruest(doppelt)
-pruefe(ergebnis.count("Klicke") == 1, "Ein Keyword, das mehrmals vorkommt, steht nur einmal unter *** Keywords ***.")
-pruefe(ergebnis[2:4] == ["    Klicke    a", "    Klicke    b"], "Im Test bleiben aber beide Schritte stehen.")
-pruefe("    Fail    Noch nicht umgesetzt: x" in ergebnis and "    Fail    Noch nicht umgesetzt: y" not in ergebnis, "Beim Keyword gilt das erwartete Ergebnis seines ersten Auftretens.")
-```
+*** Keywords ***
+Öffne Anmeldeseite
+    Log To Console    Noch nicht umgesetzt: Anmeldeseite öffnen
 
-```python loesung
-TESTFALL = {
-    "name": "Anmelden und Startseite prüfen",
-    "schritte": [
-        {"keyword": "Öffne Anmeldeseite", "daten": [], "erwartet": "Anmeldemaske ist sichtbar"},
-        {"keyword": "Melde An", "daten": ["anna", "${PASSWORT}"], "erwartet": "Startseite wird geladen"},
-        {"keyword": "Startseite Sollte Begrüßen", "daten": ["anna"], "erwartet": "Willkommen anna"},
-    ],
-}
+Melde An
+    [Arguments]    ${benutzer}
+    Log To Console    Noch nicht umgesetzt: als ${benutzer} anmelden
 
-def als_geruest(testfall):
-    zeilen = ["*** Test Cases ***", testfall["name"]]
-    for schritt in testfall["schritte"]:
-        zeilen.append("    " + "    ".join([schritt["keyword"]] + schritt["daten"]))
-    zeilen.append("")
-    zeilen.append("*** Keywords ***")
-    erledigt = []
-    for schritt in testfall["schritte"]:
-        if schritt["keyword"] in erledigt:
-            continue
-        erledigt.append(schritt["keyword"])
-        zeilen.append(schritt["keyword"])
-        if schritt["daten"]:
-            namen = []
-            for nummer in range(1, len(schritt["daten"]) + 1):
-                namen.append("${wert" + str(nummer) + "}")
-            zeilen.append("    [Arguments]    " + "    ".join(namen))
-        zeilen.append("    Fail    Noch nicht umgesetzt: " + schritt["erwartet"])
-    return zeilen
-
-for zeile in als_geruest(TESTFALL):
-    print(zeile)
-```
-
-```python falsch
-TESTFALL = {
-    "name": "Anmelden und Startseite prüfen",
-    "schritte": [
-        {"keyword": "Öffne Anmeldeseite", "daten": [], "erwartet": "Anmeldemaske ist sichtbar"},
-        {"keyword": "Melde An", "daten": ["anna", "${PASSWORT}"], "erwartet": "Startseite wird geladen"},
-        {"keyword": "Startseite Sollte Begrüßen", "daten": ["anna"], "erwartet": "Willkommen anna"},
-    ],
-}
-
-def als_geruest(testfall):
-    zeilen = ["*** Test Cases ***", testfall["name"]]
-    for schritt in testfall["schritte"]:
-        zeilen.append("    " + "    ".join([schritt["keyword"]] + schritt["daten"]))
-    zeilen.append("")
-    zeilen.append("*** Keywords ***")
-    for schritt in testfall["schritte"]:
-        zeilen.append(schritt["keyword"])
-        if schritt["daten"]:
-            namen = []
-            for nummer in range(1, len(schritt["daten"]) + 1):
-                namen.append("${wert" + str(nummer) + "}")
-            zeilen.append("    [Arguments]    " + "    ".join(namen))
-        zeilen.append("    Fail    Noch nicht umgesetzt: " + schritt["erwartet"])
-    return zeilen
-
-for zeile in als_geruest(TESTFALL):
-    print(zeile)
-```
-
-```python falsch
-TESTFALL = {
-    "name": "Anmelden und Startseite prüfen",
-    "schritte": [
-        {"keyword": "Öffne Anmeldeseite", "daten": [], "erwartet": "Anmeldemaske ist sichtbar"},
-        {"keyword": "Melde An", "daten": ["anna", "${PASSWORT}"], "erwartet": "Startseite wird geladen"},
-        {"keyword": "Startseite Sollte Begrüßen", "daten": ["anna"], "erwartet": "Willkommen anna"},
-    ],
-}
-
-def als_geruest(testfall):
-    zeilen = ["*** Test Cases ***", testfall["name"]]
-    for schritt in testfall["schritte"]:
-        zeilen.append("    " + " ".join([schritt["keyword"]] + schritt["daten"]))
-    zeilen.append("")
-    zeilen.append("*** Keywords ***")
-    erledigt = []
-    for schritt in testfall["schritte"]:
-        if schritt["keyword"] in erledigt:
-            continue
-        erledigt.append(schritt["keyword"])
-        zeilen.append(schritt["keyword"])
-        if schritt["daten"]:
-            namen = []
-            for nummer in range(1, len(schritt["daten"]) + 1):
-                namen.append("${wert" + str(nummer) + "}")
-            zeilen.append("    [Arguments]    " + " ".join(namen))
-        zeilen.append("    Fail    Noch nicht umgesetzt: " + schritt["erwartet"])
-    return zeilen
-
-for zeile in als_geruest(TESTFALL):
-    print(zeile)
-```
-
-```python richtig
-TESTFALL = {
-    "name": "Anmelden und Startseite prüfen",
-    "schritte": [
-        {"keyword": "Öffne Anmeldeseite", "daten": [], "erwartet": "Anmeldemaske ist sichtbar"},
-        {"keyword": "Melde An", "daten": ["anna", "${PASSWORT}"], "erwartet": "Startseite wird geladen"},
-        {"keyword": "Startseite Sollte Begrüßen", "daten": ["anna"], "erwartet": "Willkommen anna"},
-    ],
-}
-
-TRENNER = "    "
-
-def als_geruest(testfall):
-    tests = ["*** Test Cases ***", testfall["name"]]
-    keywords = ["*** Keywords ***"]
-    gesehen = set()
-    for schritt in testfall["schritte"]:
-        name = schritt["keyword"]
-        tests.append(TRENNER + TRENNER.join([name] + schritt["daten"]))
-        if name in gesehen:
-            continue
-        gesehen.add(name)
-        keywords.append(name)
-        anzahl = len(schritt["daten"])
-        if anzahl > 0:
-            argumente = []
-            for i in range(anzahl):
-                argumente.append("${wert" + str(i + 1) + "}")
-            keywords.append(TRENNER + "[Arguments]" + TRENNER + TRENNER.join(argumente))
-        keywords.append(TRENNER + "Fail" + TRENNER + "Noch nicht umgesetzt: " + schritt["erwartet"])
-    return tests + [""] + keywords
-
-for zeile in als_geruest(TESTFALL):
-    print(zeile)
+Startseite Sollte Begrüßen
+    [Arguments]    ${benutzer}
+    Should Not Be Empty    ${benutzer}
+    Log To Console    Noch nicht umgesetzt: Begrüßung für ${benutzer} prüfen
 ```
 
 ```markdown merksatz
-Ein guter erster Testfall ist häufig gebraucht, eindeutig prüfbar und braucht keine fremde Hilfe. Jeder Schritt wird ein fachliches Keyword, und das Gerüst läuft rot, bis alles umgesetzt ist.
+Der Test nennt nur fachliche Schritte in der Reihenfolge des Testfalls. Wie sie technisch gehen, steht später in den Keywords.
 ```
 
 ## Testfall beschreiben {id=testfall-beschreiben typ=lokal}
@@ -309,23 +247,22 @@ Erst der Plan, dann der Code: Was im Plan fehlt, fehlt später auch im Test.
 
 Mach aus deinem Plan ein lauffähiges Gerüst:
 
-1. Kopier deine Funktion in ein Skript `werkzeuge/geruest.py` und trag deinen Testfall ein. Statt `print` schreibst du die Zeilen in `tests/06__abschluss/<name>.robot`.
+1. Leg `tests/06__abschluss/<name>.robot` an, so wie in der Aufgabe: ein Test, der die Schritte aus deinem Plan als fachliche Keywords aufruft, und darunter jedes Keyword als Gerüst mit `Noch nicht umgesetzt`.
 2. Ergänz oben in der Datei `*** Settings ***` mit `Documentation`, der Quelle aus deinem Plan und `Test Tags`.
 3. Starte die Suite.
 
 ```text
-python werkzeuge/geruest.py
 robot --outputdir ergebnisse tests/06__abschluss/
 ```
 
 ```markdown selbstcheck
 - Die Datei hat Settings, einen Test und einen Abschnitt Keywords
-- Der Lauf ist rot mit `Noch nicht umgesetzt: <erstes erwartetes Ergebnis>`
+- Die Konsole zeigt für jedes Keyword `Noch nicht umgesetzt`
 - Der Test liest sich wie der Testfall aus deinem Plan
 ```
 
 ```text tipp
-Zum Schreiben der Datei: `with open(pfad, "w", encoding="utf-8") as datei:` und dann `datei.write("\n".join(zeilen) + "\n")`, wie in „Fehler und Dateien“.
+Fang mit dem Test an und lass ihn laufen: Robot meldet jedes Keyword, das noch fehlt, mit `No keyword with name … found`. Leg es dann als Gerüst an.
 ```
 
 ```text tipp

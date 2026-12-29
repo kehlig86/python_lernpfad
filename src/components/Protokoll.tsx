@@ -45,6 +45,8 @@ interface Props {
   merksatz?: string;
   /** Traceback nach einem Absturz aufgeklappt zeigen. Im Niveau Einstieg zu: Der deutsche Hinweis steht darüber. */
   tracebackOffen?: boolean;
+  /** „Fehler finden“, erster Lauf mit dem Startcode: Der Absturz ist gewollt und erscheint neutral (UX-15). */
+  absturzErwartet?: boolean;
 }
 
 export function Merksatz({ text }: { text?: string }) {
@@ -57,7 +59,7 @@ export function Merksatz({ text }: { text?: string }) {
   );
 }
 
-export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft = false, tracebackOffen = true }: Props) {
+export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft = false, tracebackOffen = true, absturzErwartet = false }: Props) {
   if (laeuft) {
     return (
       <section className="protokoll" aria-live="polite" aria-busy="true">
@@ -92,12 +94,13 @@ export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft 
     );
   }
 
-  const art = CHIP[ergebnis.status].art;
+  const erwartet = absturzErwartet && ergebnis.status === 'fehler';
+  const art = erwartet ? 'neutral' : CHIP[ergebnis.status].art;
   return (
     <section className="protokoll" aria-live="polite">
       <div className="protokoll-leiste">
-        <StatusChip status={ergebnis.status} sanft={sanft} />
-        <span className="protokoll-titel">{titelFuer(ergebnis)}</span>
+        {erwartet ? <span className="chip chip-neutral">ERWARTET</span> : <StatusChip status={ergebnis.status} sanft={sanft} />}
+        <span className="protokoll-titel">{erwartet ? 'Wie erwartet: Der Code stürzt ab. Lies die Meldung.' : titelFuer(ergebnis)}</span>
         <span className="protokoll-dauer">{ergebnis.dauerMs} ms</span>
       </div>
       {ergebnis.meldung && <p className={`protokoll-meldung meldung-${art}`}>{mitCode(ergebnis.meldung)}</p>}

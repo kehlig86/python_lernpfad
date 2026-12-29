@@ -20,7 +20,7 @@ Wer programmiert, sieht ständig Fehlermeldungen, auch nach Jahren. Eine Fehlerm
 
 So sieht die Meldung von Python aus, wenn in Zeile 2 ein Anführungszeichen fehlt:
 
-```text
+```ausgabe
   File "<dein_code>", line 2
     print("Test fertig)
           ^
@@ -207,7 +207,7 @@ Ein Fehler nach dem anderen: Meldung lesen, Zeile reparieren, neu ausführen. Me
 
 Auch Robot-Tests scheitern, und auch dort liest du zuerst die Meldung. In der Konsole steht hinter dem Test **FAIL**, darunter eine kurze Meldung:
 
-```text
+```ausgabe
 Anmeldung prüfen                                    | FAIL |
 No keyword with name 'Melde Benutzr An' found.
 ```

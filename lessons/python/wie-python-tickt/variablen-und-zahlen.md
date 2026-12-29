@@ -205,7 +205,7 @@ Ein Testlauf hat 14 Tests, jeder dauert 45 Sekunden.
 
 **Aufgabe:** Lege die Werte in den Variablen `tests` und `dauer` ab, rechne und gib aus:
 
-```text
+```ausgabe
 Gesamt: 630 Sekunden
 Das sind 10 Minuten und 30 Sekunden
 ```
@@ -307,7 +307,7 @@ Von 40 Tests sind 37 bestanden.
 
 **Aufgabe:** Lege `gesamt = 40` und `bestanden = 37` an und gib aus:
 
-```text
+```ausgabe
 Bestanden: 37 von 40
 Fehlgeschlagen: 3
 Quote: 92.5 Prozent
@@ -382,7 +382,7 @@ print("Quote:", quote, "Prozent")
 
 ## Wofür in Robot Framework? {id=wofuer-in-robot-framework typ=robot}
 
-In Robot Framework stehen Variablen als `${NAME}`. Feste Werte legst du im Abschnitt `*** Variables ***` ab. Gerechnet wird mit dem Keyword `Evaluate`: Was dahinter steht, rechnet Python aus. Ein Stück Code, das einen Wert ergibt, wie `30 * 3`, heißt **Ausdruck**.
+In Robot Framework stehen Variablen als `${NAME}`. Feste Werte legst du im Abschnitt `* Variables *` ab. Gerechnet wird mit dem Keyword `Evaluate`: Was dahinter steht, rechnet Python aus. Ein Stück Code, das einen Wert ergibt, wie `30 * 3`, heißt Ausdruck.
 
 ```robot
 *** Variables ***

@@ -35,11 +35,11 @@ Räume Auf
 ```
 
 - **Suite Setup** läuft einmal vor allen Tests der Suite, **Suite Teardown** einmal danach.
-- **Test Setup** und **Test Teardown** laufen vor und nach **jedem** Test.
+- **Test Setup** und **Test Teardown** laufen vor und nach *jedem* Test.
 - Ein Test kann mit `[Setup]` und `[Teardown]` eigene festlegen. Sie ersetzen die aus den Einstellungen; `NONE` schaltet sie für diesen Test ab.
 - Für mehrere Schritte schreibst du ein Keyword wie `Räume Auf`.
 
-Ein Teardown läuft **immer**, auch wenn der Test rot war. Scheitert darin ein Schritt, laufen die übrigen trotzdem weiter. Scheitert dagegen das Suite Setup, laufen die Tests gar nicht erst: Sie sind alle rot mit `Parent suite setup failed`.
+Ein Teardown läuft *immer*, auch wenn der Test rot war. Scheitert darin ein Schritt, laufen die übrigen trotzdem weiter. Scheitert dagegen das Suite Setup, laufen die Tests gar nicht erst: Sie sind alle rot mit `Parent suite setup failed`.
 
 ```markdown hintergrund
 `Run Keyword If Test Failed` gibt es nur im Test Teardown. Ein Bildschirmfoto bei jedem roten Test ist im Log viel wert; bei grünen Tests bläht es das Log nur auf. Im Block „Web-Tests: Warten und Abschluss“ steht dort `Take Screenshot` aus der Browser Library.

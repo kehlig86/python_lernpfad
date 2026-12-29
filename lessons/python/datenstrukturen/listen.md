@@ -119,7 +119,7 @@ Nur `"INT"` steht genau so in der Liste. Bei Texten ist das anders: `"PR" in "PR
 
 Der Code soll den ersten und den letzten Port ausgeben:
 
-```text
+```ausgabe
 Erster Port: 8080
 Letzter Port: 9000
 ```
@@ -238,7 +238,7 @@ Ein Testlauf liefert seine Ergebnisse in der Reihenfolge, in der die Tests liefe
 
 **Aufgabe:** Werte die Liste `ergebnisse` aus und gib aus:
 
-```text
+```ausgabe
 Tests: 4
 Erster: PASS
 Letzter: SKIP
@@ -324,7 +324,7 @@ Die freigegebenen Ports stehen in einer Liste. Der gesuchte Port kommt aus einer
 
 **Aufgabe:** Gib genau aus:
 
-```text
+```ausgabe
 3 Ports, von 8080 bis 9000
 8443 freigegeben: True
 ```

@@ -294,7 +294,7 @@ Zu Beginn jedes Laufs soll eine Übersicht aller Umgebungen im Log stehen.
 - Im Startteil kommen am Ende die Zeilen der Übersicht dazu.
 - Die ganze Ausgabe sieht dann so aus:
 
-```text
+```ausgabe
 3 Umgebungen
 Intern: ['dev', 'test']
 https://test.example.com 60 False
@@ -438,7 +438,7 @@ Die Verwaltung soll sich als JSON-Datei speichern lassen, damit eine andere Pipe
 - Was `als_json` liefert, muss `lade_json` in einer neuen Verwaltung wieder genauso einlesen.
 - Schreib im Startteil den Text in die Datei `umgebungen.json`, lade die Datei in eine neue Verwaltung und gib aus:
 
-```text
+```ausgabe
 Gespeichert und geladen: True
 ```
 
