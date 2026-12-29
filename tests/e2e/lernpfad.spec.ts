@@ -192,7 +192,7 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg in Etappen
   await expect(page.locator('.zeitleiste')).not.toContainText(/Stufe \d/);
   await expect(page.locator('.start-fakten')).toContainText('Etappe 1 bis 3 komplett im Browser');
   await expect(page.locator('.zielbild-ziel')).toHaveText('Dein ZielAm Ende von Etappe 2 schreibst du so einen Test selbst.');
-  await expect(page.locator('.zielbild figcaption')).toContainText('PASS heißt bestanden');
+  await expect(page.locator('.zielbild figcaption')).toHaveText('„PASS“ oben rechts heißt: Alle Schritte haben geklappt, der Test ist grün.');
   await expect(page).toHaveTitle('Lernpfad Testautomatisierung: Python und Robot Framework');
   // Jede Etappe genau einmal beschrieben (UX-01): aufklappbar in der Zeitleiste, kein zweiter Abschnitt darunter.
   await expect(page.getByRole('heading', { name: 'Was du in den Etappen lernst' })).toHaveCount(0);

@@ -142,10 +142,7 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
               ))}
             </code>
           </div>
-          <figcaption>
-            <span className="zielbild-pass">PASS</span> heißt bestanden. Wird ein Test rot (<span className="zielbild-fail">FAIL</span>), zeigt das Log, welcher
-            Schritt gebrochen ist.
-          </figcaption>
+          <figcaption>„PASS“ oben rechts heißt: Alle Schritte haben geklappt, der Test ist grün.</figcaption>
         </figure>
       </section>
 
