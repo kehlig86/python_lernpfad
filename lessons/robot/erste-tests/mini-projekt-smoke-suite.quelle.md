@@ -20,7 +20,7 @@ Lies die Suite zuerst ganz, Test für Test. Frag dich bei jedem Schritt: Welches
 
 So sieht die Suite heute aus. Alle Tests sind grün. Was schreibt sie mit `Log To Console`?
 
-```robot code
+```robot code name=skript-robot
 *** Settings ***
 Library    Collections
 Library    String
@@ -100,33 +100,16 @@ Nach einer Änderung sind zwei Tests rot. Die Erwartungen (`Anmeldung`, `3`) sti
 
 **Aufgabe:** Mach alle vier Tests grün, ohne die erwarteten Werte zu ändern.
 
-```robot start
-*** Settings ***
-Library    Collections
-Library    String
-
-*** Test Cases ***
-Startseite erreichbar
-    ${titel}=    Set Variable    Stage Client - Anmeldung
-    Should Contain ${titel} Anmeldung
-    Log To Console    Startseite ok
-
-Anmeldung Admin
-    ${rolle}=    Convert To Upper Case    admin
-    Should Be Equal    ${rolle}    ADMIN
-    Log To Console    ${rolle} ok
-
-Umgebungen vollständig
-    ${umgebungen}=    Split String    INT,QA,PROD    ,
-    ${anzahl}=    Get Length    ${umgebungen}
-    Should Be Equal    ${anzahl}    3
-    List Should Contain Value    ${umgebungen}    QA
-    Log To Console    ${anzahl} Umgebungen
-
-Version prüfen
-    ${version}=    Set Variable    7.5.1
-    Should Start With    ${version}    7.
-    Set Test Message    Version ${version}
+```robot start aus=skript-robot
+      ${titel}=    Set Variable    Stage Client - Anmeldung
+-     Should Contain    ${titel}    Anmeldung
++     Should Contain ${titel} Anmeldung
+      Log To Console    Startseite ok
+@@
+      ${anzahl}=    Get Length    ${umgebungen}
+-     Should Be Equal As Integers    ${anzahl}    3
++     Should Be Equal    ${anzahl}    3
+      List Should Contain Value    ${umgebungen}    QA
 ```
 
 ```text tipp
@@ -146,62 +129,14 @@ pruefe("Anmeldung" in code.split("Should Contain")[1].splitlines()[0], "Der Tite
 pruefe("3" in code.split("Get Length")[1].splitlines()[1], "Die erwartete Anzahl bleibt 3.")
 ```
 
-```robot loesung
-*** Settings ***
-Library    Collections
-Library    String
-
-*** Test Cases ***
-Startseite erreichbar
-    ${titel}=    Set Variable    Stage Client - Anmeldung
-    Should Contain    ${titel}    Anmeldung
-    Log To Console    Startseite ok
-
-Anmeldung Admin
-    ${rolle}=    Convert To Upper Case    admin
-    Should Be Equal    ${rolle}    ADMIN
-    Log To Console    ${rolle} ok
-
-Umgebungen vollständig
-    ${umgebungen}=    Split String    INT,QA,PROD    ,
-    ${anzahl}=    Get Length    ${umgebungen}
-    Should Be Equal As Integers    ${anzahl}    3
-    List Should Contain Value    ${umgebungen}    QA
-    Log To Console    ${anzahl} Umgebungen
-
-Version prüfen
-    ${version}=    Set Variable    7.5.1
-    Should Start With    ${version}    7.
-    Set Test Message    Version ${version}
+```robot loesung aus=skript-robot
 ```
 
-```robot falsch
-*** Settings ***
-Library    Collections
-Library    String
-
-*** Test Cases ***
-Startseite erreichbar
-    ${titel}=    Set Variable    Stage Client - Anmeldung
-    Should Contain    ${titel}    Anmeldung
-    Log To Console    Startseite ok
-
-Anmeldung Admin
-    ${rolle}=    Convert To Upper Case    admin
-    Should Be Equal    ${rolle}    ADMIN
-    Log To Console    ${rolle} ok
-
-Umgebungen vollständig
-    ${umgebungen}=    Split String    INT,QA,PROD    ,
-    ${anzahl}=    Get Length    ${umgebungen}
-    Should Be Equal    ${anzahl}    3
-    List Should Contain Value    ${umgebungen}    QA
-    Log To Console    ${anzahl} Umgebungen
-
-Version prüfen
-    ${version}=    Set Variable    7.5.1
-    Should Start With    ${version}    7.
-    Set Test Message    Version ${version}
+```robot falsch aus=skript-robot
+      ${anzahl}=    Get Length    ${umgebungen}
+-     Should Be Equal As Integers    ${anzahl}    3
++     Should Be Equal    ${anzahl}    3
+      List Should Contain Value    ${umgebungen}    QA
 ```
 
 ```markdown merksatz
@@ -214,40 +149,14 @@ Das Team hat Version 8.0.0 ausgeliefert. Der Test `Version prüfen` soll das pr�
 
 **Aufgabe:** Ändere `Version prüfen` so, dass er `8.0.0` speichert und prüft, dass die Version mit `8.` beginnt. Die anderen Tests bleiben, wie sie sind.
 
-```robot start
-*** Settings ***
-Library    Collections
-Library    String
-
-*** Test Cases ***
-Startseite erreichbar
-    ${titel}=    Set Variable    Stage Client - Anmeldung
-    Should Contain    ${titel}    Anmeldung
-    Log To Console    Startseite ok
-
-Anmeldung Admin
-    ${rolle}=    Convert To Upper Case    admin
-    Should Be Equal    ${rolle}    ADMIN
-    Log To Console    ${rolle} ok
-
-Umgebungen vollständig
-    ${umgebungen}=    Split String    INT,QA,PROD    ,
-    ${anzahl}=    Get Length    ${umgebungen}
-    Should Be Equal As Integers    ${anzahl}    3
-    List Should Contain Value    ${umgebungen}    QA
-    Log To Console    ${anzahl} Umgebungen
-
-Version prüfen
-    ${version}=    Set Variable    7.5.1
-    Should Start With    ${version}    7.
-    Set Test Message    Version ${version}
+```robot start aus=skript-robot
 ```
 
 ```text tipp
 Zwei Werte ändern sich: der gespeicherte Wert und der erwartete Anfang.
 ```
 
-```python check
+```python check name=skript
 auswahl = []
 for t in tests:
     auswahl.append((t['name'], t['status']))
@@ -257,62 +166,20 @@ pruefe(t["message"] == "Version 8.0.0", f"Die Meldung des Tests soll „Version 
 pruefe("8." in code.split("Should Start With")[1].splitlines()[0], "Prüfe mit Should Start With, dass die Version mit 8. beginnt.")
 ```
 
-```robot loesung
-*** Settings ***
-Library    Collections
-Library    String
-
-*** Test Cases ***
-Startseite erreichbar
-    ${titel}=    Set Variable    Stage Client - Anmeldung
-    Should Contain    ${titel}    Anmeldung
-    Log To Console    Startseite ok
-
-Anmeldung Admin
-    ${rolle}=    Convert To Upper Case    admin
-    Should Be Equal    ${rolle}    ADMIN
-    Log To Console    ${rolle} ok
-
-Umgebungen vollständig
-    ${umgebungen}=    Split String    INT,QA,PROD    ,
-    ${anzahl}=    Get Length    ${umgebungen}
-    Should Be Equal As Integers    ${anzahl}    3
-    List Should Contain Value    ${umgebungen}    QA
-    Log To Console    ${anzahl} Umgebungen
-
-Version prüfen
-    ${version}=    Set Variable    8.0.0
-    Should Start With    ${version}    8.
-    Set Test Message    Version ${version}
+```robot loesung aus=skript-robot
+  Version prüfen
+-     ${version}=    Set Variable    7.5.1
+-     Should Start With    ${version}    7.
++     ${version}=    Set Variable    8.0.0
++     Should Start With    ${version}    8.
+      Set Test Message    Version ${version}
 ```
 
-```robot falsch
-*** Settings ***
-Library    Collections
-Library    String
-
-*** Test Cases ***
-Startseite erreichbar
-    ${titel}=    Set Variable    Stage Client - Anmeldung
-    Should Contain    ${titel}    Anmeldung
-    Log To Console    Startseite ok
-
-Anmeldung Admin
-    ${rolle}=    Convert To Upper Case    admin
-    Should Be Equal    ${rolle}    ADMIN
-    Log To Console    ${rolle} ok
-
-Umgebungen vollständig
-    ${umgebungen}=    Split String    INT,QA,PROD    ,
-    ${anzahl}=    Get Length    ${umgebungen}
-    Should Be Equal As Integers    ${anzahl}    3
-    List Should Contain Value    ${umgebungen}    QA
-    Log To Console    ${anzahl} Umgebungen
-
-Version prüfen
-    ${version}=    Set Variable    8.0.0
-    Should Start With    ${version}    7.
-    Set Test Message    Version ${version}
+```robot falsch aus=skript-robot
+  Version prüfen
+-     ${version}=    Set Variable    7.5.1
++     ${version}=    Set Variable    8.0.0
+      Should Start With    ${version}    7.
 ```
 
 ```markdown merksatz
@@ -372,22 +239,12 @@ Benutzer vollständig
     # Create List, Length Should Be, List Should Contain Value, Set Test Message
 ```
 
-```robot start-sicher
-*** Settings ***
-Library    Collections
-Library    String
-
-*** Test Cases ***
-Startseite erreichbar
-    ${titel}=    Set Variable    Stage Client - Anmeldung
-    Should Contain    ${titel}    Anmeldung
-    Log To Console    Startseite ok
-
-Umgebungen vollständig
-    ${umgebungen}=    Split String    INT,QA,PROD    ,
-    ${anzahl}=    Get Length    ${umgebungen}
-    Should Be Equal As Integers    ${anzahl}    3
-    List Should Contain Value    ${umgebungen}    QA
+```robot start-sicher aus=start
+      List Should Contain Value    ${umgebungen}    QA
+-     Log To Console    ${anzahl} Umgebungen
+-
+- Benutzer vollständig
+-     # Create List, Length Should Be, List Should Contain Value, Set Test Message
 ```
 
 ```text tipp
@@ -409,101 +266,38 @@ pruefe(alle_gruen(), "Die anderen Tests sollen grün bleiben.")
 pruefe(test("Startseite erreichbar") is not None and test("Umgebungen vollständig") is not None, "Lass die bisherigen Tests stehen.")
 ```
 
-```robot loesung
-*** Settings ***
-Library    Collections
-Library    String
-
-*** Test Cases ***
-Startseite erreichbar
-    ${titel}=    Set Variable    Stage Client - Anmeldung
-    Should Contain    ${titel}    Anmeldung
-    Log To Console    Startseite ok
-
-Umgebungen vollständig
-    ${umgebungen}=    Split String    INT,QA,PROD    ,
-    ${anzahl}=    Get Length    ${umgebungen}
-    Should Be Equal As Integers    ${anzahl}    3
-    List Should Contain Value    ${umgebungen}    QA
-    Log To Console    ${anzahl} Umgebungen
-
-Benutzer vollständig
-    ${benutzer}=    Create List    admin    gast
-    Length Should Be    ${benutzer}    2
-    List Should Contain Value    ${benutzer}    gast
-    Set Test Message    2 Benutzer
+```robot loesung aus=start
+  Benutzer vollständig
+-     # Create List, Length Should Be, List Should Contain Value, Set Test Message
++     ${benutzer}=    Create List    admin    gast
++     Length Should Be    ${benutzer}    2
++     List Should Contain Value    ${benutzer}    gast
++     Set Test Message    2 Benutzer
 ```
 
-```robot richtig
-*** Settings ***
-Library    Collections
-Library    String
+```robot richtig aus=start
+      List Should Contain Value    ${umgebungen}    QA
+-     Log To Console    ${anzahl} Umgebungen
 
-*** Test Cases ***
-Startseite erreichbar
-    ${titel}=    Set Variable    Stage Client - Anmeldung
-    Should Contain    ${titel}    Anmeldung
-    Log To Console    Startseite ok
-
-Umgebungen vollständig
-    ${umgebungen}=    Split String    INT,QA,PROD    ,
-    ${anzahl}=    Get Length    ${umgebungen}
-    Should Be Equal As Integers    ${anzahl}    3
-    List Should Contain Value    ${umgebungen}    QA
-
-Benutzer vollständig
-    ${benutzer}=    Create List    admin    gast
-    List Should Contain Value    ${benutzer}    gast
-    Length Should Be    ${benutzer}    2
-    ${anzahl}=    Get Length    ${benutzer}
-    Set Test Message    ${anzahl} Benutzer
+  Benutzer vollständig
+-     # Create List, Length Should Be, List Should Contain Value, Set Test Message
++     ${benutzer}=    Create List    admin    gast
++     List Should Contain Value    ${benutzer}    gast
++     Length Should Be    ${benutzer}    2
++     ${anzahl}=    Get Length    ${benutzer}
++     Set Test Message    ${anzahl} Benutzer
 ```
 
-```robot falsch
-*** Settings ***
-Library    Collections
-Library    String
-
-*** Test Cases ***
-Startseite erreichbar
-    ${titel}=    Set Variable    Stage Client - Anmeldung
-    Should Contain    ${titel}    Anmeldung
-    Log To Console    Startseite ok
-
-Umgebungen vollständig
-    ${umgebungen}=    Split String    INT,QA,PROD    ,
-    ${anzahl}=    Get Length    ${umgebungen}
-    Should Be Equal As Integers    ${anzahl}    3
-    List Should Contain Value    ${umgebungen}    QA
-    Log To Console    ${anzahl} Umgebungen
-    ${benutzer}=    Create List    admin    gast
-    Length Should Be    ${benutzer}    2
-    List Should Contain Value    ${benutzer}    gast
-    Set Test Message    2 Benutzer
+```robot falsch aus=loesung
+      Log To Console    ${anzahl} Umgebungen
+-
+- Benutzer vollständig
+      ${benutzer}=    Create List    admin    gast
 ```
 
-```robot falsch
-*** Settings ***
-Library    Collections
-Library    String
-
-*** Test Cases ***
-Startseite erreichbar
-    ${titel}=    Set Variable    Stage Client - Anmeldung
-    Should Contain    ${titel}    Anmeldung
-    Log To Console    Startseite ok
-
-Umgebungen vollständig
-    ${umgebungen}=    Split String    INT,QA,PROD    ,
-    ${anzahl}=    Get Length    ${umgebungen}
-    Should Be Equal As Integers    ${anzahl}    3
-    List Should Contain Value    ${umgebungen}    QA
-    Log To Console    ${anzahl} Umgebungen
-
-Benutzer vollständig
-    ${benutzer}=    Create List    admin    gast
-    Length Should Be    ${benutzer}    2
-    List Should Contain Value    ${benutzer}    gast
+```robot falsch aus=loesung
+      List Should Contain Value    ${benutzer}    gast
+-     Set Test Message    2 Benutzer
 ```
 
 ```markdown merksatz
@@ -565,17 +359,11 @@ Hauptversion ist 7
     Should Be Equal As Integers    ${haupt}    7
 ```
 
-```robot falsch
-*** Settings ***
-Library    Collections
-Library    String
-
-*** Test Cases ***
-Hauptversion ist 7
-    ${teile}=    Split String    7.5.1    .
-    ${haupt}=    Get From List    ${teile}    1
-    Should Be Equal As Integers    ${haupt}    7
-    Log To Console    Hauptversion ${haupt}
+```robot falsch aus=loesung
+      ${teile}=    Split String    7.5.1    .
+-     ${haupt}=    Get From List    ${teile}    0
++     ${haupt}=    Get From List    ${teile}    1
+      Should Be Equal As Integers    ${haupt}    7
 ```
 
 ```markdown merksatz

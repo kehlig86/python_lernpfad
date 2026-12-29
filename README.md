@@ -24,8 +24,8 @@ Offen vor dem Team-Start:
 
 - **Tor 1:** Kai prüft auf dem Firmenrechner in Chrome und Edge (G-003).
 - **Menschliche Prüfung:** Robot-Stichprobe, 20 Beispiele lokal mit Robot Framework 7.5.1, Lesetest der Einführung (G-004, G-019, G-021).
-- **Klärungen:** Rechte am Lernpfad und `LICENSE` (G-016), Datenschutz und Betriebsrat für die Pilot-Auswertung (G-017), zweite Person für den Betrieb (G-018), Anmeldung per Session, Hausregeln und KI-Mini-Projekt im Team (G-020), Python-Version (G-014).
-- **Später:** Generator für Mini-Projekte (G-012), Spike lokale Tests (G-015).
+- **Klärungen:** Datenschutz und Betriebsrat für die Pilot-Auswertung (G-017), zweite Person für den Betrieb (G-018), Anmeldung per Session, Hausregeln und KI-Mini-Projekt im Team (G-020), Python-Version (G-014).
+- **Später:** Spike lokale Tests (G-015).
 
 Details: [docs/betrieb.md](docs/betrieb.md) und der Projektplan.
 
@@ -78,7 +78,7 @@ Zum Lernen muss niemand etwas installieren. Lokal starten braucht man nur, um Le
 
 | Pfad | Inhalt |
 | --- | --- |
-| `lessons/` | die Lektionen als Markdown, eine Datei pro Lektion unter `<fach>/<block-id>/<id>.md`, dazu `lehrplan.json` mit der Reihenfolge (Etappe → Block → Lektion) |
+| `lessons/` | die Lektionen als Markdown, eine Datei pro Lektion unter `<fach>/<block-id>/<id>.md`, Mini-Projekte als Quelle `<id>.quelle.md` (die `.md` wird erzeugt), dazu `lehrplan.json` mit der Reihenfolge (Etappe → Block → Lektion) |
 | `src/` | die App (React, TypeScript): `components/` Oberfläche, `lib/` Logik ohne Oberfläche, `auswertung/` die Seite „Pilot auswerten“ |
 | `static/` | wird unverändert ausgeliefert: Python-Runner, Worker der App und der Auswertung, `robot/` (Robot-Framework-Wheel und Übungsbrowser), Pyodide (beim Bauen kopiert) |
 | `tests/` | `kurs/` Lektionen und Kursregeln, `app/` App-Logik, `werkzeuge/` Pipelines, Doku und Auswertung, `e2e/` Browser-Tests |
@@ -89,6 +89,7 @@ Zum Lernen muss niemand etwas installieren. Lokal starten braucht man nur, um Le
 | `index.html`, `auswertung.html`, `vite.config.ts` | Einstieg der App und der Auswertung, Build; in `vite.config.ts` stehen auch die Vitest-Einstellungen |
 | `package.json` | Abhängigkeiten, Befehle, Node-Version, Einstellungen für knip |
 | `playwright.config.ts` | Browser-Tests, lokal und in den Pipelines |
+| `LICENSE`, `LICENSE-INHALTE.md`, `NOTICE` | Lizenzen: Code Apache-2.0, Inhalte CC BY 4.0, Drittsoftware |
 | `tsconfig.json` | TypeScript-Einstellungen |
 
 Entstehen lokal und stehen in `.gitignore`: `dist/` (Build), `node_modules/`, `test-results/`, `pilot-daten/` (Exportdateien aus dem Pilot).
@@ -101,3 +102,7 @@ Entstehen lokal und stehen in `.gitignore`: `dist/` (Build), `node_modules/`, `t
 - Die erste Übung lädt etwa 13 MB Pyodide, der erste Robot-Schritt zusätzlich knapp 1 MB Robot Framework; danach kommt beides aus dem Browser-Cache.
 - Robot Framework im Browser: Browser Library und SeleniumLibrary gehen nicht, ebenso `[Timeout]` und die Bibliotheken `Process`, `Telnet`, `Dialogs` und `Screenshot`. Web-Tests übt Stufe 2 mit dem Übungsbrowser, einer Nachbildung einiger Keywords der Browser Library für Übungsseiten.
 - Stufe 3 braucht lokales Python: Die echte Browser Library, Dateien auf dem Rechner und die Pipeline gehen nicht im Browser.
+
+## Lizenz
+
+Copyright 2026 Kai Ehlig. Der Code steht unter der [Apache License 2.0](LICENSE), die Lektionen und die Dokumentation unter [CC BY 4.0](LICENSE-INHALTE.md): nutzen, teilen und ändern erlaubt, mit Namensnennung. Mitgelieferte Drittsoftware: [NOTICE](NOTICE) und die Seite „Lizenzen und Hinweise“ in der App.

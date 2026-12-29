@@ -23,7 +23,7 @@ Achtung: Ein Revert, der Lektions-IDs (Dateinamen) oder Schritt-IDs ändert, lä
 
 ## Eine Lektion ändern
 
-1. Datei unter `lessons/<fach>/<block-id>/<id>.md` bearbeiten. Ablauf, Format und Regeln: [lektionen-schreiben.md](lektionen-schreiben.md).
+1. Datei unter `lessons/<fach>/<block-id>/<id>.md` bearbeiten, bei Mini-Projekten die Quelle `<id>.quelle.md`. Ablauf, Format und Regeln: [lektionen-schreiben.md](lektionen-schreiben.md).
 2. Passt gespeicherter Code offener Schritte nicht mehr zur Aufgabe, `version:` im Frontmatter um 1 erhöhen. Erledigte Schritte bleiben erledigt.
 3. Ändert sich die Dauer, `dauer_min` in der Lektion **und** in `lessons/lehrplan.json` anpassen (die Pilot-Auswertung misst dagegen).
 4. Lokal `npm test` oder einfach den Pull Request: Die Kurstests führen jede Musterlösung, jede falsche Lösung und jede Variante mit dem echten Python und Robot Framework aus.
@@ -45,4 +45,3 @@ Die App liegt unter `kehlig86.github.io`. Alle GitHub-Pages-Seiten dieses Kontos
 
 - Zweite Person mit Schreibrechten im Repository und Zugriff auf die Pages-Einstellungen (G-018).
 - Abstimmung von Messung und Auswertung mit Betriebsrat und Datenschutz (G-017), siehe [pilot.md](pilot.md).
-- Rechte am Lernpfad selbst klären, dann `LICENSE` oder Nutzungsvermerk (G-016). Drittsoftware steht schon auf der Seite „Lizenzen und Hinweise“ (`lizenzen.html`, beim Build erzeugt).

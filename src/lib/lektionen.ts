@@ -2,7 +2,8 @@ import { kursRang } from './lehrplan';
 import { parseLektion, type Lektion } from './lektion';
 
 // Alle Lektionen werden beim Build eingebunden. Neue Lektion = neue .md-Datei unter lessons/.
-const dateien = import.meta.glob('../../lessons/**/*.md', {
+// Mini-Projekte stehen als *.quelle.md im Repo; die .md daneben erzeugt scripts/mini-projekte.mjs (G-012).
+const dateien = import.meta.glob(['../../lessons/**/*.md', '!../../lessons/**/*.quelle.md'], {
   query: '?raw',
   import: 'default',
   eager: true,

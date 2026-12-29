@@ -8,6 +8,7 @@
   },
   "scripts": {
     "pyodide:copy": "node scripts/copy-pyodide.mjs",
+    "mini-projekte": "node scripts/mini-projekte.mjs",
     "dev": "npm run pyodide:copy && vite",
     "build": "npm run pyodide:copy && tsc --noEmit && vite build",
     "preview": "vite preview",

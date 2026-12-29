@@ -16,7 +16,7 @@ npm run check:bundle # Größe der Startseite nach dem Build (Grenze 450 KB gzip
 npm run preview      # gebaute Seite lokal ansehen
 ```
 
-`npm run dev` und `npm run build` kopieren Pyodide automatisch von `node_modules/` nach `static/pyodide/`.
+`npm run dev` und `npm run build` kopieren Pyodide automatisch von `node_modules/` nach `static/pyodide/`. Vite, Vitest und Playwright erzeugen beim Start die Mini-Projekte aus ihren Quellen (`lessons/**/*.quelle.md`, siehe [lektionen-schreiben.md](lektionen-schreiben.md#quelle-statt-ausgeschriebener-kopien-g-012)); von Hand mit `npm run mini-projekte`.
 
 ## Tests
 

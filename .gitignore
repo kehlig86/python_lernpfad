@@ -27,3 +27,7 @@ pilot-daten/
 
 # Log lokaler Robot-/Playwright-Läufe
 playwright-log.txt
+
+# Mini-Projekte: im Repo steht nur die Quelle *.quelle.md, die .md daneben erzeugt scripts/mini-projekte.mjs (G-012)
+lessons/**/mini-projekt-*.md
+!lessons/**/*.quelle.md

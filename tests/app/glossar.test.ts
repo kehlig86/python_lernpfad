@@ -8,7 +8,7 @@ function lektionsIds(ordner: string): string[] {
   return readdirSync(ordner).flatMap((e) => {
     const pfad = join(ordner, e);
     if (statSync(pfad).isDirectory()) return lektionsIds(pfad);
-    return e.endsWith('.md') ? [e.slice(0, -3)] : [];
+    return e.endsWith('.md') && !e.endsWith('.quelle.md') ? [e.slice(0, -3)] : [];
   });
 }
 
