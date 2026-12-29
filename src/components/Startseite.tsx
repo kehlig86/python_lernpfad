@@ -117,7 +117,8 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
           {/* Das Ziel steht über dem Beispiel, nicht als Fließtext darunter: Es ist das Versprechen der Seite. */}
           <div className="zielbild-ziel">
             <span className="etappe-marke">Dein Ziel</span>
-            <p>Am Ende von Etappe 2 schreibst du so einen Test selbst.</p>
+            {/* Zwei Stufen, beide vom Lehrplan gedeckt: Etappe 1 „Grundlagen“ (lesen, Bruchstelle finden), Etappe 2 „Tests schreiben“. */}
+            <p>Nach Etappe 1 liest du diesen Test und findest, wo er bricht. Nach Etappe 2 schreibst du solche Tests selbst.</p>
           </div>
           <div className="zielbild-code">
             <div className="zielbild-kopf">
