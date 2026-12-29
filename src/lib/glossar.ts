@@ -79,7 +79,7 @@ export const GLOSSAR: GlossarEintrag[] = [
   { begriff: 'Selektor', bereich: 'robot', lektion: 'stabile-selektoren', auch: ['css=', 'id=', 'text=', 'data-testid', 'Locator'], erklaerung: 'Beschreibt, wie ein Test ein Element findet, etwa `css=.btn`, `id=login` oder `text=Anmelden`. Stabil ist, was sich bei Layout-Änderungen nicht ändert, etwa `data-testid`.' },
   { begriff: 'Warten auf einen Zustand', bereich: 'robot', lektion: 'warten-statt-schlafen', auch: ['Wait For Elements State', 'Sleep', 'Timeout'], erklaerung: '`Wait For Elements State` wartet, bis ein Element etwa `visible` oder `detached` ist. Anders als `Sleep` wartet es nicht länger als nötig.' },
   { begriff: 'RobotCode', bereich: 'robot', lektion: 'vs-code-und-robotcode', auch: ['VS Code'], erklaerung: 'Eine Erweiterung für VS Code: Farben, Vervollständigung und Start von Robot-Tests direkt im Editor.' },
-  { begriff: 'pytest', bereich: 'robot', lektion: 'libraries-mit-pytest-testen', erklaerung: 'Ein Testwerkzeug für Python-Code. In Stufe 3 testet es eigene Libraries.' },
+  { begriff: 'pytest', bereich: 'robot', lektion: 'libraries-mit-pytest-testen', erklaerung: 'Ein Testwerkzeug für Python-Code. In der Etappe „Lokal und im Team“ testet es eigene Libraries.' },
   { begriff: 'Pipeline', bereich: 'robot', lektion: 'in-die-pipeline', auch: ['CI', 'GitHub Actions', 'GitLab CI'], erklaerung: 'Ein automatischer Ablauf, der bei jeder Änderung die Tests startet, etwa in GitHub Actions oder GitLab CI.' },
 
   // In dieser App
