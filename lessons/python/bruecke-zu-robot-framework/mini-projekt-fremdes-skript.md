@@ -37,7 +37,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -59,7 +62,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 if __name__ == "__main__":
@@ -102,7 +109,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -124,7 +134,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 if __name__ == "__main__":
@@ -165,7 +179,10 @@ Was gibt dieser Ausschnitt aus?
 
 ```python code
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 print(als_zahlen("20.6.0") < als_zahlen("21.0"))
 print(als_zahlen("7.5.1") < als_zahlen("7.5"))
@@ -208,7 +225,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -230,7 +250,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.load(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 if __name__ == "__main__":
@@ -252,7 +276,7 @@ Die letzte Zeile lautet sinngemäß: `'str' object has no attribute 'read'`. Irg
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ['WARNING keine virtuelle Umgebung aktiv', 'WARNING robotframework-browser 20.6.0 ist älter als 21.0', "INFO Zuletzt fehlgeschlagen: ['suche']", 'Probleme: 1'], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(letzte_fehlschlaege('{"tests": []}') == [], "Ohne Tests soll eine leere Liste herauskommen.")
 pruefe(letzte_fehlschlaege('{"tests": [{"name": "a", "status": "FAIL"}]}') == ["a"], "Fehlgeschlagene Tests sollen mit Namen erscheinen.")
@@ -271,7 +295,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -293,7 +320,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 if __name__ == "__main__":
@@ -319,7 +350,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -341,7 +375,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.dumps(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 if __name__ == "__main__":
@@ -367,7 +405,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -389,7 +430,10 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in json.loads(text)["tests"]]
+    rote = []
+    for t in json.loads(text)["tests"]:
+        rote.append(t["name"])
+    return rote
 
 
 if __name__ == "__main__":
@@ -425,7 +469,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -447,7 +494,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 if __name__ == "__main__":
@@ -469,7 +520,7 @@ Die neuen Zeilen gehören nach `print("Probleme:", probleme)`, eingerückt im St
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ['WARNING keine virtuelle Umgebung aktiv', 'WARNING robotframework-browser 20.6.0 ist älter als 21.0', "INFO Zuletzt fehlgeschlagen: ['suche']", 'Probleme: 1', 'ERROR Vorabcheck fehlgeschlagen'], f"Die Ausgabe passt noch nicht: {zeilen}")
 try:
     nochmal()
@@ -499,7 +550,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -521,7 +575,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 if __name__ == "__main__":
@@ -550,7 +608,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -572,7 +633,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 if __name__ == "__main__":
@@ -600,7 +665,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -622,7 +690,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 if __name__ == "__main__":
@@ -668,7 +740,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -690,7 +765,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 def pruefe_python(version, mindestens=(3, 10)):
@@ -727,7 +806,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -749,7 +831,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 # Ergänze: pruefe_python(version, mindestens=(3, 10))
@@ -780,7 +866,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -802,7 +891,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 # Ergänze: pruefe_python(version, mindestens=(3, 10)) und den Startteil, siehe Aufgabe
@@ -818,7 +911,7 @@ Den vollständigen Startteil findest du in der Vorhersage weiter oben. Die neue 
 
 ```python check
 import sys
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 python_zeile = f"INFO Python {sys.version_info[0]}.{sys.version_info[1]} ok"
 pruefe(zeilen == ['WARNING keine virtuelle Umgebung aktiv'] + [python_zeile] + ['WARNING robotframework-browser 20.6.0 ist älter als 21.0', "INFO Zuletzt fehlgeschlagen: ['suche']", 'Probleme: 1'], f"Die Ausgabe passt noch nicht: {zeilen}")
 import logging
@@ -847,7 +940,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -869,7 +965,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 def pruefe_python(version, mindestens=(3, 10)):
@@ -906,7 +1006,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -928,7 +1031,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 def pruefe_python(version, mindestens=(3, 10)):
@@ -965,7 +1072,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -987,7 +1097,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 def pruefe_python(version, mindestens=(3, 10)):
@@ -1024,7 +1138,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -1046,7 +1163,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 def pruefe_python(version, mindestens=(3, 10)):
@@ -1083,7 +1204,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -1105,7 +1229,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 def pruefe_python(version, mindestens=(3, 10)):
@@ -1168,7 +1296,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -1190,7 +1321,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 if __name__ == "__main__":
@@ -1212,7 +1347,7 @@ Prüfe `"==" not in zeile` vor dem Zerlegen. Sonst scheitert `name, version = ze
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ['WARNING keine virtuelle Umgebung aktiv', 'WARNING robotframework-browser 20.6.0 ist älter als 21.0', "INFO Zuletzt fehlgeschlagen: ['suche']", 'Probleme: 1'], f"Die Ausgabe des Startteils soll gleich bleiben: {zeilen}")
 pruefe(installiert == {"robotframework": "7.5.1", "robotframework-browser": "20.6.0", "requests": "2.32.3"}, f"installiert soll aus FREEZE kommen, ist aber {installiert!r}.")
 import logging
@@ -1241,7 +1376,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -1263,7 +1401,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 def lies_freeze(text):
@@ -1310,7 +1452,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -1332,7 +1477,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 def lies_freeze(text):
@@ -1379,7 +1528,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -1401,7 +1553,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 def lies_freeze(text):
@@ -1445,7 +1601,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -1467,7 +1626,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 def lies_freeze(text):
@@ -1513,7 +1676,10 @@ ANFORDERUNGEN = {"robotframework": "7.5", "robotframework-browser": "21.0"}
 
 
 def als_zahlen(version):
-    return [int(teil) for teil in version.split(".")]
+    ergebnis = []
+    for teil in version.split("."):
+        ergebnis.append(int(teil))
+    return ergebnis
 
 
 def pruefe_pakete(installiert):
@@ -1535,7 +1701,11 @@ def pruefe_pakete(installiert):
 def letzte_fehlschlaege(text):
     """Namen der fehlgeschlagenen Tests aus dem JSON des letzten Laufs."""
     lauf = json.loads(text)
-    return [t["name"] for t in lauf["tests"] if t["status"] == "FAIL"]
+    rote = []
+    for t in lauf["tests"]:
+        if t["status"] == "FAIL":
+            rote.append(t["name"])
+    return rote
 
 
 def lies_freeze(text):

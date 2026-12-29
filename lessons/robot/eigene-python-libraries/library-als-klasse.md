@@ -218,7 +218,7 @@ Ohne Angabe bekommt jeder Test ein neues Objekt, das Suite Setup ein eigenes. We
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 2 and not rot, f"Noch rot: {rot}")
 pruefe("ROBOT_LIBRARY_SCOPE" in code, "Leg die Lebensdauer mit ROBOT_LIBRARY_SCOPE fest.")
 ```
@@ -356,7 +356,7 @@ Aufräumen
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 2 and not rot, f"Noch rot: {rot}")
 pruefe("class Testdaten" in code, "Die Klasse heißt Testdaten wie die Datei.")
 ```
@@ -471,7 +471,7 @@ Falsche Zahl
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 4 and not rot, f"Noch rot: {rot}")
 ```
 

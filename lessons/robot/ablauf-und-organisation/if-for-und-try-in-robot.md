@@ -166,7 +166,10 @@ Jeder Block in Robot Framework endet mit demselben Wort.
 ```python check
 t = test("Alle Umgebungen")
 pruefe(t is not None and t["status"] == "PASS", f"Der Test ist noch rot: {t['message'] if t else ''}")
-pruefe(all(f"prüfe {u}" in ausgabe for u in ["DEV", "QA", "PROD"]), "Jede Umgebung soll in der Konsole stehen.")
+treffer = []
+for u in ["DEV", "QA", "PROD"]:
+    treffer.append(f"prüfe {u}" in ausgabe)
+pruefe(all(treffer), "Jede Umgebung soll in der Konsole stehen.")
 ```
 
 ```robot loesung
@@ -220,7 +223,10 @@ Mit `${UMGEBUNGEN}` bekommt `FOR` einen einzigen Wert: die Liste. Ausgepackt wir
 ```python check
 t = test("Umgebungen sind Großbuchstaben")
 pruefe(t is not None and t["status"] == "PASS", f"Der Test ist noch rot: {t['message'] if t else ''}")
-pruefe(all(f"{u} ok" in ausgabe for u in ["DEV", "QA", "PROD"]), "Jede Umgebung soll einzeln geprüft werden.")
+treffer = []
+for u in ["DEV", "QA", "PROD"]:
+    treffer.append(f"{u} ok" in ausgabe)
+pruefe(all(treffer), "Jede Umgebung soll einzeln geprüft werden.")
 pruefe(benutzt(t, "Should Match Regexp"), "Die Prüfung mit Should Match Regexp bleibt.")
 ```
 
@@ -294,9 +300,12 @@ Zwei `END` am Schluss: das erste schließt `IF`, das zweite `FOR`.
 t = test("Codes bewerten")
 pruefe(t is not None, "Der Test soll „Codes bewerten“ heißen.")
 pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 for erwartet in ["200 ok", "404 Aufruf", "503 Server"]:
-    pruefe(any(z.endswith(erwartet) or z.startswith(erwartet) for z in zeilen), f"In der Konsole fehlt „{erwartet}“.")
+    treffer = []
+    for z in zeilen:
+        treffer.append(z.endswith(erwartet) or z.startswith(erwartet))
+    pruefe(any(treffer), f"In der Konsole fehlt „{erwartet}“.")
 pruefe("FOR" in code and "ELSE IF" in code and "ELSE" in code, "Nutze FOR mit IF, ELSE IF und ELSE.")
 ```
 
@@ -466,7 +475,10 @@ Browser durchgehen
 ```python check
 t = test("Browser durchgehen")
 pruefe(t is not None and t["status"] == "PASS", f"Der Test ist noch rot: {t['message'] if t else ''}")
-pruefe(all(b in ausgabe for b in ["chromium", "firefox", "webkit"]) and "['chromium'" not in ausgabe, "Jeder Browser soll einzeln in der Konsole stehen.")
+treffer = []
+for b in ["chromium", "firefox", "webkit"]:
+    treffer.append(b in ausgabe)
+pruefe(all(treffer) and "['chromium'" not in ausgabe, "Jeder Browser soll einzeln in der Konsole stehen.")
 pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
 

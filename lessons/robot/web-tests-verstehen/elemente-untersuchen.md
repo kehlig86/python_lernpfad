@@ -302,7 +302,7 @@ Im HTML von `warenkorb.html` haben alle Artikel die Klasse `artikel`.
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 ```
 
@@ -379,7 +379,7 @@ Welches Merkmal hat nur der Knopf „Anmelden“? Schau in `anmeldung.html`.
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 pruefe("css=.btn\n" not in code + "\n", "css=.btn trifft zwei Knöpfe. Nimm ein eindeutiges Merkmal.")
 pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
@@ -496,7 +496,7 @@ Die Artikel haben `data-testid="artikel"`, die Summe `data-testid="summe"`, der 
 
 ```python check
 t = test("Warenkorb lesen")
-pruefe(t is not None and t["status"] == "PASS", f"Der Test fehlt oder ist rot: {t['message'] if t else [x['name'] for x in tests]}")
+pruefe(t is not None and t["status"] == "PASS", f"Der Test fehlt oder ist rot: {t['message'] if t else namen()}")
 for kw in ["Get Element Count", "Get Text", "Click"]:
     pruefe(benutzt(t, kw), f"Im Test fehlt {kw}.")
 pruefe(code.count("data-testid") >= 3, "Nimm für alle drei Selektoren die data-testid.")
@@ -584,7 +584,7 @@ Die drei Elemente haben `data-testid="benutzername"`, `"passwort"` und `"login-a
 
 ```python check
 t = test("Anmelden mit Test-IDs")
-pruefe(t is not None and t["status"] == "PASS", f"Der Test fehlt oder ist rot: {t['message'] if t else [x['name'] for x in tests]}")
+pruefe(t is not None and t["status"] == "PASS", f"Der Test fehlt oder ist rot: {t['message'] if t else namen()}")
 pruefe(code.count("data-testid") >= 3, "Fülle die Felder und klicke mit data-testid als Selektor.")
 pruefe(benutzt(t, "Get Text"), "Prüf am Ende den Gruß mit Get Text.")
 ```
@@ -678,7 +678,7 @@ Zur Kasse
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 pruefe("Zur Kasse" in code, "Die Prüfung des Texts bleibt.")
 pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")

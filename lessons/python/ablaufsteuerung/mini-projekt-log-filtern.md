@@ -5,7 +5,7 @@ dauer_min: 30
 version: 1
 fuehrt_ein: []
 ziele:
-  - Ein fremdes Skript mit Schleifen, Bedingungen und Comprehensions lesen und seine Ausgabe vorhersagen
+  - Ein fremdes Skript mit Schleifen und Bedingungen lesen und seine Ausgabe vorhersagen
   - Einen Absturz durch eine unerwartete Logzeile finden und beheben
   - Den Bericht erweitern, ohne die bisherige Ausgabe zu verändern
 ---
@@ -47,7 +47,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -63,7 +66,7 @@ assert len(gefiltert) <= len(eintraege)
 
 - **Daten:** Jede Logzeile hat die Form `Zeit Level Dienst Text`. `anzeigen` legt fest, welche Level in den Bericht kommen.
 - **Zerlegen:** `zeile.split(" ", 3)` trennt höchstens dreimal an einem Leerzeichen. So bleibt der Text am Ende in einem Stück, auch wenn er Leerzeichen enthält. Jeder Eintrag wird ein Tupel.
-- **Filtern und zählen:** Die Comprehension behält nur Einträge, deren Level (`e[1]`) in `anzeigen` steht. Danach zählt die Schleife pro Dienst.
+- **Filtern und zählen:** Die erste Schleife behält nur Einträge, deren Level (`e[1]`) in `anzeigen` steht. Danach zählt die Schleife pro Dienst.
 - **Bericht:** erst die Übersicht, dann jeder angezeigte Eintrag, dann die Zähler. Das `assert` am Ende sichert ab, dass beim Filtern nichts dazugekommen ist.
 
 ```markdown hintergrund
@@ -97,7 +100,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -194,7 +200,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -217,10 +226,10 @@ Leere Zeilen müssen vor dem Zerlegen übersprungen werden: `if zeile == "":` un
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe("Einträge: 7 davon angezeigt: 4" in zeilen, "Die Übersicht soll Einträge: 7 davon angezeigt: 4 lauten.")
 fall = nochmal(log=["", "08:00:01 ERROR a eins", "", "08:00:02 INFO b zwei", ""])
-pruefe("Einträge: 2 davon angezeigt: 1" in [z.strip() for z in fall.ausgabe.splitlines()], "Mit anderen Logzeilen, auch mehreren leeren, soll das Skript weiterlaufen. Überspringst du leere Zeilen in der Schleife?")
+pruefe("Einträge: 2 davon angezeigt: 1" in alle_zeilen_von(fall.ausgabe), "Mit anderen Logzeilen, auch mehreren leeren, soll das Skript weiterlaufen. Überspringst du leere Zeilen in der Schleife?")
 ```
 
 ```python loesung
@@ -246,7 +255,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -280,7 +292,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -317,7 +332,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -354,7 +372,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -401,7 +422,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -424,12 +448,15 @@ Welche Liste legt fest, welche Level angezeigt werden? Dort, und nur dort, ände
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe("Einträge: 7 davon angezeigt: 3" in zeilen, "Die Übersicht soll Einträge: 7 davon angezeigt: 3 lauten. Die Zahl der Einträge bleibt 7: Ändere nicht die Logdaten.")
 pruefe("suche: 1" in zeilen and "login: 2" in zeilen, "Bei den Zählern soll login: 2 und suche: 1 stehen.")
-pruefe(not any("[WARN]" in z for z in zeilen), "Es erscheint noch eine WARN-Zeile.")
+treffer = []
+for z in zeilen:
+    treffer.append("[WARN]" in z)
+pruefe(not any(treffer), "Es erscheint noch eine WARN-Zeile.")
 fall = nochmal(log=["09:00:00 WARN suche langsam", "09:00:01 ERROR export HTTP 503", "09:00:02 INFO login ok"])
-pruefe("Einträge: 3 davon angezeigt: 1" in [z.strip() for z in fall.ausgabe.splitlines()], "Mit anderen Logdaten passt die Übersicht nicht: Ändere die Filterliste anzeigen, nicht die Ausgabe.")
+pruefe("Einträge: 3 davon angezeigt: 1" in alle_zeilen_von(fall.ausgabe), "Mit anderen Logdaten passt die Übersicht nicht: Ändere die Filterliste anzeigen, nicht die Ausgabe.")
 ```
 
 ```python loesung
@@ -455,7 +482,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -491,7 +521,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -528,7 +561,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -581,7 +617,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -622,7 +661,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -660,7 +702,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -678,13 +723,13 @@ Bei einer leeren Liste gibt es kein `gefiltert[0]`: Prüf vorher mit `if len(gef
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 for soll in ['Einträge: 7 davon angezeigt: 4', '08:00:04 [ERROR] login: Timeout nach 30 s', '08:00:09 [WARN] suche: langsam', '08:00:12 [ERROR] suche: HTTP 500', '08:00:19 [ERROR] login: Timeout nach 30 s', 'login: 2', 'suche: 2']:
     pruefe(soll in zeilen, f"Die Zeile {soll} fehlt noch oder ist anders geschrieben.")
 pruefe(zeilen[-1:] == ["Zeitraum: 08:00:04 bis 08:00:19"], f"Die letzte Zeile soll Zeitraum: 08:00:04 bis 08:00:19 sein, nicht {zeilen[-1:]}.")
-leer = [z.strip() for z in nochmal(anzeigen=["FATAL"]).ausgabe.splitlines() if z.strip()]
+leer = zeilen_von(nochmal(anzeigen=["FATAL"]).ausgabe)
 pruefe(leer[-1:] == ["Zeitraum: keine Einträge"], "Gibt es keine angezeigten Einträge, soll Zeitraum: keine Einträge erscheinen.")
-fall = [z.strip() for z in nochmal(log=["07:00:00 INFO a x", "07:10:00 ERROR b y", "07:20:00 WARN c z", "07:30:00 INFO d w"]).ausgabe.splitlines() if z.strip()]
+fall = zeilen_von(nochmal(log=["07:00:00 INFO a x", "07:10:00 ERROR b y", "07:20:00 WARN c z", "07:30:00 INFO d w"]).ausgabe)
 pruefe(fall[-1:] == ["Zeitraum: 07:10:00 bis 07:20:00"], "Mit anderen Logzeilen passt der Zeitraum nicht. Nimmst du die angezeigten Einträge, nicht alle?")
 ```
 
@@ -711,7 +756,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -752,7 +800,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -793,7 +844,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -831,7 +885,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -869,7 +926,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -928,7 +988,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -952,11 +1015,11 @@ Prozent ganzzahlig: `fehler * 100 // gesamt`. Erst malnehmen, dann teilen, sonst
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 for soll in ['Einträge: 7 davon angezeigt: 4', '08:00:04 [ERROR] login: Timeout nach 30 s', '08:00:09 [WARN] suche: langsam', '08:00:12 [ERROR] suche: HTTP 500', '08:00:19 [ERROR] login: Timeout nach 30 s', 'login: 2', 'suche: 2']:
     pruefe(soll in zeilen, f"Die Zeile {soll} fehlt noch oder ist anders geschrieben.")
 pruefe(zeilen[-3:] == ["Quote login: 66 %", "Quote suche: 50 %", "Quote export: 0 %"], f"Die letzten drei Zeilen passen noch nicht: {zeilen[-3:]}")
-fall = [z.strip() for z in nochmal(anzeigen=["DEBUG"], log=["1 ERROR a x", "2 INFO a y", "3 ERROR b z", "4 ERROR a w"]).ausgabe.splitlines() if z.strip()]
+fall = zeilen_von(nochmal(anzeigen=["DEBUG"], log=["1 ERROR a x", "2 INFO a y", "3 ERROR b z", "4 ERROR a w"]).ausgabe)
 pruefe(fall[-2:] == ["Quote a: 66 %", "Quote b: 100 %"], f"Mit anderen Daten passt es nicht: {fall[-2:]}. Die Quote zählt alle Einträge, unabhängig von anzeigen.")
 ```
 
@@ -983,7 +1046,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -1028,7 +1094,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -1073,7 +1142,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -1118,7 +1190,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -1164,7 +1239,10 @@ for zeile in log:
     eintraege.append((zeit, level, dienst, text))
 
 # Filtern und zählen
-gefiltert = [e for e in eintraege if e[1] in anzeigen]
+gefiltert = []
+for e in eintraege:
+    if e[1] in anzeigen:
+        gefiltert.append(e)
 pro_dienst = {}
 for zeit, level, dienst, text in gefiltert:
     pro_dienst[dienst] = pro_dienst.get(dienst, 0) + 1
@@ -1180,8 +1258,14 @@ for e in eintraege:
     if e[2] not in dienste:
         dienste.append(e[2])
 for d in dienste:
-    alle = [e for e in eintraege if e[2] == d]
-    rot = [e for e in alle if e[1] == "ERROR"]
+    alle = []
+    for e in eintraege:
+        if e[2] == d:
+            alle.append(e)
+    rot = []
+    for e in alle:
+        if e[1] == "ERROR":
+            rot.append(e)
     print(f"Quote {d}: {len(rot) * 100 // len(alle)} %")
 assert len(gefiltert) <= len(eintraege)
 ```
@@ -1212,5 +1296,9 @@ print(teile)
 
 ```python karte
 eintraege = [("x", "ERROR"), ("y", "INFO"), ("z", "ERROR")]
-print([e[0] for e in eintraege if e[1] == "ERROR"])
+auswahl = []
+for e in eintraege:
+    if e[1] == "ERROR":
+        auswahl.append(e[0])
+print(auswahl)
 ```

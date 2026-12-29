@@ -135,7 +135,7 @@ Erst ist der Status `offen`, wie in `__init__` gesetzt. Nach `t.bestehe()` ist e
 
 Zwei der drei Testfälle sind abgeschlossen. Trotzdem meldet das Skript alle drei als offen.
 
-**Aufgabe:** Führe den Code aus. Sieh dir die Bedingung in der Comprehension genau an und repariere sie.
+**Aufgabe:** Führe den Code aus. Sieh dir die Bedingung im `if` genau an und repariere sie.
 
 ```python start
 class Testfall:
@@ -152,7 +152,10 @@ class Testfall:
 faelle = [Testfall("login"), Testfall("suche"), Testfall("export")]
 faelle[0].abschliessen("PASS")
 faelle[2].abschliessen("FAIL")
-offen = [t.name for t in faelle if t.ist_offen]
+offen = []
+for t in faelle:
+    if t.ist_offen:
+        offen.append(t.name)
 print("Offen:", offen)
 ```
 
@@ -185,7 +188,10 @@ class Testfall:
 faelle = [Testfall("login"), Testfall("suche"), Testfall("export")]
 faelle[0].abschliessen("PASS")
 faelle[2].abschliessen("FAIL")
-offen = [t.name for t in faelle if t.ist_offen()]
+offen = []
+for t in faelle:
+    if t.ist_offen():
+        offen.append(t.name)
 print("Offen:", offen)
 ```
 
@@ -204,7 +210,10 @@ class Testfall:
 faelle = [Testfall("login"), Testfall("suche"), Testfall("export")]
 faelle[0].abschliessen("PASS")
 faelle[2].abschliessen("FAIL")
-offen = [t.name for t in faelle if t.ist_offen == True]
+offen = []
+for t in faelle:
+    if t.ist_offen == True:
+        offen.append(t.name)
 print("Offen:", offen)
 ```
 
@@ -223,7 +232,10 @@ class Testfall:
 faelle = [Testfall("login"), Testfall("suche"), Testfall("export")]
 faelle[0].abschliessen("PASS")
 faelle[2].abschliessen("FAIL")
-offen = [t.name for t in faelle if not t.ist_offen]
+offen = []
+for t in faelle:
+    if not t.ist_offen:
+        offen.append(t.name)
 print("Offen:", offen)
 ```
 
@@ -360,7 +372,11 @@ class Ergebnisse:
         self.liste.append(___)
 
     def fehlgeschlagen(self):
-        return [name for name, status in self.liste if status == ___]
+        ergebnis = []
+        for name, status in self.liste:
+            if status == ___:
+                ergebnis.append(name)
+        return ergebnis
 
 e = Ergebnisse()
 e.erfasse("login", "PASS")
@@ -410,7 +426,11 @@ class Ergebnisse:
         self.liste.append((name, status))
 
     def fehlgeschlagen(self):
-        return [name for name, status in self.liste if status == "FAIL"]
+        ergebnis = []
+        for name, status in self.liste:
+            if status == "FAIL":
+                ergebnis.append(name)
+        return ergebnis
 
 e = Ergebnisse()
 e.erfasse("login", "PASS")
@@ -427,7 +447,11 @@ class Ergebnisse:
         self.liste.append((name, status))
 
     def fehlgeschlagen(self):
-        return [name for name, status in self.liste if status == "FAIL"]
+        ergebnis = []
+        for name, status in self.liste:
+            if status == "FAIL":
+                ergebnis.append(name)
+        return ergebnis
 
 e = Ergebnisse()
 e.erfasse("login", "PASS")
@@ -445,7 +469,11 @@ class Ergebnisse:
         self.liste.append((name, status))
 
     def fehlgeschlagen(self):
-        print([name for name, status in self.liste if status == "FAIL"])
+        auswahl = []
+        for name, status in self.liste:
+            if status == "FAIL":
+                auswahl.append(name)
+        print(auswahl)
 
 e = Ergebnisse()
 e.erfasse("login", "PASS")
@@ -463,7 +491,11 @@ class Ergebnisse:
         self.liste = [(name, status)]
 
     def fehlgeschlagen(self):
-        return [name for name, status in self.liste if status == "FAIL"]
+        ergebnis = []
+        for name, status in self.liste:
+            if status == "FAIL":
+                ergebnis.append(name)
+        return ergebnis
 
 e = Ergebnisse()
 e.erfasse("login", "PASS")
@@ -540,7 +572,7 @@ Die Zahl der Fehlschläge zählst du mit `list(self.ergebnisse.values()).count("
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["nachtlauf: 2 Tests, 1 FAIL", "Fehler: nachtlauf: erfasse geht nicht im Status beendet"], f"Die Ausgabe passt noch nicht: {zeilen}")
 def meldung(aufruf):
     try:
@@ -725,7 +757,11 @@ class Testlauf:
         if self.status != "laeuft":
             raise self._fehler("beende")
         self.status = "beendet"
-        fails = len([e for e in self.ergebnisse.values() if e == "FAIL"])
+        auswahl = []
+        for e in self.ergebnisse.values():
+            if e == "FAIL":
+                auswahl.append(e)
+        fails = len(auswahl)
         return f"{self.name}: {len(self.ergebnisse)} Tests, {fails} FAIL"
 
 lauf = Testlauf("nachtlauf")
@@ -759,7 +795,10 @@ class Ergebnisse:
         self.liste.append((name, status))
 
     def fehlgeschlagen_sollte_leer_sein(self):
-        fehler = [name for name, status in self.liste if status == "FAIL"]
+        fehler = []
+        for name, status in self.liste:
+            if status == "FAIL":
+                fehler.append(name)
         if fehler:
             raise AssertionError(f"Fehlgeschlagen: {fehler}")
 ```

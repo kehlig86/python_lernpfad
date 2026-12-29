@@ -42,7 +42,9 @@ import io
 
 text = "dev.example.com\ntest.example.com\n"
 with io.StringIO(text) as datei:     # in echten Skripten: open("hosts.txt", encoding="utf-8")
-    hosts = [zeile.strip() for zeile in datei]
+    hosts = []
+    for zeile in datei:
+        hosts.append(zeile.strip())
 print(hosts)   # ['dev.example.com', 'test.example.com']
 ```
 
@@ -149,9 +151,9 @@ Lies nur einmal und merk dir das Ergebnis: `text = datei.read()`. Dann zählst d
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Zeichen: 53", "Fehler: 2"], f"Die Ausgabe passt noch nicht: {zeilen}")
-fall = [z.strip() for z in nochmal(LOG="ERROR x\nERROR y\nERROR z").ausgabe.splitlines() if z.strip()]
+fall = zeilen_von(nochmal(LOG="ERROR x\nERROR y\nERROR z").ausgabe)
 pruefe(fall == ["Zeichen: 23", "Fehler: 3"], f"Mit einem anderen Log passt es nicht: {fall}")
 ```
 
@@ -215,11 +217,11 @@ print(hosts)
 ```
 
 ```text tipp
-Eine Comprehension über die Datei kann gleichzeitig säubern und filtern: `[... for zeile in datei if ...]`.
+Eine Schleife über die Datei kann gleichzeitig säubern und filtern: leere Liste anlegen, `for zeile in datei:`, dann nur passende Zeilen anhängen.
 ```
 
 ```text tipp
-`[zeile.strip() for zeile in datei if zeile.strip()]`. Leere Texte gelten als falsch und fallen heraus.
+In der Schleife: `if zeile.strip():` und dann `hosts.append(zeile.strip())`. Leere Texte gelten als falsch und fallen heraus.
 ```
 
 ```python check
@@ -232,7 +234,10 @@ import io
 
 HOSTS = "dev.example.com\ntest.example.com\n\n"
 with io.StringIO(HOSTS) as datei:
-    hosts = [zeile.strip() for zeile in datei if zeile.strip()]
+    hosts = []
+    for zeile in datei:
+        if zeile.strip():
+            hosts.append(zeile.strip())
 print(hosts)
 ```
 
@@ -241,7 +246,9 @@ import io
 
 HOSTS = "dev.example.com\ntest.example.com\n\n"
 with io.StringIO(HOSTS) as datei:
-    hosts = [zeile.strip() for zeile in datei]
+    hosts = []
+    for zeile in datei:
+        hosts.append(zeile.strip())
 print(hosts)
 ```
 
@@ -426,7 +433,9 @@ user=tester
 
 konfig = {}
 with io.StringIO(KONFIG) as datei:
-    zeilen = [z.strip() for z in datei]
+    zeilen = []
+    for z in datei:
+        zeilen.append(z.strip())
 for zeile in zeilen:
     if zeile and not zeile.startswith("#"):
         name, wert = zeile.split("=", 1)
@@ -470,7 +479,7 @@ Zeilennummern zählst du mit einer eigenen Variablen, die du am Anfang jedes Sch
 
 ```python check
 import io
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Bestanden: ['login', 'export']", "Fehlgeschlagen: ['suche']"], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(lies_ergebnisse(io.StringIO("a FAIL\n\nb FAIL")) == {"PASS": [], "FAIL": ["a", "b"]}, "lies_ergebnisse soll immer beide Schlüssel liefern, auch wenn eine Liste leer bleibt.")
 try:
@@ -660,7 +669,11 @@ with io.StringIO("eins\nzwei\n") as datei:
 ```python karte
 import io
 with io.StringIO("a\n\nb\n") as datei:
-    print([z.strip() for z in datei if z.strip()])
+    auswahl = []
+    for z in datei:
+        if z.strip():
+            auswahl.append(z.strip())
+    print(auswahl)
 ```
 
 ```python karte

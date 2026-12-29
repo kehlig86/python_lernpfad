@@ -160,7 +160,7 @@ Vor `ValueError` gehört `raise`.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Umgebung: test", "Abgelehnt: Unbekannte Umgebung: staging"], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(lese_umgebung("prod") == "prod", "Erlaubte Umgebungen sollen zurückkommen.")
 ```
@@ -242,7 +242,7 @@ Die neue Prüfung muss **vor** dem Vergleich stehen, sonst kommt der Vergleich m
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["ok: 8443", "abgelehnt: Port außerhalb 1..65535: 70000", "abgelehnt: Port muss eine ganze Zahl sein, nicht str"], f"Die Ausgabe passt noch nicht: {zeilen}")
 try:
     pruefe_port(4.5)
@@ -353,7 +353,7 @@ Prüfe zuerst, ob der Schlüssel da ist. `konfig[name]` bei fehlendem Schlüssel
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["url: https://test.example.com", "Fehler: Pflichtfeld fehlt: token"], f"Die Ausgabe passt noch nicht: {zeilen}")
 def meldung(k, n):
     try:
@@ -473,7 +473,7 @@ Die Bereichsprüfung kommt nach dem `try`-Block: `if wert < 1 or wert > 300:`. 1
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["ok: 30", "Fehler: timeout ist keine Zahl: 30s", "Fehler: timeout außerhalb 1..300: 0"], f"Die Ausgabe passt noch nicht: {zeilen}")
 def meldung(text):
     try:
@@ -482,7 +482,7 @@ def meldung(text):
         return str(fehler)
 for text, soll in [("300", 300), ("1", 1), ("301", "timeout außerhalb 1..300: 301"), ("abc", "timeout ist keine Zahl: abc"), ("-5", "timeout außerhalb 1..300: -5")]:
     pruefe(meldung(text) == soll, f"lese_timeout({text!r}) soll {soll!r} ergeben, nicht {meldung(text)!r}.")
-fall = [z.strip() for z in nochmal(werte=["12", "x"]).ausgabe.splitlines() if z.strip()]
+fall = zeilen_von(nochmal(werte=["12", "x"]).ausgabe)
 pruefe(fall == ["ok: 12", "Fehler: timeout ist keine Zahl: x"], f"Mit anderen Werten passt es nicht: {fall}")
 ```
 

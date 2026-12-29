@@ -192,7 +192,7 @@ Die Ladeanzeige wird aus der Seite entfernt. Der Zustand dafür ist das Gegentei
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 pruefe(not fest_gewartet(), "Ohne Sleep: Warte auf den Zustand der Ladeanzeige.")
 pruefe(benutzt(tests[0], "Wait For Elements State"), "Warte mit Wait For Elements State, bis die Ladeanzeige weg ist.")
@@ -298,7 +298,7 @@ Solange die Ladeanzeige da ist, fehlen die Bestellungen: `Wait For Elements Stat
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 pruefe(not fest_gewartet(), "Ohne Sleep: Warte auf einen Zustand.")
 pruefe(steht_im_code("Wait For Elements State"), "Warte mit Wait For Elements State, bis die Ladeanzeige weg ist.")
@@ -412,7 +412,7 @@ Danach `Get Text    id=status    ==    2 Bestellungen geladen` und `Get Element 
 
 ```python check
 t = test("Bestellungen laden")
-pruefe(t is not None and t["status"] == "PASS", f"Der Test fehlt oder ist rot: {t['message'] if t else [x['name'] for x in tests]}")
+pruefe(t is not None and t["status"] == "PASS", f"Der Test fehlt oder ist rot: {t['message'] if t else namen()}")
 pruefe(not fest_gewartet(), "Ohne Sleep: Warte auf einen Zustand.")
 for kw in ["Click", "Get Text", "Get Element Count"]:
     pruefe(benutzt(t, kw), f"Im Test fehlt {kw}.")
@@ -502,10 +502,13 @@ Library    Uebungsbrowser    timeout=3s
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 pruefe(not fest_gewartet(), "Ohne Sleep: Warte auf einen Zustand.")
-pruefe(not any(benutzt(t, "Wait For Elements State") for t in tests), "Ohne Wait For Elements State: Die Prüfung soll selbst länger wiederholen.")
+treffer = []
+for t in tests:
+    treffer.append(benutzt(t, "Wait For Elements State"))
+pruefe(not any(treffer), "Ohne Wait For Elements State: Die Prüfung soll selbst länger wiederholen.")
 pruefe("retry_assertions_for" in code, "Stell retry_assertions_for beim Einbinden ein.")
 pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
@@ -618,7 +621,7 @@ Status nach dem Laden
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 pruefe(not fest_gewartet(), "Ohne Sleep: Warte auf einen Zustand.")
 pruefe(benutzt(tests[0], "Get Text"), "Die Prüfung mit Get Text gehört dazu: Sie zeigt, dass wirklich geladen wurde.")

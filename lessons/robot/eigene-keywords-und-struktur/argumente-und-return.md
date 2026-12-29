@@ -220,7 +220,7 @@ Das Keyword braucht ein zweites Argument mit Standardwert.
 ```
 
 ```python check
-pruefe(len(tests) == 2 and all(t["status"] == "PASS" for t in tests), f"Beide Tests sollen grün sein: {[(t['name'], t['message']) for t in tests if t['status'] != 'PASS']}")
+pruefe(len(tests) == 2 and alle_gruen(), f"Beide Tests sollen grün sein: {rote()}")
 pruefe("anna    \n" not in code and "Melde An    anna\n" in code and "Melde An    ben    admin" in code, "Lass die Tests, wie sie sind, und ändere nur das Keyword.")
 pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```

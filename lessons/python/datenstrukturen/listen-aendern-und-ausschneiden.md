@@ -131,11 +131,11 @@ Ruf `tests.sort()` in einer eigenen Zeile auf und nimm danach `tests[0]`.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe("Erster: kasse" in zeilen, "Die Zeile Erster: kasse fehlt noch. Ist die Liste sortiert, bevor du den ersten Eintrag holst?")
 pruefe("Anzahl: 3" in zeilen, "Die Zeile Anzahl: 3 fehlt noch.")
 fall = nochmal(tests=["b", "c", "a", "d"])
-pruefe("Erster: a" in [z.strip() for z in fall.ausgabe.splitlines()], "Mit anderen Tests stimmt der erste Eintrag nicht. Sortiere die Liste, statt den Wert fest hinzuschreiben.")
+pruefe("Erster: a" in alle_zeilen_von(fall.ausgabe), "Mit anderen Tests stimmt der erste Eintrag nicht. Sortiere die Liste, statt den Wert fest hinzuschreiben.")
 ```
 
 ```python loesung
@@ -268,15 +268,15 @@ Erst `laeufe.append("PASS")`, dann ausgeben. Die letzten drei holst du mit einem
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe(laeufe == ["PASS", "PASS", "FAIL", "PASS", "FAIL", "PASS"], "Häng PASS mit append() an die Liste laeufe an. Danach hat sie 6 Einträge, der letzte ist PASS.")
 pruefe("Läufe: 6" in zeilen, "Die Zeile Läufe: 6 fehlt noch. Ist PASS angehängt, bevor du zählst?")
 pruefe("Letzte drei: ['PASS', 'FAIL', 'PASS']" in zeilen, "Die Zeile Letzte drei: ['PASS', 'FAIL', 'PASS'] fehlt noch.")
 fall = nochmal(laeufe=["FAIL"])
-neu = [z.strip() for z in fall.ausgabe.splitlines()]
+neu = alle_zeilen_von(fall.ausgabe)
 pruefe("Läufe: 2" in neu and "Letzte drei: ['FAIL', 'PASS']" in neu, "Mit einer kürzeren Liste stimmt die Ausgabe nicht. Nimm len() und den Ausschnitt [-3:] statt fester Werte.")
 fall = nochmal(laeufe=["FAIL", "FAIL", "FAIL", "FAIL"])
-pruefe("Letzte drei: ['FAIL', 'FAIL', 'PASS']" in [z.strip() for z in fall.ausgabe.splitlines()], "Der neue Lauf PASS soll in der Liste landen. Häng ihn mit append() an.")
+pruefe("Letzte drei: ['FAIL', 'FAIL', 'PASS']" in alle_zeilen_von(fall.ausgabe), "Der neue Lauf PASS soll in der Liste landen. Häng ihn mit append() an.")
 ```
 
 ```python loesung
@@ -343,11 +343,11 @@ Die Mitte berechnest du mit `len(tests) // 2`. Bei 5 Tests ist das 2.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe("Agent 1: ['login', 'suche']" in zeilen, "Die Zeile Agent 1: ['login', 'suche'] fehlt noch.")
 pruefe("Agent 2: ['filter', 'kasse', 'logout']" in zeilen, "Die Zeile Agent 2: ['filter', 'kasse', 'logout'] fehlt noch.")
 fall = nochmal(tests=["a", "b", "c", "d", "e", "f"])
-neu = [z.strip() for z in fall.ausgabe.splitlines()]
+neu = alle_zeilen_von(fall.ausgabe)
 pruefe("Agent 1: ['a', 'b', 'c']" in neu and "Agent 2: ['d', 'e', 'f']" in neu, "Mit 6 Tests soll jeder Agent 3 bekommen. Berechne die Mitte mit len() und //, statt 2 fest hinzuschreiben.")
 ```
 

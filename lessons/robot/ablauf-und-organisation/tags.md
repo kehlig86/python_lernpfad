@@ -181,7 +181,7 @@ Export
 
 ```python check
 pruefe("Suche" in code, "Lass den Test Suche stehen und wähle im Befehl aus.")
-pruefe(sorted(t["name"] for t in tests) == ["Export", "Login"], f"Es sollen Login und Export laufen. Gelaufen sind: {[t['name'] for t in tests]}.")
+pruefe(sorted(namen()) == ["Export", "Login"], f"Es sollen Login und Export laufen. Gelaufen sind: {namen()}.")
 ```
 
 ```robot falsch
@@ -229,7 +229,7 @@ Wie trennt Robot Framework Werte in einer Zeile? Ein Komma gehört nicht dazu.
 ```
 
 ```python check
-pruefe(sorted(t["name"] for t in tests) == ["Export", "Login"], f"Es sollen Login und Export laufen. Gelaufen sind: {[t['name'] for t in tests]}.")
+pruefe(sorted(namen()) == ["Export", "Login"], f"Es sollen Login und Export laufen. Gelaufen sind: {namen()}.")
 e = test("Export")
 pruefe("langsam" in e["tags"], "Export behält den Tag langsam.")
 ```
@@ -329,12 +329,15 @@ Export
 ```
 
 ```python check
-pruefe(len(tests) == 3, f"Alle drei Tests sollen laufen. Gelaufen sind: {[t['name'] for t in tests]}")
+pruefe(len(tests) == 3, f"Alle drei Tests sollen laufen. Gelaufen sind: {namen()}")
 soll = {"Login": ["smoke", "stage"], "Suche": ["regression", "stage"], "Export": ["langsam", "smoke", "stage"]}
 for name, tags in soll.items():
     t = test(name)
     pruefe(t is not None, f"Der Test {name} fehlt.")
-    pruefe(sorted(x.lower() for x in t["tags"]) == tags, f"{name} hat die Tags {sorted(t['tags'])}, soll aber {tags} haben.")
+    auswahl = []
+    for x in t["tags"]:
+        auswahl.append(x.lower())
+    pruefe(sorted(auswahl) == tags, f"{name} hat die Tags {sorted(t['tags'])}, soll aber {tags} haben.")
 pruefe("Test Tags" in code, "Gib stage über Test Tags an alle Tests.")
 ```
 
@@ -440,9 +443,12 @@ robot --include login --exclude smoke tests.robot
 
 ```python check
 pruefe("Log To Console    Login ok" in code, "Lass den Test Login stehen und wähle im Befehl aus.")
-pruefe([t["name"] for t in tests] == ["Passwort ändern"], f"Es soll nur „Passwort ändern“ laufen. Gelaufen sind: {[t['name'] for t in tests]}.")
+pruefe(namen() == ["Passwort ändern"], f"Es soll nur „Passwort ändern“ laufen. Gelaufen sind: {namen()}.")
 t = tests[0]
-pruefe(sorted(x.lower() for x in t["tags"]) == ["login", "regression"], f"„Passwort ändern“ hat die Tags {t['tags']}.")
+auswahl = []
+for x in t["tags"]:
+    auswahl.append(x.lower())
+pruefe(sorted(auswahl) == ["login", "regression"], f"„Passwort ändern“ hat die Tags {t['tags']}.")
 pruefe("Passwort ok" in ausgabe and t["status"] == "PASS", "Der Test schreibt „Passwort ok“ und ist grün.")
 pruefe("smoke" in befehl, "Wirf die smoke-Tests im Befehl mit --exclude raus.")
 ```
@@ -559,7 +565,7 @@ Suche
 
 ```python check
 pruefe("Bericht" in code, "Lass den Test Bericht stehen und wähle im Befehl aus.")
-pruefe(sorted(t["name"] for t in tests) == ["Login", "Suche"], f"Es sollen Login und Suche laufen. Gelaufen sind: {[t['name'] for t in tests]}.")
+pruefe(sorted(namen()) == ["Login", "Suche"], f"Es sollen Login und Suche laufen. Gelaufen sind: {namen()}.")
 ```
 
 ```robot falsch

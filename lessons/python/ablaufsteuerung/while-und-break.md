@@ -139,9 +139,9 @@ Rück `break` unter das `print()` ein. Dann endet die Schleife nur, wenn 200 gek
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Server bereit beim Versuch 3"], f"Es soll genau Server bereit beim Versuch 3 erscheinen, nicht {zeilen}.")
-fall = [z.strip() for z in nochmal(codes=[200, 200, 503]).ausgabe.splitlines() if z.strip()]
+fall = zeilen_von(nochmal(codes=[200, 200, 503]).ausgabe)
 pruefe(fall == ["Server bereit beim Versuch 1"], "Bei mehreren 200 soll die Meldung nur einmal erscheinen. Bleibt break im if?")
 ```
 
@@ -200,10 +200,12 @@ Nur die letzte Zeile der Schleife ändert sich. Statt plus 1 rechnest du mal 2.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
-soll = [f"warte {s} s" for s in [1, 2, 4, 8, 16]]
+zeilen = zeilen_von(ausgabe)
+soll = []
+for s in [1, 2, 4, 8, 16]:
+    soll.append(f"warte {s} s")
 pruefe(zeilen == soll, f"Erwartet sind 1, 2, 4, 8 und 16 Sekunden, nicht {zeilen}.")
-fall = [z.strip() for z in nochmal(wartezeit=3).ausgabe.splitlines() if z.strip()]
+fall = zeilen_von(nochmal(wartezeit=3).ausgabe)
 pruefe(fall == ["warte 3 s", "warte 6 s", "warte 12 s"], "Mit einer anderen Startzeit passt es nicht. Rechnest du mit wartezeit?")
 ```
 
@@ -277,8 +279,6 @@ Python zählt ab 0, Menschen ab 1: Darum steht in der letzten Zeile `versuch + 1
 ```
 
 ```python check
-def zeilen_von(text):
-    return [z.strip() for z in text.splitlines() if z.strip()]
 pruefe(zeilen_von(ausgabe) == ["warte, Antwort 503", "warte, Antwort 503", "Server bereit beim Versuch 3"], f"Die Ausgabe passt noch nicht: {zeilen_von(ausgabe)}")
 pruefe(zeilen_von(nochmal(antworten=[200, 503]).ausgabe) == ["Server bereit beim Versuch 1"], "Kommt die 200 sofort, soll nur Server bereit beim Versuch 1 erscheinen.")
 pruefe(zeilen_von(nochmal(antworten=[500, 404, 200]).ausgabe) == ["warte, Antwort 500", "warte, Antwort 404", "Server bereit beim Versuch 3"], "Mit anderen Fehlercodes passt es nicht. Prüfst du auf 200 statt auf 503?")
@@ -353,8 +353,6 @@ Ob es einen Abbruch gab, merkst du dir in einer Variable wie `abbruch = False`. 
 ```
 
 ```python check
-def zeilen_von(text):
-    return [z.strip() for z in text.splitlines() if z.strip()]
 pruefe(zeilen_von(ausgabe) == ["Abbruch in Zeile 6: FATAL Datenbank weg", "2 Fehler davor"], f"Die Ausgabe passt noch nicht: {zeilen_von(ausgabe)}")
 fall = zeilen_von(nochmal(log=["ERROR a", "", "INFO b", "ERROR c"]).ausgabe)
 pruefe(fall == ["Kein Abbruch, 2 Fehler"], f"Ohne FATAL soll Kein Abbruch, 2 Fehler erscheinen, nicht {fall}.")
@@ -543,7 +541,7 @@ for name, status in tests:
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Erster Fehler: Suche"], "Es soll nur Erster Fehler: Suche erscheinen.")
 ```
 

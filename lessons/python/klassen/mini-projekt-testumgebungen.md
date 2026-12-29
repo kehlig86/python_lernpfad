@@ -58,7 +58,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -135,7 +139,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -264,7 +272,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -299,7 +311,7 @@ Mit Namen kann die Reihenfolge nicht mehr verrutschen: `Umgebung(name=e["name"],
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ['3 Umgebungen', "Intern: ['dev', 'test']", 'https://test.example.com 60 False', 'Fehler: Unbekannte Umgebung: stage'], f"Die Ausgabe passt noch nicht: {zeilen}")
 v = Verwaltung()
 v.lade_json('[{"name": "a", "url": "u"}, {"name": "b", "url": "w", "timeout": 5, "tags": ["x"]}]')
@@ -341,7 +353,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -401,7 +417,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -461,7 +481,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -531,7 +555,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -566,7 +594,7 @@ Die neue Prüfung steht wie die erste vor der Zeile, die die Umgebung ins Dictio
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ['3 Umgebungen', "Intern: ['dev', 'test']", 'https://test.example.com 60 False', 'Fehler: Unbekannte Umgebung: stage'], "Die Ausgabe des Startteils soll gleich bleiben.")
 v = Verwaltung()
 try:
@@ -616,7 +644,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -678,7 +710,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -740,7 +776,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -820,7 +860,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -893,7 +937,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -956,7 +1004,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -990,7 +1042,7 @@ Ob es eine Produktionsumgebung ist, weiß das Objekt selbst: `u.ist_produktion()
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ['3 Umgebungen', "Intern: ['dev', 'test']", 'https://test.example.com 60 False', 'Fehler: Unbekannte Umgebung: stage', 'dev: https://dev.example.com (30 s)', 'prod: https://example.com (10 s) [PROD]', 'test: https://test.example.com (60 s)'], f"Die Ausgabe passt noch nicht: {zeilen}")
 v = Verwaltung()
 pruefe(v.uebersicht() == [], "Ohne Umgebungen soll die Übersicht leer sein.")
@@ -1033,7 +1085,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -1106,7 +1162,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -1179,7 +1239,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -1252,7 +1316,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -1325,7 +1393,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -1410,7 +1482,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -1441,12 +1517,12 @@ if __name__ == "__main__":
 ```
 
 ```text tipp
-`[asdict(self.umgebungen[name]) for name in sorted(self.umgebungen)]` und dann `json.dumps(liste, indent=2)`. Gleiche Verwaltungen erkennst du mit `neu.umgebungen == verwaltung.umgebungen`.
+In einer Schleife über `sorted(self.umgebungen)` hängst du `asdict(self.umgebungen[name])` an eine Liste an, dann `json.dumps(liste, indent=2)`. Gleiche Verwaltungen erkennst du mit `neu.umgebungen == verwaltung.umgebungen`.
 ```
 
 ```python check
 import json
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ['3 Umgebungen', "Intern: ['dev', 'test']", 'https://test.example.com 60 False', 'Fehler: Unbekannte Umgebung: stage', 'Gespeichert und geladen: True'], f"Die Ausgabe passt noch nicht: {zeilen}")
 v = Verwaltung()
 v.hinzufuegen(Umgebung("b", "u2", 5, ["prod"]))
@@ -1495,7 +1571,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -1505,7 +1585,9 @@ class Verwaltung:
 
     def als_json(self):
         """Alle Umgebungen als JSON-Liste, nach Namen sortiert."""
-        liste = [asdict(self.umgebungen[name]) for name in sorted(self.umgebungen)]
+        liste = []
+        for name in sorted(self.umgebungen):
+            liste.append(asdict(self.umgebungen[name]))
         return json.dumps(liste, indent=2)
 
 if __name__ == "__main__":
@@ -1566,7 +1648,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -1576,7 +1662,9 @@ class Verwaltung:
 
     def als_json(self):
         """Alle Umgebungen als JSON-Liste, nach Namen sortiert."""
-        liste = [asdict(self.umgebungen[name]) for name in self.umgebungen]
+        liste = []
+        for name in self.umgebungen:
+            liste.append(asdict(self.umgebungen[name]))
         return json.dumps(liste, indent=2)
 
 if __name__ == "__main__":
@@ -1637,7 +1725,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -1647,7 +1739,9 @@ class Verwaltung:
 
     def als_json(self):
         """Alle Umgebungen als JSON-Liste, nach Namen sortiert."""
-        liste = [asdict(self.umgebungen[name]) for name in sorted(self.umgebungen)]
+        liste = []
+        for name in sorted(self.umgebungen):
+            liste.append(asdict(self.umgebungen[name]))
         return json.dumps(liste)
 
 if __name__ == "__main__":
@@ -1708,7 +1802,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -1718,7 +1816,9 @@ class Verwaltung:
 
     def als_json(self):
         """Alle Umgebungen als JSON-Liste, nach Namen sortiert."""
-        liste = [{"name": u.name, "url": u.url} for u in self.umgebungen.values()]
+        liste = []
+        for u in self.umgebungen.values():
+            liste.append({"name": u.name, "url": u.url})
         return json.dumps(liste, indent=2)
 
 if __name__ == "__main__":
@@ -1779,7 +1879,11 @@ class Verwaltung:
         return self.umgebungen[name]
 
     def mit_tag(self, tag):
-        return [u.name for u in self.umgebungen.values() if tag in u.tags]
+        ergebnis = []
+        for u in self.umgebungen.values():
+            if tag in u.tags:
+                ergebnis.append(u.name)
+        return ergebnis
 
     def lade_json(self, text):
         for e in json.loads(text):
@@ -1847,7 +1951,11 @@ Hier lädt der Test die Umgebungen selbst. Soll das einmal im `Suite Setup` pass
 
 ```python karte
 bestand = {"dev": 30, "prod": 10}
-print([name for name in sorted(bestand) if bestand[name] < 20])
+auswahl = []
+for name in sorted(bestand):
+    if bestand[name] < 20:
+        auswahl.append(name)
+print(auswahl)
 ```
 
 ```python karte

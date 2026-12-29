@@ -126,7 +126,7 @@ Zwischen `robot` und `tests.robot` steht die Option `--test` mit dem Namen des T
 
 ```python check
 pruefe("Suche" in code and "Anmelden" in code, "Lass die anderen Tests stehen und wähle nur im Befehl aus.")
-pruefe([t["name"] for t in tests] == ["Abmelden"], f"Es sollen nur Abmelden laufen. Gelaufen sind: {[t['name'] for t in tests]}. Wähle den Test im Befehl mit --test aus.")
+pruefe(namen() == ["Abmelden"], f"Es sollen nur Abmelden laufen. Gelaufen sind: {namen()}. Wähle den Test im Befehl mit --test aus.")
 pruefe(tests[0]["status"] == "PASS", f"Abmelden ist rot: {tests[0]['message']}")
 pruefe(code.count("Should Be Equal") == 2, "Lass den Code, wie er ist, auch die Prüfungen: Ändere nur den Befehl.")
 ```
@@ -189,7 +189,7 @@ Ein Name mit Leerzeichen steht in Anführungszeichen. Oder du nimmst `*`: `--tes
 ```
 
 ```python check
-pruefe([t["name"] for t in tests] == ["Anmelden als Admin"], f"Es soll genau „Anmelden als Admin“ laufen. Gelaufen sind: {[t['name'] for t in tests]}.")
+pruefe(namen() == ["Anmelden als Admin"], f"Es soll genau „Anmelden als Admin“ laufen. Gelaufen sind: {namen()}.")
 pruefe(tests[0]["status"] == "PASS", f"Der Test ist rot: {tests[0]['message']}")
 pruefe(test("Anmelden als Admin") is not None, "Der Testname bleibt „Anmelden als Admin“.")
 pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
@@ -263,8 +263,11 @@ Der Name `Login Gast` steht ganz links, darunter die eingerückten Schritte.
 ```
 
 ```python check
-pruefe(test("Login Gast") is not None, f"Es läuft kein Test „Login Gast“. Gelaufen sind: {[t['name'] for t in tests]}.")
-pruefe(all(t["name"].lower().startswith("login") for t in tests), "Lass den Befehl, wie er ist: Es sollen nur Login-Tests laufen.")
+pruefe(test("Login Gast") is not None, f"Es läuft kein Test „Login Gast“. Gelaufen sind: {namen()}.")
+treffer = []
+for t in tests:
+    treffer.append(t["name"].lower().startswith("login"))
+pruefe(all(treffer), "Lass den Befehl, wie er ist: Es sollen nur Login-Tests laufen.")
 t = test("Login Gast")
 pruefe(benutzt(t, "Should Be Equal"), "Prüfe den Benutzer mit Should Be Equal.")
 pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
@@ -336,7 +339,7 @@ Im Trockenlauf meldet Robot Framework jedes unbekannte Keyword, etwa `Should End
 ```python check
 pruefe("--dryrun" in optionen, "Lass --dryrun im Befehl, sonst wartet der Test wirklich zehn Minuten.")
 t = test("Export prüfen")
-pruefe(t is not None, f"Es gibt keinen Test „Export prüfen“. Gefunden: {[x['name'] for x in tests]}")
+pruefe(t is not None, f"Es gibt keinen Test „Export prüfen“. Gefunden: {namen()}")
 for kw in ["Sleep", "Set Variable", "Should End With"]:
     pruefe(benutzt(t, kw), f"Im Test fehlt noch {kw}.")
 pruefe(t["status"] == "PASS", f"Der Trockenlauf ist rot: {t['message']}")
@@ -417,7 +420,7 @@ robot --test Export tests.robot
 
 ```python check
 pruefe("Import" in code, "Lass den Test Import stehen und wähle nur im Befehl aus.")
-pruefe([t["name"] for t in tests] == ["Export"], f"Es sollen nur Export laufen. Gelaufen sind: {[t['name'] for t in tests]}.")
+pruefe(namen() == ["Export"], f"Es sollen nur Export laufen. Gelaufen sind: {namen()}.")
 pruefe(tests[0]["status"] == "PASS", f"Export ist rot: {tests[0]['message']}")
 ```
 

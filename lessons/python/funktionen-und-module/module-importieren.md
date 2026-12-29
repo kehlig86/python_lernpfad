@@ -134,10 +134,10 @@ Hol `median` dazu: `from statistics import mean, median`, und ruf es als `median
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe(zeilen == ["Mittel: 1050", "Median: 920.0"], f"Erwartet sind Mittel: 1050 und Median: 920.0, nicht {zeilen}.")
 fall = nochmal(zeiten=[100, 200, 600])
-pruefe([z.strip() for z in fall.ausgabe.splitlines()] == ["Mittel: 300", "Median: 200"], "Mit anderen Zeiten stimmt die Ausgabe nicht: Rechne mit mean und median, statt die Werte einzutragen.")
+pruefe(alle_zeilen_von(fall.ausgabe) == ["Mittel: 300", "Median: 200"], "Mit anderen Zeiten stimmt die Ausgabe nicht: Rechne mit mean und median, statt die Werte einzutragen.")
 ```
 
 ```python loesung
@@ -266,9 +266,9 @@ Jede Zeile hat die Form `ERROR: 3`, also Name, Doppelpunkt, Leerzeichen, Anzahl.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["ERROR: 3", "INFO: 2"], f"Erwartet sind ERROR: 3 und INFO: 2, nicht {zeilen}.")
-fall = [z.strip() for z in nochmal(level=["WARN", "WARN", "DEBUG", "INFO", "WARN", "INFO"]).ausgabe.splitlines() if z.strip()]
+fall = zeilen_von(nochmal(level=["WARN", "WARN", "DEBUG", "INFO", "WARN", "INFO"]).ausgabe)
 pruefe(fall == ["WARN: 3", "INFO: 2"], f"Mit anderen Daten passt es nicht: {fall}")
 ```
 
@@ -345,8 +345,6 @@ Die Gesamtdauer ist Endzeit minus Start, eine `timedelta`. Mit `str(spanne)` ode
 ```
 
 ```python check
-def zeilen_von(text):
-    return [z.strip() for z in text.splitlines() if z.strip()]
 pruefe(zeilen_von(ausgabe) == ["Test 1 endet 22:05:00", "Test 2 endet 22:26:00", "Test 3 endet 22:26:45", "Test 4 endet 23:06:45", "Fertig um 23:06:45, Dauer 1:06:45"], f"Die Ausgabe passt noch nicht: {zeilen_von(ausgabe)}")
 fall = zeilen_von(nochmal(start=datetime(2027, 1, 11, 23, 30, 0), dauern=[1800, 1800]).ausgabe)
 pruefe(fall == ["Test 1 endet 00:00:00", "Test 2 endet 00:30:00", "Fertig um 00:30:00, Dauer 1:00:00"], f"Über Mitternacht passt es nicht: {fall}")

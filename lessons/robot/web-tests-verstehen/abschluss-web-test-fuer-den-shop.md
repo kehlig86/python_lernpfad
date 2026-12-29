@@ -256,7 +256,7 @@ Auf `anmeldung.html` steht „Anmelden“ zweimal: in der Überschrift und auf d
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 3 and not rot, f"Noch rot: {rot}")
 pruefe('"Anmelden"' not in code, "Nimm statt des Texts ein stabiles Merkmal des Knopfs.")
 ```
@@ -420,7 +420,7 @@ Warenkorb Prüfen
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 2 and not rot, f"Noch rot: {rot}")
 faelle = code.split("*** Test Cases ***")[1]
 pruefe(faelle.count("Warenkorb Prüfen") == 2, "Beide Tests rufen Warenkorb Prüfen auf.")
@@ -629,7 +629,7 @@ Nach Dem Test
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 4 and not rot, f"Noch rot: {rot}")
 t = test("Offene Bestellung")
 pruefe("regression" in t["tags"], "Gib dem Test den Tag regression.")
@@ -844,7 +844,7 @@ Auf beiden Seiten gibt es `data-testid="artikel"` und `data-testid="summe"`.
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 3 and not rot, f"Noch rot: {rot}")
 ```
 

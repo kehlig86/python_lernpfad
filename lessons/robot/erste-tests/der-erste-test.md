@@ -339,7 +339,7 @@ Zwischen den Tests darf eine Leerzeile stehen. Der Name des zweiten Tests steht 
 ```python check
 titel = test("Titel enthält Anmeldung")
 benutzer = test("Benutzer ist gesetzt")
-pruefe(titel is not None and benutzer is not None, f"Es braucht zwei Tests mit diesen Namen. Gefunden: {[t['name'] for t in tests]}")
+pruefe(titel is not None and benutzer is not None, f"Es braucht zwei Tests mit diesen Namen. Gefunden: {namen()}")
 pruefe(benutzt(titel, "Should Contain"), "Prüfe den Titel mit Should Contain.")
 pruefe(benutzt(benutzer, "Should Not Be Empty"), "Prüfe den Benutzer mit Should Not Be Empty.")
 pruefe(titel["status"] == "PASS", f"„Titel enthält Anmeldung“ ist rot: {titel['message']}")

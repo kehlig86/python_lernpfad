@@ -255,7 +255,7 @@ Ganze Zahl: `int()`. Kommazahl: `float()`.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe("Nächster Port: 8444" in zeilen, "Die Zeile Nächster Port: 8444 fehlt noch. Wandle port mit int() um und rechne + 1.")
 pruefe("Timeout doppelt: 5.0" in zeilen, "Die Zeile Timeout doppelt: 5.0 fehlt noch. Wandle timeout mit float() um.")
 fall = nochmal(port="9000", timeout="1.5")

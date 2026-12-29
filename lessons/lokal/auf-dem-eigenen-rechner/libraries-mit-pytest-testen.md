@@ -106,7 +106,7 @@ Ein Test findet nur Fehler, nach denen er sucht. Gute Tests decken jede Regel ei
 
 ## Tests, die Fehler finden {id=tests-die-fehler-finden typ=schreiben}
 
-Im Browser gibt es kein pytest. Die Funktion `starte_tests` unten macht im Kleinen dasselbe: Sie ruft alle Funktionen `test_…` auf.
+Im Browser gibt es kein pytest. Die Funktion `starte_tests` unten macht im Kleinen dasselbe: Sie ruft jede Testfunktion auf, die in der Liste steht. Trag deine Tests dort ein, etwa `starte_tests([test_normaler_text, test_satzzeichen])`. Eine Funktion ohne Klammern dahinter ist die Funktion selbst, nicht ihr Ergebnis.
 
 **Aufgabe:** Schreib mindestens vier Tests für `bestellnummer_aus_text`, je einen für diese Regeln:
 
@@ -132,20 +132,19 @@ def bestellnummer_aus_text(text):
 
 # Deine Tests
 
-# macht im Kleinen, was pytest macht
-def starte_tests():
-    namen = [name for name in globals() if name.startswith("test_")]
+# macht im Kleinen, was pytest macht: ruft jede Testfunktion auf, die in der Liste steht
+def starte_tests(tests):
     bestanden = 0
-    for name in namen:
+    for test in tests:
         try:
-            globals()[name]()
+            test()
             bestanden += 1
-            print(f"PASS {name}")
+            print(f"PASS {test.__name__}")
         except AssertionError as fehler:
-            print(f"FAIL {name}: {fehler}")
-    print(f"{len(namen)} Tests, {bestanden} bestanden")
+            print(f"FAIL {test.__name__}: {fehler}")
+    print(f"{len(tests)} Tests, {bestanden} bestanden")
 
-starte_tests()
+starte_tests([])
 ```
 
 ```text tipp
@@ -157,10 +156,14 @@ Für Regel 4 brauchst du einen Text, in dem `B-12` **vor** einer gültigen Numme
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
-pruefe(zeilen and zeilen[-1].endswith("bestanden"), "Lass starte_tests() am Ende stehen.")
-namen = [name for name in list(globals()) if name.startswith("test_") and callable(globals()[name])]
+zeilen = zeilen_von(ausgabe)
+pruefe(zeilen and zeilen[-1].endswith("bestanden"), "Lass starte_tests([...]) am Ende stehen.")
+namen = []
+for name in list(globals()):
+    if name.startswith("test_") and callable(globals()[name]):
+        namen.append(name)
 pruefe(len(namen) >= 4, f"Schreib mindestens vier Tests, gefunden: {len(namen)}.")
+pruefe(zeilen[-1].startswith(f"{len(namen)} Tests"), "Trag jede Testfunktion in die Liste von starte_tests([...]) ein, sonst läuft sie nicht.")
 
 def _original(text):
     for wort in text.split():
@@ -239,20 +242,19 @@ def test_ohne_nummer_scheitert():
 def test_zwei_teile_sind_keine_nummer():
     assert bestellnummer_aus_text("Siehe B-12 und B-2026-00001") == "B-2026-00001"
 
-# macht im Kleinen, was pytest macht
-def starte_tests():
-    namen = [name for name in globals() if name.startswith("test_")]
+# macht im Kleinen, was pytest macht: ruft jede Testfunktion auf, die in der Liste steht
+def starte_tests(tests):
     bestanden = 0
-    for name in namen:
+    for test in tests:
         try:
-            globals()[name]()
+            test()
             bestanden += 1
-            print(f"PASS {name}")
+            print(f"PASS {test.__name__}")
         except AssertionError as fehler:
-            print(f"FAIL {name}: {fehler}")
-    print(f"{len(namen)} Tests, {bestanden} bestanden")
+            print(f"FAIL {test.__name__}: {fehler}")
+    print(f"{len(tests)} Tests, {bestanden} bestanden")
 
-starte_tests()
+starte_tests([test_findet_nummer, test_entfernt_satzzeichen, test_ohne_nummer_scheitert, test_zwei_teile_sind_keine_nummer])
 ```
 
 ```python falsch
@@ -281,20 +283,19 @@ def test_drei():
 def test_vier():
     assert bestellnummer_aus_text("Ihre B-2026-00004 kommt") == "B-2026-00004"
 
-# macht im Kleinen, was pytest macht
-def starte_tests():
-    namen = [name for name in globals() if name.startswith("test_")]
+# macht im Kleinen, was pytest macht: ruft jede Testfunktion auf, die in der Liste steht
+def starte_tests(tests):
     bestanden = 0
-    for name in namen:
+    for test in tests:
         try:
-            globals()[name]()
+            test()
             bestanden += 1
-            print(f"PASS {name}")
+            print(f"PASS {test.__name__}")
         except AssertionError as fehler:
-            print(f"FAIL {name}: {fehler}")
-    print(f"{len(namen)} Tests, {bestanden} bestanden")
+            print(f"FAIL {test.__name__}: {fehler}")
+    print(f"{len(tests)} Tests, {bestanden} bestanden")
 
-starte_tests()
+starte_tests([test_eins, test_zwei, test_drei, test_vier])
 ```
 
 ```python falsch
@@ -327,20 +328,19 @@ def test_ohne_nummer_scheitert():
 def test_zwei_teile_sind_keine_nummer():
     assert bestellnummer_aus_text("Siehe B-12 und B-2026-00001") == "B-2026-00001"
 
-# macht im Kleinen, was pytest macht
-def starte_tests():
-    namen = [name for name in globals() if name.startswith("test_")]
+# macht im Kleinen, was pytest macht: ruft jede Testfunktion auf, die in der Liste steht
+def starte_tests(tests):
     bestanden = 0
-    for name in namen:
+    for test in tests:
         try:
-            globals()[name]()
+            test()
             bestanden += 1
-            print(f"PASS {name}")
+            print(f"PASS {test.__name__}")
         except AssertionError as fehler:
-            print(f"FAIL {name}: {fehler}")
-    print(f"{len(namen)} Tests, {bestanden} bestanden")
+            print(f"FAIL {test.__name__}: {fehler}")
+    print(f"{len(tests)} Tests, {bestanden} bestanden")
 
-starte_tests()
+starte_tests([test_findet_nummer, test_entfernt_satzzeichen, test_ohne_nummer_scheitert, test_zwei_teile_sind_keine_nummer])
 ```
 
 ```python richtig
@@ -377,20 +377,19 @@ def test_ohne_nummer():
 def test_kurze_nummer_zaehlt_nicht():
     assert bestellnummer_aus_text("B-12, dann B-2026-00001") == "B-2026-00001"
 
-# macht im Kleinen, was pytest macht
-def starte_tests():
-    namen = [name for name in globals() if name.startswith("test_")]
+# macht im Kleinen, was pytest macht: ruft jede Testfunktion auf, die in der Liste steht
+def starte_tests(tests):
     bestanden = 0
-    for name in namen:
+    for test in tests:
         try:
-            globals()[name]()
+            test()
             bestanden += 1
-            print(f"PASS {name}")
+            print(f"PASS {test.__name__}")
         except AssertionError as fehler:
-            print(f"FAIL {name}: {fehler}")
-    print(f"{len(namen)} Tests, {bestanden} bestanden")
+            print(f"FAIL {test.__name__}: {fehler}")
+    print(f"{len(tests)} Tests, {bestanden} bestanden")
 
-starte_tests()
+starte_tests([test_normaler_text, test_satzzeichen, test_ohne_nummer, test_kurze_nummer_zaehlt_nicht])
 ```
 
 ```markdown merksatz

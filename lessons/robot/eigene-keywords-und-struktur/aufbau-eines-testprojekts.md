@@ -304,7 +304,7 @@ Eine Zeile pro Datei unter `*** Settings ***`: `Resource` für Keywords, `Variab
 
 ```python check
 t = test("Admin landet auf der Startseite")
-pruefe(t is not None, f"Es gibt noch keinen Test „Admin landet auf der Startseite“. Gefunden: {[x['name'] for x in tests]}")
+pruefe(t is not None, f"Es gibt noch keinen Test „Admin landet auf der Startseite“. Gefunden: {namen()}")
 pruefe(benutzt(t, "Melde An"), "Rufe Melde An auf.")
 pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
 pruefe("${STARTSEITE}" in code.split("*** Test Cases ***")[1] and "${BENUTZER}" in code, "Nutze ${BENUTZER} und ${STARTSEITE} aus der Variablendatei.")

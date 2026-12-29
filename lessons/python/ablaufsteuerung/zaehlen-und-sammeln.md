@@ -378,8 +378,6 @@ Für die Summe zählst du die ERROR-Zeilen zusätzlich in einer einfachen Zahl m
 ```
 
 ```python check
-def zeilen_von(text):
-    return [z.strip() for z in text.splitlines() if z.strip()]
 pruefe(zeilen_von(ausgabe) == ["login: 2", "suche: 2", "export: 1", "Mehrfach: ['login', 'suche']"], f"Die Ausgabe passt noch nicht: {zeilen_von(ausgabe)}")
 fall = zeilen_von(nochmal(log=["INFO a ok", "ERROR b x", "ERROR c y", "ERROR c z", "ERROR c w"]).ausgabe)
 pruefe(fall == ["b: 1", "c: 3", "Mehrfach: ['c']"], f"Mit anderen Logzeilen passt es nicht: {fall}")
@@ -475,7 +473,10 @@ fehler = 0
 for zeile in log:
     if zeile.startswith("ERROR"):
         fehler += 1
-assert sum(zaehler.values()) == fehler
+gezaehlt = 0
+for dienst in zaehler:
+    gezaehlt += zaehler[dienst]
+assert gezaehlt == fehler
 ```
 
 ```markdown merksatz

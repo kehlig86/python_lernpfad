@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Lernreihenfolge = Reihenfolge der Etappen, Blöcke und Lektionen in dieser Datei; Nummern gibt es nur in der Anzeige. Etappe 1 und 2 sind der gemeinsame Pflichtweg (art), 3 und 4 Vertiefung (Beschluss 28.12.2026). Lektions-ID = Dateiname ohne .md unter lessons/<fach>/<block-id>/ (Einführung: lessons/einfuehrung/). fach: python, robot oder lokal. fuehrt_ein: Konzepte, die die Lektion neu einführt; erlaubt sind in einer Lektion alle Konzepte aus früheren Lektionen plus ihre eigenen (berechnet, kein braucht mehr). kannst: 2 bis 3 Sätze für den Abschluss des Blocks. dauer_min wie in der Lektion. Jeder Block endet mit einem Mini-Projekt (art: projekt, fuehrt_ein leer). einstufung_teil_1: Blöcke, die Teil 1 der Einstufung prüft; jeder andere Block mit Einstufungsaufgaben hat einen Block-Check.",
+  "_hinweis": "Lernreihenfolge = Reihenfolge der Etappen, Blöcke und Lektionen in dieser Datei; Nummern gibt es nur in der Anzeige. Etappe 1 und 2 sind der gemeinsame Pflichtweg (art), 3 und 4 Vertiefung (Beschluss 28.12.2026). Lektions-ID = Dateiname ohne .md unter lessons/<fach>/<block-id>/ (Einführung: lessons/einfuehrung/). fach: python, robot oder lokal. fuehrt_ein: Konzepte, die die Lektion neu einführt; erlaubt sind in einer Lektion alle Konzepte aus früheren Lektionen plus ihre eigenen (berechnet, kein braucht mehr). kannst: 2 bis 3 Sätze für den Abschluss des Blocks. dauer_min wie in der Lektion. Jeder Block endet mit einem Mini-Projekt (art: projekt, fuehrt_ein leer). einstufung_teil_1: Blöcke, die Teil 1 der Einstufung prüft; jeder andere Block mit Einstufungsaufgaben hat einen Block-Check. Comprehensions sind kein Konzept des Kurses (Beschluss 28.12.2026, G-005); die Code-Analyse lehnt sie überall ab, auch im Prüf-Code.",
   "konzepte": {
     "print": "Ausgabe mit print()",
     "strings": "Strings (Text)",
@@ -34,7 +34,7 @@
     "schleifen-steuerung": "break und continue",
     "zaehlmuster": "Zählen und Sammeln",
     "assert": "assert",
-    "comprehensions": "Comprehensions",
+    "eingebaute-helfer": "Eingebaute Funktionen für Listen: sum, min, max, sorted, any, all, dazu str.join",
     "funktionen": "Funktionen",
     "return": "return",
     "parameter": "Standardwerte und Argumente mit Namen",
@@ -345,11 +345,11 @@
               ]
             },
             {
-              "id": "comprehensions",
-              "titel": "Comprehensions",
+              "id": "eingebaute-helfer",
+              "titel": "Eingebaute Helfer",
               "dauer_min": 25,
               "fuehrt_ein": [
-                "comprehensions"
+                "eingebaute-helfer"
               ]
             },
             {

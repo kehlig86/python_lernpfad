@@ -173,7 +173,7 @@ Aus Robot-Code kommt jedes Argument als Text an. Was wandelt `12` in eine Zahl u
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 3 and not rot, f"Noch rot: {rot}")
 pruefe("int(" not in code.split("def summe")[1].split("def summe_sollte_sein")[0] or "preis: int" in code, "Wandle beim Anlegen um, nicht erst beim Rechnen.")
 ```
@@ -334,7 +334,7 @@ class Warenkorb:
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 3 and not rot, f"Noch rot: {rot}")
 pruefe(not steht_im_code("Should Be Equal As Integers"), "Vergleiche mit Summe Sollte Sein statt Should Be Equal As Integers.")
 pruefe(code.count("Summe Sollte Sein") >= 3, "Leerer Korb und Zwei Artikel rufen Summe Sollte Sein auf.")
@@ -525,7 +525,7 @@ Ohne `prozent: int` ist `100 - prozent` ein Fehler, weil `prozent` als Text anko
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 5 and not rot, f"Noch rot: {rot}")
 ```
 
@@ -594,7 +594,10 @@ class Warenkorb:
             raise AssertionError(f"Summe ist {self.summe()} Euro, erwartet {erwartet} Euro")
 
     def rabatt_anwenden(self, prozent: int) -> None:
-        self.artikel = {name: preis * (100 - prozent) // 100 for name, preis in self.artikel.items()}
+        neu = {}
+        for name, preis in self.artikel.items():
+            neu[name] = preis * (100 - prozent) // 100
+        self.artikel = neu
 ```
 
 ```robot falsch
@@ -739,9 +742,9 @@ Unbekannter Artikel
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 5 and not rot, f"Noch rot: {rot}")
-info = [m["text"] for m in meldungen(test("Artikel entfernen")) if m["stufe"] == "INFO"]
+info = texte(test("Artikel entfernen"), "INFO")
 pruefe("anna entfernt Stift" in info, f"Im Log fehlt „anna entfernt Stift“. Gefunden: {info}")
 ```
 

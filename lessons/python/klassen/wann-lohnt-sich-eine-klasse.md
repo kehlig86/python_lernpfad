@@ -161,7 +161,7 @@ Die Meldung nennt die Lösung schon: `use default_factory`.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Testfall(name='login', prioritaet=1, tags=['smoke'])", "Testfall(name='suche', prioritaet=2, tags=[])"], f"Die Ausgabe passt noch nicht: {zeilen}")
 a = Testfall("a")
 b = Testfall("b")
@@ -253,7 +253,7 @@ Statt `__init__` stehen die Felder in der Klasse: `name: str`, `url: str`, `time
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Umgebung(name='dev', url='https://dev.example.com', timeout=30)", "True"], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(Umgebung("a", "b", 5).timeout == 5, "Ein angegebener Timeout soll gespeichert werden.")
 ```
@@ -335,9 +335,15 @@ daten = [
     {"name": "login", "status": "PASS", "dauer": 1.2},
     {"name": "suche", "status": "FAIL", "dauer": 3.4},
 ]
-ergebnisse = [Ergebnis(d["name"], d["status"], d["dauer"]) for d in daten]
+ergebnisse = []
+for d in daten:
+    ergebnisse.append(Ergebnis(d["name"], d["status"], d["dauer"]))
 print(ergebnisse[1])
-print([e.name for e in ergebnisse if e.ist_fehler()])
+auswahl = []
+for e in ergebnisse:
+    if e.ist_fehler():
+        auswahl.append(e.name)
+print(auswahl)
 ```
 
 ```python start
@@ -349,9 +355,15 @@ daten = [
     {"name": "login", "status": "PASS", "dauer": 1.2},
     {"name": "suche", "status": "FAIL", "dauer": 3.4},
 ]
-ergebnisse = [Ergebnis(d["name"], d["status"], d["dauer"]) for d in daten]
+ergebnisse = []
+for d in daten:
+    ergebnisse.append(Ergebnis(d["name"], d["status"], d["dauer"]))
 print(ergebnisse[1])
-print([e.name for e in ergebnisse if e.ist_fehler()])
+auswahl = []
+for e in ergebnisse:
+    if e.ist_fehler():
+        auswahl.append(e.name)
+print(auswahl)
 ```
 
 ```python start-sicher
@@ -367,15 +379,18 @@ Methoden stehen in einer dataclass genauso wie in jeder Klasse, mit `self` als e
 ```
 
 ```text tipp
-Ein Objekt pro Dictionary: `[Ergebnis(d["name"], d["status"], d["dauer"]) for d in daten]`.
+Ein Objekt pro Dictionary: In einer Schleife über `daten` hängst du `Ergebnis(d["name"], d["status"], d["dauer"])` an eine Liste an.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Ergebnis(name='suche', status='FAIL', dauer=3.4)", "['suche']"], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(Ergebnis("a", "PASS").dauer == 0.0, "Ohne Angabe soll die Dauer 0.0 sein.")
 pruefe(Ergebnis("a", "FAIL", 1.0) == Ergebnis("a", "FAIL", 1.0), "Zwei gleiche Ergebnisse sollen mit == gleich sein: Das kann die dataclass.")
-pruefe([Ergebnis("a", s).ist_fehler() for s in ["PASS", "FAIL", "SKIP"]] == [False, True, False], "ist_fehler() soll nur bei FAIL True liefern.")
+auswahl = []
+for s in ["PASS", "FAIL", "SKIP"]:
+    auswahl.append(Ergebnis("a", s).ist_fehler())
+pruefe(auswahl == [False, True, False], "ist_fehler() soll nur bei FAIL True liefern.")
 ```
 
 ```python loesung
@@ -394,9 +409,15 @@ daten = [
     {"name": "login", "status": "PASS", "dauer": 1.2},
     {"name": "suche", "status": "FAIL", "dauer": 3.4},
 ]
-ergebnisse = [Ergebnis(d["name"], d["status"], d["dauer"]) for d in daten]
+ergebnisse = []
+for d in daten:
+    ergebnisse.append(Ergebnis(d["name"], d["status"], d["dauer"]))
 print(ergebnisse[1])
-print([e.name for e in ergebnisse if e.ist_fehler()])
+auswahl = []
+for e in ergebnisse:
+    if e.ist_fehler():
+        auswahl.append(e.name)
+print(auswahl)
 ```
 
 ```python falsch
@@ -413,9 +434,15 @@ daten = [
     {"name": "login", "status": "PASS", "dauer": 1.2},
     {"name": "suche", "status": "FAIL", "dauer": 3.4},
 ]
-ergebnisse = [Ergebnis(d["name"], d["status"], d["dauer"]) for d in daten]
+ergebnisse = []
+for d in daten:
+    ergebnisse.append(Ergebnis(d["name"], d["status"], d["dauer"]))
 print(ergebnisse[1])
-print([e.name for e in ergebnisse if e.ist_fehler()])
+auswahl = []
+for e in ergebnisse:
+    if e.ist_fehler():
+        auswahl.append(e.name)
+print(auswahl)
 ```
 
 ```python falsch
@@ -434,9 +461,15 @@ daten = [
     {"name": "login", "status": "PASS", "dauer": 1.2},
     {"name": "suche", "status": "FAIL", "dauer": 3.4},
 ]
-ergebnisse = [Ergebnis(d["name"], d["status"], d["dauer"]) for d in daten]
+ergebnisse = []
+for d in daten:
+    ergebnisse.append(Ergebnis(d["name"], d["status"], d["dauer"]))
 print(ergebnisse[1])
-print([e.name for e in ergebnisse if e.ist_fehler()])
+auswahl = []
+for e in ergebnisse:
+    if e.ist_fehler():
+        auswahl.append(e.name)
+print(auswahl)
 ```
 
 ```python falsch
@@ -455,9 +488,15 @@ daten = [
     {"name": "login", "status": "PASS", "dauer": 1.2},
     {"name": "suche", "status": "FAIL", "dauer": 3.4},
 ]
-ergebnisse = [Ergebnis(d["name"], d["status"], d["dauer"]) for d in daten]
+ergebnisse = []
+for d in daten:
+    ergebnisse.append(Ergebnis(d["name"], d["status"], d["dauer"]))
 print(ergebnisse[1])
-print([e.name for e in ergebnisse if e.ist_fehler()])
+auswahl = []
+for e in ergebnisse:
+    if e.ist_fehler():
+        auswahl.append(e.name)
+print(auswahl)
 ```
 
 ```python richtig
@@ -482,7 +521,11 @@ ergebnisse = []
 for d in daten:
     ergebnisse.append(Ergebnis(name=d["name"], status=d["status"], dauer=d["dauer"]))
 print(ergebnisse[1])
-print([e.name for e in ergebnisse if e.ist_fehler()])
+auswahl = []
+for e in ergebnisse:
+    if e.ist_fehler():
+        auswahl.append(e.name)
+print(auswahl)
 ```
 
 ```markdown merksatz
@@ -532,7 +575,7 @@ Der Fehler bei einer Zuweisung an ein Feld eines `frozen`-Objekts ist eine Art `
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Konfig(umgebung='test', url='https://test.example.com', timeout=30)", '{"umgebung": "test", "url": "https://test.example.com", "timeout": 30}', "unveränderlich"], f"Die Ausgabe passt noch nicht: {zeilen}")
 def meldung(text):
     try:
@@ -694,10 +737,16 @@ ERLAUBT = {"umgebung", "url", "timeout"}
 
 def aus_json(text):
     daten = json.loads(text)
-    unbekannt = [name for name in daten if name not in ERLAUBT]
+    unbekannt = []
+    for name in daten:
+        if name not in ERLAUBT:
+            unbekannt.append(name)
     if unbekannt:
         raise ValueError("unbekanntes Feld: " + unbekannt[0])
-    fehlend = [name for name in ["umgebung", "url"] if name not in daten]
+    fehlend = []
+    for name in ["umgebung", "url"]:
+        if name not in daten:
+            fehlend.append(name)
     if fehlend:
         raise ValueError("Pflichtfeld fehlt: " + fehlend[0])
     return Konfig(umgebung=daten["umgebung"], url=daten["url"], timeout=daten.get("timeout", 30))

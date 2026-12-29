@@ -165,7 +165,10 @@ Die Einstellung gilt für alle Tests der Datei und steht unter `*** Settings ***
 ```
 
 ```python check
-pruefe(len(tests) == 2 and all(t["status"] == "PASS" for t in tests), f"Beide Zeilen sollen als grüne Tests laufen: {[(t['name'], t['message']) for t in tests]}")
+auswahl = []
+for t in tests:
+    auswahl.append((t['name'], t['message']))
+pruefe(len(tests) == 2 and alle_gruen(), f"Beide Zeilen sollen als grüne Tests laufen: {auswahl}")
 pruefe("abc hat 3" in ausgabe and "abcdef hat 6" in ausgabe, "Das Keyword soll für jede Zeile laufen.")
 ```
 
@@ -236,7 +239,7 @@ Die vielen Leerzeichen sind nur ein breiter Trenner. Wie schreibt man einen leer
 ```
 
 ```python check
-pruefe(len(tests) == 3 and all(t["status"] == "PASS" for t in tests), f"Alle drei Fälle sollen grün sein: {[(t['name'], t['message']) for t in tests if t['status'] != 'PASS']}")
+pruefe(len(tests) == 3 and alle_gruen(), f"Alle drei Fälle sollen grün sein: {rote()}")
 pruefe("Passwort fehlt" in code and "IF    $passwort == ''" in code, "Die erwartete Meldung und das Keyword bleiben.")
 pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
@@ -363,9 +366,9 @@ Jede Zeile: Name des Tests, dann Code und Bewertung, getrennt durch mindestens z
 ```
 
 ```python check
-namen = sorted(t["name"] for t in tests)
+namen = sorted(namen())
 pruefe(namen == ["Erfolg", "Nicht gefunden", "Server-Fehler"], f"Es sollen genau die Tests Erfolg, Nicht gefunden und Server-Fehler laufen. Gefunden: {namen}")
-pruefe(all(t["status"] == "PASS" for t in tests), f"Rote Fälle: {[(t['name'], t['message']) for t in tests if t['status'] != 'PASS']}")
+pruefe(alle_gruen(), f"Rote Fälle: {rote()}")
 for z in ["200 ok", "404 Aufruf", "503 Server"]:
     pruefe(z in ausgabe, f"In der Konsole fehlt „{z}“.")
 pruefe("Test Template" in code, "Nutze Test Template.")
@@ -491,10 +494,13 @@ Umgebung Sollte Bekannt Sein
 
 ```python check
 t = test("Umgebungen erreichbar")
-pruefe(t is not None, f"Es gibt keinen Test „Umgebungen erreichbar“. Gefunden: {[x['name'] for x in tests]}")
+pruefe(t is not None, f"Es gibt keinen Test „Umgebungen erreichbar“. Gefunden: {namen()}")
 pruefe(len(tests) == 1, "Alle Zeilen gehören in einen einzigen Test.")
 pruefe(t["status"] == "PASS", f"Der Test ist rot: {t['message']}")
-pruefe(all(f"{u} bekannt" in ausgabe for u in ["DEV", "QA", "PROD"]), "Prüfe DEV, QA und PROD.")
+treffer = []
+for u in ["DEV", "QA", "PROD"]:
+    treffer.append(f"{u} bekannt" in ausgabe)
+pruefe(all(treffer), "Prüfe DEV, QA und PROD.")
 pruefe("[Template]" in code, "Nutze [Template] im Test.")
 pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
@@ -594,7 +600,7 @@ Gruß Sollte Sein
 ```
 
 ```python check
-pruefe(len(tests) == 2 and all(t["status"] == "PASS" for t in tests), f"Beide Fälle sollen grün sein: {[(t['name'], t['message']) for t in tests if t['status'] != 'PASS']}")
+pruefe(len(tests) == 2 and alle_gruen(), f"Beide Fälle sollen grün sein: {rote()}")
 pruefe("${EMPTY}" in code, "Gib den leeren Namen als ${EMPTY} an.")
 pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```

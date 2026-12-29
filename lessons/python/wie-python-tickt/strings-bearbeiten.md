@@ -188,7 +188,10 @@ Ein f-String beginnt mit `f"` und setzt Werte in `{ }` ein.
 pruefe("https://int.example.com/api/status" in ausgabe.splitlines(), "Die Ausgabe soll https://int.example.com/api/status bleiben.")
 fall = nochmal(umgebung="qa", pfad="/health")
 pruefe("https://qa.example.com/health" in fall.ausgabe.splitlines(), "Umgebung und Pfad sollen aus den Variablen kommen, nicht fest im Text stehen.")
-url_zeile = [z for z in code.splitlines() if z.strip().startswith("url")]
+url_zeile = []
+for z in code.splitlines():
+    if z.strip().startswith("url"):
+        url_zeile.append(z)
 pruefe(url_zeile and ('f"' in url_zeile[0] or "f'" in url_zeile[0]) and "+" not in url_zeile[0], "Schreib die url-Zeile als f-String ohne +.")
 ```
 

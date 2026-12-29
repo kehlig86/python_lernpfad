@@ -190,7 +190,7 @@ Dasselbe Keyword steht eine Zeile darüber.
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 ```
 
@@ -260,7 +260,7 @@ Die Meldung zeigt den gelesenen Text. Vergleiche ihn mit dem erwarteten.
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 pruefe("Get Text    id=summe    ==" in code and "contains" not in code, "Prüfe weiter den ganzen Text von id=summe mit ==.")
 ```
@@ -360,7 +360,7 @@ Die Prüfung am Ende: `Get Text    id=gruss    ==    Willkommen im Shop`.
 
 ```python check
 t = test("Anmelden als anna")
-pruefe(t is not None, f"Der Test soll „Anmelden als anna“ heißen. Gefunden: {[x['name'] for x in tests]}")
+pruefe(t is not None, f"Der Test soll „Anmelden als anna“ heißen. Gefunden: {namen()}")
 pruefe(t["status"] == "PASS", f"Der Test ist rot: {t['message']}")
 for kw in ["Get Title", "Fill Text", "Click", "Get Text"]:
     pruefe(benutzt(t, kw), f"Im Test fehlt {kw}.")
@@ -456,7 +456,7 @@ Library    Uebungsbrowser    timeout=2s
 
 ```python check
 t = test("Warenkorb prüfen")
-pruefe(t is not None and t["status"] == "PASS", f"Der Test fehlt oder ist rot: {t['message'] if t else [x['name'] for x in tests]}")
+pruefe(t is not None and t["status"] == "PASS", f"Der Test fehlt oder ist rot: {t['message'] if t else namen()}")
 pruefe(benutzt(t, "Get Element Count"), "Zähl die Artikel mit Get Element Count.")
 pruefe("contains" in code and "55 EUR" in code, "Prüf die Summe genau und die Überschrift mit contains.")
 ```
@@ -552,7 +552,7 @@ Gruß nach der Anmeldung
 ```
 
 ```python check
-rot = [(t["name"], t["message"]) for t in tests if t["status"] != "PASS"]
+rot = rote()
 pruefe(len(tests) == 1 and not rot, f"Noch rot: {rot}")
 pruefe("Get Text    id=gruss" in code, "Die Prüfung des Grußes bleibt.")
 ```

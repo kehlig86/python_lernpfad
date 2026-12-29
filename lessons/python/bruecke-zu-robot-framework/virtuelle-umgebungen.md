@@ -151,7 +151,7 @@ Vorsicht mit `"win" in plattform`: Auch in `darwin` steckt `win`.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["win32 .venv\\Scripts\\python.exe", "linux .venv/bin/python", "darwin .venv/bin/python"], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(venv_python("env", "win32") == "env\\Scripts\\python.exe", "Auch ein anderer Ordnername soll funktionieren.")
 ```
@@ -227,7 +227,7 @@ Zwei Zeilen ändern sich: der Text im `if`-Zweig und das `return None` am Ende.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Keine virtuelle Umgebung aktiv. Anlegen: python -m venv .venv", "venv aktiv: /projekt/.venv", "Keine virtuelle Umgebung aktiv. Anlegen: python -m venv .venv"], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(venv_warnung("/a/.venv", "/b") == "venv aktiv: /a/.venv", "Mit venv soll der Ordner der venv genannt werden.")
 ```
@@ -334,7 +334,7 @@ Hat keiner der drei Vergleiche gepasst, bleibt nur noch der Fehler: `raise Value
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["bash: source .venv/bin/activate", "powershell: .venv\\Scripts\\Activate.ps1", "cmd: .venv\\Scripts\\activate.bat", "Fehler: Unbekannte Shell: fish"], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(aktivierung("bash", "env") == "source env/bin/activate", "Der Ordner soll sich angeben lassen.")
 pruefe(aktivierung("powershell", "x") == "x\\Scripts\\Activate.ps1", "Der Ordner soll auch bei PowerShell gelten.")
@@ -467,7 +467,7 @@ Für die Ausgabe: `"; ".join(probleme)` oder `OK`, wenn die Liste leer ist.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Pipeline: OK", "Alter Rechner: Python 3.9 zu alt, mindestens 3.10", "Laptop: keine virtuelle Umgebung; Python 3.8 zu alt, mindestens 3.10", "Werkbank: keine virtuelle Umgebung"], f"Die Ausgabe passt noch nicht: {zeilen}")
 for argumente, soll in [
     (("/a", "/b", (3, 10)), []),

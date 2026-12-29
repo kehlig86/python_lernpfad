@@ -249,7 +249,9 @@ def als_geruest(testfall):
         keywords.append(name)
         anzahl = len(schritt["daten"])
         if anzahl > 0:
-            argumente = ["${wert" + str(i + 1) + "}" for i in range(anzahl)]
+            argumente = []
+            for i in range(anzahl):
+                argumente.append("${wert" + str(i + 1) + "}")
             keywords.append(TRENNER + "[Arguments]" + TRENNER + TRENNER.join(argumente))
         keywords.append(TRENNER + "Fail" + TRENNER + "Noch nicht umgesetzt: " + schritt["erwartet"])
     return tests + [""] + keywords

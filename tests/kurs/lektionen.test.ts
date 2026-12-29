@@ -2,7 +2,8 @@
 // derselbe runner.py wie im Browser). Läuft in der Pipeline vor dem Deploy.
 //
 //   Lehrplan:  jedes Konzept wird genau einmal eingeführt
-//   Lektion:   der gezeigte Code nutzt nur Konzepte früherer Lektionen plus die eigenen (per AST geprüft;
+//   Lektion:   der gezeigte Code nutzt nur Konzepte früherer Lektionen plus die eigenen (per AST geprüft, mit
+//              Positivliste für eingebaute Funktionen und Importe, G-009; keine Comprehensions, G-005;
 //              „früher“ berechnet der Lehrplan, es gibt keine braucht-Listen mehr, G-010)
 //   Aufgaben:  Musterlösung besteht, jede Startcode-Variante und jede hinterlegte
 //              falsche Lösung besteht NICHT, Merksatz vorhanden
@@ -323,6 +324,17 @@ describe('Lehrplan', () => {
   it('die Code-Analyse kennt nur Konzepte aus dem Lehrplan', () => {
     const unbekannt = alleKonzeptNamen.filter((k) => k !== 'input' && !(k in lehrplan.konzepte));
     expect(unbekannt).toEqual([]);
+  });
+
+  it('keine Comprehension in irgendeinem Code der Lektionen, auch nicht im Prüf-Code (G-005)', () => {
+    // Alle Code-Blöcke jeder Sprache: Robot-Code lässt sich nicht als Python lesen und zählt nicht; Python-Libraries in
+    // Robot-Aufgaben (datei=….py) schon.
+    const funde = markdownDateien(join(WURZEL, 'lessons')).flatMap((pfad) =>
+      [...readFileSync(pfad, 'utf8').matchAll(/^```[^\n]*\n([\s\S]*?)\n```/gm)]
+        .filter((m) => konzepteVon(m[1]).includes('nicht-eingefuehrt:comprehension'))
+        .map((m) => `${relative(WURZEL, pfad)}: ${m[1].split('\n')[0].slice(0, 60)}`),
+    );
+    expect(funde).toEqual([]);
   });
 });
 

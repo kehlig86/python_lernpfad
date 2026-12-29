@@ -26,7 +26,6 @@ Das Modul hat vier Funktionen und einen Startteil.
 
 ```python
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -39,7 +38,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -53,7 +56,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 if __name__ == "__main__":
@@ -66,7 +72,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
 ```
@@ -74,13 +80,11 @@ if __name__ == "__main__":
 - `zerlege` macht aus einer Logzeile ein Dictionary mit den Schlüsseln `zeit`, `level`, `dienst` und `text`.
 - `lade` zerlegt eine ganze Liste von Zeilen und lässt leere aus.
 - `filtere` behält Einträge eines Levels. Ist `dienst` angegeben, nur die dieses Dienstes; `None` heißt: alle Dienste.
-- `pro_dienst` zählt mit `Counter`, wie viele Einträge jeder Dienst hat.
+- `pro_dienst` zählt mit einem Dictionary und `.get()`, wie viele Einträge jeder Dienst hat, wie im Block „Ablaufsteuerung“.
 - Der **Startteil** lädt Beispielzeilen, filtert die Fehler und gibt einen kurzen Bericht aus.
 
 ```markdown hintergrund
 Warum hier Dictionaries statt Tupel wie im Mini-Projekt aus dem Block „Ablaufsteuerung“? Ein Modul wird von vielen genutzt. `e["dienst"]` versteht jeder, `e[2]` nur, wer die Reihenfolge kennt. Und kommt später ein fünfter Teil dazu, bleiben alle bisherigen Zugriffe gültig.
-
-In `pro_dienst` steht eine Comprehension ohne eckige Klammern direkt im Aufruf von `Counter`: ein Generator-Ausdruck. Er liefert die Dienste einzeln, ohne erst eine Liste anzulegen.
 ```
 
 ## Was gibt das Modul aus? {id=was-gibt-das-modul-aus typ=vorhersage}
@@ -89,7 +93,6 @@ Direkt gestartet läuft der Startteil. Tippe die komplette Ausgabe ein.
 
 ```python code
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -102,7 +105,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -116,7 +123,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 if __name__ == "__main__":
@@ -129,7 +139,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
 ```
@@ -196,7 +206,6 @@ Nach einer „Vereinfachung“ meldet der Startteil plötzlich `Fehler: 0`, obwo
 
 ```python start
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -209,7 +218,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -223,7 +236,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 if __name__ == "__main__":
@@ -236,7 +252,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
 ```
@@ -250,16 +266,18 @@ Ohne Dienst soll jeder Dienst passen: `(dienst is None or e["dienst"] == dienst)
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ['Einträge: 4 Fehler: 3', 'login: 2', 'suche: 1', 'WARN: 1'], f"Die Ausgabe passt noch nicht: {zeilen}")
 probe = lade(["1 ERROR a x", "2 WARN a y", "3 ERROR b z", "4 ERROR a w"])
 pruefe(len(filtere(probe)) == 3, "filtere ohne Dienst soll alle ERROR-Einträge liefern.")
-pruefe([e["zeit"] for e in filtere(probe, dienst="a")] == ["1", "4"], "filtere mit dienst=\"a\" soll nur die ERROR-Einträge von a liefern, nicht die Warnung.")
+auswahl = []
+for e in filtere(probe, dienst="a"):
+    auswahl.append(e["zeit"])
+pruefe(auswahl == ["1", "4"], "filtere mit dienst=\"a\" soll nur die ERROR-Einträge von a liefern, nicht die Warnung.")
 ```
 
 ```python loesung
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -272,7 +290,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -286,7 +308,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 if __name__ == "__main__":
@@ -299,14 +324,13 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
 ```
 
 ```python falsch
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -319,7 +343,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -333,7 +361,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 if __name__ == "__main__":
@@ -346,14 +377,13 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
 ```
 
 ```python falsch
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -366,7 +396,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -380,7 +414,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 if __name__ == "__main__":
@@ -393,7 +430,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
 ```
@@ -410,7 +447,6 @@ Neuere Logdateien enthalten Kommentarzeilen, die mit `#` beginnen. `lade` bricht
 
 ```python start
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -423,7 +459,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -437,7 +477,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 if __name__ == "__main__":
@@ -450,13 +493,13 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
 ```
 
 ```text tipp
-Es ändert sich nur die Bedingung in der Comprehension von `lade`.
+Es ändert sich nur die Bedingung im `if` von `lade`.
 ```
 
 ```text tipp
@@ -464,7 +507,7 @@ Es ändert sich nur die Bedingung in der Comprehension von `lade`.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ['Einträge: 4 Fehler: 3', 'login: 2', 'suche: 1', 'WARN: 1'], "Die Ausgabe des Startteils soll gleich bleiben.")
 probe = lade(["# Nachtlauf 11.01.", "08:00:01 INFO a x", "", "# Ende"])
 pruefe(len(probe) == 1 and probe[0]["dienst"] == "a", f"lade soll Kommentare und leere Zeilen überspringen, liefert aber {len(probe)} Einträge.")
@@ -472,7 +515,6 @@ pruefe(len(probe) == 1 and probe[0]["dienst"] == "a", f"lade soll Kommentare und
 
 ```python loesung
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -485,7 +527,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip() and not z.startswith("#")]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip() and not z.startswith("#"):
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -499,7 +545,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 if __name__ == "__main__":
@@ -512,14 +561,13 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
 ```
 
 ```python falsch
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -532,7 +580,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if not z.startswith("#")]
+    ergebnis = []
+    for z in zeilen:
+        if not z.startswith("#"):
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -546,7 +598,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 if __name__ == "__main__":
@@ -559,14 +614,13 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
 ```
 
 ```python falsch
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -579,7 +633,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip() or not z.startswith("#")]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip() or not z.startswith("#"):
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -593,7 +651,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 if __name__ == "__main__":
@@ -606,7 +667,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
 ```
@@ -631,7 +692,6 @@ Zeitraum: 08:00:04 bis 08:00:19
 
 ```python start-einstieg
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -644,7 +704,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -658,7 +722,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 def zeitraum(eintraege):
@@ -678,7 +745,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
     erste, letzte = zeitraum(fehler)
@@ -687,7 +754,6 @@ if __name__ == "__main__":
 
 ```python start
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -700,7 +766,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -714,7 +784,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 # Ergänze: zeitraum(eintraege)
@@ -730,7 +803,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
     # Ergänze: Zeitraum: <erste> bis <letzte>
@@ -738,7 +811,6 @@ if __name__ == "__main__":
 
 ```python start-sicher
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -751,7 +823,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -765,7 +841,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 # Ergänze: zeitraum(eintraege)
@@ -792,7 +871,7 @@ Zwei Werte gibst du als Tupel zurück: `return erste, letzte`. Im Startteil pack
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ['Einträge: 4 Fehler: 3', 'login: 2', 'suche: 1', 'WARN: 1', 'Zeitraum: 08:00:04 bis 08:00:19'], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(zeitraum([]) is None, "zeitraum([]) soll None liefern.")
 probe = lade(["1 ERROR a x", "2 WARN a y", "3 ERROR b z", "4 ERROR a w"])
@@ -802,7 +881,6 @@ pruefe(zeitraum(filtere(probe, "WARN")) == ("2", "2"), "Bei einem einzigen Eintr
 
 ```python loesung
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -815,7 +893,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -829,7 +911,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 def zeitraum(eintraege):
@@ -849,7 +934,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
     erste, letzte = zeitraum(fehler)
@@ -858,7 +943,6 @@ if __name__ == "__main__":
 
 ```python falsch
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -871,7 +955,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -885,7 +973,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 def zeitraum(eintraege):
@@ -903,7 +994,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
     erste, letzte = zeitraum(fehler)
@@ -912,7 +1003,6 @@ if __name__ == "__main__":
 
 ```python falsch
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -925,7 +1015,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -939,7 +1033,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 def zeitraum(eintraege):
@@ -959,7 +1056,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
     erste, letzte = zeitraum(fehler)
@@ -968,7 +1065,6 @@ if __name__ == "__main__":
 
 ```python falsch
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -981,7 +1077,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -995,7 +1095,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 def zeitraum(eintraege):
@@ -1015,7 +1118,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
     print("Zeitraum: 08:00:04 bis 08:00:19")
@@ -1023,7 +1126,6 @@ if __name__ == "__main__":
 
 ```python richtig
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -1036,7 +1138,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -1050,13 +1156,18 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 def zeitraum(eintraege):
     if not eintraege:
         return None
-    zeiten = [e["zeit"] for e in eintraege]
+    zeiten = []
+    for e in eintraege:
+        zeiten.append(e["zeit"])
     return (zeiten[0], zeiten[-1])
 
 
@@ -1070,7 +1181,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
     von, bis = zeitraum(fehler)
@@ -1097,7 +1208,6 @@ Die Dienste stehen nach Häufigkeit sortiert. Ohne Treffer bleibt nur die erste 
 
 ```python start
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -1110,7 +1220,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -1124,7 +1238,10 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 # Ergänze: bericht(eintraege, level=STANDARD_LEVEL)
@@ -1140,7 +1257,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
 ```
@@ -1150,11 +1267,11 @@ Sammle die Zeilen in einer Liste und verbinde sie am Ende mit `"\n".join(zeilen)
 ```
 
 ```text tipp
-`filtere(eintraege, level)` liefert die Treffer, `pro_dienst(treffer).most_common()` die Dienste nach Häufigkeit.
+`filtere(eintraege, level)` liefert die Treffer, `pro_dienst(treffer).items()` die Dienste mit ihrer Anzahl.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ['Einträge: 4 Fehler: 3', 'login: 2', 'suche: 1', 'WARN: 1', 'ERROR: 3 von 4 Einträgen', '- login: 2', '- suche: 1'], f"Die Ausgabe passt noch nicht: {zeilen}")
 probe = lade(["1 ERROR a x", "2 WARN a y", "3 ERROR b z", "4 ERROR a w"])
 pruefe(bericht(probe) == "ERROR: 3 von 4 Einträgen\n- a: 2\n- b: 1", f"bericht(...) liefert {bericht(probe)!r}.")
@@ -1164,7 +1281,6 @@ pruefe(bericht(probe, "DEBUG") == "DEBUG: 0 von 4 Einträgen", "Ohne Treffer sol
 
 ```python loesung
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -1177,7 +1293,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -1191,14 +1311,17 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 def bericht(eintraege, level=STANDARD_LEVEL):
     """Kurzer Bericht für ein Level als Text."""
     treffer = filtere(eintraege, level)
     zeilen = [f"{level}: {len(treffer)} von {len(eintraege)} Einträgen"]
-    for dienst, anzahl in pro_dienst(treffer).most_common():
+    for dienst, anzahl in pro_dienst(treffer).items():
         zeilen.append(f"- {dienst}: {anzahl}")
     return "\n".join(zeilen)
 
@@ -1213,7 +1336,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
     print(bericht(beispiel))
@@ -1221,7 +1344,6 @@ if __name__ == "__main__":
 
 ```python falsch
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -1234,7 +1356,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -1248,14 +1374,17 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 def bericht(eintraege, level=STANDARD_LEVEL):
     """Kurzer Bericht für ein Level als Text."""
     treffer = filtere(eintraege)
     zeilen = [f"{level}: {len(treffer)} von {len(eintraege)} Einträgen"]
-    for dienst, anzahl in pro_dienst(treffer).most_common():
+    for dienst, anzahl in pro_dienst(treffer).items():
         zeilen.append(f"- {dienst}: {anzahl}")
     return "\n".join(zeilen)
 
@@ -1270,7 +1399,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
     print(bericht(beispiel))
@@ -1278,7 +1407,6 @@ if __name__ == "__main__":
 
 ```python falsch
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -1291,7 +1419,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -1305,14 +1437,17 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 def bericht(eintraege, level=STANDARD_LEVEL):
     """Kurzer Bericht für ein Level als Text."""
     treffer = filtere(eintraege, level)
     zeilen = [f"{level}: {len(treffer)} von {len(eintraege)} Einträgen"]
-    for dienst, anzahl in pro_dienst(treffer).most_common():
+    for dienst, anzahl in pro_dienst(treffer).items():
         zeilen.append(f"- {dienst}: {anzahl}")
     print("\n".join(zeilen))
 
@@ -1327,7 +1462,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
     bericht(beispiel)
@@ -1335,7 +1470,6 @@ if __name__ == "__main__":
 
 ```python falsch
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -1348,7 +1482,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -1362,14 +1500,17 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 def bericht(eintraege, level=STANDARD_LEVEL):
     """Kurzer Bericht für ein Level als Text."""
     treffer = filtere(eintraege, level)
     zeilen = [f"{level}: {len(treffer)} von {len(treffer)} Einträgen"]
-    for dienst, anzahl in pro_dienst(treffer).most_common():
+    for dienst, anzahl in pro_dienst(treffer).items():
         zeilen.append(f"- {dienst}: {anzahl}")
     return "\n".join(zeilen)
 
@@ -1384,7 +1525,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
     print(bericht(beispiel))
@@ -1392,7 +1533,6 @@ if __name__ == "__main__":
 
 ```python richtig
 """logtools: Hilfsfunktionen für Logs aus dem Nachtlauf."""
-from collections import Counter
 
 STANDARD_LEVEL = "ERROR"
 
@@ -1405,7 +1545,11 @@ def zerlege(zeile):
 
 def lade(zeilen):
     """Zerlegt alle nicht leeren Zeilen."""
-    return [zerlege(z) for z in zeilen if z.strip()]
+    ergebnis = []
+    for z in zeilen:
+        if z.strip():
+            ergebnis.append(zerlege(z))
+    return ergebnis
 
 
 def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
@@ -1419,13 +1563,16 @@ def filtere(eintraege, level=STANDARD_LEVEL, dienst=None):
 
 def pro_dienst(eintraege):
     """Zählt die Einträge pro Dienst."""
-    return Counter(e["dienst"] for e in eintraege)
+    zaehler = {}
+    for e in eintraege:
+        zaehler[e["dienst"]] = zaehler.get(e["dienst"], 0) + 1
+    return zaehler
 
 
 def bericht(eintraege, level=STANDARD_LEVEL):
     treffer = filtere(eintraege, level)
     text = f"{level}: {len(treffer)} von {len(eintraege)} Einträgen"
-    for dienst, anzahl in pro_dienst(treffer).most_common():
+    for dienst, anzahl in pro_dienst(treffer).items():
         text += f"\n- {dienst}: {anzahl}"
     return text
 
@@ -1440,7 +1587,7 @@ if __name__ == "__main__":
     ])
     fehler = filtere(beispiel)
     print("Einträge:", len(beispiel), "Fehler:", len(fehler))
-    for dienst, anzahl in pro_dienst(fehler).most_common():
+    for dienst, anzahl in pro_dienst(fehler).items():
         print(f"{dienst}: {anzahl}")
     print("WARN:", len(filtere(beispiel, "WARN")))
     print(bericht(beispiel))
@@ -1472,11 +1619,17 @@ Nachtlauf hat höchstens zwei Login-Fehler
 
 ```python karte
 def f(werte, grenze=2):
-    return [w for w in werte if w > grenze]
+    ergebnis = []
+    for w in werte:
+        if w > grenze:
+            ergebnis.append(w)
+    return ergebnis
 print(f([1, 3, 5]), f([1, 3, 5], 4))
 ```
 
 ```python karte
-from collections import Counter
-print(Counter(["a", "b", "a"]).most_common())
+zaehler = {}
+for d in ["a", "b", "a"]:
+    zaehler[d] = zaehler.get(d, 0) + 1
+print(zaehler)
 ```

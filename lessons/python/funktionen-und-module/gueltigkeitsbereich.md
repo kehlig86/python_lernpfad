@@ -144,10 +144,10 @@ Gib der Funktion den Stand als Parameter mit und den neuen zurück: `def melde_f
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines()]
+zeilen = alle_zeilen_von(ausgabe)
 pruefe(zeilen == ["Fehler: Timeout", "Fehler: HTTP 500", "Anzahl: 2"], f"Erwartet sind die beiden Fehlermeldungen und Anzahl: 2, nicht {zeilen}.")
 fall = nochmal(fehler=5)
-pruefe("Anzahl: 7" in [z.strip() for z in fall.ausgabe.splitlines()], "Startet der Zähler bei 5, soll Anzahl: 7 herauskommen: Zähle mit melde_fehler, statt die Zahl einzutragen.")
+pruefe("Anzahl: 7" in alle_zeilen_von(fall.ausgabe), "Startet der Zähler bei 5, soll Anzahl: 7 herauskommen: Zähle mit melde_fehler, statt die Zahl einzutragen.")
 ```
 
 ```python loesung
@@ -230,8 +230,11 @@ Die erste Zeile mit `basis = ...` löschst du. Dafür bekommt die Funktion einen
 ```python check
 pruefe(adresse("/x") == "https://int.example.com/x", "adresse(\"/x\") soll ohne Angabe die INT-Basis nehmen.")
 pruefe(adresse("/x", basis="https://qa.example.com") == "https://qa.example.com/x", "adresse(\"/x\", basis=\"https://qa.example.com\") soll die QA-Adresse liefern.")
-pruefe(not any(z.startswith("basis") for z in code.splitlines()), "Die globale Variable basis soll wegfallen.")
-pruefe([z.strip() for z in ausgabe.splitlines()] == ["https://int.example.com/login", "https://int.example.com/suche"], "Die Ausgabe soll gleich bleiben.")
+treffer = []
+for z in code.splitlines():
+    treffer.append(z.startswith("basis"))
+pruefe(not any(treffer), "Die globale Variable basis soll wegfallen.")
+pruefe(alle_zeilen_von(ausgabe) == ["https://int.example.com/login", "https://int.example.com/suche"], "Die Ausgabe soll gleich bleiben.")
 ```
 
 ```python loesung
@@ -311,7 +314,7 @@ Prüf dich selbst: Was liefert `zaehle(["FAIL", "FAIL"], "FAIL")`? Es muss 2 sei
 ```python check
 pruefe(zaehle(["FAIL", "FAIL"], "FAIL") == 2, f"zaehle([\"FAIL\", \"FAIL\"], \"FAIL\") liefert {zaehle(['FAIL', 'FAIL'], 'FAIL')!r}, erwartet 2. Rechnest du mit liste statt mit ergebnisse?")
 pruefe(zaehle([], "PASS") == 0, "zaehle([], \"PASS\") soll 0 liefern.")
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["PASS: 2", "FAIL: 1"], f"Die Ausgabe soll PASS: 2 und FAIL: 1 zeigen, nicht {zeilen}.")
 ```
 

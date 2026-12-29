@@ -176,7 +176,7 @@ Vor jedem Test, nicht einmal vor der ganzen Suite.
 ```
 
 ```python check
-pruefe(all(t["status"] == "PASS" for t in tests), "Beide Tests sollen grün sein.")
+pruefe(alle_gruen(), "Beide Tests sollen grün sein.")
 pruefe(ausgabe.count("anmelden") == 2, f"„anmelden“ soll vor jedem Test stehen, also zweimal. Gefunden: {ausgabe.count('anmelden')}")
 ```
 
@@ -344,11 +344,13 @@ Jede Einstellung steht in einer eigenen Zeile unter `*** Settings ***`, dahinter
 ```
 
 ```python check
-pruefe(all(t["status"] == "PASS" for t in tests) and len(tests) == 2, "Beide Tests sollen grün bleiben.")
+pruefe(alle_gruen() and len(tests) == 2, "Beide Tests sollen grün bleiben.")
 pruefe(ausgabe.count("Umgebung bereit") == 1, "„Umgebung bereit“ soll genau einmal erscheinen, vor allen Tests.")
 pruefe(ausgabe.count("anmelden") == 2, "„anmelden“ soll vor jedem Test erscheinen.")
 pruefe(ausgabe.count("abmelden") == 2, "„abmelden“ soll nach jedem Test erscheinen.")
-reihe = [ausgabe.find(x) for x in ["Umgebung bereit", "anmelden", "Startseite ok", "abmelden"]]
+reihe = []
+for x in ["Umgebung bereit", "anmelden", "Startseite ok", "abmelden"]:
+    reihe.append(ausgabe.find(x))
 pruefe(reihe == sorted(reihe), "Die Reihenfolge stimmt nicht: erst Umgebung bereit, dann anmelden, der Test, abmelden.")
 pruefe("Abmelden" in code.split("*** Test Cases ***")[0], "Der Test Teardown ruft das Keyword Abmelden auf.")
 ```

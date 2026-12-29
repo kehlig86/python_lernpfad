@@ -106,7 +106,7 @@ ZEILE = "Robot Framework 7.5.1 (Python 3.12.3 on linux)"
 ```
 
 ```text tipp
-Aus `"7.5.1"` wird mit `tuple(int(teil) for teil in "7.5.1".split("."))` das Tupel `(7, 5, 1)`. Tupel vergleichst du direkt: `(7, 5, 1) >= (7, 0)` ist wahr.
+Aus `"7.5.1"` wird mit einer Schleife über `"7.5.1".split(".")` und `int(teil)` die Liste `[7, 5, 1]`, mit `tuple(liste)` das Tupel `(7, 5, 1)`. Tupel vergleichst du direkt: `(7, 5, 1) >= (7, 0)` ist wahr.
 ```
 
 ```markdown hintergrund
@@ -114,12 +114,12 @@ Für diese Zeile reichen Zahlen. Vorabversionen wie `7.5rc1` enthalten Buchstabe
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Robot Framework (7, 5, 1), Python (3, 12, 3)", "passt: True"], f"Die Ausgabe passt noch nicht: {zeilen}")
 pruefe(versionen("Robot Framework 6.1 (Python 3.9.18 on win32)") == ((6, 1), (3, 9, 18)), "Auch Versionen mit zwei Teilen und andere Systeme sollen gehen.")
-alt = [z.strip() for z in nochmal(ZEILE="Robot Framework 7.0 (Python 3.8.10 on darwin)").ausgabe.splitlines() if z.strip()]
+alt = zeilen_von(nochmal(ZEILE="Robot Framework 7.0 (Python 3.8.10 on darwin)").ausgabe)
 pruefe(alt == ["Robot Framework (7, 0), Python (3, 8, 10)", "passt: False"], f"Mit Python 3.8 soll passt False sein: {alt}")
-neu = [z.strip() for z in nochmal(ZEILE="Robot Framework 8.0 (Python 4.0.1 on linux)").ausgabe.splitlines() if z.strip()]
+neu = zeilen_von(nochmal(ZEILE="Robot Framework 8.0 (Python 4.0.1 on linux)").ausgabe)
 pruefe(neu == ["Robot Framework (8, 0), Python (4, 0, 1)", "passt: True"], f"Auch Python 4.0 ist neuer als 3.10: {neu}")
 ```
 
@@ -127,7 +127,10 @@ pruefe(neu == ["Robot Framework (8, 0), Python (4, 0, 1)", "passt: True"], f"Auc
 ZEILE = "Robot Framework 7.5.1 (Python 3.12.3 on linux)"
 
 def als_tupel(text):
-    return tuple(int(teil) for teil in text.split("."))
+    ergebnis = []
+    for teil in text.split("."):
+        ergebnis.append(int(teil))
+    return tuple(ergebnis)
 
 def versionen(zeile):
     teile = zeile.split()
@@ -154,7 +157,10 @@ print("passt:", rf >= "7.0" and py >= "3.10")
 ZEILE = "Robot Framework 7.5.1 (Python 3.12.3 on linux)"
 
 def als_tupel(text):
-    return tuple(int(teil) for teil in text.split("."))
+    ergebnis = []
+    for teil in text.split("."):
+        ergebnis.append(int(teil))
+    return tuple(ergebnis)
 
 def versionen(zeile):
     teile = zeile.split()
@@ -171,8 +177,14 @@ ZEILE = "Robot Framework 7.5.1 (Python 3.12.3 on linux)"
 def versionen(zeile):
     rf_text = zeile.split()[2]
     py_text = zeile.split("(Python ")[1].split()[0]
-    rf = tuple([int(t) for t in rf_text.split(".")])
-    py = tuple([int(t) for t in py_text.split(".")])
+    rf_teile = []
+    for t in rf_text.split("."):
+        rf_teile.append(int(t))
+    rf = tuple(rf_teile)
+    py_teile = []
+    for t in py_text.split("."):
+        py_teile.append(int(t))
+    py = tuple(py_teile)
     return (rf, py)
 
 rf, py = versionen(ZEILE)

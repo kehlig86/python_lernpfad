@@ -203,10 +203,10 @@ Pack das `print()` in ein `if`, das den Status prüft.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Suche FAIL", "Logout FAIL"], f"Es sollen genau Suche FAIL und Logout FAIL erscheinen, nicht {zeilen}.")
 fall = nochmal(ergebnisse={"A": "FAIL", "B": "PASS", "C": "FAIL"})
-pruefe([z.strip() for z in fall.ausgabe.splitlines() if z.strip()] == ["A FAIL", "C FAIL"], "Mit anderen Ergebnissen passt die Ausgabe nicht. Prüf den Status, nicht die Namen.")
+pruefe(zeilen_von(fall.ausgabe) == ["A FAIL", "C FAIL"], "Mit anderen Ergebnissen passt die Ausgabe nicht. Prüf den Status, nicht die Namen.")
 ```
 
 ```python loesung
@@ -275,11 +275,14 @@ Die Zusammenfassung steht nach der Schleife, ohne Einrückung.
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen[:3] == ["testuser1", "testuser2", "testuser3"], f"Die ersten Zeilen sollen testuser1 bis testuser3 sein, nicht {zeilen[:3]}.")
 pruefe(zeilen[-1:] == ["3 Testnutzer angelegt"], "Am Ende soll 3 Testnutzer angelegt stehen.")
-fall = [z.strip() for z in nochmal(anzahl=5).ausgabe.splitlines() if z.strip()]
-pruefe(fall == [f"testuser{n}" for n in range(1, 6)] + ["5 Testnutzer angelegt"], "Bei anzahl = 5 sollen testuser1 bis testuser5 erscheinen. Nutzt du anzahl in range()?")
+fall = zeilen_von(nochmal(anzahl=5).ausgabe)
+auswahl = []
+for n in range(1, 6):
+    auswahl.append(f"testuser{n}")
+pruefe(fall == auswahl + ["5 Testnutzer angelegt"], "Bei anzahl = 5 sollen testuser1 bis testuser5 erscheinen. Nutzt du anzahl in range()?")
 ```
 
 ```python loesung
@@ -349,8 +352,6 @@ Ganzzahlig teilen geht mit `//`. Genau 1000 ms ist nicht „über 1000“.
 ```
 
 ```python check
-def zeilen_von(text):
-    return [z.strip() for z in text.splitlines() if z.strip()]
 pruefe(zeilen_von(ausgabe) == ["2 von 6 über 1000 ms", "langsamste: 2400 ms", "Durchschnitt: 1050 ms"], f"Die Ausgabe passt noch nicht: {zeilen_von(ausgabe)}")
 fall = zeilen_von(nochmal(zeiten=[100, 3001]).ausgabe)
 pruefe(fall == ["1 von 2 über 1000 ms", "langsamste: 3001 ms", "Durchschnitt: 1550 ms"], f"Mit den Zeiten [100, 3001] stimmt es noch nicht: {fall}")
@@ -424,12 +425,17 @@ print(f"Durchschnitt: {summe // len(zeiten)} ms")
 ```python richtig
 zeiten = [850, 1200, 400, 2400, 990, 460]
 zu_langsam = 0
+summe = 0
+langsamste = 0
 for zeit in zeiten:
+    summe += zeit
     if zeit > 1000:
         zu_langsam += 1
+    if zeit > langsamste:
+        langsamste = zeit
 print(f"{zu_langsam} von {len(zeiten)} über 1000 ms")
-print(f"langsamste: {max(zeiten)} ms")
-print(f"Durchschnitt: {sum(zeiten) // len(zeiten)} ms")
+print(f"langsamste: {langsamste} ms")
+print(f"Durchschnitt: {summe // len(zeiten)} ms")
 ```
 
 ```markdown merksatz
@@ -509,9 +515,9 @@ umgebungen = ["DEV", "INT", "QA"]
 ```
 
 ```python check
-zeilen = [z.strip() for z in ausgabe.splitlines() if z.strip()]
+zeilen = zeilen_von(ausgabe)
 pruefe(zeilen == ["Teste DEV", "Teste INT", "Teste QA"], "Für jede Umgebung soll eine Zeile Teste <Name> erscheinen.")
-fall = [z.strip() for z in nochmal(umgebungen=["PROD"]).ausgabe.splitlines() if z.strip()]
+fall = zeilen_von(nochmal(umgebungen=["PROD"]).ausgabe)
 pruefe(fall == ["Teste PROD"], "Mit einer anderen Liste passt es nicht. Geh die Liste mit for durch.")
 ```
 

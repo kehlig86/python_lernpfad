@@ -135,7 +135,7 @@ Ab zehn Stück gibt es Rabatt. Zählt zehn selbst dazu?
 ```
 
 ```python check
-pruefe(len(tests) == 3 and all(t["status"] == "PASS" for t in tests), f"Alle drei Tests sollen grün sein: {[(t['name'], t['message']) for t in tests if t['status'] != 'PASS']}")
+pruefe(len(tests) == 3 and alle_gruen(), f"Alle drei Tests sollen grün sein: {rote()}")
 pruefe("10    10    90" in code, "Die Tabelle bleibt: Rabatt ab zehn kostet 90.")
 pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
 ```
@@ -246,8 +246,8 @@ Nach Dem Test
 ```
 
 ```python check
-pruefe(sorted(t["name"] for t in tests) == ["Drei Artikel", "Ein Artikel", "Rabatt ab zehn"], f"Die drei Tests sollen bleiben: {[t['name'] for t in tests]}")
-pruefe(all(t["status"] == "PASS" for t in tests), "Alle Tests sollen grün sein.")
+pruefe(sorted(namen()) == ["Drei Artikel", "Ein Artikel", "Rabatt ab zehn"], f"Die drei Tests sollen bleiben: {namen()}")
+pruefe(alle_gruen(), "Alle Tests sollen grün sein.")
 pruefe("smoke" in test("Drei Artikel")["tags"] and "rabatt" in test("Rabatt ab zehn")["tags"], "Die Tags smoke und rabatt bleiben.")
 pruefe("Test Template" in code, "Nutze Test Template.")
 faelle = code.split("*** Test Cases ***")[1].split("*** Keywords ***")[0]
@@ -428,8 +428,8 @@ Jeder Fall ist eine Zeile: Name, Menge, Preis, Summe. `[Tags]` steht eingerückt
 ```
 
 ```python check
-pruefe(len(tests) == 5, f"Es sollen fünf Tests laufen. Gefunden: {[t['name'] for t in tests]}")
-pruefe(all(t["status"] == "PASS" for t in tests), f"Rote Fälle: {[(t['name'], t['message']) for t in tests if t['status'] != 'PASS']}")
+pruefe(len(tests) == 5, f"Es sollen fünf Tests laufen. Gefunden: {namen()}")
+pruefe(alle_gruen(), f"Rote Fälle: {rote()}")
 f, r = test("Fünf Artikel"), test("Rabatt ab zwanzig")
 pruefe(f is not None and r is not None, "Die Tests sollen „Fünf Artikel“ und „Rabatt ab zwanzig“ heißen.")
 pruefe("smoke" in f["tags"] and "rabatt" in r["tags"], "Fünf Artikel bekommt smoke, Rabatt ab zwanzig bekommt rabatt.")

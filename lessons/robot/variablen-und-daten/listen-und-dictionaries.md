@@ -211,7 +211,11 @@ t = test("Drei Umgebungen")
 pruefe(t is not None, "Der Test soll weiter „Drei Umgebungen“ heißen.")
 pruefe(benutzt(t, "Length Should Be"), "Die Prüfung mit Length Should Be bleibt.")
 pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}")
-pruefe([m["text"] for m in meldungen(t) if m["text"] in ("DEV", "QA", "PROD")] == ["DEV", "QA", "PROD"], "Log Many soll drei Meldungen schreiben: DEV, QA und PROD.")
+auswahl = []
+for m in meldungen(t):
+    if m["text"] in ("DEV", "QA", "PROD"):
+        auswahl.append(m["text"])
+pruefe(auswahl == ["DEV", "QA", "PROD"], "Log Many soll drei Meldungen schreiben: DEV, QA und PROD.")
 ```
 
 ```robot loesung

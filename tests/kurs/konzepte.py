@@ -10,7 +10,12 @@ Ab Block 4 an Merkmalen erkannt: "parameter" (Standardwert oder Argument mit Nam
 "dateien-schreiben" (open() mit Modus w, a oder x, .write()), "json" (json.loads und Co.), "self" (eigene Methode in
 einer Klasse), "zustand" (Methode ändert ein Attribut von self), "klassen-design" (@dataclass), "debugging" (logging),
 "venv" (sys.prefix). Nicht erkennbar: "pip" und andere Konzepte ohne Spur im Code.
+
+Positivliste (Gutachten G-009): Jeder Aufruf einer eingebauten Funktion und jeder Import muss einem Konzept zugeordnet
+sein. Was hier fehlt (etwa enumerate, zip, globals oder ein fremdes Modul), meldet konzepte() als "nicht-eingefuehrt:<name>";
+der Kurstest lehnt es ab. Comprehensions sind gesperrt (G-005): Sie gehören zu keiner Lektion mehr.
 """
+import builtins
 
 import ast
 import json
@@ -28,7 +33,24 @@ AUFRUFE = {
     "tuple": "tupel",
     "input": "input",
     "open": "dateien",
+    "list": "listen",
+    "dict": "dict",
+    "round": "zahlen",
+    "sorted": "sets",
+    "sum": "eingebaute-helfer",
+    "min": "eingebaute-helfer",
+    "max": "eingebaute-helfer",
+    "any": "eingebaute-helfer",
+    "all": "eingebaute-helfer",
 }
+
+# Module, die der Kurs einführt, und das Konzept dazu. Eigene Module der Lektionen stehen unter EIGENE_MODULE.
+MODULE = {
+    "collections": "module", "math": "module", "statistics": "module", "datetime": "module",
+    "io": "dateien", "json": "json", "dataclasses": "klassen-design", "logging": "debugging", "sys": "venv",
+    "os": "rf-python-library", "pytest": "rf-pytest", "robot": "rf-lokaler-lauf",
+}
+EIGENE_MODULE = {"logtools", "bestellung", "pruefungen", "keywords", "warenkorb", "umgebung", "testdaten", "zeiten"}
 
 LISTEN_METHODEN = {"append", "insert", "remove", "pop", "extend", "sort", "reverse", "clear"}
 
@@ -48,10 +70,10 @@ KNOTEN = {
     ast.While: "while",
     ast.Break: "schleifen-steuerung",
     ast.Continue: "schleifen-steuerung",
-    ast.ListComp: "comprehensions",
-    ast.DictComp: "comprehensions",
-    ast.SetComp: "comprehensions",
-    ast.GeneratorExp: "comprehensions",
+    ast.ListComp: "nicht-eingefuehrt:comprehension",
+    ast.DictComp: "nicht-eingefuehrt:comprehension",
+    ast.SetComp: "nicht-eingefuehrt:comprehension",
+    ast.GeneratorExp: "nicht-eingefuehrt:comprehension",
     ast.FunctionDef: "funktionen",
     ast.Lambda: "funktionen",
     ast.Return: "return",
@@ -74,6 +96,9 @@ def konzepte(code):
         # Absichtlich kaputter Startcode (Fehler-finden-Aufgaben). Die Musterlösung daneben wird geprüft.
         return json.dumps([])
     gefunden = set()
+    # Selbst definierte Namen (def, class, Zuweisung) überdecken eingebaute: ein eigenes max() ist kein Fall für die Positivliste.
+    eigene = {n.name for n in ast.walk(baum) if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
+    eigene |= {n.id for n in ast.walk(baum) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
     behaelter = (ast.List, ast.Tuple, ast.Set, ast.Dict)
     for knoten in ast.walk(baum):
         art = KNOTEN.get(type(knoten))
@@ -105,6 +130,10 @@ def konzepte(code):
         if isinstance(knoten, ast.Call):
             if isinstance(knoten.func, ast.Name) and knoten.func.id in AUFRUFE:
                 gefunden.add(AUFRUFE[knoten.func.id])
+            elif isinstance(knoten.func, ast.Name) and hasattr(builtins, knoten.func.id) and knoten.func.id not in eigene:
+                name = knoten.func.id
+                ist_fehler = isinstance(getattr(builtins, name), type) and issubclass(getattr(builtins, name), BaseException)
+                gefunden.add("raise" if ist_fehler else f"nicht-eingefuehrt:{name}")
             elif isinstance(knoten.func, ast.Attribute):
                 name = knoten.func.attr
                 gefunden.add("get" if name == "get" else "listen-aendern" if name in LISTEN_METHODEN else "methoden")
@@ -126,6 +155,9 @@ def konzepte(code):
             gefunden.add("venv")
         if isinstance(knoten, (ast.Import, ast.ImportFrom)):
             module = [a.name for a in knoten.names] if isinstance(knoten, ast.Import) else [knoten.module or ""]
+            for m in module:
+                wurzel = m.split(".")[0]
+                gefunden.add("eigene-module" if wurzel in EIGENE_MODULE else MODULE.get(wurzel, f"nicht-eingefuehrt:{m}"))
             if "logging" in module:
                 gefunden.add("debugging")
             if "dataclasses" in module:
@@ -163,7 +195,7 @@ def _schreibmodus(aufruf):
 
 def alle_namen():
     """Alle Konzeptnamen, die konzepte() liefern kann (für den Abgleich mit dem Lehrplan)."""
-    namen = set(KNOTEN.values()) | set(AUFRUFE.values())
+    namen = {n for n in KNOTEN.values() if not n.startswith("nicht-eingefuehrt")} | set(AUFRUFE.values()) | set(MODULE.values())
     namen |= {"rechnen", "bool-logik", "bool", "zahlen", "strings", "slicing", "index", "get", "listen-aendern", "methoden", "in", "vergleiche", "verschachtelt"}
-    namen |= {"parameter", "eigene-module", "dateien-schreiben", "json", "self", "zustand", "klassen-design", "debugging", "venv"}
+    namen |= {"parameter", "eigene-module", "dateien-schreiben", "json", "self", "zustand", "klassen-design", "debugging", "venv", "raise"}
     return json.dumps(sorted(namen))

@@ -33,6 +33,23 @@ class PruefungFehlgeschlagen(Exception):
     """Wird von pruefe() geworfen, wenn eine Bedingung nicht erfüllt ist."""
 
 
+def zeilen_von(text):
+    """Zeilen eines Textes ohne Leerraum am Rand, leere Zeilen weggelassen. Für Prüf-Code (G-005: ohne Comprehensions)."""
+    zeilen = []
+    for zeile in str(text).splitlines():
+        if zeile.strip():
+            zeilen.append(zeile.strip())
+    return zeilen
+
+
+def alle_zeilen_von(text):
+    """Wie zeilen_von(), aber leere Zeilen bleiben stehen: Für Prüfungen, bei denen die Position zählt."""
+    zeilen = []
+    for zeile in str(text).splitlines():
+        zeilen.append(zeile.strip())
+    return zeilen
+
+
 def pruefe(bedingung, meldung="Das Ergebnis stimmt noch nicht."):
     """Hilfsfunktion für Prüf-Code in Lektionen."""
     if not bedingung:
@@ -408,7 +425,8 @@ def fuehre_aus(code, check=None):
         return _ergebnis("ok", ausgabe)
 
     # Prüf-Code sieht alle Namen aus dem Code der Lernenden plus ausgabe, code und pruefe().
-    namensraum.update(ausgabe=ausgabe, code=code, pruefe=pruefe, nochmal=_nochmal_fuer(code), aufrufe=_aufrufe_fuer(code), argumente=_argumente_fuer(code))
+    namensraum.update(ausgabe=ausgabe, code=code, pruefe=pruefe, nochmal=_nochmal_fuer(code), aufrufe=_aufrufe_fuer(code), argumente=_argumente_fuer(code),
+                      zeilen_von=zeilen_von, alle_zeilen_von=alle_zeilen_von)
     try:
         with redirect_stdout(_Puffer()), redirect_stderr(_Puffer()):
             exec(compile(check, DATEI_CHECK, "exec"), namensraum)
@@ -885,8 +903,25 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
             sammle(eintrag["schritte"])
         return gesammelt
 
+    def namen():
+        """Namen aller Tests in Reihenfolge."""
+        return [x["name"] for x in tests]
+
+    def rote():
+        """(Name, Meldung) jedes Tests, der nicht PASS ist."""
+        return [(x["name"], x["message"]) for x in tests if x["status"] != "PASS"]
+
+    def alle_gruen():
+        """Sind alle Tests PASS (und gibt es mindestens einen)?"""
+        return bool(tests) and all(x["status"] == "PASS" for x in tests)
+
+    def texte(t, stufe=None):
+        """Texte der Log-Meldungen eines Tests, wahlweise nur einer Stufe (INFO, WARN …)."""
+        return [m["text"] for m in meldungen(t) if stufe is None or m["stufe"] == stufe]
+
     robot_datei = datei.endswith((".robot", ".resource"))
-    namensraum = {"tests": tests, "test": test, "benutzt": benutzt, "fest_gewartet": fest_gewartet, "ungeprueft": ungeprueft, "argumente": argumente, "steht_im_code": steht_im_code, "meldungen": meldungen,
+    namensraum = {"tests": tests, "test": test, "benutzt": benutzt, "namen": namen, "rote": rote, "alle_gruen": alle_gruen, "texte": texte,
+                  "zeilen_von": zeilen_von, "alle_zeilen_von": alle_zeilen_von, "fest_gewartet": fest_gewartet, "ungeprueft": ungeprueft, "argumente": argumente, "steht_im_code": steht_im_code, "meldungen": meldungen,
                   "ausgabe": ausgabe, "fehler": fehler, "rc": rc, "ergebnis": ergebnis,
                   "code": _trenner_einheitlich(_ohne_kommentare(code)) if robot_datei else code, "code_roh": code, "pruefe": pruefe, "befehl": befehl or "robot tests.robot",
                   "optionen": optionen}

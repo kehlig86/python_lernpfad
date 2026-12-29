@@ -16,7 +16,11 @@ Jede Python-Datei ist ein Modul. Legst du Funktionen in eine Datei `logtools.py`
 ```python
 # Datei logtools.py
 def zaehle(log, level):
-    return len([z for z in log if z.startswith(level)])
+    ergebnis = []
+    for z in log:
+        if z.startswith(level):
+            ergebnis.append(z)
+    return len(ergebnis)
 ```
 
 ```python
@@ -38,7 +42,11 @@ STANDARD_LEVEL = "ERROR"
 
 def zaehle(log, level=STANDARD_LEVEL):
     """Zählt die Zeilen, die mit level beginnen."""
-    return len([z for z in log if z.startswith(level)])
+    ergebnis = []
+    for z in log:
+        if z.startswith(level):
+            ergebnis.append(z)
+    return len(ergebnis)
 
 if __name__ == "__main__":
     print(zaehle(["ERROR a", "INFO b"]))
@@ -58,7 +66,11 @@ In der Lern-App wird der Code immer direkt gestartet. Was erscheint?
 
 ```python code
 def zaehle(log, level):
-    return len([z for z in log if z.startswith(level)])
+    ergebnis = []
+    for z in log:
+        if z.startswith(level):
+            ergebnis.append(z)
+    return len(ergebnis)
 
 print("Modul geladen")
 
@@ -267,7 +279,11 @@ def ist_fehler(zeile):
     return zeile.startswith(___)
 
 def fehlerzeilen(log):
-    return [z for z in log if ist_fehler(z)]
+    ergebnis = []
+    for z in log:
+        if ist_fehler(z):
+            ergebnis.append(z)
+    return ergebnis
 
 if __name__ == ___:
     beispiel = ["ERROR a", "INFO b", "ERROR c"]
@@ -291,7 +307,7 @@ if __name__ == "__main__":
 ```
 
 ```text tipp
-`fehlerzeilen` ruft für jede Zeile `ist_fehler` auf und behält die passenden, am kürzesten mit einer Comprehension.
+`fehlerzeilen` ruft für jede Zeile `ist_fehler` auf und behält die passenden: Schleife, `if`, `append`.
 ```
 
 ```text tipp
@@ -316,7 +332,11 @@ def ist_fehler(zeile):
     return zeile.startswith("ERROR")
 
 def fehlerzeilen(log):
-    return [z for z in log if ist_fehler(z)]
+    ergebnis = []
+    for z in log:
+        if ist_fehler(z):
+            ergebnis.append(z)
+    return ergebnis
 
 if __name__ == "__main__":
     beispiel = ["ERROR a", "INFO b", "ERROR c"]
@@ -328,7 +348,11 @@ def ist_fehler(zeile):
     return "ERROR" in zeile
 
 def fehlerzeilen(log):
-    return [z for z in log if ist_fehler(z)]
+    ergebnis = []
+    for z in log:
+        if ist_fehler(z):
+            ergebnis.append(z)
+    return ergebnis
 
 if __name__ == "__main__":
     beispiel = ["ERROR a", "INFO b", "ERROR c"]
@@ -340,7 +364,11 @@ def ist_fehler(zeile):
     return zeile.startswith("ERROR")
 
 def fehlerzeilen(log):
-    return [z for z in log if ist_fehler(z)]
+    ergebnis = []
+    for z in log:
+        if ist_fehler(z):
+            ergebnis.append(z)
+    return ergebnis
 
 beispiel = ["ERROR a", "INFO b", "ERROR c"]
 print(len(fehlerzeilen(beispiel)), "Fehlerzeilen")
@@ -351,7 +379,11 @@ def ist_fehler(zeile):
     return zeile.startswith("ERROR")
 
 def fehlerzeilen(log):
-    print([z for z in log if ist_fehler(z)])
+    auswahl = []
+    for z in log:
+        if ist_fehler(z):
+            auswahl.append(z)
+    print(auswahl)
 
 if __name__ == "__main__":
     beispiel = ["ERROR a", "INFO b", "ERROR c"]
