@@ -655,8 +655,9 @@ test('Mini-Projekt Block 1: Fehler im fremden Skript zurückverfolgen', { tag: [
   await expect(await ausfuehren(page)).toHaveText('FAIL');
   await expect(page.locator('.werkbank .protokoll')).toContainText('Repariere die Stelle, an der versuche entsteht');
 
-  // Reparatur an der Ursache: versuche wird beim Aufbereiten eine Zahl.
-  await ersetzeCode(page, start);
+  // Reparatur an der Ursache: versuche wird beim Aufbereiten eine Zahl. Erst die Abbruchstelle zurück, Zeile für Zeile:
+  // Mehrzeiliges insertText rückt Firefox im Editor selbst ein (Firefox-Smoke, G-029).
+  await ersetzeZeile(page, start, 'max_wartezeit = timeout_s * versuche', 'max_wartezeit = timeout_s * versuche');
   await ersetzeZeile(page, start, 'versuche = versuche_text.strip()', 'versuche = int(versuche_text)');
   await expect(await ausfuehren(page)).toHaveText('PASS');
   // Selbst repariert, auch wenn der Code nun wie die Musterlösung aussieht: kein Hinweis „Musterlösung geladen“.
