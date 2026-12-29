@@ -129,7 +129,7 @@ Mini-Projekte am Blockende tragen `art: projekt` im Frontmatter (und im Lehrplan
 
 ## Stufe 2
 
-Stufe 2 lehrt Robot Framework von null, komplett im Browser. Die Lektionen liegen unter `lessons/robot/`, sechs Blöcke: Erste Tests, Variablen und Daten, Eigene Keywords und Struktur, Ablauf und Organisation, Eigene Python-Libraries, Web-Tests verstehen. Das Format ist das von Stufe 1: drei Niveaus, Vorhersage, Lücke, Bug, Ändern, Schreiben, Karten, Einstufungsaufgaben, Mini-Projekt am Blockende. Nur der Code ist Robot-Code.
+Stufe 2 lehrt Robot Framework von null, komplett im Browser. Die Lektionen liegen unter `lessons/robot/`, sieben Blöcke: Erste Tests, Web-Grundlagen, Variablen und Daten, Eigene Keywords und Struktur, Ablauf und Organisation, Web-Tests: Warten und Abschluss, Eigene Python-Libraries. Das Format ist das von Stufe 1: drei Niveaus, Vorhersage, Lücke, Bug, Ändern, Schreiben, Karten, Einstufungsaufgaben, Mini-Projekt am Blockende. Nur der Code ist Robot-Code.
 
 `sprache=robot` in der Überschrift einer Aufgabe (`luecke`, `bug`, `aendern`, `schreiben`, nicht in Einstufungsaufgaben): Startcode, Lösung, `falsch` und `richtig` sind dann der Inhalt einer `.robot`-Datei und laufen mit echtem Robot Framework im Browser. Die Prüfung bleibt Python und sieht:
 

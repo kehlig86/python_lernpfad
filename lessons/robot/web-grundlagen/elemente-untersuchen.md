@@ -52,6 +52,8 @@ Für einen Test brauchst du **genau einen** Treffer: Die Browser Library arbeite
 Die DevTools bieten „Copy selector“, und Playwright hat einen Rekorder, der beim Klicken Selektoren erzeugt. Das Team nutzt beides nicht: Heraus kommen Pfade wie `#root > div:nth-child(3) > form > button:nth-child(5)`, die beim nächsten Umbau der Seite brechen. Wer selbst sucht, lernt die Seite kennen und wählt stabile Merkmale.
 
 `data-testid` ist ein Attribut, das Entwicklerinnen eigens für Tests setzen. Es ändert sich nicht, wenn sich Text oder Aussehen ändern. Fehlt es an wichtigen Stellen, lohnt sich die Bitte ans Entwicklungsteam.
+
+**Selbst im Browser ausprobieren (G-030):** Die Übungsseiten gibt es auch als echte Seiten, etwa [anmeldung.html](uebung/anmeldung.html) und [warenkorb.html](uebung/warenkorb.html). Öffne eine davon in einem neuen Tab, drück `F12` (macOS: `Cmd+Option+I`) und such im Reiter „Elements“ mit `Strg+F` nach einem Selektor. Mit Firmenrechner und Stage Client geht es genauso.
 ```
 
 ## Wie viele Treffer? {id=wie-viele-treffer typ=frage}
@@ -636,15 +638,15 @@ Ein Test, der nur `data-testid` nutzt, übersteht neue Texte und ein neues Desig
 ```robot karte
 *** Test Cases ***
 T
-    VAR    @{treffer}    button.btn    button.btn-primary
+    ${treffer}=    Create List    button.btn    button.btn-primary
     ${n}=    Get Length    ${treffer}
-    IF    ${n} == 1    Log To Console    eindeutig    ELSE    Log To Console    ${n} Treffer
+    Log To Console    ${n} Treffer
 ```
 
 ```robot karte
 *** Test Cases ***
 T
-    VAR    ${selektor}    css=[data-testid="kasse"]
+    ${selektor}=    Set Variable    css=[data-testid="kasse"]
     Should Start With    ${selektor}    css=
     Log To Console    ${selektor}
 ```

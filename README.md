@@ -24,9 +24,9 @@ Die Lernreihenfolge folgt vier **Etappen** (seit 26.12.2026). Die Stufen oben si
 
 | Etappe | Blöcke | Lektionen | Zeit (Plan) |
 | --- | --- | --- | --- |
-| 1 Grundlagen, Pflicht | Python Block 1 und 2, Robot Framework „Erste Tests“ | 16, dazu die Einführung | etwa 8 Stunden |
-| 2 Tests schreiben, Pflicht | Python Block 3 und 4, Robot Framework Block 2, 3, 4 und 6 | 32 | etwa 17 Stunden |
-| 3 Libraries in Python, Vertiefung | Python Block 5 bis 7, Robot Framework Block 5 | 18 | etwa 8 Stunden |
+| 1 Grundlagen, Pflicht | „Wie Python tickt“, „Datenstrukturen“, „Erste Tests“ (mit „Fehler beschreiben“) | 17, dazu die Einführung | etwa 8 Stunden |
+| 2 Tests schreiben, Pflicht | „Web-Grundlagen“, „Ablaufsteuerung“, „Funktionen und Module“, „Variablen und Daten“, „Eigene Keywords und Struktur“, „Ablauf und Organisation“, „Web-Tests: Warten und Abschluss“ | 33 | etwa 18 Stunden |
+| 3 Libraries in Python, Vertiefung | „Fehler und Dateien“, „Klassen“, „Brücke zu Robot Framework“, „Eigene Python-Libraries“ | 18 | etwa 8 Stunden |
 | 4 Lokal und im Team, Vertiefung | Stufe 3 | 10 | etwa 6 Stunden |
 
 Die Zeiten kommen aus `dauer_min` im Lehrplan; der Pilot misst sie nach. Geplant ist 1 Stunde Lernzeit pro Woche, für Etappe 1 also etwa 2 Monate.

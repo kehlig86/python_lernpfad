@@ -27,7 +27,8 @@ WURZEL = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(WURZEL / "static"))
 import runner  # noqa: E402
 
-BLOCK = WURZEL / "lessons/robot/web-tests-verstehen"
+# Alle Blöcke mit Web-Tests: „Web-Grundlagen“ und „Web-Tests: Warten und Abschluss“.
+BLOECKE = [WURZEL / "lessons/robot/web-grundlagen", WURZEL / "lessons/robot/web-tests-verstehen"]
 
 
 def abschnitte(md):
@@ -47,7 +48,7 @@ def main():
     ordner = Path(tempfile.mkdtemp(prefix="gegenprobe-"))
     # Dieselbe Datei, die die App unter uebung/ ausliefert (F92).
     shutil.copy(WURZEL / "static/uebung/verhalten.js", ordner / "verhalten.js")
-    lektionen = sorted(BLOCK.glob("*.md"))
+    lektionen = sorted(datei for block in BLOECKE for datei in block.glob("*.md"))
     for datei in lektionen:
         for _, _, bloecke in abschnitte(datei.read_text()):
             for _, rolle, name, inhalt in bloecke:
