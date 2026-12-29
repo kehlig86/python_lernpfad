@@ -223,7 +223,7 @@ test('Startseite nach einer Pause: weiter, wo du warst, Lernpfad mit Fortschritt
   await expect(page.locator('.weiter-karte h1')).toHaveText('Dictionaries – nachschlagen statt zählen');
   await expect(page.locator('.weiter-meta')).toContainText(/Schritt 5 von \d+: Neue Umgebung QA/);
   // Etappenstand als Marke, Ort mit Block-Titel statt Stufen-Nummern, Dauer und Niveau in einer Zeile (F104, F118).
-  await expect(page.locator('.weiter-fakten .weiter-etappe')).toHaveText('Etappe 1: 0 von 17');
+  await expect(page.locator('.weiter-fakten .weiter-etappe')).toHaveText('Etappe 1: 0 von 18');
   await expect(page.locator('.weiter-fakten')).toContainText('Datenstrukturen, Lektion 3 von 6');
   await expect(page.locator('.weiter-fakten .weiter-dauer')).toContainText(/etwa \d+ Minuten/);
   await expect(page.getByRole('heading', { name: 'Wo fängst du an?' })).toHaveCount(0);
@@ -1434,14 +1434,14 @@ test('Block geschafft: Die Karte ersetzt den Abschluss der letzten Lektion im Bl
   const fertig = { schritte: {}, version: 2, abgeschlossenAm: '2026-12-20T10:00:00Z' };
   const amAbschluss = (block: string) => {
     const lektion = blockAlle(block).at(-1)!;
-    return { ...fertig, aktiv: '__abschluss', schritte: Object.fromEntries(lektion.schritte.map((x) => [x.slug, { erledigt: true, versuche: 1 }])) };
+    return { ...fertig, aktiv: '__abschluss', schritte: Object.fromEntries(lektion.schritte.map((x) => [x.slug, { erledigt: true, versuche: 1, vorhersageRichtig: true }])) };
   };
   // „Erste Tests“ ganz geschafft, „Datenstrukturen“ noch nicht: Block geschafft, Etappe 1 läuft noch.
   const erste = blockAlle('erste-tests').map((l) => l.id);
   await mitFortschritt(page, { ...Object.fromEntries(erste.map((id) => [id, fertig])), [erste.at(-1)!]: amAbschluss('erste-tests') }, { startweg: 'lektion-1', gesichertAm: '2026-12-26T00:00:00Z' });
   await page.goto(`./#/lektion/${erste.at(-1)}`);
   await expect(page.getByRole('heading', { level: 1, name: 'Block geschafft' })).toBeFocused();
-  await expect(page.locator('.abschluss-ort')).toHaveText('Etappe 1: 6 von 17 Lektionen');
+  await expect(page.locator('.abschluss-ort')).toHaveText('Etappe 1: 7 von 18 Lektionen');
   await expect(page.locator('.lernziele-erreicht li').first()).toHaveText('Im Log den Schritt finden, an dem ein Test gebrochen ist');
   await expect(page.locator('.abschluss-naechste-etappe')).toHaveCount(0);
   // Die Schritt-Liste des normalen Abschlusses entfällt; der Hauptknopf führt weiter.
@@ -1449,22 +1449,42 @@ test('Block geschafft: Die Karte ersetzt den Abschluss der letzten Lektion im Bl
   await expect(page.locator('.abschluss-knoepfe .knopf-weiter')).toHaveText(/^(Weiter mit „.+“|Nächste Lektion: .+)$/);
 });
 
-test('Etappe 1 geschafft: am letzten Block der Etappe, mit Angebot von Etappe 2 und Sichern (F119)', async ({ page }) => {
+test('Etappe 1 geschafft: am Etappen-Abschluss, Weiche bereit, mit Angebot von Etappe 2 und Sichern (F119, F46)', async ({ page }) => {
   const etappe1 = BLOECKE.filter((b) => b.etappe === 1).flatMap((b) => b.lektionen.map((l) => l.id));
   const letzte = etappe1.at(-1)!;
+  expect(letzte).toBe('abschluss-etappe-1');
   const fertig = { schritte: {}, version: 2, abgeschlossenAm: '2026-12-20T10:00:00Z' };
   const projekt = blockAlle(BLOECKE.filter((b) => b.etappe === 1).at(-1)!.id).at(-1)!;
-  const abschluss = { ...fertig, aktiv: '__abschluss', schritte: Object.fromEntries(projekt.schritte.map((x) => [x.slug, { erledigt: true, versuche: 1 }])) };
+  const abschluss = { ...fertig, aktiv: '__abschluss', schritte: Object.fromEntries(projekt.schritte.map((x) => [x.slug, { erledigt: true, versuche: 1, vorhersageRichtig: true }])) };
   await mitFortschritt(page, { ...Object.fromEntries(etappe1.map((id) => [id, fertig])), [letzte]: abschluss }, { startweg: 'lektion-1', gesichertAm: '2026-12-26T00:00:00Z' });
   await page.goto(`./#/lektion/${letzte}`);
   await expect(page.getByRole('heading', { level: 1, name: 'Etappe 1 geschafft' })).toBeFocused();
   await expect(page.locator('.abschluss-lead')).toHaveText('Du verstehst, wo ein Robot-Test bricht, und reparierst einfache Fehler selbst.');
   await expect(page.locator('.abschluss-naechste-etappe')).toContainText('Weiter mit Etappe 2, Tests schreiben');
+  await expect(page.getByRole('heading', { level: 2, name: 'Bereit für Etappe 2' })).toBeVisible();
+  await expect(page.locator('.weiche-bloecke li')).toHaveText([/^Wie Python tickt\s*1 von 1 gelöst$/, /^Datenstrukturen\s*1 von 1 gelöst$/, /^Erste Tests\s*2 von 2 gelöst$/]);
   // Eine erreichte Etappe ist ein guter Moment zum Sichern, auch wenn die Sicherung noch nicht fällig wäre.
   await expect(page.getByRole('button', { name: 'Sicherung exportieren' })).toBeVisible();
   await expect(page.locator('.abschluss-knoepfe .knopf-weiter')).toHaveText('Weiter mit „Web-Grundlagen“');
   await nav(page, 'Lernpfad').click();
   await expect(page.locator('details.weg-stufe').nth(0).locator('.weg-stufe-stand')).toHaveText('✓ geschafft');
+});
+
+test('Weiche am Ende von Etappe 1: mit Musterlösung gelöst, empfiehlt den Block zu wiederholen, ohne zu sperren (F46)', async ({ page }) => {
+  const etappe1 = BLOECKE.filter((b) => b.etappe === 1).flatMap((b) => b.lektionen.map((l) => l.id));
+  const fertig = { schritte: {}, version: 2, abgeschlossenAm: '2026-12-20T10:00:00Z' };
+  const abschlussLektion = blockAlle('erste-tests').at(-1)!;
+  const schritte = Object.fromEntries(
+    abschlussLektion.schritte.map((x) => [x.slug, { erledigt: true, versuche: 1, vorhersageRichtig: true, ...(x.block === 'datenstrukturen' && { mitLoesung: true, loesungGeladen: true }) }]),
+  );
+  await mitFortschritt(page, { ...Object.fromEntries(etappe1.map((id) => [id, fertig])), [abschlussLektion.id]: { ...fertig, aktiv: '__abschluss', schritte } }, { startweg: 'lektion-1', gesichertAm: '2026-12-26T00:00:00Z' });
+  await page.goto(`./#/lektion/${abschlussLektion.id}`);
+  await expect(page.getByRole('heading', { level: 2, name: 'Wiederhole zuerst: Datenstrukturen' })).toBeVisible();
+  await expect(page.locator('.weiche-offen')).toHaveText(/^Datenstrukturen\s*0 von 1 gelöst$/);
+  await expect(page.locator('.abschluss-knoepfe .knopf-weiter')).toHaveText('„Datenstrukturen“ wiederholen');
+  await expect(page.getByRole('button', { name: 'Trotzdem weiter mit „Web-Grundlagen“' })).toBeVisible();
+  await page.locator('.abschluss-knoepfe .knopf-weiter').click();
+  await expect(page).toHaveURL(new RegExp(`#/lektion/${blockAlle('datenstrukturen')[0].id}$`));
 });
 
 test('Adresse: Browser-Zurück bleibt in der App, Lektionen lassen sich verlinken (F61)', async ({ page }) => {
@@ -1575,7 +1595,7 @@ test('Lernpfad: Gesamtfortschritt, Zeichen zum Aufklappen, Wiederholung empfohle
   await expect(page.locator('.weg-gesamt-text')).toContainText(`2 von ${STUFE_LEKTIONEN.lektionen} Lektionen abgeschlossen`);
   const balken = page.getByRole('progressbar', { name: 'Lektionen abgeschlossen' });
   await expect(balken).toHaveAttribute('aria-valuenow', '2');
-  await expect(page.locator('details.weg-stufe').nth(0).locator('.weg-stufe-stand')).toHaveText('2 von 17');
+  await expect(page.locator('details.weg-stufe').nth(0).locator('.weg-stufe-stand')).toHaveText('2 von 18');
   await expect(page.locator('.weg-gesamt .weg-meta')).toHaveCount(0);
   // Mit Musterlösung bestanden: Wiederholung empfohlen; ohne: abgeschlossen.
   await expect(page.locator('button.pfad-zeile', { hasText: 'Variablen und Zahlen' }).locator('.pfad-status')).toHaveText('Wiederholung empfohlen');

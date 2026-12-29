@@ -38,7 +38,7 @@ import {
 
 // Schritte zum Lesen und Verstehen (für die Kursregel zum Verhältnis von Lesen und Schreiben).
 const LESE_TYPEN: readonly Schritt['typ'][] = ['info', 'vorhersage', 'robot', 'frage'];
-import { lehrplan as plan } from '../../src/lib/lehrplan';
+import { lehrplan as plan, planBlock } from '../../src/lib/lehrplan';
 import { pruefeSelektor, zieleEntfernen } from '../../src/lib/selektor';
 
 interface Ergebnis {
@@ -285,12 +285,28 @@ describe('Lehrplan', () => {
 
   it('Robot Framework: jeder Block endet mit genau einem Mini-Projekt oder Abschluss, alle anderen Lektionen führen Neues ein', () => {
     for (const block of lehrplan.bloecke.filter((b) => b.fach === 'robot')) {
-      const projekte = block.lektionen.filter((l) => l.art === 'projekt');
-      const erwartet = [block.lektionen.at(-1)!.id];
-      expect(projekte.map((l) => l.id), block.id).toEqual(erwartet);
+      // Ein Etappen-Abschluss (F46) darf nach dem Mini-Projekt stehen; eigene Regel unten.
+      const reihe = block.lektionen.filter((l) => l.art !== 'abschluss');
+      const projekte = reihe.filter((l) => l.art === 'projekt');
+      expect(projekte.map((l) => l.id), block.id).toEqual([reihe.at(-1)!.id]);
       for (const l of block.lektionen) {
-        expect(l.titel.startsWith('Mini-Projekt:') || l.titel.startsWith('Abschluss:'), l.id).toBe(l.art === 'projekt');
-        expect(l.fuehrt_ein.length > 0, `${l.id}: neue Konzepte nur außerhalb des Mini-Projekts`).toBe(l.art !== 'projekt');
+        expect(l.titel.startsWith('Mini-Projekt:') || l.titel.startsWith('Abschluss:'), l.id).toBe(l.art === 'projekt' || l.art === 'abschluss');
+        expect(l.fuehrt_ein.length > 0, `${l.id}: neue Konzepte nur außerhalb von Mini-Projekt und Abschluss`).toBe(!l.art);
+      }
+    }
+  });
+
+  it('Etappen-Abschluss (F46): ganz am Ende des letzten Blocks einer Etappe, nach dem Mini-Projekt; prüft jeden Block der Etappe', () => {
+    for (const block of lehrplan.bloecke) {
+      for (const [i, l] of block.lektionen.entries()) {
+        if (l.art !== 'abschluss') continue;
+        const letzter = lehrplan.bloecke.filter((b) => b.etappe === block.etappe).at(-1);
+        expect([l.id, block.id, i]).toEqual([l.id, letzter!.id, block.lektionen.length - 1]);
+        expect(block.lektionen[i - 1]?.art, `${l.id}: vor dem Abschluss steht das Mini-Projekt`).toBe('projekt');
+        const datei = lektionen.find((x) => x.id === l.id)!;
+        const geprueft = new Set(datei.schritte.flatMap((s) => (s.block ? [s.block] : [])));
+        const bloeckeDerEtappe = lehrplan.bloecke.filter((b) => b.etappe === block.etappe).map((b) => b.id);
+        expect([...geprueft].sort(), `${l.id}: jeder Block der Etappe mit mindestens einer Aufgabe`).toEqual([...bloeckeDerEtappe].sort());
       }
     }
   });
@@ -459,6 +475,7 @@ function einfuehrungsRegeln(lektion: Lektion) {
 for (const lektion of lektionen) {
   describe(`${lektion.id} (${lektion.quelle})`, () => {
     if (lektion.einfuehrung) einfuehrungsRegeln(lektion);
+    else if (lektion.etappenAbschluss) abschlussRegeln(lektion);
     else if (lektion.fach === 'python') stufenRegeln(lektion);
     else if (lektion.fach === 'robot') browserRegeln(lektion);
     else lokaleRegeln(lektion);
@@ -474,6 +491,7 @@ function planRegeln(lektion: Lektion) {
     expect(plan, `${lektion.id} fehlt in lessons/lehrplan.json`).toBeDefined();
     expect([...lektion.fuehrtEin].sort()).toEqual([...plan!.fuehrt_ein].sort());
     expect(lektion.projekt, 'art: projekt wie im Lehrplan').toBe(plan!.art === 'projekt');
+    expect(lektion.etappenAbschluss, 'art: abschluss wie im Lehrplan').toBe(plan!.art === 'abschluss');
     // Die Pilot-Auswertung misst gegen dauer_min aus dem Lehrplan (F134).
     expect(plan!.dauer_min, 'dauer_min wie in der Lektion').toBe(lektion.dauerMin);
   });
@@ -598,6 +616,38 @@ function niveauRegeln(lektion: Lektion) {
       expect(s.schreiben).toBeGreaterThan(e.schreiben);
     });
 
+}
+
+/** Etappen-Abschluss (F46): Aufgaben ohne Tipps aus jedem Block der Etappe, für alle Niveaus gleich. */
+function abschlussRegeln(lektion: Lektion) {
+  planRegeln(lektion);
+
+  describe('Kursregeln Etappen-Abschluss', () => {
+    it('ein Lernziel pro Aufgabe (2 bis 5) und 15 bis 30 Minuten', () => {
+      const aufgaben = lektion.schritte.filter((s) => s.block);
+      expect(aufgaben.length).toBeGreaterThanOrEqual(2);
+      expect(aufgaben.length).toBeLessThanOrEqual(5);
+      expect(lektion.ziele.length).toBe(aufgaben.length);
+      expect(lektion.dauerMin).toBeGreaterThanOrEqual(15);
+      expect(lektion.dauerMin).toBeLessThanOrEqual(30);
+    });
+
+    it('für alle Niveaus dieselben Aufgaben: kein niveau=, kein Startcode je Niveau', () => {
+      expect(lektion.schritte.filter((s) => s.niveaus || NIVEAUS.some((n) => s.startVarianten[n])).map((s) => s.titel)).toEqual([]);
+    });
+
+    it('keine Karten, keine Einstufung, keine neuen Konzepte, nichts auf dem eigenen Rechner', () => {
+      expect([lektion.karten.length, lektion.einstufung.length, lektion.fuehrtEin.length]).toEqual([0, 0, 0]);
+      expect(lektion.schritte.filter((s) => s.typ === 'lokal' || s.typ === 'robot').map((s) => s.titel)).toEqual([]);
+    });
+
+    it('jede Aufgabe gehört zu einem Block derselben Etappe', () => {
+      const etappe = planBlock(lektion.blockId)!.etappe;
+      for (const s of lektion.schritte.filter((x) => x.typ !== 'info')) {
+        expect(planBlock(s.block!)?.etappe, `${s.titel}: block=${s.block}`).toBe(etappe);
+      }
+    });
+  });
 }
 
 /** Stufe 2 im Browser: Format wie Stufe 1, mit Robot-Code statt Python. */

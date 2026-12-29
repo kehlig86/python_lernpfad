@@ -6,6 +6,7 @@ import { ANTWORT_TYPEN, mitNiveau, NIVEAUS, type Lektion, type Niveau, type Schr
 import { planBlock } from '../lib/lehrplan';
 import type { Meilenstein } from '../lib/lernweg';
 import { NIVEAU_INFO, niveauVorschlag } from '../lib/niveau';
+import { weiche as weicheVon, type Weiche } from '../lib/weiche';
 
 /** Wie es nach einer Lektion der Einführung weitergeht. */
 export interface EinfuehrungWeiter {
@@ -79,11 +80,76 @@ function beschreibe(typ: SchrittTyp, s: SchrittStand): string {
 }
 
 function KartenHinweis({ lektion, schritte, stand }: Pick<Props, 'lektion' | 'schritte' | 'stand'>) {
+  if (!lektion.karten.length) return null;
   return (
     <p className="abschluss-hinweis">
       {lektion.karten.length} Wiederholungskarten zu dieser Lektion sind angelegt.{' '}
       {istHolprig(schritte, stand) ? 'Weil nicht alles glatt lief, sind sie schon heute fällig.' : 'Sie sind ab morgen fällig.'}
     </p>
+  );
+}
+
+/**
+ * Weiche am Ende einer Etappe (F46): pro Block, was gelöst ist, und die Empfehlung. Nichts wird gesperrt; der Knopf zum
+ * Weitergehen bleibt, nur nicht als Hauptaktion, wenn ein Block noch nicht sitzt.
+ */
+function WeicheErgebnis({ weiche, lektion }: { weiche: Weiche; lektion: Lektion }) {
+  const naechsteEtappe = (planBlock(lektion.blockId)?.etappe ?? 0) + 1;
+  return (
+    <section className={weiche.bereit ? 'weiche weiche-bereit' : 'weiche'} aria-labelledby="weiche-titel">
+      <h2 id="weiche-titel">{weiche.bereit ? `Bereit für Etappe ${naechsteEtappe}` : `Wiederhole zuerst: ${weiche.wiederholen!.titel}`}</h2>
+      <p>
+        {weiche.bereit
+          ? 'Du hast jede Aufgabe ohne Musterlösung und mit höchstens zwei Fehlversuchen gelöst.'
+          : 'Hier sitzt noch nicht alles. Ein zweiter Durchgang durch diesen Block lohnt sich vor der nächsten Etappe. Weitergehen kannst du trotzdem.'}
+      </p>
+      <ul className="weiche-bloecke">
+        {weiche.bloecke.map((b) => (
+          <li key={b.block.id} className={b.geloest === b.aufgaben ? 'weiche-ok' : 'weiche-offen'}>
+            <span>{b.block.titel}</span>
+            <span className="weiche-wert">
+              {b.geloest} von {b.aufgaben} gelöst
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Knöpfe nach einer Lektion: Bei einer Weiche mit Lücke ist „Block wiederholen“ die Hauptaktion. */
+function WeiterKnoepfe({ weiche, naechste, weiterText, trotzdemText, oeffne, onLernpfad, vonVorn, onVonVorn }: {
+  weiche: Weiche | null;
+  naechste?: Lektion;
+  weiterText: string;
+  /** Beschriftung, wenn die Weiche zuerst einen Block empfiehlt. */
+  trotzdemText: string;
+  oeffne?: (id: string) => void;
+  onLernpfad: () => void;
+  vonVorn: string;
+  onVonVorn: () => void;
+}) {
+  const wiederholen = weiche && !weiche.bereit ? weiche.wiederholen : null;
+  const erste = wiederholen?.lektionen[0];
+  return (
+    <div className="abschluss-knoepfe">
+      {wiederholen && erste && oeffne && (
+        <button type="button" className="knopf knopf-weiter" onClick={() => oeffne(erste.id)}>
+          „{wiederholen.titel}“ wiederholen
+        </button>
+      )}
+      {naechste && (
+        <button type="button" className={wiederholen ? 'knopf knopf-hell' : 'knopf knopf-weiter'} onClick={() => oeffne?.(naechste.id)}>
+          {wiederholen ? trotzdemText : weiterText}
+        </button>
+      )}
+      <button type="button" className={naechste || wiederholen ? 'knopf knopf-hell' : 'knopf knopf-weiter'} onClick={onLernpfad}>
+        Zum Lernpfad
+      </button>
+      <button type="button" className="knopf knopf-hell" onClick={onVonVorn}>
+        {vonVorn}
+      </button>
+    </div>
   );
 }
 
@@ -148,6 +214,7 @@ function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilen
   const vorschlag = mitNiveau(lektion) ? niveauVorschlag(niveau, schritte, stand) : null;
   const naechste = kursWeiter?.lektion;
   const naechsterBlock = naechste && planBlock(naechste.blockId);
+  const weiche = weicheVon(lektion, stand);
   return (
     <div className={etappeGeschafft ? 'abschluss abschluss-meilenstein abschluss-etappe' : 'abschluss abschluss-meilenstein'}>
       <p className="abschluss-ort">
@@ -163,6 +230,8 @@ function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilen
           {meilenstein.bilanz.aktivMin >= 1 && `, ${dauerText(meilenstein.bilanz.aktivMin)} aktive Lernzeit`}
         </p>
       )}
+
+      {weiche && <WeicheErgebnis weiche={weiche} lektion={lektion} />}
 
       <section className="lernziele lernziele-erreicht" aria-label="Das kannst du jetzt">
         <h2>Das kannst du jetzt</h2>
@@ -191,19 +260,16 @@ function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilen
         </section>
       )}
       <KartenHinweis lektion={lektion} schritte={schritte} stand={stand} />
-      <div className="abschluss-knoepfe">
-        {naechste && (
-          <button type="button" className="knopf knopf-weiter" onClick={() => kursWeiter?.onOeffne(naechste.id)}>
-            {naechsterBlock && naechsterBlock !== block ? `Weiter mit „${naechsterBlock.titel}“` : `Nächste Lektion: ${naechste.titel}`}
-          </button>
-        )}
-        <button type="button" className={naechste ? 'knopf knopf-hell' : 'knopf knopf-weiter'} onClick={onLernpfad}>
-          Zum Lernpfad
-        </button>
-        <button type="button" className="knopf knopf-hell" onClick={() => onZuSchritt(0)}>
-          {lektion.projekt ? 'Mini-Projekt von vorn' : 'Lektion von vorn ansehen'}
-        </button>
-      </div>
+      <WeiterKnoepfe
+        weiche={weiche}
+        naechste={naechste}
+        weiterText={naechsterBlock && naechsterBlock !== block ? `Weiter mit „${naechsterBlock.titel}“` : `Nächste Lektion: ${naechste?.titel}`}
+        trotzdemText={naechsterBlock && naechsterBlock !== block ? `Trotzdem weiter mit „${naechsterBlock.titel}“` : `Trotzdem weiter: ${naechste?.titel}`}
+        oeffne={kursWeiter?.onOeffne}
+        onLernpfad={onLernpfad}
+        vonVorn={lektion.projekt ? 'Mini-Projekt von vorn' : lektion.etappenAbschluss ? 'Abschluss von vorn' : 'Lektion von vorn ansehen'}
+        onVonVorn={() => onZuSchritt(0)}
+      />
       {/* Eine erreichte Etappe ist ein guter Moment zum Sichern, auch wenn die Sicherung noch nicht fällig wäre. */}
       <Sichern faellig={sicherungFaellig || etappeGeschafft} onExport={onExport} />
     </div>
@@ -218,12 +284,15 @@ export function Abschluss(props: Props) {
   const vorschlag = mitNiveau(lektion) ? niveauVorschlag(niveau, schritte, stand) : null;
   const naechste = einfuehrung?.naechste ?? kursWeiter?.lektion;
   const oeffne = einfuehrung?.onOeffne ?? kursWeiter?.onOeffne;
+  const weiche = weicheVon(lektion, stand);
   return (
     <div className="abschluss">
       <h1 ref={(h) => h?.focus({ preventScroll: true })} tabIndex={-1}>
         Lektion abgeschlossen
       </h1>
       <p className="abschluss-lead">{lektion.titel}</p>
+
+      {weiche && <WeicheErgebnis weiche={weiche} lektion={lektion} />}
 
       <section className="lernziele lernziele-erreicht" aria-label="Erreichte Lernziele">
         <h2>Das kannst du jetzt</h2>
@@ -262,19 +331,16 @@ export function Abschluss(props: Props) {
         })}
       </ol>
       <KartenHinweis lektion={lektion} schritte={schritte} stand={stand} />
-      <div className="abschluss-knoepfe">
-        {naechste && (
-          <button type="button" className="knopf knopf-weiter" onClick={() => oeffne?.(naechste.id)}>
-            Nächste Lektion: {naechste.titel}
-          </button>
-        )}
-        <button type="button" className={naechste ? 'knopf knopf-hell' : 'knopf knopf-weiter'} onClick={onLernpfad}>
-          Zum Lernpfad
-        </button>
-        <button type="button" className="knopf knopf-hell" onClick={() => onZuSchritt(0)}>
-          Lektion von vorn ansehen
-        </button>
-      </div>
+      <WeiterKnoepfe
+        weiche={weiche}
+        naechste={naechste}
+        weiterText={`Nächste Lektion: ${naechste?.titel}`}
+        trotzdemText={`Trotzdem weiter: ${naechste?.titel}`}
+        oeffne={oeffne}
+        onLernpfad={onLernpfad}
+        vonVorn={lektion.etappenAbschluss ? 'Abschluss von vorn' : 'Lektion von vorn ansehen'}
+        onVonVorn={() => onZuSchritt(0)}
+      />
       <Sichern faellig={sicherungFaellig} onExport={onExport} />
     </div>
   );

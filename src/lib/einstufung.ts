@@ -104,12 +104,15 @@ export function haeufigstesNiveau(auswertung: Auswertung): Niveau {
 
 /**
  * Überspringbar: Alle Konzepte der Lektion sitzen laut Einstufung. Ein Mini-Projekt führt nichts Neues ein; es ist
- * überspringbar, wenn jede reguläre Lektion seines Blocks es ist. Wird nur angezeigt, nicht abgehakt.
+ * überspringbar, wenn jede reguläre Lektion seines Blocks es ist, ein Etappen-Abschluss, wenn das für alle geprüften Blöcke
+ * gilt. Wird nur angezeigt, nicht abgehakt.
  */
 export function istUeberspringbar(lektion: Lektion, einstufung: Fortschritt['einstufung'], lektionen: Lektion[]): boolean {
-  if (!lektion.projekt) return lektion.fuehrtEin.length > 0 && lektion.fuehrtEin.every((k) => einstufung?.[k] === 'sicher');
-  const block = lektionen.filter((l) => !l.projekt && l.blockId === lektion.blockId);
-  return block.length > 0 && block.every((l) => istUeberspringbar(l, einstufung, lektionen));
+  if (!lektion.projekt && !lektion.etappenAbschluss) return lektion.fuehrtEin.length > 0 && lektion.fuehrtEin.every((k) => einstufung?.[k] === 'sicher');
+  // Mini-Projekt: die regulären Lektionen seines Blocks. Etappen-Abschluss (F46): die aller Blöcke, die er prüft.
+  const bloecke = lektion.etappenAbschluss ? new Set(lektion.schritte.flatMap((s) => (s.block ? [s.block] : []))) : new Set([lektion.blockId]);
+  const regulaer = lektionen.filter((l) => !l.projekt && !l.etappenAbschluss && !l.einfuehrung && bloecke.has(l.blockId));
+  return regulaer.length > 0 && regulaer.every((l) => istUeberspringbar(l, einstufung, lektionen));
 }
 
 /**
@@ -131,9 +134,9 @@ export function einfuehrungEmpfohlen(auswertung: Auswertung): boolean {
   return !!erste && !!zweite && erste.niveau === 'einstieg' && zweite.niveau === 'einstieg';
 }
 
-/** Überspringbare Mini-Projekte: Im Ergebnis als freiwillige Praxisprobe angeboten. */
+/** Überspringbare Mini-Projekte und Etappen-Abschlüsse: Im Ergebnis als freiwillige Praxisprobe angeboten. */
 export function praxisproben(lektionen: Lektion[], einstufung: Fortschritt['einstufung']): Lektion[] {
-  return lektionen.filter((l) => l.projekt && istUeberspringbar(l, einstufung, lektionen));
+  return lektionen.filter((l) => (l.projekt || l.etappenAbschluss) && istUeberspringbar(l, einstufung, lektionen));
 }
 
 /**
@@ -166,7 +169,7 @@ export function geschaetzteMinuten(aufgaben: EinstufungsAufgabe[]): number {
 
 /** Reguläre Lektionen (ohne Mini-Projekt) eines Blocks. */
 function regulaereLektionen(block: string, lektionen: Lektion[]): Lektion[] {
-  return lektionen.filter((l) => l.blockId === block && !l.projekt && !l.einfuehrung);
+  return lektionen.filter((l) => l.blockId === block && !l.projekt && !l.etappenAbschluss && !l.einfuehrung);
 }
 
 /** Niveau einer Lektion laut Einstufung; undefined, wenn sie nicht geprüft ist. */

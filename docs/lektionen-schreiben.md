@@ -127,6 +127,17 @@ Bilder sind selten und nur dort, wo Lernende etwas sonst nicht sehen können, et
 
 Mini-Projekte am Blockende tragen `art: projekt` im Frontmatter (und im Lehrplan); der Titel beginnt mit „Mini-Projekt:“, entscheidend ist aber `art`.
 
+### Abschluss einer Etappe (F46)
+
+Nach dem Mini-Projekt des letzten Blocks einer Etappe kann ein Etappen-Abschluss stehen (`art: abschluss`, Titel „Abschluss: …“, im Lehrplan `"art": "abschluss"`). Er prüft jeden Block der Etappe mit mindestens einer Aufgabe und ist die Weiche zur nächsten Etappe:
+
+- Jede Aufgabe trägt `block=<block-id>` in der Überschrift, etwa `{id=die-letzte-umgebung typ=bug block=datenstrukturen}`.
+- Keine Tipps, keine Einstufungsaufgaben, keine Karten, keine neuen Konzepte; alle Niveaus sehen dieselben Aufgaben.
+- Gelöst ist eine Aufgabe ohne Musterlösung und mit höchstens zwei Fehlversuchen (bei `typ=bug` zählt der erste Lauf nicht), eine Frage oder Vorhersage beim ersten Mal richtig (`src/lib/weiche.ts`).
+- Am Ende zeigt der Abschluss pro Block „x von y gelöst“. Alles gelöst: „Bereit für Etappe N“. Sonst „Wiederhole zuerst: <Block>“ als Hauptknopf, „Trotzdem weiter“ daneben. Gesperrt wird nichts.
+
+Heute gibt es den Abschluss für Etappe 1 (`lessons/robot/erste-tests/abschluss-etappe-1.md`).
+
 ### Quelle statt ausgeschriebener Kopien (G-012)
 
 Ein Mini-Projekt zeigt ein fremdes Skript und lässt es mehrfach bearbeiten. Ausgeschrieben stünde es 10- bis 20-mal in der Datei. Darum steht im Repo nur die Quelle `mini-projekt-<id>.quelle.md`; `scripts/mini-projekte.mjs` erzeugt daraus `mini-projekt-<id>.md` daneben. Die erzeugte Datei steht in `.gitignore`, Vite (App, Build, Vitest) und Playwright erzeugen sie beim Start, der Dev-Server bei jeder Änderung. Von Hand: `npm run mini-projekte`. **Immer die Quelle bearbeiten**, die erzeugte Datei wird überschrieben.

@@ -11,8 +11,8 @@ interface PlanLektion {
   id: string;
   titel: string;
   dauer_min: number;
-  /** "projekt" = Mini-Projekt am Blockende; fehlt bei regulären Lektionen. */
-  art?: 'projekt';
+  /** "projekt" = Mini-Projekt am Blockende, "abschluss" = Abschluss der Etappe danach (F46); fehlt bei regulären Lektionen. */
+  art?: 'projekt' | 'abschluss';
   fuehrt_ein: string[];
 }
 

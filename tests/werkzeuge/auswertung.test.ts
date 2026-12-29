@@ -216,7 +216,7 @@ describe('Auswertungsskript', () => {
     const { aus } = aufruf({ 'anna.json': anna });
     const zeile = aus.split('\n').find((z) => z.startsWith('- Etappen:'))!;
     // Anna hat Block 1 und 2 laut Einstufung sicher: Sie zählen für Etappe 1 als überspringbar, „Erste Tests“ fehlt noch.
-    expect(zeile).toMatch(/^- Etappen: 1: \d+ von 17 \(\+11 laut Einstufung\); 2: /);
+    expect(zeile).toMatch(/^- Etappen: 1: \d+ von 18 \(\+11 laut Einstufung\); 2: /);
     expect(zeile).not.toContain('erreicht');
     expect(aus).toContain('- Etappe 1 (Grundlagen) erreicht: 0 von 1');
     expect(aus).toContain('- Pflichtweg (Etappe 1 und 2) erreicht: 0 von 1');
