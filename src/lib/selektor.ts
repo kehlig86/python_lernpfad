@@ -8,7 +8,7 @@
 //   text=/regex/i     regulärer Ausdruck
 //   a >> b            b wird in jedem Treffer von a gesucht; ein Text-Selektor prüft dabei auch den Treffer selbst
 
-export interface SelektorErgebnis {
+interface SelektorErgebnis {
   elemente: Element[];
   /** Verständliche Meldung, wenn der Selektor nicht gelesen werden kann. */
   fehler?: string;

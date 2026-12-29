@@ -37,6 +37,9 @@ Eine statische Web-App (React, Vite, TypeScript). Python läuft per Pyodide in e
 | Konzept-Analyse | `tests/kurs/konzepte.py` | erkennt per AST, welche Konzepte Code benutzt |
 | Auswertung | `scripts/auswertung.py` | Exportdateien des Pilots als Markdown-Bericht, auf der Kommandozeile und auf der Auswertungsseite |
 | Auswertungsseite | `auswertung.html`, `src/auswertung/`, `static/auswertung-worker.mjs` | eigene Seite im selben Build: Dateien ablegen, Namen eintragen, Bericht ansehen und herunterladen; nichts verlässt den Browser |
+| Einstufung (Ansicht) | `src/components/EinstufungsAnsicht.tsx`, `src/components/einstufung/` | Ablauf und Zustand in der Ansicht; Aufgaben (Vorhersage, Code) und Ergebnis (Gruppen, Knöpfe, Weiterprüfen) in eigenen Dateien |
+| Mini-Projekte | `scripts/mini-projekte.mjs` | erzeugt `mini-projekt-<id>.md` aus `<id>.quelle.md` (Diffs gegen ein Skript), beim Start von Vite und Playwright |
+| Stile | `src/styles.css`, `src/styles/` | `styles.css` bindet die Bereiche in fester Reihenfolge ein (Kaskade); ein Test meldet Klassen, die im Code nicht vorkommen |
 
 ## Laufzeit, Versionen und Browser
 
@@ -87,7 +90,7 @@ Entwurf: Design-Canvas „Python-Lernpfad“, Reihe „Kopfleiste A, ausgearbeit
 - **Oranger Punkt** am Fortschritt, sobald eine abgeschlossene Lektion in keiner Sicherung steckt (`sicherungFaellig`, F131); der Name lautet dann „Fortschritt, noch nicht gesichert“. Der Kasten „Fortschritt sichern“ steht neutral unter den Knöpfen am Lektionsende, nicht davor.
 - **Kein Zurück-Link** in Seitenleiste, Einstufung und „Dein Fortschritt“: Das übernimmt die Navigation.
 - **Python-Status** steht über dem Code (Werkbank), nicht im Kopf.
-- **Knöpfe** (`src/styles.css`, Abschnitt Knöpfe):
+- **Knöpfe** (`src/styles/knoepfe.css`):
 
 | Art | Klasse | Aussehen |
 | --- | --- | --- |

@@ -1,0 +1,80 @@
+/* Python-Lernpfad
+   Idee: links Papier zum Lesen, rechts die dunkle Werkbank zum Tun.
+   Einziges lautes Element: das Protokoll mit PASS/FAIL wie im Robot-Framework-Report. */
+
+:root {
+  --papier: #eef1f4;
+  --flaeche: #f8fafb;
+  --tinte: #18212b;
+  --tinte-2: #46525f;
+  --tinte-3: #5a6673;
+  --linie: #d2d9e0;
+  --blau: #2f5f8f;
+  --blau-hell: #dde8f3;
+  --gelb: #f5c842;
+  --pass: #1e7a4c;
+  --pass-chip: #1f7a4c;
+  --fail: #b42318;
+  --fail-chip: #d93a2b;
+  --warn: #8a5a00;
+  --werkbank: #18212b;
+  --werkbank-2: #1f2a36;
+  --werkbank-linie: #2c3946;
+  --werkbank-text: #e6ebf0;
+  --werkbank-text-2: #9aa6b2;
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  /* Knopf-Konzept: Rand der Nebenaktion und der Navigation, mindestens 3:1 zum Hintergrund (hell und dunkel). */
+  --knopf-rand: #7d8a97;
+  --knopf-hoehe: 40px;
+  --knopf-radius: 8px;
+  --kopf-hoehe: 64px;
+  /* Inhaltsspalte der Seiten außerhalb der Lektion; der Kopf fluchtet mit ihr. */
+  --spalte: 1120px;
+}
+
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--papier);
+  color: var(--tinte);
+  font: 400 16px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blau);
+  outline-offset: 2px;
+}
+
+kbd {
+  font: 500 12px/1 var(--mono);
+  padding: 2px 5px;
+  border: 1px solid var(--werkbank-linie);
+  border-radius: 4px;
+  background: var(--werkbank);
+  color: var(--werkbank-text-2);
+}
+
+/* ---------- Grundgerüst ---------- */
+
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+}

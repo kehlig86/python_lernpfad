@@ -1,0 +1,239 @@
+/* Kleinere Bildschirme und reduzierte Bewegung. Teil von styles.css; die Reihenfolge dort ist die Kaskade. */
+
+/* ---------- Kleinere Bildschirme ---------- */
+
+@container (max-width: 899px) {
+  .aufgabe {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .aufgabe-mit-fuss {
+    grid-template-rows: none;
+  }
+
+  .aufgabe-mit-fuss > .lesen,
+  .aufgabe-mit-fuss > .werkbank,
+  .aufgabe-mit-fuss > .einstufung-fuss {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .niveau-karten {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pfad-zeile {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+  }
+
+  .pfad-balken {
+    display: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .weg-stufe-inhalt {
+    padding-left: 0;
+  }
+
+  .weg-stufe-balken {
+    margin-left: 0;
+  }
+
+  /* Schmal: Stand des Blocks unter den Titel, bündig mit dem Text (F101). */
+  .block-fertig > summary.block-kopf {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .block-fertig > summary.block-kopf .block-stand {
+    padding-left: 25px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--tinte-3);
+  }
+
+  .start-wahl-weg,
+  .weg-spalten,
+  .abschluss-wege {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .start-wahl-weg {
+    gap: 48px;
+  }
+
+  .wahl-zeile {
+    padding: 18px;
+  }
+
+  .wahl-zeile-aktion {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .wahl-zeile-aktion .knopf,
+  .wahl-laden .knopf {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .wahl-laden {
+    padding: 14px 18px;
+  }
+
+  .weg-bloecke {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .weg-karte {
+    padding: 18px;
+  }
+
+  .start {
+    gap: 48px;
+  }
+
+
+  .rumpf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .seite {
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--linie);
+  }
+
+  .rumpf.seite-zu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Rückfall für Browser ohne Container Queries (Safari vor 16): schmal immer untereinander. */
+  .aufgabe {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .aufgabe-mit-fuss {
+    grid-template-rows: none;
+  }
+
+  .aufgabe-mit-fuss > .lesen,
+  .aufgabe-mit-fuss > .werkbank,
+  .aufgabe-mit-fuss > .einstufung-fuss {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .seite,
+  .seite-zu .seite {
+    padding: 12px 16px;
+    gap: 16px;
+  }
+
+  .seite-leiste,
+  .seite-zu .seite-leiste {
+    justify-content: space-between;
+  }
+
+  .seite-kurz {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Ausgeklappt steht der Titel in der Lektionskarte darunter. */
+  .rumpf:not(.seite-zu) .seite-kurz {
+    visibility: hidden;
+  }
+
+  .seite-schalter-text {
+    display: inline;
+  }
+
+  .seite-schalter {
+    height: 44px;
+    padding: 0 12px;
+    color: var(--tinte);
+  }
+
+  /* Winkel: nach unten (ausklappen) oder oben (einklappen). */
+  .seite-schalter-pfeil {
+    transform: translateY(1px) rotate(135deg);
+  }
+
+  .seite-zu .seite-schalter-pfeil {
+    transform: translateY(-2px) rotate(-45deg);
+  }
+
+  .seite-zu .seite-inhalt {
+    display: none;
+  }
+
+  .haupt {
+    padding: 24px 16px 56px;
+  }
+
+  .kopf-innen,
+  .kopf-breit .kopf-innen {
+    padding: 0 16px;
+  }
+
+  .kopf-glossar-text,
+  .marke-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .hauptnav-knopf {
+    height: 44px;
+    padding: 0 13px;
+    gap: 7px;
+  }
+
+  .kopf-rechts {
+    gap: 8px;
+  }
+
+  .kopf-glossar {
+    height: 44px;
+    padding: 0 12px;
+  }
+
+  .vergleich {
+    grid-template-columns: 1fr;
+  }
+
+  .vergleich .protokoll-block + .protokoll-block {
+    padding-left: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .py-laedt .py-punkt {
+    animation: none;
+  }
+
+  .balken span {
+    transition: none;
+  }
+}
+
+.laden {
+  padding: 48px;
+  color: var(--tinte-3);
+}

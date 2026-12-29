@@ -1,6 +1,6 @@
 // Einstufungstest: eine Aufgabe nach der anderen, ohne Tipps und ohne Musterlösung.
 // Das Ergebnis wird erst gespeichert, wenn die Person es übernimmt.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   abbruchAnbieten,
   auswerten,
@@ -8,7 +8,6 @@ import {
   blockName,
   dauerText,
   einfuehrungEmpfohlen,
-  einstufungsAufgaben,
   empfohlenerStart,
   ersparnis,
   praxisproben,
@@ -23,20 +22,12 @@ import {
 } from '../lib/einstufung';
 import type { EinstufungsLauf, Fortschritt } from '../lib/fortschritt';
 import type { Lektion, Niveau } from '../lib/lektion';
-import { editorSprache, laufDateien, NIVEAUS } from '../lib/lektion';
+import { NIVEAUS } from '../lib/lektion';
 import { NIVEAU_INFO } from '../lib/niveau';
-import { protokolliere } from '../lib/protokoll';
-import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
+import { pyRunner, type RunnerZustand } from '../lib/pyRunner';
 import { useAktiveZeit } from '../lib/zeit';
-import { BefehlZeile } from './BefehlZeile';
-import { Beilagen } from './Beilagen';
-import { CodeEditor } from './CodeEditor';
-import { Markdown } from './Markdown';
-import { Protokoll } from './Protokoll';
-import { AusfuehrenKnopf, FEHLVERSUCH } from './Schritte';
-import { VergleichAnzeige } from './VergleichAnzeige';
-import { ladefehlerErgebnis, useVorhersage, VorhersageEingabe } from './Vorhersage';
-import { WerkbankKopf } from './WerkbankKopf';
+import { CodeAufgabe, VorhersageAufgabe } from './einstufung/Aufgaben';
+import { aufzaehlung, ErgebnisGruppen, ErgebnisKnoepfe, StartZeile, STARTEN_OHNE_NACHTEIL, Weiterpruefen } from './einstufung/Ergebnis';
 
 interface Uebernahme {
   konzepte: Record<string, Niveau>;
@@ -78,124 +69,6 @@ interface Props {
   onLauf: (lauf: EinstufungsLauf) => void;
   /** Zahl der Antworten, die noch nicht übernommen sind (0, sobald die Ansicht verschwindet). */
   onOffen?: (anzahl: number) => void;
-}
-
-/** Reihenfolge der Gruppen im Ergebnis: zuerst, was man überspringen kann. */
-const GRUPPEN: { niveau: Niveau; titel: string }[] = [
-  { niveau: 'sicher', titel: 'Kannst du schon, überspringbar' },
-  { niveau: 'basis', titel: 'Teilweise bekannt' },
-  { niveau: 'einstieg', titel: 'Neu für dich' },
-];
-
-/**
- * Ergebnis nach Themen, gruppiert nach Stand (F99): Die Gruppe sagt Stand und Niveau einmal, die Zeile nur Titel
- * und Treffer. So muss niemand neunmal „Neu für dich, Niveau Einstieg“ lesen.
- */
-function ErgebnisGruppen({ auswertung }: { auswertung: Auswertung }) {
-  return (
-    <div className="einstufung-gruppen">
-      {GRUPPEN.map(({ niveau, titel }) => {
-        const zeilen = auswertung.lektionen.filter((e) => e.niveau === niveau);
-        if (!zeilen.length) return null;
-        return (
-          <section key={niveau} className={`einstufung-gruppe einstufung-gruppe-${niveau}`} aria-label={titel}>
-            <div className="einstufung-gruppe-kopf">
-              <h2>
-                {titel} <span className="einstufung-gruppe-zahl">({zeilen.length})</span>
-              </h2>
-              {niveau !== 'sicher' && <span className="einstufung-gruppe-niveau">Niveau {NIVEAU_INFO[niveau].name}</span>}
-            </div>
-            <ul className="einstufung-gruppe-liste">
-              {zeilen.map((e) => (
-                <li key={e.lektion.id} className="einstufung-zeile">
-                  <span>{e.lektion.titel}</span>
-                  <span className="einstufung-anzahl">
-                    {e.richtig} von {e.anzahl} richtig
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
-    </div>
-  );
-}
-
-/** Knöpfe direkt unter der Empfehlung, nicht erst nach der Liste (F99). */
-function ErgebnisKnoepfe({ mitStart, onStarten, onUebernehmen, onVerwerfen }: {
-  mitStart: boolean;
-  onStarten: () => void;
-  onUebernehmen: () => void;
-  onVerwerfen: () => void;
-}) {
-  return (
-    <div className="abschluss-knoepfe">
-      {mitStart ? (
-        <>
-          <button type="button" className="knopf knopf-weiter" onClick={onStarten}>
-            Übernehmen und starten
-          </button>
-          <button type="button" className="knopf knopf-hell" onClick={onUebernehmen}>
-            Übernehmen, zum Lernpfad
-          </button>
-        </>
-      ) : (
-        <button type="button" className="knopf knopf-weiter" onClick={onUebernehmen}>
-          Ergebnis übernehmen
-        </button>
-      )}
-      <button type="button" className="knopf knopf-hell" onClick={onVerwerfen}>
-        Verwerfen
-      </button>
-    </div>
-  );
-}
-
-/** Empfohlener Start als eigene Zeile oben in der Ergebniskarte (F99). */
-function StartZeile({ startTitel }: { startTitel: string | null }) {
-  return startTitel ? (
-    <p className="ergebnis-start">
-      Empfohlener Start: <strong>{startTitel}</strong>
-    </p>
-  ) : (
-    <p className="ergebnis-start">
-      <strong>Alles, was die Einstufung abdeckt, kannst du schon.</strong>
-    </p>
-  );
-}
-
-const STARTEN_OHNE_NACHTEIL = 'Auf dem Niveau Einstieg zu starten ist kein Nachteil: Du lernst dasselbe, nur mit mehr Erklärung und früheren Tipps.';
-
-/** Angebot, mit dem nächsten Block weiterzuprüfen: freiwillig, mit Zeitangabe, auch später im Lernpfad möglich. */
-function Weiterpruefen({ nach, naechster, lektionen, onWeiter }: {
-  nach: string;
-  /** Nächster Block in der Lernreihenfolge, auch aus dem anderen Fach. */
-  naechster: string;
-  lektionen: Lektion[];
-  onWeiter: () => void;
-}) {
-  const aufgaben = einstufungsAufgaben(lektionen, [naechster]);
-  const neuerName = blockName(naechster);
-  return (
-    <section className="einstufung-weiter" aria-labelledby="weiterpruefen-titel">
-      <h2 id="weiterpruefen-titel">Willst du mehr prüfen?</h2>
-      <p>
-        {blockName(nach)} sitzt. Mit {neuerName} wird dein Weg genauer: {aufgaben.length} Aufgaben, etwa{' '}
-        {geschaetzteMinuten(aufgaben)} Minuten. Du kannst auch später weitermachen, im Lernpfad bei {neuerName}.
-      </p>
-      <div>
-        <button type="button" className="knopf knopf-hell" onClick={onWeiter}>
-          Übernehmen und weiterprüfen
-        </button>
-      </div>
-    </section>
-  );
-}
-
-/** ["A"] → "A", ["A", "B"] → "A und B", ["A", "B", "C"] → "A, B und C". */
-function aufzaehlung(teile: string[]): string {
-  return teile.length > 1 ? `${teile.slice(0, -1).join(', ')} und ${teile.at(-1)}` : teile[0];
 }
 
 export default function EinstufungsAnsicht(props: Props) {
@@ -680,124 +553,6 @@ export default function EinstufungsAnsicht(props: Props) {
       ) : (
         <CodeAufgabe key={aufgabe.schluessel} aufgabe={aufgabe} pyZustand={pyZustand} onAntwort={beantworten} fuss={fuss} />
       )}
-    </div>
-  );
-}
-
-interface AufgabeProps {
-  aufgabe: EinstufungsAufgabe;
-  pyZustand: RunnerZustand;
-  onAntwort: (antwort: Antwort) => void;
-  fuss: ReactNode;
-}
-
-/** Ausgabe vorhersagen: Die erste Vorhersage zählt. */
-function VorhersageAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
-  const { schritt } = aufgabe;
-  const [vorhersage, setVorhersage] = useState('');
-  const { ergebnis, vergleich, laeuft, vergleichen } = useVorhersage(schritt.code!, schritt.denkfehler, schritt.sprache, laufDateien(schritt).dateien);
-  const robot = schritt.sprache === 'robot';
-  const leer = !vorhersage.trim();
-
-  const pruefen = async () => {
-    if (laeuft || pyZustand !== 'bereit' || leer || vergleich) return;
-    const v = await vergleichen(vorhersage);
-    if (v) onAntwort(v.richtig ? 'richtig' : 'falsch');
-  };
-
-  return (
-    <div className="aufgabe aufgabe-mit-fuss">
-      <section className="lesen">
-        <Markdown text={schritt.text} />
-      </section>
-      <section className="werkbank" aria-label="Werkbank">
-        <WerkbankKopf datei={robot ? 'aufgabe.robot' : 'aufgabe.py'} hinweis="nur lesen" robot={robot} />
-        <CodeEditor wert={schritt.code!} sprache={robot ? 'robotframework' : 'python'} label="Code der Aufgabe" nurLesen />
-        <Beilagen beilagen={schritt.beilagen} />
-        <VorhersageEingabe wert={vorhersage} nurLesen={!!vergleich} robot={robot} onAenderung={setVorhersage} onAbschicken={() => void pruefen()} />
-        {!vergleich && (
-          <div className="werkbank-aktionen">
-            <AusfuehrenKnopf pyZustand={pyZustand} laeuft={laeuft} text="Prüfen" gesperrt={leer} onClick={() => void pruefen()} />
-          </div>
-        )}
-        <VergleichAnzeige vergleich={vergleich} ergebnis={ergebnis} vorhersage={vorhersage} sanft />
-      </section>
-      {fuss}
-    </div>
-  );
-}
-
-/** Code reparieren, ergänzen oder schreiben: höchstens VERSUCHE_PRO_AUFGABE Prüfungen. */
-function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProps) {
-  const { schritt } = aufgabe;
-  const start = schritt.start ?? '';
-  const [code, setCode] = useState(start);
-  const [befehl, setBefehl] = useState(schritt.befehl);
-  const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
-  const [laeuft, setLaeuft] = useState(false);
-  const [versuche, setVersuche] = useState(0);
-  const [fertig, setFertig] = useState<'richtig' | 'falsch' | null>(null);
-
-  const pruefen = async (aktuell = code) => {
-    if (laeuft || pyZustand !== 'bereit' || fertig) return;
-    setLaeuft(true);
-    try {
-      const e = await pyRunner.ausfuehren(aktuell, schritt.check, schritt.sprache, { befehl, ...laufDateien(schritt) }).catch(ladefehlerErgebnis);
-      setErgebnis(e);
-      if (FEHLVERSUCH.includes(e.status)) {
-        protokolliere({ art: 'fehlversuch', einstufung: true, lektion: aufgabe.lektion.id, schritt: schritt.slug, status: e.status, meldung: e.meldung, code: aktuell });
-      }
-      // Eine offene Lücke ist kein Versuch.
-      if (e.status === 'luecke') return;
-      const n = versuche + 1;
-      setVersuche(n);
-      if (e.status === 'bestanden') {
-        setFertig('richtig');
-        onAntwort('richtig');
-      } else if (n >= VERSUCHE_PRO_AUFGABE) {
-        setFertig('falsch');
-        onAntwort('falsch');
-      }
-    } finally {
-      setLaeuft(false);
-    }
-  };
-
-  return (
-    <div className="aufgabe aufgabe-mit-fuss">
-      <section className="lesen">
-        <Markdown text={schritt.text} />
-        {!fertig && (
-          <p className="einstufung-versuche">
-            {versuche === 0 ? `${VERSUCHE_PRO_AUFGABE} Versuche` : `Noch ${VERSUCHE_PRO_AUFGABE - versuche} ${VERSUCHE_PRO_AUFGABE - versuche === 1 ? 'Versuch' : 'Versuche'}`}
-          </p>
-        )}
-        {fertig === 'falsch' && (
-          <p className="einstufung-versuche">Die Versuche sind aufgebraucht. Kein Problem: Das Thema kommt in der Lektion dran.</p>
-        )}
-      </section>
-      <section className="werkbank" aria-label="Werkbank">
-        <WerkbankKopf datei={schritt.sprache === 'robot' ? schritt.datei : 'dein_code.py'} robot={schritt.sprache === 'robot'} />
-        <CodeEditor
-          sprache={schritt.sprache === 'robot' ? editorSprache(schritt.datei) : 'python'}
-          wert={code}
-          label={schritt.sprache === 'robot' ? 'Dein Robot-Code' : 'Dein Python-Code'}
-          nurLesen={!!fertig}
-          fehlerZeile={ergebnis?.zeile}
-          fehlerText={ergebnis?.meldung}
-          onAenderung={setCode}
-          onAusfuehren={(aktuell) => void pruefen(aktuell)}
-        />
-        <Beilagen beilagen={schritt.beilagen} />
-        {befehl !== undefined && <BefehlZeile wert={befehl} nurLesen={!!fertig} onAenderung={setBefehl} onAusfuehren={() => void pruefen()} />}
-        {!fertig && (
-          <div className="werkbank-aktionen">
-            <AusfuehrenKnopf pyZustand={pyZustand} laeuft={laeuft} text="Prüfen" onClick={() => void pruefen()} />
-          </div>
-        )}
-        <Protokoll ergebnis={ergebnis} laeuft={laeuft} bereitsBestanden={false} sanft />
-      </section>
-      {fuss}
     </div>
   );
 }

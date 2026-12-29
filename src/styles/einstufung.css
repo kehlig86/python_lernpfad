@@ -1,0 +1,262 @@
+/* Einstufung und Meldungen. Teil von styles.css; die Reihenfolge dort ist die Kaskade. */
+
+/* ---------- Einstufung ---------- */
+
+
+
+
+
+
+/* Überschriften bekommen nach einem Wechsel den Fokus (für Tastatur und Screenreader), ohne sichtbaren Rahmen. */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
+.einstufung-fuss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+/* Breit: Weiter-Knöpfe links unter dem Aufgabentext, die Werkbank rechts über beide Zeilen.
+   Schmal (siehe unten): in Quelltext-Reihenfolge, also unter der Werkbank, wo nach dem Prüfen der Blick ist. */
+.aufgabe-mit-fuss {
+  grid-template-rows: auto 1fr;
+  row-gap: 20px;
+}
+
+.aufgabe-mit-fuss > .lesen {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.aufgabe-mit-fuss > .werkbank {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.aufgabe-mit-fuss > .einstufung-fuss {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.einstufung-allgemein {
+  max-width: 68ch;
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  background: var(--flaeche);
+}
+
+.einstufung-allgemein .abschluss-hinweis {
+  margin: 6px 0 0;
+}
+
+.einstufung-niveau-wahl {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  color: var(--tinte);
+}
+
+.einstufung-niveau-text {
+  margin: 0;
+  color: var(--tinte);
+}
+
+.einstufung-niveau-wahl input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+  transform: translateY(3px);
+  accent-color: var(--blau);
+}
+
+.einstufung-versuche {
+  color: var(--tinte-2);
+  font-size: 14px;
+}
+
+.einstufung-zeile {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--linie);
+}
+
+.einstufung-anzahl {
+  flex: none;
+  font-size: 13px;
+  color: var(--tinte-3);
+}
+
+/* Ergebnis der Einstufung (F99): oben die Empfehlung mit Knöpfen, darunter die Themen nach Stand gruppiert. */
+.einstufung-ergebnis > h1 {
+  margin-bottom: 16px;
+}
+
+.ergebnis-karte {
+  max-width: 68ch;
+  margin: 0 0 24px;
+  padding: 20px 22px;
+  border: 2px solid var(--pass);
+  border-radius: 12px;
+  background: var(--flaeche);
+}
+
+.ergebnis-karte .abschluss-lead {
+  margin: 0 0 14px;
+}
+
+.ergebnis-start {
+  margin: 0 0 6px;
+  font-size: 18px;
+  color: var(--tinte);
+}
+
+.ergebnis-karte .einstufung-allgemein {
+  margin: 0 0 16px;
+}
+
+.ergebnis-karte .abschluss-knoepfe {
+  margin: 0;
+}
+
+.einstufung-gruppen {
+  max-width: 68ch;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-bottom: 20px;
+}
+
+.einstufung-gruppe-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--linie);
+}
+
+.einstufung-gruppe-kopf h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.einstufung-gruppe-sicher .einstufung-gruppe-kopf {
+  border-bottom-color: var(--pass);
+}
+
+.einstufung-gruppe-basis .einstufung-gruppe-kopf {
+  border-bottom-color: #d9b45a;
+}
+
+.einstufung-gruppe-zahl,
+.einstufung-gruppe-niveau {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--tinte-3);
+}
+
+.einstufung-gruppe-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pfad-ueberspringbar .pfad-status {
+  color: var(--pass);
+}
+
+.werkbank-schmal {
+  position: static;
+  max-width: 760px;
+}
+
+.denkfehler {
+  margin: 0 16px 14px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--gelb);
+  border-radius: 0 6px 6px 0;
+  background: var(--werkbank-2);
+}
+
+.denkfehler h2,
+.denkfehler h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gelb);
+}
+
+.denkfehler .prosa > :last-child {
+  margin-bottom: 0;
+}
+
+.denkfehler code {
+  background: var(--werkbank);
+  color: var(--werkbank-text);
+}
+
+.typ-robot {
+  background: #e7e2f5;
+  color: #4b3a8c;
+}
+
+.merksatz {
+  margin: 0 16px 14px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--pass-chip);
+  border-radius: 0 6px 6px 0;
+  background: var(--werkbank-2);
+}
+
+.merksatz h2,
+.merksatz h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #7fd4a4;
+}
+
+.merksatz .prosa > :last-child {
+  margin-bottom: 0;
+}
+
+.merksatz code {
+  background: var(--werkbank);
+  color: var(--werkbank-text);
+}
+
+/* ---------- Meldungen ---------- */
+
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--tinte);
+  color: var(--werkbank-text);
+  box-shadow: 0 6px 24px rgba(24, 33, 43, 0.25);
+}
+
+.toast-fehler {
+  background: var(--fail);
+  color: #fff;
+}
+
+.leer {
+  padding: 48px;
+}

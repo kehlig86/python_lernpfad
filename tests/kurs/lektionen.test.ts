@@ -27,7 +27,6 @@ import {
   laufDateien,
   type Schritt,
   ANTWORT_TYPEN,
-  LESE_TYPEN,
   NIVEAUS,
   parseLektion,
   sichtbareSchritte,
@@ -36,6 +35,9 @@ import {
   type Lektion,
   type Niveau,
 } from '../../src/lib/lektion';
+
+// Schritte zum Lesen und Verstehen (für die Kursregel zum Verhältnis von Lesen und Schreiben).
+const LESE_TYPEN: readonly Schritt['typ'][] = ['info', 'vorhersage', 'robot', 'frage'];
 import { lehrplan as plan } from '../../src/lib/lehrplan';
 import { pruefeSelektor, zieleEntfernen } from '../../src/lib/selektor';
 
