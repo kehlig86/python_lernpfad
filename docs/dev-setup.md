@@ -16,7 +16,7 @@ npm run check:bundle # Größe der Startseite nach dem Build (Grenze 450 KB gzip
 npm run preview      # gebaute Seite lokal ansehen
 ```
 
-`npm run dev` und `npm run build` kopieren Pyodide automatisch von `node_modules/` nach `static/pyodide/`. Vite, Vitest und Playwright erzeugen beim Start die Mini-Projekte aus ihren Quellen (`lessons/**/*.quelle.md`, siehe [lektionen-schreiben.md](lektionen-schreiben.md#quelle-statt-ausgeschriebener-kopien-g-012)); von Hand mit `npm run mini-projekte`.
+`npm run dev` und `npm run build` kopieren Pyodide automatisch von `node_modules/` nach `static/pyodide/`. Vite, Vitest und Playwright erzeugen beim Start die Mini-Projekte aus ihren Quellen (`lessons/**/*.quelle.md`, siehe [lektionen-schreiben.md](lektionen-schreiben.md#quelle-statt-ausgeschriebener-kopien)); von Hand mit `npm run mini-projekte`.
 
 ## Tests
 
@@ -24,7 +24,7 @@ npm run preview      # gebaute Seite lokal ansehen
 | --- | --- | --- |
 | Unit- und Kurstests | `npm test` | alles unter `tests/` außer `e2e/`, siehe nächste Tabelle |
 | Ungenutzter Code | `npm run lint:unused` | Dateien, Exporte und Abhängigkeiten, die niemand nutzt |
-| Größe der Startseite | `npm run check:bundle` | Haupt-Bundle nach dem Build unter 450 KB gzip (F137) |
+| Größe der Startseite | `npm run check:bundle` | Haupt-Bundle nach dem Build unter 450 KB gzip |
 | Oberfläche im Browser | `npm run test:e2e` | die gebaute Seite in Chrome; in Pipelines dazu die Tests mit `@live` in Firefox |
 | Live-Check | siehe unten | die ausgelieferte Seite |
 
@@ -52,7 +52,7 @@ npm run test:e2e
 # Firefox-Smoke: npx playwright install firefox, dann PW_FIREFOX=1; Edge (installierter Microsoft Edge nötig): PW_EDGE=1
 ```
 
-Browser-Matrix (Beschluss 28.12.2026, G-029): Chromium ist Pflicht und läuft in jeder Pipeline vollständig. Firefox läuft in jeder Pipeline als Smoke-Test (Tests mit `@live`). Tests mit `@iphone` laufen seltener: im Live-Check nach jedem Deploy in WebKit (Safari-Unterbau) mit iPhone-13-Bildschirm. Edge braucht einen installierten Microsoft Edge, den das Playwright-Image nicht hat; Edge prüft darum Tor 1 von Hand auf dem Firmenrechner, lokal geht es mit `PW_EDGE=1`. Das ersetzt kein echtes iPhone, fängt aber die meisten Safari-Probleme ab.
+Browser-Matrix: Chromium läuft in jeder Pipeline vollständig, Firefox als Smoke-Test (Tests mit `@live`). Tests mit `@iphone` laufen im Live-Check nach jedem Deploy in WebKit (Safari-Unterbau) mit iPhone-13-Bildschirm; das ersetzt kein echtes iPhone, fängt aber die meisten Safari-Probleme ab. Edge braucht einen installierten Microsoft Edge, den das Playwright-Image nicht hat; lokal geht es mit `PW_EDGE=1`.
 
 ### Live-Check
 
@@ -83,7 +83,7 @@ Merken Teilnehmende eine Änderung (neue Inhalte, andere Bedienung), kommt ein k
 
 ### Browser in den Pipelines
 
-Alle Jobs mit Browser-Tests laufen im Playwright-Image `mcr.microsoft.com/playwright:v<Version>-noble`. Chromium, Firefox, WebKit und ihre Systempakete sind dort schon installiert; kein Job holt etwas per `apt-get`. Anlass: Am 22.12.2026 hing die Installation auf GitHub zweimal an einer langsamen Paketquelle, einmal über 20 Minuten.
+Alle Jobs mit Browser-Tests laufen im Playwright-Image `mcr.microsoft.com/playwright:v<Version>-noble`. Chromium, Firefox, WebKit und ihre Systempakete sind dort schon installiert; kein Job holt etwas per `apt-get`, weil langsame Paketquellen Jobs sonst hängen lassen.
 
 Bei einem Playwright-Update die Image-Version in beiden Workflows mitziehen; ein Test erinnert daran.
 

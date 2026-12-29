@@ -1,6 +1,6 @@
 # Betrieb
 
-Wie der Lernpfad ausgeliefert, zurückgerollt und gepflegt wird. Ziel (Gutachten G-018): Eine zweite Person kann einen Deploy und eine Lektionsänderung allein durchführen. Wer das ist, legt das Team fest (offen).
+Wie der Lernpfad ausgeliefert, zurückgerollt und gepflegt wird.
 
 ## Ausliefern
 
@@ -33,15 +33,10 @@ Achtung: Ein Revert, der Lektions-IDs (Dateinamen) oder Schritt-IDs ändert, lä
 | Frage | Antwort |
 | --- | --- |
 | Mein Fortschritt ist weg. | Er liegt nur in diesem Browser auf diesem Rechner. Mit einer Sicherung (*Fortschritt → Sicherung exportieren*) geht es woanders weiter. Privatfenster und das Löschen der Browserdaten löschen ihn. |
-| „Python konnte nicht geladen werden“ | Meist blockiert ein Proxy (im Firmennetz Netskope) `.wasm`-Dateien. Seite neu laden; hilft das nicht, an Kai bzw. die Betreuung wenden. |
-| Meine alte Sicherung lässt sich nicht laden. | Sicherungen aus der Zeit vor dem neuen Lehrplan (Dezember 2026) passen nicht mehr zu den Lektionen. |
-| Die Aufgabe ist richtig, wird aber abgelehnt. | Export *Für die Auswertung exportieren* an die Betreuung schicken; er enthält den Fehlversuch mit Meldung. |
+| „Python konnte nicht geladen werden“ | Meist blockiert ein Proxy im Firmennetz `.wasm`-Dateien. Seite neu laden; hilft das nicht, an die Pilotleitung wenden. |
+| Meine Sicherung lässt sich nicht laden. | Sicherungen eines älteren Formats passen nicht mehr zu den Lektionen; die App sagt das beim Import. |
+| Die Aufgabe ist richtig, wird aber abgelehnt. | *Für die Auswertung exportieren* und die Datei an die Pilotleitung schicken; sie enthält den Fehlversuch mit Meldung. |
 
 ## Speicher im Browser
 
-Die App liegt unter `kehlig86.github.io`. Alle GitHub-Pages-Seiten dieses Kontos teilen sich diesen Ursprung und damit den Browser-Speicher (Gutachten G-026). Die App nutzt nur Schlüssel mit dem Präfix `python-lernpfad:`; andere Seiten unter derselben Adresse könnten sie trotzdem lesen. Abhilfe ist eine eigene Adresse, etwa beim Umzug auf das Hosting der Firma (GitLab Pages, offen).
-
-## Offen (für den Team-Start)
-
-- Zweite Person mit Schreibrechten im Repository und Zugriff auf die Pages-Einstellungen (G-018).
-- Abstimmung von Messung und Auswertung mit Betriebsrat und Datenschutz (G-017), siehe [pilot.md](pilot.md).
+Die App liegt unter `kehlig86.github.io`. Alle GitHub-Pages-Seiten dieses Kontos teilen sich diesen Ursprung und damit den Browser-Speicher. Die App nutzt nur Schlüssel mit dem Präfix `python-lernpfad:`; andere Seiten unter derselben Adresse könnten sie trotzdem lesen. Eine eigene Adresse trennt das.
