@@ -1,0 +1,253 @@
+/* Protokoll (PASS/FAIL) und Lektionsabschluss. Teil von styles.css; die Reihenfolge dort ist die Kaskade. */
+
+/* ---------- Protokoll (PASS/FAIL) ---------- */
+
+.protokoll {
+  border-top: 1px solid var(--werkbank-linie);
+  background: var(--werkbank);
+}
+
+.protokoll-leiste {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 16px;
+  background: var(--werkbank-2);
+  font-size: 14px;
+  color: var(--werkbank-text-2);
+}
+
+.protokoll-titel {
+  color: var(--werkbank-text);
+  font-weight: 500;
+}
+
+.protokoll-dauer {
+  margin-left: auto;
+  font: 400 12px/1 var(--mono);
+}
+
+.chip {
+  display: inline-block;
+  min-width: 64px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font: 600 13px/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.chip-pass {
+  background: var(--pass-chip);
+  color: #fff;
+}
+
+.chip-fail {
+  background: var(--fail-chip);
+  color: #fff;
+}
+
+.chip-warn {
+  background: var(--gelb);
+  color: var(--tinte);
+}
+
+.chip-neutral {
+  background: #3a4856;
+  color: var(--werkbank-text);
+}
+
+.protokoll-meldung {
+  margin: 0;
+  padding: 12px 16px 12px 13px;
+  border-left: 3px solid #3a4856;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.protokoll-meldung code {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--werkbank-2);
+  font: 400 0.92em var(--mono);
+  white-space: pre-wrap;
+}
+
+.meldung-pass {
+  border-left-color: var(--pass-chip);
+}
+
+.meldung-fail {
+  border-left-color: var(--fail-chip);
+}
+
+.meldung-warn {
+  border-left-color: var(--gelb);
+}
+
+.protokoll-block {
+  padding: 0 16px 14px;
+}
+
+.protokoll-block h2,
+.protokoll-block h3,
+.protokoll-block summary {
+  margin: 12px 0 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--werkbank-text-2);
+}
+
+.protokoll-block summary {
+  cursor: pointer;
+}
+
+.protokoll-block pre {
+  margin: 0;
+  max-height: 280px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #121a22;
+  font: 400 13.5px/1.55 var(--mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.protokoll-block pre.robot-konsole {
+  /* Robot-Konsole nicht umbrechen: Spalten und Trennlinien bleiben lesbar, schmale Felder scrollen seitlich (F121).
+     Ein heller Schatten am Rand zeigt, dass es seitlich weitergeht (Scroll-Schatten, nur Hintergrund). */
+  max-height: 520px;
+  white-space: pre;
+  word-break: normal;
+  background:
+    linear-gradient(to right, #121a22 30%, rgb(18 26 34 / 0)) left center / 40px 100% no-repeat local,
+    linear-gradient(to left, #121a22 30%, rgb(18 26 34 / 0)) right center / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(255 255 255 / 0.28), transparent) left center / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(255 255 255 / 0.28), transparent) right center / 14px 100% no-repeat scroll,
+    #121a22;
+}
+
+.traceback pre {
+  color: #ffb4ab;
+  /* Caret-Zeilen (^^^) nur ohne Umbruch korrekt ausgerichtet */
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.vergleich {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.vergleich .protokoll-block + .protokoll-block {
+  padding-left: 0;
+}
+
+.erklaerung {
+  margin: 0;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--werkbank-linie);
+  font-size: 15px;
+}
+
+.erklaerung p:last-child {
+  margin-bottom: 0;
+}
+
+.erklaerung code {
+  background: var(--werkbank-2);
+  color: var(--werkbank-text);
+}
+
+/* ---------- Abschluss ---------- */
+
+.abschluss {
+  max-width: 64ch;
+}
+
+/* Ende der Einführung: zwei Wege nebeneinander brauchen mehr Breite. */
+.abschluss-einfuehrung {
+  max-width: 860px;
+}
+
+.abschluss-ort {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: var(--tinte-3);
+}
+
+.abschluss-weiter {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.abschluss-weiter h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.abschluss-wege {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.abschluss h1 {
+  margin: 0 0 4px;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.abschluss-lead {
+  margin: 0 0 24px;
+  color: var(--tinte-2);
+}
+
+.abschluss-liste {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  border-top: 1px solid var(--linie);
+}
+
+.abschluss-liste li {
+  border-bottom: 1px solid var(--linie);
+}
+
+.abschluss-zeile {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 12px 4px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.abschluss-zeile:hover .abschluss-titel {
+  text-decoration: underline;
+}
+
+.abschluss-wert {
+  color: var(--pass);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.abschluss-wert.schwach {
+  color: var(--warn);
+}
+
+.abschluss-hinweis {
+  color: var(--tinte-2);
+  font-size: 14px;
+  margin: 0 0 20px;
+}

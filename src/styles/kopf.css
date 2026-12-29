@@ -1,0 +1,334 @@
+/* Kopfleiste und Glossar-Flyout. Teil von styles.css; die Reihenfolge dort ist die Kaskade. */
+
+/* ---------- Kopf: Marke links, Navigation als Knopfgruppe rechts ---------- */
+
+.kopf {
+  height: var(--kopf-hoehe);
+  background: var(--flaeche);
+  border-bottom: 1px solid var(--linie);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/* Fluchtet mit der Inhaltsspalte (.haupt-breit); in der Lektion volle Breite über Seitenleiste und Inhalt. */
+.kopf-innen {
+  height: 100%;
+  max-width: var(--spalte);
+  margin: 0 auto;
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.kopf-breit .kopf-innen {
+  max-width: none;
+  padding: 0 24px;
+}
+
+.marke {
+  white-space: nowrap;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--tinte);
+}
+
+.marke-zeichen {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  background: var(--tinte);
+  color: var(--gelb);
+  font: 600 15px/1 var(--mono);
+}
+
+.kopf-rechts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.kopf-glossar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--knopf-hoehe);
+  padding: 0 14px;
+  border: 1px solid var(--knopf-rand);
+  border-radius: var(--knopf-radius);
+  background: #fff;
+  color: var(--tinte);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.kopf-glossar:hover {
+  background: var(--papier);
+}
+
+.kopf-glossar[aria-expanded='true'] {
+  background: var(--tinte);
+  border-color: var(--tinte);
+  color: #fff;
+}
+
+.kopf-glossar:focus-visible {
+  outline: 3px solid var(--blau);
+  outline-offset: 2px;
+}
+
+/* Glossar: Flyout rechts unter dem Kopf, nicht modal. */
+.glossar {
+  position: fixed;
+  top: var(--kopf-hoehe);
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, 100vw);
+  background: #fff;
+  border-left: 1px solid var(--linie);
+  box-shadow: -8px 0 24px rgb(24 33 43 / 12%);
+}
+
+.glossar-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 8px;
+}
+
+.glossar-kopf h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.glossar-suche {
+  display: grid;
+  gap: 6px;
+  padding: 0 20px;
+  font-size: 14px;
+  color: var(--tinte-2);
+}
+
+.glossar-suche input {
+  height: var(--knopf-hoehe);
+  padding: 0 12px;
+  border: 1px solid var(--knopf-rand);
+  border-radius: var(--knopf-radius);
+  font: inherit;
+  font-size: 15px;
+  color: var(--tinte);
+}
+
+.glossar-suche input:focus-visible {
+  outline: 3px solid var(--blau);
+  outline-offset: 1px;
+}
+
+.glossar-anzahl {
+  margin: 8px 20px 0;
+  font-size: 13px;
+  color: var(--tinte-3);
+}
+
+.glossar-liste {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 20px 24px;
+}
+
+.glossar-liste h3 {
+  margin: 18px 0 6px;
+  font-size: 13px;
+  color: var(--tinte-2);
+}
+
+.glossar-liste dl {
+  margin: 0;
+}
+
+.glossar-eintrag {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linie);
+}
+
+.glossar-eintrag dt {
+  font-weight: 600;
+}
+
+.glossar-eintrag dd {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.glossar-eintrag code {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: var(--papier);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.glossar-lektion {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  text-align: left;
+}
+
+.hauptnav {
+  display: flex;
+  border: 1px solid var(--knopf-rand);
+  border-radius: var(--knopf-radius);
+  overflow: hidden;
+  background: #fff;
+}
+
+.hauptnav-knopf {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--knopf-hoehe);
+  padding: 0 16px;
+  border: 0;
+  background: #fff;
+  color: var(--tinte);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.hauptnav-knopf + .hauptnav-knopf {
+  border-left: 1px solid var(--knopf-rand);
+}
+
+.hauptnav-knopf:hover {
+  background: var(--papier);
+}
+
+.hauptnav-knopf svg {
+  flex: none;
+  color: var(--tinte-2);
+}
+
+/* Gewählt: dunkel mit gelbem Symbol, wie das Logo. */
+.hauptnav-knopf[aria-current] {
+  background: var(--tinte);
+  color: #fff;
+  font-weight: 600;
+}
+
+.hauptnav-knopf[aria-current] svg {
+  color: var(--gelb);
+}
+
+.hauptnav-knopf:focus-visible {
+  outline-offset: -4px;
+}
+
+.hauptnav-symbol {
+  position: relative;
+  display: flex;
+}
+
+/* Noch nicht gesichert: oranger Punkt am Symbol. */
+.ungesichert-punkt {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #b45309;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.hauptnav-knopf[aria-current] .ungesichert-punkt {
+  background: #f59e0b;
+  box-shadow: 0 0 0 2px var(--tinte);
+}
+
+.py-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--werkbank-text-2);
+}
+
+.py-punkt {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tinte-3);
+}
+
+.py-bereit .py-punkt {
+  background: var(--pass-chip);
+}
+
+.py-fehler .py-punkt {
+  background: var(--fail-chip);
+}
+
+.py-laedt .py-punkt {
+  background: var(--gelb);
+  animation: pulsieren 1.2s ease-in-out infinite;
+}
+
+@keyframes pulsieren {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.banner {
+  margin: 0;
+  padding: 10px 24px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--linie);
+}
+
+.banner-warn {
+  background: #fdf1d2;
+  color: var(--warn);
+}
+
+.banner-fehler {
+  background: #fbe6e3;
+  color: var(--fail);
+}
+
+.banner p {
+  margin: 0;
+  max-width: 90ch;
+}
+
+.banner-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.rumpf {
+  display: grid;
+  grid-template-columns: 288px minmax(0, 1fr);
+}

@@ -32,7 +32,6 @@ const SPRACHEN: readonly Sprache[] = ['python', 'robot'];
 
 const SCHRITT_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'luecke', 'bug', 'aendern', 'schreiben', 'robot', 'frage', 'lokal', 'selektor'];
 const AUFGABEN_TYPEN: readonly SchrittTyp[] = ['luecke', 'bug', 'aendern', 'schreiben'];
-export const LESE_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'robot', 'frage'];
 /** Schritte, deren erste Antwort gewertet wird (richtig oder daneben). */
 export const ANTWORT_TYPEN: readonly SchrittTyp[] = ['vorhersage', 'frage'];
 /** Schritte, die man nur liest und mit „Weiter“ abschließt. */

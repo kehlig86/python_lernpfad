@@ -1,0 +1,145 @@
+/* Fortschritt verwalten (Sicherung, Import). Teil von styles.css; die Reihenfolge dort ist die Kaskade. */
+
+/* ---------- Fortschritt verwalten ---------- */
+
+.fortschritt-box > p {
+  max-width: 68ch;
+  margin: 0 0 14px;
+  color: var(--tinte-2);
+}
+
+.fortschritt-box > p.sicherung {
+  font-size: 14px;
+}
+
+/* Kopf einer Karte mit Stand als Marke (F102). */
+.box-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 10px;
+}
+
+.box-kopf h2 {
+  margin: 0;
+}
+
+.stand-marke {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.stand-marke-offen {
+  border: 1px solid #e4c77a;
+  background: #fdf3d8;
+  color: var(--warn);
+}
+
+.stand-marke-ok {
+  border: 1px solid #b9d9c6;
+  background: #eaf4ee;
+  color: var(--pass);
+}
+
+.box-liste {
+  margin: -6px 0 14px;
+  padding-left: 22px;
+  color: var(--tinte-2);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.protokoll-einblick {
+  max-width: 68ch;
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: var(--tinte-2);
+}
+
+.protokoll-einblick summary {
+  cursor: pointer;
+  color: var(--blau);
+}
+
+.protokoll-einblick ol {
+  margin: 10px 0 0;
+  padding-left: 1.4em;
+  line-height: 1.5;
+}
+
+.protokoll-einblick li + li {
+  margin-top: 4px;
+}
+
+.protokoll-zeit {
+  font-variant-numeric: tabular-nums;
+  color: var(--tinte-3);
+}
+
+
+.sichern {
+  /* Neutral und unter den Knöpfen: Die Erinnerung soll den Erfolg nicht übertönen (F131). */
+  max-width: 68ch;
+  margin: 24px 0 0;
+  padding: 12px 16px;
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.sichern h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.sichern p {
+  margin: 0 0 12px;
+}
+
+.sichern .sichern-ok {
+  margin: 0;
+  font-weight: 500;
+  color: var(--pass);
+}
+
+.zuruecksetzen-frage,
+.rueckfrage {
+  max-width: 68ch;
+  padding: 16px 18px;
+  border: 1px solid var(--linie);
+  border-left: 3px solid var(--fail);
+  border-radius: 0 10px 10px 0;
+  background: var(--flaeche);
+}
+
+.zuruecksetzen-frage h3,
+.rueckfrage-titel {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.zuruecksetzen-frage p,
+.rueckfrage p {
+  margin: 0 0 14px;
+  color: var(--tinte-2);
+}
+
+.zuruecksetzen-frage .abschluss-knoepfe,
+.rueckfrage .abschluss-knoepfe {
+  align-items: center;
+}
+
+/* Rückfrage über der Einstufung: Abstand zum Inhalt darunter; der Titel ist Fließtext, keine Überschrift. */
+.rueckfrage {
+  margin-bottom: 24px;
+}
+
+.rueckfrage p.rueckfrage-titel {
+  margin: 0 0 6px;
+  color: var(--tinte);
+}

@@ -1,0 +1,80 @@
+/* Knöpfe. Teil von styles.css; die Reihenfolge dort ist die Kaskade. */
+
+/* ---------- Knöpfe ---------- */
+
+/* Knopf-Konzept: Hauptaktion grün (.knopf-weiter), Nebenaktion weiß mit Rand (.knopf-hell), Textlink nur im Satz
+   (.knopf-link), Navigation als Knopfgruppe im Kopf (.hauptnav). Auf der Werkbank: gelb (.knopf-ausfuehren) und
+   hell umrandet (.knopf-leise). */
+.knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: var(--knopf-hoehe);
+  padding: 6px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--knopf-radius);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.knopf:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.knopf-ausfuehren {
+  background: var(--gelb);
+  color: var(--tinte);
+  font-weight: 600;
+}
+
+.knopf-ausfuehren.knopf-noch-nicht:disabled {
+  /* Deutlich „noch nicht“ statt verblasst: voller Kontrast, gestrichelter Rand (G-025, 7,6:1). */
+  opacity: 1;
+  background: var(--flaeche);
+  border: 1.5px dashed var(--knopf-rand);
+  color: var(--tinte-2);
+}
+
+.knopf-ausfuehren:hover:not(:disabled) {
+  background: #ffd75a;
+}
+
+.kbd-dunkel {
+  background: rgba(24, 33, 43, 0.12);
+  border-color: rgba(24, 33, 43, 0.25);
+  color: var(--tinte);
+}
+
+.knopf-leise {
+  background: transparent;
+  border-color: var(--knopf-rand);
+  color: var(--werkbank-text);
+}
+
+.knopf-leise:hover:not(:disabled) {
+  background: var(--werkbank-2);
+}
+
+.knopf-weiter {
+  background: var(--pass);
+  color: #fff;
+  font-weight: 600;
+}
+
+.knopf-weiter:hover {
+  background: #186a41;
+}
+
+.knopf-hell {
+  background: #fff;
+  border-color: var(--knopf-rand);
+  color: var(--tinte);
+}
+
+.knopf-hell:hover {
+  background: var(--papier);
+}

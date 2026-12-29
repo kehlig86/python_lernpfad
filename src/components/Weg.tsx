@@ -209,7 +209,7 @@ export function EtappenDetails({ fortschritt, lektionen, onOeffne }: WegProps) {
                 </p>
               )}
             </div>
-            <ul className={`weg-bloecke weg-bloecke-${bloecke.length}`} aria-label={`Blöcke von Etappe ${e.nummer}`}>
+            <ul className="weg-bloecke" aria-label={`Blöcke von Etappe ${e.nummer}`}>
               {bloecke.map((b) => (
                 <li key={b.id} className="weg-block weg-block-bereit">
                   <Etikett block={b} />
