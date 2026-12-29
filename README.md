@@ -13,12 +13,21 @@ Die App läuft komplett im Browser. Python und Robot Framework kommen per Pyodid
 | Einführung | 3 kurze Lektionen (je etwa 15 Minuten) für alle, die noch nie programmiert haben | fertig |
 | Einstufung | Teil 1 („Wie Python tickt“ und „Datenstrukturen“): 18 Aufgaben, etwa 30 Minuten; danach freiwillige Block-Checks je Block | Block-Checks für jeden weiteren Python-Block und jeden Robot-Block |
 | 1 | Python lesen und schreiben: 7 Blöcke, 37 Lektionen | fertig, jeder Block mit Mini-Projekt |
-| 2 | Robot Framework im Browser: 6 Blöcke, 29 Lektionen, echtes Robot Framework 7.5.1 in der App | fertig, jeder Block mit Mini-Projekt; das von Block 6 ist der Abschluss, ein Web-Test für den Übungsshop |
+| 2 | Robot Framework im Browser: 7 Blöcke, 31 Lektionen, echtes Robot Framework 7.5.1 in der App | fertig, jeder Block mit Mini-Projekt; das von „Web-Tests: Warten und Abschluss“ ist der Abschluss, ein Web-Test für den Übungsshop |
 | 3 | Lokal und im Team: 2 Blöcke, 10 Lektionen. Installation, VS Code mit RobotCode, erster lokaler Lauf, Browser Library, pytest; Abschlussprojekt bis in die Pipeline | fertig, Übungen auf dem eigenen Rechner mit Selbstcheck |
 
 Fachliche Prüfung: Alle Reviews bisher waren KI-Reviews (Stufe 1 Block 4 bis 7 am 25.12.2026, Stufe 2 und 3 am 27.12.2026, Gutachten am 28.12.2026). Status: **KI-geprüft, menschlich: Stichprobe offen.** Vor dem Team-Start liest eine Person mit Robot-Erfahrung Etappe 1 komplett und etwa 10 % von Etappe 2, und mindestens 20 Robot-Beispiele laufen lokal mit Robot Framework 7.5.1.
 
-Das Gutachten vom 28.12.2026 (Note 2,2 für einen Pilot, 2,6 für den Regelbetrieb) hat 30 Befunde (G-001 bis G-030). Vor dem Pilot kommen: die Texte zum Pflichtweg (P0), ein neuer Lehrplan mit eigenen Kennungen (P1), Comprehensions raus (P2) und Web-Grundlagen an den Anfang von Etappe 2 (P3). Danach folgt Tor 1 auf dem Firmenrechner.
+Das Gutachten vom 28.12.2026 (Note 2,2 für einen Pilot, 2,6 für den Regelbetrieb) hat 30 Befunde (G-001 bis G-030). Umgesetzt (29.12.2026): Texte zum Pflichtweg (P0), neuer Lehrplan mit eigenen Kennungen (P1, alter Fortschritt gilt nicht mehr), Comprehensions raus (P2), Web-Grundlagen vorn in Etappe 2 und „Fehler beschreiben“ (P3), Kursregeln und Browser-Matrix (P4/P5), Lizenzseite und Betriebsdoku (P6).
+
+Offen vor dem Team-Start:
+
+- **Tor 1:** Kai prüft auf dem Firmenrechner in Chrome und Edge (G-003).
+- **Menschliche Prüfung:** Robot-Stichprobe, 20 Beispiele lokal mit Robot Framework 7.5.1, Lesetest der Einführung (G-004, G-019, G-021).
+- **Klärungen:** Rechte am Lernpfad und `LICENSE` (G-016), Datenschutz und Betriebsrat für die Pilot-Auswertung (G-017), zweite Person für den Betrieb (G-018), Anmeldung per Session, Hausregeln und KI-Mini-Projekt im Team (G-020), Python-Version (G-014).
+- **Später:** Generator für Mini-Projekte (G-012), Spike lokale Tests (G-015).
+
+Details: [docs/betrieb.md](docs/betrieb.md) und der Projektplan.
 
 Die Lernreihenfolge folgt vier **Etappen** (seit 26.12.2026). Die Stufen oben sind das Fach, nicht die Reihenfolge:
 
