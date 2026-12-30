@@ -165,6 +165,29 @@
   font-size: 13px;
 }
 
+/* Gerade gelöst (Übergang 10): Der Marker füllt sich von unten grün, dann ploppt er kurz auf. */
+.marker-neu {
+  background: linear-gradient(to top, var(--pass) 50%, var(--flaeche) 50%) 0 100% / 100% 200%;
+  animation:
+    marker-fuellen var(--dauer-erfolg) var(--kurve),
+    aufploppen var(--dauer) var(--kurve) var(--dauer-erfolg);
+}
+
+@keyframes marker-fuellen {
+  from {
+    background-position: 0 0;
+    color: transparent;
+  }
+
+  70% {
+    color: transparent;
+  }
+}
+
+.schritt-liste li::before {
+  transition: background-color var(--dauer-erfolg) var(--kurve);
+}
+
 .marker-aktiv {
   border-color: var(--tinte);
   color: var(--tinte);
@@ -487,7 +510,7 @@
 }
 
 .os-wahl {
-  display: inline-flex;
+  display: inline-grid;
   margin: 0 0 14px;
   border: 1px solid var(--knopf-rand);
   border-radius: var(--knopf-radius);
@@ -508,7 +531,6 @@
 }
 
 .os-wahl button[aria-pressed='true'] {
-  background: var(--tinte);
   color: #fff;
 }
 
@@ -596,6 +618,8 @@
 }
 
 .tipp {
+  /* Jeder neue Tipp klappt unter dem Knopf auf (Übergang 7). */
+  animation: einblenden var(--dauer) var(--kurve);
   width: 100%;
   padding: 10px 14px;
   border-radius: 8px;
@@ -823,4 +847,77 @@
 
 .prosa details.spickzettel table {
   margin-bottom: 0;
+}
+
+/* Lektion lädt nach (Übergang 5): Skelett in echter Aufteilung, die Lektion blendet darüber ein. */
+.rumpf {
+  animation: auftauchen var(--dauer) var(--kurve);
+}
+
+@keyframes auftauchen {
+  from {
+    opacity: 0;
+  }
+}
+
+.lektions-skelett {
+  animation: none;
+}
+
+.skelett-balken {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e3e8ed 0, #eef1f4 50%, #e3e8ed 100%) #e3e8ed;
+  background-size: 600px 100%;
+  animation: schimmer 1.4s linear infinite;
+}
+
+.skelett-dunkel {
+  background: linear-gradient(90deg, #26323f 0, #334252 50%, #26323f 100%) #26323f;
+  background-size: 600px 100%;
+}
+
+.skelett-rund {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+
+.skelett-schritt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.skelett-inhalt {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 32px;
+}
+
+.skelett-text {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skelett-werkbank {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 320px;
+  padding: 56px 20px 20px;
+  border-radius: 12px;
+  background: var(--werkbank);
+}
+
+@keyframes schimmer {
+  from {
+    background-position: -300px 0;
+  }
+
+  to {
+    background-position: 300px 0;
+  }
 }

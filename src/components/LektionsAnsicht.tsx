@@ -153,6 +153,9 @@ export default function LektionsAnsicht(props: Props) {
   const niveau = lektionsNiveau(lektion, fortschritt);
   const standard = standardNiveau(lektion, fortschritt);
   const schritte = sichtbareSchritte(lektion, niveau);
+  // Beim Öffnen schon Erledigtes merken: Nur was jetzt gelöst wird, füllt sich sichtbar (Übergang 10).
+  const schonErledigt = useRef<Set<string> | null>(null);
+  if (schonErledigt.current === null) schonErledigt.current = new Set(schritte.filter((x) => schrittStand(stand, x.slug).erledigt).map((x) => x.slug));
   const { aktivIndex, erledigt, zeigeAbschluss, gesperrt, offenVor } = ablauf(schritte, stand);
   const [offenHinweis, setOffenHinweis] = useState<number | null>(null);
   const schritt = schritte[aktivIndex];
@@ -235,6 +238,7 @@ export default function LektionsAnsicht(props: Props) {
           {mitNiveau(lektion) && <NiveauZeile lektion={lektion} gewaehlt={stand?.niveau ?? standard.niveau} standard={standard} dispatch={dispatch} />}
 
           <ol className="schritt-liste" aria-label="Schritte dieser Lektion">
+            {/* Schritte, die schon beim Öffnen erledigt waren, füllen sich nicht noch einmal (Übergang 10). */}
             {schritte.map((s, i) => {
               const st = schrittStand(stand, s.slug);
               const zu = gesperrt(i);
@@ -259,7 +263,7 @@ export default function LektionsAnsicht(props: Props) {
                       seite.nachSchrittwahl();
                     }}
                   >
-                    <span className={`marker marker-${markerArt}`} aria-hidden="true">
+                    <span className={`marker marker-${markerArt}${st.erledigt && !schonErledigt.current!.has(s.slug) ? ' marker-neu' : ''}`} aria-hidden="true">
                       {st.erledigt ? '✓' : i + 1}
                     </span>
                     <span className="schritt-text">

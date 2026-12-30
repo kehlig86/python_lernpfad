@@ -102,6 +102,16 @@
   background: #fff;
   border-left: 1px solid var(--linie);
   box-shadow: -8px 0 24px rgb(24 33 43 / 12%);
+  /* Wächst aus dem Glossar-Knopf oben rechts (Übergang 7). */
+  transform-origin: 90% 0;
+  animation: glossar-auf var(--dauer) var(--kurve);
+}
+
+@keyframes glossar-auf {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
 }
 
 .glossar-kopf {
@@ -193,7 +203,7 @@
 }
 
 .hauptnav {
-  display: flex;
+  display: grid;
   border: 1px solid var(--knopf-rand);
   border-radius: var(--knopf-radius);
   overflow: hidden;
@@ -203,6 +213,7 @@
 .hauptnav-knopf {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   height: var(--knopf-hoehe);
   padding: 0 16px;
@@ -220,7 +231,7 @@
   border-left: 1px solid var(--knopf-rand);
 }
 
-.hauptnav-knopf:hover {
+.hauptnav-knopf:not([aria-current]):hover {
   background: var(--papier);
 }
 
@@ -231,7 +242,7 @@
 
 /* Gewählt: dunkel mit gelbem Symbol, wie das Logo. */
 .hauptnav-knopf[aria-current] {
-  background: var(--tinte);
+  /* Die dunkle Fläche ist die gleitende Marke der Gruppe (knoepfe.css). */
   color: #fff;
   font-weight: 600;
 }
