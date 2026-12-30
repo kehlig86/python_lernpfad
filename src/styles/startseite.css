@@ -171,12 +171,69 @@
   gap: 6px;
 }
 
-.zielbild-ziel p {
-  margin: 0;
-  font-size: 19px;
+.zielbild-satz {
+  margin: 2px 0 4px;
+  font-size: 22px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.25;
+  text-wrap: balance;
   color: var(--tinte);
+}
+
+/* Meilensteine: Nummer im Grün der Marke, Ziel fett, Etappe klein darunter, Zeit rechts. */
+.zielbild-meilensteine {
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zielbild-meilensteine > li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linie);
+}
+
+.zielbild-meilensteine > li:last-child {
+  border-bottom: 0;
+}
+
+.zielbild-nummer {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #b9d9c6;
+  border-radius: 50%;
+  background: var(--flaeche);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pass);
+}
+
+.zielbild-meilenstein {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.zielbild-meilenstein strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tinte);
+}
+
+.zielbild-meilenstein span,
+.zielbild-zeit {
+  font-size: 13px;
+  color: var(--tinte-2);
+}
+
+.zielbild-zeit {
+  white-space: nowrap;
 }
 
 .zielbild figcaption {
@@ -956,5 +1013,12 @@
 
   .zielbild-code code {
     font-size: 12px;
+  }
+}
+
+/* 320 px: Die längste Zeile des Beispiels passt erst mit 11 px ohne seitliches Scrollen. */
+@media (max-width: 340px) {
+  .zielbild-code code {
+    font-size: 11px;
   }
 }
