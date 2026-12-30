@@ -1884,6 +1884,18 @@ test('Befehle für das eigene Betriebssystem: Windows vorgewählt, Wahl gilt üb
   await expect(page.getByRole('button', { name: 'macOS / Linux' })).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('Handy: Nach dem Ausführen ist das Protokoll im Bild', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mitFortschritt(page, bisQa);
+  await oeffneLektion(page);
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Neue Umgebung QA');
+  await fuelleLuecke(page, 5, 0, '"wartung"');
+  await fuelleLuecke(page, 6, 2, '"QA"');
+  await expect(await ausfuehren(page)).toHaveText('PASS');
+  await expect(page.locator('.werkbank .protokoll .chip').first()).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
 test('Handy: Startseite und Kopf passen ohne seitliches Scrollen, auch mit Glossar als Wort (UX-24)', async ({ page }) => {
   for (const breite of [390, 360, 320]) {
     await page.setViewportSize({ width: breite, height: 800 });

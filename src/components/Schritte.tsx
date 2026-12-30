@@ -68,6 +68,13 @@ export function Hintergrund({ text, niveau }: { text?: string; niveau: Niveau })
   );
 }
 
+/** Schmal (Handy): Nach dem Ausführen das Protokoll ins Bild holen, statt die Lernenden danach suchen zu lassen. */
+function ergebnisZeigen(werkbank: HTMLElement | null) {
+  if (!werkbank || !istSchmal()) return;
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  requestAnimationFrame(() => werkbank.querySelector('.protokoll')?.scrollIntoView({ block: 'nearest', behavior: ruhig ? 'auto' : 'smooth' }));
+}
+
 /** Breit oder schmal: steuert, wo die Tipps stehen. */
 export function useSchmal(): boolean {
   const [schmal, setSchmal] = useState(istSchmal);
@@ -136,10 +143,12 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
   const robot = schritt.sprache === 'robot';
   const vorhersage = stand.vorhersage ?? '';
   const leer = !vorhersage.trim();
+  const werkbankRef = useRef<HTMLElement>(null);
 
   const vergleichen = async () => {
     if (laeuft || pyZustand !== 'bereit' || leer) return;
     const v = await pruefen(vorhersage);
+    ergebnisZeigen(werkbankRef.current);
     // Gewertet wird die erste Vorhersage; danach darf man weiter ausprobieren.
     if (v) onStand((s) => (s.erledigt ? {} : { erledigt: true, versuche: 1, vorhersageRichtig: v.richtig }));
   };
@@ -153,7 +162,7 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
         <Markdown text={schritt.text} />
         <Hintergrund text={schritt.hintergrund} niveau={niveau} />
       </section>
-      <section className="werkbank" aria-label="Werkbank">
+      <section className="werkbank" aria-label="Werkbank" ref={werkbankRef}>
         <WerkbankKopf datei={robot ? 'beispiel.robot' : 'beispiel.py'} hinweis="nur lesen" robot={robot} />
         <CodeEditor wert={schritt.code!} sprache={robot ? 'robotframework' : 'python'} label="Beispielcode, nur lesen" nurLesen />
         <Beilagen beilagen={schritt.beilagen} />
@@ -207,6 +216,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
   }, [robot]);
 
   const editorWert = useRef<(() => string) | null>(null);
+  const werkbankRef = useRef<HTMLElement>(null);
   const ausfuehren = async (aktuellerCode = editorWert.current?.() ?? code) => {
     if (laeuft || pyZustand !== 'bereit') return;
     hinweisErledigt('ausfuehren');
@@ -215,6 +225,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
       const e = await pyRunner.ausfuehren(aktuellerCode, schritt.check, schritt.sprache, { befehl, ...laufDateien(schritt) });
       setErgebnis(e);
       setMarkerAktiv(true);
+      ergebnisZeigen(werkbankRef.current);
       setAbsturzErwartet(schritt.typ === 'bug' && !stand.erledigt && stand.versuche === 0 && aktuellerCode === start);
       if (!stand.erledigt && FEHLVERSUCH.includes(e.status)) onFehlversuch?.(e, aktuellerCode);
       // Versuche zählen nur bis zum ersten PASS; eine offene Lücke ist kein Versuch.
@@ -259,7 +270,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
         {!schmal && tippLeiste}
       </section>
       <div className="werkbank-spalte">
-        <section className="werkbank" aria-label="Werkbank">
+        <section className="werkbank" aria-label="Werkbank" ref={werkbankRef}>
           <WerkbankKopf
             datei={robot ? schritt.datei : 'dein_code.py'}
             hinweis={stand.loesungGeladen && code === schritt.loesung && 'Musterlösung geladen'}
