@@ -1,3 +1,5 @@
+import { useGleitWahl } from './gleitWahl';
+
 // Kopf: Marke links, rechts die Navigation als Knopfgruppe (Lernpfad, Fortschritt).
 // Auf Seiten außerhalb der Lektion fluchtet er mit der Inhaltsspalte, in der Lektion geht er über die volle Breite.
 
@@ -23,6 +25,7 @@ function aktuell(gewaehlt: boolean, seiteOffen: boolean) {
 }
 
 export function Kopf({ bereich, seiteOffen, breit, ungesichert, onLernpfad, onFortschritt, glossarOffen, onGlossar }: Props) {
+  const gleit = useGleitWahl(bereich === 'lernpfad' ? 0 : 1);
   return (
     <header className={breit ? 'kopf kopf-breit' : 'kopf'}>
       <div className="kopf-innen">
@@ -48,7 +51,7 @@ export function Kopf({ bereich, seiteOffen, breit, ungesichert, onLernpfad, onFo
           </svg>
           <span className="kopf-glossar-text">Glossar</span>
         </button>
-        <nav className="hauptnav" aria-label="Hauptnavigation">
+        <nav className={`hauptnav ${gleit.className}`} style={gleit.style} aria-label="Hauptnavigation">
           <button type="button" className="hauptnav-knopf" aria-current={aktuell(bereich === 'lernpfad', seiteOffen)} onClick={onLernpfad}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <circle cx="5" cy="5" r="2" stroke="currentColor" strokeWidth="2" />

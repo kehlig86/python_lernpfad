@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useReducer, useRef, useState, useSyncExterna
 import { FortschrittSeite } from './components/FortschrittSeite';
 import { Glossar } from './components/Glossar';
 import { Kopf } from './components/Kopf';
+import { LektionsSkelett } from './components/LektionsSkelett';
 import { Startseite } from './components/Startseite';
 import { blockCheckMoeglich, einstufungFreigeschaltet, einstufungsAufgaben, geschaetzteMinuten, TEIL_1 } from './lib/einstufung';
 import {
@@ -264,7 +265,7 @@ export function App() {
   if (ansicht.art === 'lektion') {
     const lektion = lektionen.find((l) => l.id === ansicht.id) ?? ersteLektion(lektionen);
     inhalt = (
-      <Suspense fallback={laden}>
+      <Suspense fallback={<LektionsSkelett />}>
         <LektionsAnsicht
           key={lektion.id}
           lektion={lektion}

@@ -7,6 +7,15 @@
   background: var(--werkbank);
 }
 
+/* Jedes Ergebnis blendet ein, wo der Blick nach „Ausführen“ ist (Übergang 6). */
+.protokoll > * {
+  animation: einblenden var(--dauer) var(--kurve);
+}
+
+.protokoll .chip-pass {
+  animation: aufploppen var(--dauer-erfolg) var(--kurve);
+}
+
 .protokoll-leiste {
   display: flex;
   align-items: center;

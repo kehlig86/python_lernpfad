@@ -6,6 +6,7 @@ import { istNeu, sicherungFaellig, type Fortschritt, type SpeicherSchutz } from 
 import type { Lektion } from '../lib/lektion';
 import { lernpfadStand } from '../lib/lernweg';
 import { ladeProtokoll, type ProtokollEintrag } from '../lib/protokoll';
+import { HalteKnopf } from './HalteKnopf';
 import { ImportKnopf } from './ImportKnopf';
 
 const PROTOKOLL_ART: Record<ProtokollEintrag['art'], string> = {
@@ -169,22 +170,22 @@ export function FortschrittSeite({ fortschritt, lektionen, onExport, onExportAus
               <h3 id="zuruecksetzen-titel">Fortschritt wirklich zurücksetzen?</h3>
               <p id="zuruecksetzen-text">
                 Gelöscht werden alle Lektionen, Wiederholungskarten, Niveaus, die Einstufung und das Fehlerprotokoll in diesem
-                Browser. Das lässt sich nicht rückgängig machen. Willst du ihn später wiederhaben, exportiere ihn vorher.
+                Browser. Das lässt sich nicht rückgängig machen. Willst du ihn später wiederhaben, exportiere ihn vorher. Zum
+                Löschen den roten Knopf 2 Sekunden gedrückt halten, mit der Tastatur die Leertaste.
               </p>
               <div className="abschluss-knoepfe">
                 <button type="button" className="knopf knopf-hell" onClick={onExport}>
                   Erst exportieren
                 </button>
-                <button
-                  type="button"
-                  className="knopf knopf-gefahr"
-                  onClick={() => {
+                <HalteKnopf
+                  text="Gedrückt halten: Fortschritt löschen"
+                  haltenText="Halten … gleich gelöscht"
+                  beschreibung="zuruecksetzen-text"
+                  onFertig={() => {
                     setBestaetigen(false);
                     onZuruecksetzen();
                   }}
-                >
-                  Ja, Fortschritt löschen
-                </button>
+                />
                 <button type="button" className="knopf knopf-hell" autoFocus onClick={() => setBestaetigen(false)}>
                   Abbrechen
                 </button>

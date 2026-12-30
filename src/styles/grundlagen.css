@@ -3,6 +3,13 @@
    Einziges lautes Element: das Protokoll mit PASS/FAIL wie im Robot-Framework-Report. */
 
 :root {
+  /* Bewegung (Übergänge-Prüfung): spürbar, aber dezent. Drei Dauern, eine Kurve. */
+  --dauer-kurz: 120ms;
+  --dauer: 220ms;
+  --dauer-erfolg: 400ms;
+  --kurve: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Aufklapper weich öffnen (Chrome, Edge); andere Browser springen wie bisher. */
+  interpolate-size: allow-keywords;
   --papier: #eef1f4;
   --flaeche: #f8fafb;
   --tinte: #18212b;
@@ -78,4 +85,46 @@ kbd {
   min-height: 100vh;
   display: grid;
   grid-template-rows: auto auto auto 1fr;
+}
+
+/* Gemeinsame Bewegungen. */
+@keyframes einblenden {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes aufploppen {
+  40% {
+    transform: scale(1.15);
+  }
+}
+
+/* Weiches Aufklappen aller Aufklapper (7): nur wo der Browser die Inhalts-Höhe animieren kann. */
+details::details-content {
+  block-size: 0;
+  overflow: clip;
+  /* Fokusrahmen am Rand bleiben sichtbar. */
+  overflow-clip-margin: 6px;
+  transition:
+    block-size var(--dauer) var(--kurve),
+    content-visibility var(--dauer) allow-discrete;
+}
+
+details[open]::details-content {
+  block-size: auto;
+}
+
+/* „Bewegung reduzieren“: alles sofort am Ziel, nichts fehlt. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  details::details-content {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
 }

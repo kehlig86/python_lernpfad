@@ -100,3 +100,17 @@ Der Fortschritt liegt nur im Browser. Safari löscht Website-Daten nach sieben T
 - Import: Gibt es schon einen Stand, fragt die App erst nach und nennt beide Stände (Lektionen, Datum). Wahl: „Erst sichern, dann ersetzen“, „Ersetzen“ oder „Abbrechen“ (vorausgewählt).
 - Mehrere Tabs: Speichert ein Tab, übernimmt der andere den Stand (`storage`-Ereignis) und meldet das einmal. So überschreibt keiner den anderen.
 - Zurücksetzen: „Fortschritt“ → „Fortschritt zurücksetzen …“, mit Rückfrage und Hinweis auf den Export. Gelöscht werden nur die Daten dieser App, nicht die anderer Seiten unter derselben Pages-Adresse.
+
+## Bewegung
+
+Bewegung zeigt, was sich durch eine Aktion geändert hat. Sie ist spürbar, aber dezent.
+
+- Dauern: 120 ms (Hover, Farbe), 220 ms (Aufklappen, Wechsel), 400 ms (Erfolg). Eine Kurve: `--kurve`.
+- Umschalter (Lernpfad/Fortschritt, Windows/macOS/Linux): Marker gleitet zur Wahl (`useGleitWahl`).
+- Aufklapper und Glossar wachsen aus ihrem Auslöser.
+- „Ausführen“ zeigt ein Lauflicht, solange Code läuft; das Ergebnis blendet ein, PASS ploppt kurz auf.
+- Schritt erledigt: Häkchen füllt sich einmal, nur beim Erledigen, nicht beim Öffnen.
+- Lektion lädt: Skelett im Layout der Lektion statt leerer Fläche.
+- Fortschritt löschen: Knopf 2 s gedrückt halten, Loslassen bricht ab.
+- `prefers-reduced-motion`: alles springt sofort in den Endzustand.
+- Bewusst nicht: Text-Morphing, Seitenwechsel-Animation, Ein- und Ausblenden ganzer Seiten.

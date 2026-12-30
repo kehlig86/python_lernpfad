@@ -63,7 +63,7 @@ export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft 
   if (laeuft) {
     return (
       <section className="protokoll" aria-live="polite" aria-busy="true">
-        <div className="protokoll-leiste">
+        <div className="protokoll-leiste" key="laeuft">
           <span className="chip chip-neutral">LÄUFT</span>
           <span>Code wird ausgeführt …</span>
         </div>
@@ -98,7 +98,8 @@ export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft 
   const art = erwartet ? 'neutral' : CHIP[ergebnis.status].art;
   return (
     <section className="protokoll" aria-live="polite">
-      <div className="protokoll-leiste">
+      {/* Eigene Schlüssel: Nach jedem Lauf wird das Ergebnis neu eingehängt und blendet ein (Übergang 6). */}
+      <div className="protokoll-leiste" key="ergebnis">
         {erwartet ? <span className="chip chip-neutral">ERWARTET</span> : <StatusChip status={ergebnis.status} sanft={sanft} />}
         <span className="protokoll-titel">{erwartet ? 'Wie erwartet: Der Code stürzt ab. Lies die Meldung.' : titelFuer(ergebnis)}</span>
         <span className="protokoll-dauer">{ergebnis.dauerMs} ms</span>

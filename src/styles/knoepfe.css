@@ -39,6 +39,29 @@
   color: var(--tinte-2);
 }
 
+/* Der Knopf zeigt den Lauf (Übergang 6): Lauflicht statt nur Text, voller Kontrast statt verblasst. */
+.knopf-ausfuehren.knopf-laeuft:disabled {
+  position: relative;
+  overflow: hidden;
+  opacity: 1;
+  cursor: progress;
+}
+
+.knopf-laeuft::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(24 33 43 / 0.18), transparent);
+  transform: translateX(-100%);
+  animation: lauflicht 1.1s var(--kurve) infinite;
+}
+
+@keyframes lauflicht {
+  to {
+    transform: translateX(100%);
+  }
+}
+
 .knopf-ausfuehren:hover:not(:disabled) {
   background: #ffd75a;
 }
@@ -77,4 +100,57 @@
 
 .knopf-hell:hover {
   background: var(--papier);
+}
+
+/* Gleitende Auswahl-Marke (Übergänge 4 und 1): gleich breite Optionen, die dunkle Marke gleitet unter die gewählte. */
+.gleit-wahl {
+  position: relative;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  isolation: isolate;
+}
+
+.gleit-wahl::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--wahl, 0) * 50%);
+  z-index: -1;
+  width: 50%;
+  background: var(--tinte);
+  transition: left var(--dauer) var(--kurve);
+}
+
+.gleit-keine::before {
+  display: none;
+}
+
+.gleit-wahl > button {
+  background: transparent;
+  transition: color var(--dauer) var(--kurve);
+}
+
+.gleit-wahl > button:not([aria-current], [aria-pressed='true']):hover {
+  background: rgb(24 33 43 / 0.06);
+}
+
+.gleit-a::before {
+  animation: gleit-quetschen-a var(--dauer) var(--kurve);
+}
+
+.gleit-b::before {
+  animation: gleit-quetschen-b var(--dauer) var(--kurve);
+}
+
+@keyframes gleit-quetschen-a {
+  60% {
+    transform: scaleX(1.06) scaleY(0.9);
+  }
+}
+
+@keyframes gleit-quetschen-b {
+  60% {
+    transform: scaleX(1.06) scaleY(0.9);
+  }
 }

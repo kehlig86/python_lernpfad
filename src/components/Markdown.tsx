@@ -1,6 +1,7 @@
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useGleitWahl } from './gleitWahl';
 import { beobachteBetriebssystem, betriebssystem, setzeBetriebssystem, type Betriebssystem } from '../lib/ansicht';
 import { monaco } from '../lib/monaco';
 
@@ -71,8 +72,9 @@ function OsWahl({ os }: { os: Betriebssystem }) {
     ['windows', 'Windows'],
     ['unix', 'macOS / Linux'],
   ];
+  const gleit = useGleitWahl(os === 'windows' ? 0 : 1);
   return (
-    <div className="os-wahl" role="group" aria-label="Befehle für dein Betriebssystem">
+    <div className={`os-wahl ${gleit.className}`} style={gleit.style} role="group" aria-label="Befehle für dein Betriebssystem">
       {wahl.map(([wert, name]) => (
         <button key={wert} type="button" aria-pressed={os === wert} onClick={() => setzeBetriebssystem(wert)}>
           {name}

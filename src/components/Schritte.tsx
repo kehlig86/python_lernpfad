@@ -46,9 +46,10 @@ export function AusfuehrenKnopf({ pyZustand, laeuft, onClick, text = 'Ausführen
   return (
     <button
       type="button"
-      className={`knopf knopf-ausfuehren${gesperrt && bereit && !laeuft ? ' knopf-noch-nicht' : ''}`}
+      className={`knopf knopf-ausfuehren${gesperrt && bereit && !laeuft ? ' knopf-noch-nicht' : ''}${laeuft || pyZustand === 'laedt' ? ' knopf-laeuft' : ''}`}
       onClick={onClick}
       disabled={!bereit || laeuft || gesperrt}
+      aria-busy={laeuft || pyZustand === 'laedt' || undefined}
     >
       {pyZustand === 'laedt' || pyZustand === 'aus' ? 'Startet …' : laeuft ? 'Läuft …' : text}
       {bereit && !laeuft && !gesperrt && <kbd className="kbd-dunkel nur-tastatur">{AUSFUEHREN_TASTE}+Enter</kbd>}

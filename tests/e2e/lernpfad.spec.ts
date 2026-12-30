@@ -48,7 +48,14 @@ const bisQa = {
 async function allesAufklappen(page: Page) {
   // Auf der Startseite stecken die Lektionen in den aufklappbaren Etappen (UX-01): nur sichtbare Zeichen klicken.
   const zu = page.locator('details.etappe-mehr:not([open]) > summary, details.weg-stufe:not([open]) > summary, details.lektionen-liste:not([open]) > summary >> visible=true');
-  while (await zu.count()) await zu.first().click();
+  // Aufklapper öffnen weich (Übergang 7): nach jedem Klick kurz warten, bis darin liegende Aufklapper sichtbar sind.
+  for (let runde = 0; runde < 2; runde++) {
+    while (await zu.count()) {
+      await zu.first().click();
+      await page.waitForTimeout(300);
+    }
+    await page.waitForTimeout(300);
+  }
 }
 
 /** Lektion über den Lernpfad öffnen (Standard: Dictionaries) und warten, bis Python bereit ist. */
@@ -339,8 +346,18 @@ test('Fortschritt zurücksetzen: erst nach Rückfrage, danach alles leer', async
   expect(await page.evaluate((k) => Object.keys(JSON.parse(localStorage.getItem(k)!).lektionen), SPEICHER)).toEqual([LEKTION]);
 
   await page.getByRole('button', { name: 'Fortschritt zurücksetzen …' }).click();
-  await page.getByRole('button', { name: 'Ja, Fortschritt löschen' }).click();
-  await expect(page.getByText('Fortschritt zurückgesetzt.')).toBeVisible();
+  // Löschen nur durch Halten (Übergang 2): Kurz loslassen bricht ab, 2 Sekunden halten löscht.
+  const halten = page.getByRole('button', { name: 'Gedrückt halten: Fortschritt löschen' });
+  await halten.focus();
+  await page.keyboard.down(' ');
+  await page.waitForTimeout(500);
+  await page.keyboard.up(' ');
+  await expect(halten).toBeVisible();
+  expect(await page.evaluate((k) => Object.keys(JSON.parse(localStorage.getItem(k)!).lektionen), SPEICHER)).toEqual([LEKTION]);
+  await halten.focus();
+  await page.keyboard.down(' ');
+  await expect(page.getByText('Fortschritt zurückgesetzt.')).toBeVisible({ timeout: 5000 });
+  await page.keyboard.up(' ');
   await expect(page.getByRole('button', { name: 'Mit Lektion 1 starten' })).toBeVisible();
   const gespeichert = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), SPEICHER);
   expect(gespeichert).toMatchObject({ lektionen: {} });
