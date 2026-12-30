@@ -7,12 +7,18 @@ import { geschaetzteMinuten, type EinstufungsAufgabe } from '../lib/einstufung';
 import { istNeu, sicherungFaellig, type Fortschritt } from '../lib/fortschritt';
 import { ZIELBILD } from '../lib/kurs';
 import { planBlock } from '../lib/lehrplan';
-import { einfuehrungsLektionen, ersteLektion, etappenStand, naechsteLektion, restText } from '../lib/lernweg';
+import { einfuehrungsLektionen, ersteLektion, etappenStand, etappenUmfang, naechsteLektion, restText } from '../lib/lernweg';
 import { mitNiveau, sichtbareSchritte, type Lektion } from '../lib/lektion';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
 import { angelegteKarten, faelligeKarten } from '../lib/wiederholung';
 import { ImportKnopf } from './ImportKnopf';
 import { einfuehrungsDauer, WegFortschritt, WegKurz } from './Weg';
+
+/** Die zwei Meilensteine unter „Dein Ziel“: Etappe und was man danach kann. */
+const ZIEL_MEILENSTEINE: [number, string][] = [
+  [1, 'Lesen und Bruchstelle finden'],
+  [2, 'Selbst schreiben'],
+];
 
 interface Props {
   fortschritt: Fortschritt;
@@ -117,8 +123,20 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
           {/* Das Ziel steht über dem Beispiel, nicht als Fließtext darunter: Es ist das Versprechen der Seite. */}
           <div className="zielbild-ziel">
             <span className="etappe-marke">Dein Ziel</span>
-            {/* Zwei Stufen, beide vom Lehrplan gedeckt: Etappe 1 „Grundlagen“ (lesen, Bruchstelle finden), Etappe 2 „Tests schreiben“. */}
-            <p>Nach Etappe 1 liest du diesen Test und findest, wo er bricht. Nach Etappe 2 schreibst du solche Tests selbst.</p>
+            <p className="zielbild-satz">Diesen Test schreibst du bald selbst.</p>
+            {/* Zwei Meilensteine, beide vom Lehrplan gedeckt: Etappe 1 „Grundlagen“ (lesen, Bruchstelle finden), Etappe 2 „Tests schreiben“. */}
+            <ol className="zielbild-meilensteine">
+              {ZIEL_MEILENSTEINE.map(([nummer, text]) => (
+                <li key={nummer}>
+                  <span className="zielbild-nummer" aria-hidden="true">{nummer}</span>
+                  <span className="zielbild-meilenstein">
+                    <strong>{text}</strong>
+                    <span>Etappe {nummer}</span>
+                  </span>
+                  <span className="zielbild-zeit">≈ {etappenUmfang(nummer, lektionen).stunden} Std.</span>
+                </li>
+              ))}
+            </ol>
           </div>
           <div className="zielbild-code">
             <div className="zielbild-kopf">
@@ -143,7 +161,7 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
               ))}
             </code>
           </div>
-          <figcaption>„PASS“ oben rechts heißt: Alle Schritte haben geklappt, der Test ist grün.</figcaption>
+          <figcaption>PASS heißt: alle Schritte grün.</figcaption>
         </figure>
       </section>
 
