@@ -197,6 +197,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
   const [laeuft, setLaeuft] = useState(false);
   const [markerAktiv, setMarkerAktiv] = useState(false);
   const [absturzErwartet, setAbsturzErwartet] = useState(false);
+  const [nochStartcode, setNochStartcode] = useState(false);
   const start = startFuer(schritt, niveau);
   const code = stand.code ?? start;
   const tippsGezeigt = stand.tippsGezeigt ?? 0;
@@ -216,10 +217,15 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
       setErgebnis(e);
       setMarkerAktiv(true);
       setAbsturzErwartet(schritt.typ === 'bug' && !stand.erledigt && stand.versuche === 0 && aktuellerCode === start);
-      if (!stand.erledigt && FEHLVERSUCH.includes(e.status)) onFehlversuch?.(e, aktuellerCode);
+      // Unveränderter Startcode ist Ausprobieren, kein Versuch: zählt nicht und bringt die Musterlösung nicht näher.
+      // Ausnahme Fehlersuche: Dort ist der erste Lauf mit dem kaputten Code der gewollte erste Schritt.
+      const unveraendert =
+        schritt.typ !== 'bug' && aktuellerCode === start && befehl === schritt.befehl && !['bestanden', 'luecke'].includes(e.status);
+      setNochStartcode(unveraendert && !stand.erledigt);
+      if (!stand.erledigt && !unveraendert && FEHLVERSUCH.includes(e.status)) onFehlversuch?.(e, aktuellerCode);
       // Versuche zählen nur bis zum ersten PASS; eine offene Lücke ist kein Versuch.
       onStand((s) => {
-        if (s.erledigt || e.status === 'luecke') return {};
+        if (s.erledigt || e.status === 'luecke' || unveraendert) return {};
         const bestanden = e.status === 'bestanden';
         return { versuche: s.versuche + 1, erledigt: bestanden, ...(bestanden ? { mitLoesung: !!s.loesungGeladen } : {}) };
       });
@@ -234,6 +240,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
     onStand({ code: neu, ...extra });
     setErgebnis(null);
     setMarkerAktiv(false);
+    setNochStartcode(false);
   };
 
   // Musterlösung erst, wenn alle Tipps aufgedeckt sind und zwei Versuche gescheitert sind.
@@ -275,6 +282,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
               if (neu !== code) {
                 onStand({ code: neu });
                 setMarkerAktiv(false);
+                setNochStartcode(false);
               }
             }}
             onAusfuehren={(aktuell) => void ausfuehren(aktuell)}
@@ -324,6 +332,11 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
               Die Musterlösung lädt fertigen Code. Der Schritt zählt dann als „mit Musterlösung“, und die Wiederholungskarten
               kommen schon heute.
             </ErstHinweis>
+          )}
+          {nochStartcode && !laeuft && (
+            <p className="startcode-hinweis" role="status">
+              Das ist noch der Startcode. Ändere ihn, dann prüfe ich deine Lösung. Dieser Lauf zählt nicht als Versuch.
+            </p>
           )}
           <Protokoll
             ergebnis={ergebnis}
