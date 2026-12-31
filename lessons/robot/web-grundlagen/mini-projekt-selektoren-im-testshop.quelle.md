@@ -98,7 +98,7 @@ Welcher Test wird rot?
   <button type="submit" class="btn btn-primary" data-testid="login-absenden">Anmelden</button>
   <button type="button" class="btn">Passwort vergessen</button>
 </form>
-<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]">Willkommen im Shop</p>
+<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]" data-nur-wenn="benutzer=anna; passwort=geheim">Willkommen im Shop</p>
 </body></html>
 ```
 
@@ -154,7 +154,7 @@ Rot wird nur `Anmelden als anna`: Auf der Anmeldeseite gibt es zwei Eingabefelde
   <button type="submit" class="btn btn-primary" data-testid="login-absenden">Anmelden</button>
   <button type="button" class="btn">Passwort vergessen</button>
 </form>
-<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]">Willkommen im Shop</p>
+<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]" data-nur-wenn="benutzer=anna; passwort=geheim">Willkommen im Shop</p>
 </body></html>
 ```
 
@@ -243,7 +243,7 @@ Der Warenkorb bekommt ein neues Layout: `warenkorb-neu.html` zeigt die Artikel a
   <button type="submit" class="btn btn-primary" data-testid="login-absenden">Anmelden</button>
   <button type="button" class="btn">Passwort vergessen</button>
 </form>
-<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]">Willkommen im Shop</p>
+<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]" data-nur-wenn="benutzer=anna; passwort=geheim">Willkommen im Shop</p>
 </body></html>
 ```
 
@@ -388,7 +388,7 @@ Zur Kasse
   <button type="submit" class="btn btn-primary" data-testid="login-absenden">Anmelden</button>
   <button type="button" class="btn">Passwort vergessen</button>
 </form>
-<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]">Willkommen im Shop</p>
+<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]" data-nur-wenn="benutzer=anna; passwort=geheim">Willkommen im Shop</p>
 </body></html>
 ```
 

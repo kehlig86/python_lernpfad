@@ -1,7 +1,7 @@
 ---
 titel: Listen und Dictionaries
 dauer_min: 30
-version: 1
+version: 2
 fuehrt_ein: [rf-listen-dicts]
 ziele:
   - Listen mit @{…} und Dictionaries mit &{…} anlegen
@@ -26,8 +26,14 @@ Zugriff
     Log Many    @{UMGEBUNGEN}
 ```
 
-- `@{UMGEBUNGEN}` legt die Liste `['DEV', 'QA', 'PROD']` an, `&{ADMIN}` das Dictionary `{'name': 'anna', 'rolle': 'admin'}`.
-- Einträge liest du mit eckigen Klammern hinter `${…}`: `${UMGEBUNGEN}[1]` ist `QA`, `${ADMIN}[rolle]` ist `admin`. Zählen beginnt bei 0, `[-1]` ist der letzte Eintrag.
+| Python | Robot Framework |
+| --- | --- |
+| `umgebungen = ["DEV", "QA", "PROD"]` | `@{UMGEBUNGEN}    DEV    QA    PROD` |
+| `umgebungen[1]` | `${UMGEBUNGEN}[1]` |
+| `admin = {"name": "anna", "rolle": "admin"}` | `&{ADMIN}    name=anna    rolle=admin` |
+| `admin["rolle"]` | `${ADMIN}[rolle]` |
+
+- Beim Anlegen sagt das Zeichen, was entsteht. Beim Lesen eines Eintrags steht immer `$` davor. Gezählt wird ab 0, `[-1]` ist der letzte Eintrag.
 - Als Argument entscheidet das Zeichen: `${UMGEBUNGEN}` gibt die **ganze Liste als ein** Argument weiter, `@{UMGEBUNGEN}` packt sie aus, **jeder Eintrag wird ein eigenes** Argument.
 
 Im Test baust du sie mit `Create List` und `Create Dictionary` aus BuiltIn. Für Dictionaries hat `Collections` passende Keywords, etwa `Dictionary Should Contain Key`.
@@ -250,110 +256,161 @@ Drei Umgebungen
 Im Abschnitt `*** Variables ***` macht `@{…}` eine Liste und `&{…}` ein Dictionary. Mit `${…}` und mehreren Werten entsteht ein einziger Text.
 ```
 
-## Zugangsdaten prüfen {id=zugangsdaten-pruefen typ=schreiben sprache=robot}
+## Ein Kunde, ein Dictionary {id=ein-kunde-ein-dictionary typ=schreiben sprache=robot}
 
-**Aufgabe:** Lege im Abschnitt `*** Variables ***` das Dictionary `&{ZUGANG}` mit `benutzer=qa-bot` und `rolle=tester` an.
+Name und Passwort gehören zusammen. Als Dictionary bleiben sie es auch in den Testdaten.
 
-- Schreib den Test `Zugang vollständig`: Er prüft mit `Dictionary Should Contain Key` aus `Collections`, dass es den Schlüssel `rolle` gibt, und mit `Should Be Equal`, dass `${ZUGANG}[benutzer]` den Wert `qa-bot` hat.
+**Aufgabe:** Schreib den Test `Anmelden zeigt den Gruß` mit einem Dictionary:
+
+- `&{KUNDE}` mit `name=anna` und `passwort=geheim` unter `*** Variables ***`.
+- Im Test kommen Name und Passwort aus `${KUNDE}`, auch im Gruß.
 
 ```robot start-einstieg
 *** Settings ***
-Library    Collections
+Library    Uebungsbrowser    timeout=2s
 
 *** Variables ***
-&{ZUGANG}    benutzer=___    rolle=tester
+&{KUNDE}    name=anna    passwort=___
 
 *** Test Cases ***
-Zugang vollständig
-    Dictionary Should Contain Key    ${ZUGANG}    ___
-    Should Be Equal    ${ZUGANG}[benutzer]    qa-bot
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Fill Text    id=benutzer    ${KUNDE}[name]
+    Fill Text    id=passwort    ${KUNDE}[___]
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ${KUNDE}[___]
 ```
 
 ```robot start
 *** Settings ***
-Library    Collections
+Library    Uebungsbrowser    timeout=2s
 
 *** Variables ***
-&{ZUGANG}    benutzer=qa-bot    rolle=tester
+&{KUNDE}    name=anna    passwort=geheim
 
 *** Test Cases ***
-Zugang vollständig
-    # Dictionary Should Contain Key und Should Be Equal
+Anmelden zeigt den Gruß
+    New Page     login.html
+    # Beide Felder füllen, anmelden, Gruß prüfen
 ```
 
 ```robot start-sicher
-*** Test Cases ***
-# &{ZUGANG} anlegen, Test „Zugang vollständig“
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+# &{KUNDE} anlegen, Test „Anmelden zeigt den Gruß“
+```
+
+```robot beilage login.html
+<html><head><title>Shop - Login</title></head><body>
+<h1>Willkommen zurück</h1>
+<form>
+  <label for="benutzer">Benutzer</label>
+  <input id="benutzer">
+  <label for="passwort">Passwort</label>
+  <input id="passwort" type="password">
+  <button id="anmelden" type="submit">Anmelden</button>
+</form>
+<p id="gruss" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=anna; passwort=geheim">Hallo anna</p>
+<p id="fehler" data-erscheint-nach="id=anmelden" data-nur-wenn="passwort!=geheim">Passwort ist falsch</p>
+</body></html>
 ```
 
 ```text tipp
-`Dictionary Should Contain Key    ${ZUGANG}    rolle` bekommt das ganze Dictionary, also `${ZUGANG}`.
+`${KUNDE}[name]` liest den Wert zum Schlüssel `name`. Er darf auch mitten im Text stehen: `Hallo ${KUNDE}[name]`.
 ```
 
 ```text tipp
-`${ZUGANG}[benutzer]` liest den Wert zum Schlüssel `benutzer`.
+Beim Anlegen steht `&` davor, beim Lesen `$`: `Fill Text    id=passwort    ${KUNDE}[passwort]`.
 ```
 
 ```python check
-t = test("Zugang vollständig")
-pruefe(t is not None, "Der Test soll „Zugang vollständig“ heißen.")
-pruefe("&{ZUGANG}" in code, "Lege das Dictionary mit &{ZUGANG} im Abschnitt *** Variables *** an.")
-pruefe(benutzt(t, "Dictionary Should Contain Key"), "Prüfe den Schlüssel mit Dictionary Should Contain Key.")
-pruefe(benutzt(t, "Should Be Equal"), "Prüfe den Benutzer mit Should Be Equal.")
+t = test("Anmelden zeigt den Gruß")
+pruefe(t is not None, f"Der Test soll „Anmelden zeigt den Gruß“ heißen. Gefunden: {namen()}")
+pruefe("&{KUNDE}" in code.split("*** Test Cases ***")[0], "Leg das Dictionary mit &{KUNDE} im Abschnitt *** Variables *** an.")
+im_test = code.split("*** Test Cases ***")[1]
+pruefe("anna" not in im_test and "geheim" not in im_test, "Im Test stehen noch feste Werte. Lies sie aus dem Dictionary: ${KUNDE}[name] und ${KUNDE}[passwort].")
 pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
-pruefe("${ZUGANG}[benutzer]" in code, "Lies den Benutzer mit ${ZUGANG}[benutzer].")
+pruefe(rote_auf("login.html", {">Hallo anna<": ">Fehler 500<"}), "Erscheint nach der Anmeldung ein anderer Text, wäre dein Test trotzdem grün. Prüf den Gruß in id=gruss.")
 ```
 
 ```robot loesung
 *** Settings ***
-Library    Collections
+Library    Uebungsbrowser    timeout=2s
 
 *** Variables ***
-&{ZUGANG}    benutzer=qa-bot    rolle=tester
+&{KUNDE}    name=anna    passwort=geheim
 
 *** Test Cases ***
-Zugang vollständig
-    Dictionary Should Contain Key    ${ZUGANG}    rolle
-    Should Be Equal    ${ZUGANG}[benutzer]    qa-bot
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Fill Text    id=benutzer    ${KUNDE}[name]
+    Fill Text    id=passwort    ${KUNDE}[passwort]
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ${KUNDE}[name]
 ```
 
 ```robot richtig
 *** Settings ***
-Library    Collections
+Library    Uebungsbrowser    timeout=2s
 
 *** Variables ***
-&{ZUGANG}    rolle=tester    benutzer=qa-bot
+&{KUNDE}    passwort=geheim    name=anna
 
 *** Test Cases ***
-Zugang vollständig
-    Should Be Equal    ${ZUGANG}[benutzer]    qa-bot
-    Dictionary Should Contain Key    ${ZUGANG}    rolle
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Fill Text    id=benutzer    ${KUNDE.name}
+    Fill Text    id=passwort    ${KUNDE.passwort}
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ${KUNDE.name}
 ```
 
 ```robot falsch
 *** Settings ***
-Library    Collections
+Library    Uebungsbrowser    timeout=2s
 
 *** Variables ***
-@{ZUGANG}    benutzer=qa-bot    rolle=tester
+@{KUNDE}    name=anna    passwort=geheim
 
 *** Test Cases ***
-Zugang vollständig
-    Dictionary Should Contain Key    ${ZUGANG}    rolle
-    Should Be Equal    ${ZUGANG}[benutzer]    qa-bot
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Fill Text    id=benutzer    ${KUNDE}[name]
+    Fill Text    id=passwort    ${KUNDE}[passwort]
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ${KUNDE}[name]
 ```
 
 ```robot falsch
 *** Settings ***
-Library    Collections
+Library    Uebungsbrowser    timeout=2s
 
 *** Variables ***
-&{ZUGANG}    benutzer=qa-bot    rolle=tester
+&{KUNDE}    name=anna    passwort=geheim
 
 *** Test Cases ***
-Zugang vollständig
-    Dictionary Should Contain Key    ${ZUGANG}    passwort
-    Should Be Equal    ${ZUGANG}[benutzer]    qa-bot
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Fill Text    id=benutzer    ${KUNDE}[name]
+    Fill Text    id=passwort    ${KUNDE}[passwort]
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo anna
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Variables ***
+&{KUNDE}    name=anna    passwort=geheim
+
+*** Test Cases ***
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Fill Text    id=benutzer    ${KUNDE}[name]
+    Fill Text    id=passwort    ${KUNDE}[passwort]
+    Click        id=anmelden
 ```
 
 ```markdown merksatz

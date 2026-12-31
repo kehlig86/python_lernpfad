@@ -1,7 +1,7 @@
 ---
 titel: Tests mit der Browser Library lesen
 dauer_min: 35
-version: 2
+version: 3
 fuehrt_ein: [rf-browser-keywords]
 ziele:
   - Einen Web-Test mit der Browser Library lesen und sagen, was er im Browser tut
@@ -11,7 +11,7 @@ ziele:
 
 ## Ein Web-Test {id=ein-web-test typ=info}
 
-Für Tests im Browser nutzt das Team die **Browser Library**. Sie steuert einen echten Browser über Playwright: Seite öffnen, Felder füllen, klicken, Texte prüfen. Ein Test liest sich fast wie eine Anleitung:
+Deinen ersten Web-Test hast du schon gestartet. Jetzt lernst du die Befehle dazu genauer kennen. Für Tests im Browser nutzt das Team die **Browser Library**. Sie steuert einen echten Browser: Seite öffnen, Felder füllen, klicken, Texte prüfen.
 
 ```robot
 *** Settings ***
@@ -29,7 +29,7 @@ Anmelden
     Close Browser
 ```
 
-Jede Zeile ist ein Schritt, wie ein Mensch ihn am Bildschirm macht. Was jedes Keyword tut, steht im Spickzettel zum Nachschlagen:
+Neu gegenüber deinem ersten Test sind nur `New Browser` und `Close Browser`. Was jedes Keyword tut, steht im Spickzettel zum Nachschlagen:
 
 <details class="spickzettel">
 <summary>Spickzettel: die acht Keywords dieser Lektion</summary>
@@ -47,11 +47,11 @@ Jede Zeile ist ein Schritt, wie ein Mensch ihn am Bildschirm macht. Was jedes Ke
 
 </details>
 
-Der **Selektor** sagt, welches Element gemeint ist: `id=benutzer` ist das Element mit der id `benutzer`, `"Anmelden"` in Anführungszeichen das mit genau diesem Text, `id=anmeldung >> "Anmelden"` der Text „Anmelden“ innerhalb des Formulars. Wie man gute Selektoren findet, kommt in den Lektionen „DevTools“ und „Stabile Selektoren“.
+Der **Selektor** sagt, welches Element gemeint ist: `id=benutzer` ist das Element mit der id `benutzer`, `"Anmelden"` in Anführungszeichen das mit genau diesem Text, `id=anmeldung >> "Anmelden"` der Text „Anmelden“ innerhalb des Formulars. Wie man gute Selektoren findet, zeigen die Lektionen „DevTools“ und „Stabile Selektoren“.
 
 Die `Get …`-Keywords lesen einen Wert. Ohne Operator geben sie ihn zurück (`${summe}=    Get Text    id=summe`). Mit einem Operator prüfen sie gleich: `==` gleich, `!=` ungleich, `contains` enthält, `^=` beginnt mit, `$=` endet mit.
 
-**In der App** gibt es keinen Browser, den Robot Framework steuern könnte. Hier steht darum `Library    Uebungsbrowser`: eine kleine Nachbildung mit denselben Keywords, die Übungsseiten aus `.html`-Dateien neben dem Test lädt. `New Page` nimmt den Dateinamen am Ende der Adresse. Auf deinem Rechner (Etappe „Lokal und im Team“) tauschst du nur die Zeile mit der Library.
+**In der App** gibt es keinen Browser, den Robot Framework steuern könnte. Hier steht darum wieder `Library    Uebungsbrowser`. Er versteht dieselben Keywords und lädt die Übungsseite neben dem Test. `New Page` bekommt statt einer Adresse den Dateinamen. Auf deinem Rechner (Etappe „Lokal und im Team“) tauschst du nur die Zeile mit der Library.
 
 ```markdown hintergrund
 Der Übungsbrowser kann nur einen Teil der Browser Library: die Keywords dieser Lektion, `Wait For Elements State`, `Get Attribute`, `Set Browser Timeout` und `Take Screenshot` (nur ein Eintrag im Log). Selektoren mit `css=`, `id=` und Text, kein XPath. Die echte Library hat über hundert Keywords, etwa für Dateien, Tabs und Netzwerk.
@@ -196,7 +196,7 @@ Anmelden
   <button type="submit" class="btn btn-primary" data-testid="login-absenden">Anmelden</button>
   <button type="button" class="btn">Passwort vergessen</button>
 </form>
-<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]">Willkommen im Shop</p>
+<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]" data-nur-wenn="benutzer=anna; passwort=geheim">Willkommen im Shop</p>
 </body></html>
 ```
 
@@ -321,7 +321,7 @@ Summe prüfen
 `==` vergleicht den ganzen Text. Die Meldung zeigt, was wirklich auf der Seite steht.
 ```
 
-## Der erste Web-Test {id=der-erste-web-test typ=schreiben sprache=robot}
+## Ein Test von Anfang an {id=der-erste-web-test typ=schreiben sprache=robot}
 
 **Aufgabe:** Schreib den Test `Anmelden als anna` für `anmeldung.html`:
 
@@ -369,7 +369,7 @@ Library    Uebungsbrowser    timeout=2s
   <button type="submit" class="btn btn-primary" data-testid="login-absenden">Anmelden</button>
   <button type="button" class="btn">Passwort vergessen</button>
 </form>
-<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]">Willkommen im Shop</p>
+<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]" data-nur-wenn="benutzer=anna; passwort=geheim">Willkommen im Shop</p>
 </body></html>
 ```
 
@@ -555,6 +555,7 @@ Library    Uebungsbrowser    timeout=2s
 Gruß nach der Anmeldung
     New Page    anmeldung.html
     Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
     Click    id=anmeldung >> "Anmelden"
     Get Text    id=gruss    ==    Willkommen
 ```
@@ -570,7 +571,7 @@ Gruß nach der Anmeldung
   <button type="submit" class="btn btn-primary" data-testid="login-absenden">Anmelden</button>
   <button type="button" class="btn">Passwort vergessen</button>
 </form>
-<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]">Willkommen im Shop</p>
+<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]" data-nur-wenn="benutzer=anna; passwort=geheim">Willkommen im Shop</p>
 </body></html>
 ```
 
@@ -588,6 +589,7 @@ Library    Uebungsbrowser    timeout=2s
 Gruß nach der Anmeldung
     New Page    anmeldung.html
     Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
     Click    id=anmeldung >> "Anmelden"
     Get Text    id=gruss    ==    Willkommen im Shop
 ```
@@ -600,6 +602,7 @@ Library    Uebungsbrowser    timeout=2s
 Gruß nach der Anmeldung
     New Page    anmeldung.html
     Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
     Click    id=anmeldung >> "Anmelden"
 ```
 

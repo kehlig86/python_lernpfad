@@ -1,10 +1,10 @@
 ---
 titel: Stabile Selektoren – Elemente sicher finden
-dauer_min: 40
-version: 2
+dauer_min: 35
+version: 3
 fuehrt_ein: [rf-selektoren]
 ziele:
-  - Selektoren mit css=, id=, Text und xpath= schreiben und mit >> eingrenzen
+  - Selektoren mit css=, id= und Text schreiben und mit >> eingrenzen
   - Stabile von fragilen Selektoren unterscheiden
   - Selektoren wählen, die einen Umbau der Seite überstehen
 ---
@@ -19,20 +19,21 @@ Die Browser Library versteht mehrere Arten von Selektoren. Die Art steht vorne, 
 | `id` | `id=passwort` | kurz und stabil, wenn es ids gibt |
 | Text | `"Passwort vergessen"` | in Anführungszeichen: genau dieser Text |
 | Text | `text=vergessen` | ohne Anführungszeichen: enthält, ohne Groß- und Kleinschreibung |
-| `xpath` | `xpath=//button[@type="button"]` | beginnt mit `//`, auch ohne Präfix |
 
 Mit `>>` grenzt du ein: `id=anmeldung >> "Anmelden"` sucht den Text nur im Formular `anmeldung`, nicht in der Überschrift.
 
-Die wichtigsten CSS-Bausteine: `button` (Tag), `#summe` (id), `.btn` (Klasse), `[name="passwort"]` (Attribut), `form button` (Knopf irgendwo im Formular), `form > button` (direkt darin). In XPath heißen sie `//button`, `//*[@id="summe"]`, `//input[@name="passwort"]`.
+Die wichtigsten CSS-Bausteine: `button` (Tag), `#summe` (id), `.btn` (Klasse), `[name="passwort"]` (Attribut), `form button` (Knopf irgendwo im Formular), `form > button` (direkt darin).
 
-Bewährt hat sich diese Reihenfolge: **`data-testid`, `id` oder `name`, sichtbarer Text, zuletzt CSS mit Struktur.** Fragil sind Positionen (`nth-child`), lange Pfade (`/html/body/div[3]/…`) und Klassen, die nur dem Aussehen dienen.
+Bewährt hat sich diese Reihenfolge: **`data-testid`, `id` oder `name`, sichtbarer Text, zuletzt CSS mit Struktur.** `data-testid` ist nur für Tests da. Ob eure Anwendung solche Attribute hat, siehst du in den DevTools. Hat sie keine, fängst du bei `id` oder `name` an. Fragil sind Positionen (`nth-child`), lange Pfade (`/html/body/div[3]/…`) und Klassen, die nur dem Aussehen dienen.
 
 In den Schritten „Selektor finden“ zeigt die App manchmal zwei Fassungen einer Seite: vor und nach einem Update. Ein guter Selektor trifft auf beiden.
 
 ```markdown hintergrund
 `#` beginnt in Robot Framework einen Kommentar, wenn es am Anfang eines Werts steht. Der CSS-Selektor `#summe` muss darum als `css=#summe` oder `\#summe` geschrieben werden, oder du nimmst gleich `id=summe`.
 
-Der Übungsbrowser der App kennt kein XPath; in den Schritten „Selektor finden“ und mit der echten Browser Library geht es. Texte ändern sich bei Übersetzungen und Umformulierungen: Für Tests in mehreren Sprachen sind sie keine gute Wahl.
+In älteren Tests triffst du **XPath**: `//input[@name="benutzer"]` ist ein `<input>` mit `name="benutzer"`, irgendwo auf der Seite. Lesen können genügt, für neue Tests nimmst du CSS oder Text. Der Übungsbrowser der App kennt kein XPath.
+
+Texte ändern sich bei Übersetzungen und Umformulierungen: Für Tests in mehreren Sprachen sind sie keine gute Wahl.
 
 Die Browser Library und Playwright nennen als erste Wahl `role=`: die Rolle eines Elements und sein sichtbarer Name, etwa `role=button[name="Anmelden"]`. So sieht auch ein Screenreader die Seite. Der Kurs übt `data-testid`, weil es nur für Tests da ist und sich weder mit Texten noch mit dem Layout ändert; der Übungsbrowser kennt `role=` nicht. Fehlt einer Seite `data-testid`, ist `role=` mit Name der nächste Griff.
 ```
@@ -177,54 +178,6 @@ css=strong:first-of-type
 
 ```markdown merksatz
 Eine `id` übersteht meist einen Umbau. Tags und Struktur (`p > strong`) ändern sich mit dem Layout.
-```
-
-## Ein Feld per XPath {id=ein-feld-per-xpath typ=selektor}
-
-Manche Teams schreiben Selektoren als **XPath**. Ein Attribut prüfst du dort mit `@`: `//input[@name="benutzer"]` ist ein `<input>` mit `name="benutzer"`, irgendwo auf der Seite.
-
-**Aufgabe:** Finde das Passwortfeld mit einem XPath-Ausdruck, beginnend mit `//`.
-
-```html seite
-<h1>Anmelden</h1>
-<form id="anmeldung">
-  <input id="benutzer" name="benutzer">
-  <input id="passwort" name="passwort" type="password" data-ziel>
-  <button type="submit" class="btn btn-primary">Anmelden</button>
-  <button type="button" class="btn">Passwort vergessen</button>
-</form>
-```
-
-```text tipp
-`//input[@type="password"]` oder `//input[@name="passwort"]`.
-```
-
-```text loesung
-xpath=//input[@type="password"]
-```
-
-```text richtig
-//input[@name="passwort"]
-```
-
-```text richtig
-//*[@id="passwort"]
-```
-
-```text falsch
-//input
-```
-
-```text falsch
-//input[@name="Passwort"]
-```
-
-```text falsch
-xpath=/html/body/form/input
-```
-
-```markdown merksatz
-XPath: `//tag[@attribut="wert"]`. Wie bei CSS gilt: ein stabiles Attribut statt eines langen Pfads.
 ```
 
 ## Was übersteht den Umbau? {id=was-uebersteht-den-umbau typ=frage niveau=einstieg,basis}
@@ -394,7 +347,7 @@ Library    Uebungsbrowser    timeout=2s
   <button type="submit" class="btn btn-primary" data-testid="login-absenden">Anmelden</button>
   <button type="button" class="btn">Passwort vergessen</button>
 </form>
-<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]">Willkommen im Shop</p>
+<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]" data-nur-wenn="benutzer=anna; passwort=geheim">Willkommen im Shop</p>
 </body></html>
 ```
 

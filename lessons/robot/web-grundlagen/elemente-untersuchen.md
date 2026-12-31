@@ -407,7 +407,7 @@ Anmelden
   <button type="submit" class="btn btn-primary" data-testid="login-absenden">Anmelden</button>
   <button type="button" class="btn">Passwort vergessen</button>
 </form>
-<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]">Willkommen im Shop</p>
+<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]" data-nur-wenn="benutzer=anna; passwort=geheim">Willkommen im Shop</p>
 </body></html>
 ```
 
@@ -613,7 +613,7 @@ Library    Uebungsbrowser    timeout=2s
   <button type="submit" class="btn btn-primary" data-testid="login-absenden">Anmelden</button>
   <button type="button" class="btn">Passwort vergessen</button>
 </form>
-<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]">Willkommen im Shop</p>
+<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]" data-nur-wenn="benutzer=anna; passwort=geheim">Willkommen im Shop</p>
 </body></html>
 ```
 

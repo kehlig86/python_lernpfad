@@ -1,12 +1,12 @@
 ---
 titel: VAR und Gültigkeit – wo eine Variable gilt
 dauer_min: 30
-version: 1
+version: 2
 fuehrt_ein: [rf-gueltigkeit]
 ziele:
   - Variablen im Test mit VAR anlegen, auch Listen und Dictionaries
   - Erklären, warum eine Variable aus einem Test im nächsten fehlt
-  - Mit scope=SUITE einen Wert an spätere Tests weitergeben
+  - Einen Wert von einer Seite lesen und auf der nächsten damit vergleichen
 ---
 
 ## VAR und wo eine Variable gilt {id=var-und-gueltigkeit typ=info}
@@ -25,15 +25,23 @@ Profil öffnen
     Should Be Equal    ${SITZUNG}    abc-123
 ```
 
-- `VAR    ${name}    Wert` ist dasselbe wie `${name}=    Set Variable    Wert`, nur kürzer und deutlicher.
+Es gibt also mehrere Wege zu einer Variablen. Diese Empfehlung reicht für den Alltag:
+
+| Du brauchst | Nimm |
+| --- | --- |
+| einen Wert für alle Tests der Datei | `*** Variables ***` |
+| das Ergebnis eines Keywords | `${summe}=    Get Text    id=summe` |
+| einen festen Wert nur in diesem Test | `VAR    ${name}    Wert` |
+
+- In älteren Tests triffst du statt `VAR` oft `${name}=    Set Variable    Wert`. Das ist dasselbe.
 - Das Zeichen zählt wie im Abschnitt `*** Variables ***`: `@{…}` macht eine Liste, `&{…}` ein Dictionary. `VAR    ${x}    a    b` verbindet die Werte zu **einem** Text `a b`.
 - **Gültigkeit**: Eine Variable aus einem Test gilt nur in diesem Test. Der nächste Test kennt sie nicht und meldet `Variable '${benutzer}' not found.`
-- Mit `scope=SUITE` gilt sie für alle folgenden Tests der Datei, mit `scope=GLOBAL` überall. Variablen mit großer Gültigkeit schreibt man groß.
+- Mit `scope=SUITE` gilt sie für alle folgenden Tests der Datei. Lesen können solltest du das. Selbst schreibst du Tests besser so, dass jeder für sich allein läuft.
 
 ```markdown hintergrund
 `VAR` gibt es seit Robot Framework 7. Davor schrieb man `Set Test Variable`, `Set Suite Variable` und `Set Global Variable`; die Keywords gibt es weiterhin, und in älteren Tests triffst du sie oft: `Set Suite Variable    ${SITZUNG}    abc-123` entspricht `VAR    ${SITZUNG}    abc-123    scope=SUITE`.
 
-Tests, die voneinander abhängen, sind heikel: Läuft „Profil öffnen“ allein (`robot --test "Profil öffnen" tests.robot`), fehlt die Sitzung. Für Vorbereitungen gibt es Setups, mehr dazu im Block „Eigene Keywords“.
+Warum besser jeder für sich? Läuft „Profil öffnen“ allein (`robot --test "Profil öffnen" tests.robot`), fehlt die Sitzung. Für Vorbereitungen gibt es Setups, mehr dazu im Block „Eigene Keywords“.
 ```
 
 ## Was zeigt die Konsole? {id=was-zeigt-die-konsole typ=vorhersage sprache=robot}
@@ -102,7 +110,7 @@ Jedes Keyword bekommt Variablen als Argument. Hier fehlt die Variable selbst.
 ```
 
 ```markdown erklaerung
-Ohne `scope` gilt eine Variable nur im Test, in dem sie entsteht. Soll der nächste Test sie sehen, braucht `VAR` den Zusatz `scope=SUITE`.
+Ohne `scope` gilt eine Variable nur im Test, in dem sie entsteht. Am saubersten ist es, wenn `Daten laden` seinen eigenen Wert mitbringt. Mit `scope=SUITE` wäre der Test auch grün, aber nur, solange `Anmelden` vorher läuft.
 ```
 
 ## VAR oder Set Variable? {id=var-oder-set-variable typ=frage niveau=einstieg,basis}
@@ -136,61 +144,98 @@ Probe
     Should Be Equal    ${umgebung}    QA
 ```
 
-## Die Sitzung weitergeben {id=die-sitzung-weitergeben typ=luecke sprache=robot}
+## Der Betrag bleibt gleich {id=der-betrag-bleibt-gleich typ=luecke sprache=robot}
 
-Der erste Test legt eine Sitzung an, der zweite braucht sie.
+Was im Warenkorb steht, muss auch auf der Zahlungsseite stehen. Der Test merkt sich dafür die Summe von der ersten Seite.
 
-**Aufgabe:** Ersetze die Lücke so, dass beide Tests grün sind.
+**Aufgabe:** Vergleiche den Betrag auf der zweiten Seite mit der gemerkten Summe. Ersetze die Lücke, ohne eine Zahl einzutragen.
 
 ```robot start
-*** Test Cases ***
-Anmelden
-    VAR    ${SITZUNG}    abc-123    scope=___
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Profil öffnen
-    Should Be Equal    ${SITZUNG}    abc-123
+*** Test Cases ***
+Betrag bleibt gleich
+    New Page    warenkorb.html
+    ${summe}=    Get Text    id=summe
+    New Page    zahlung.html
+    Get Text    id=betrag    ==    ___
+```
+
+```robot beilage warenkorb.html
+<html><head><title>Shop - Warenkorb</title></head><body>
+<h1>Warenkorb</h1>
+<ul id="artikel">
+  <li class="artikel" data-testid="artikel">Buch <span class="preis">12 EUR</span></li>
+  <li class="artikel" data-testid="artikel">Stift <span class="preis">3 EUR</span></li>
+  <li class="artikel" data-testid="artikel">Lampe <span class="preis">40 EUR</span></li>
+</ul>
+<p>Summe: <strong id="summe" data-testid="summe">55 EUR</strong></p>
+<button class="btn" data-testid="gutschein">Gutschein einlösen</button>
+<button class="btn btn-primary" data-testid="kasse">Zur Kasse</button>
+</body></html>
+```
+
+```robot beilage zahlung.html
+<html><head><title>Shop - Zahlung</title></head><body>
+<h1>Zahlung</h1>
+<p>Zu zahlen: <strong id="betrag">55 EUR</strong></p>
+<button id="bezahlen">Jetzt bezahlen</button>
+</body></html>
 ```
 
 ```text tipp
-Damit eine Variable in den folgenden Tests der Datei gilt, braucht sie die Gültigkeit der ganzen Suite.
+Die dritte Zeile speichert die Summe. Unter welchem Namen?
+```
+
+```text tipp
+`${summe}` enthält `55 EUR`. Setz sie an die Stelle der Lücke.
 ```
 
 ```python check
-auswahl = []
-for t in tests:
-    auswahl.append((t['name'], t['status'], t['message']))
-pruefe(len(tests) == 2 and alle_gruen(), f"Beide Tests sollen grün sein: {auswahl}")
+pruefe(len(tests) == 1 and alle_gruen(), f"Der Test ist noch rot: {tests[0]['message']}")
+pruefe(rote_auf("zahlung.html", {">55 EUR<": ">65 EUR<"}), "Steht auf der Zahlungsseite ein anderer Betrag, wäre dein Test trotzdem grün.")
+pruefe(rote_auf("warenkorb.html", {">55 EUR<": ">70 EUR<"}), "Der Test vergleicht mit einer festen Zahl. Nimm ${summe}, dann passt er zu jedem Warenkorb.")
 ```
 
 ```robot loesung
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-Anmelden
-    VAR    ${SITZUNG}    abc-123    scope=SUITE
-
-Profil öffnen
-    Should Be Equal    ${SITZUNG}    abc-123
-```
-
-```robot richtig
-*** Test Cases ***
-Anmelden
-    VAR    ${SITZUNG}    abc-123    scope=GLOBAL
-
-Profil öffnen
-    Should Be Equal    ${SITZUNG}    abc-123
+Betrag bleibt gleich
+    New Page    warenkorb.html
+    ${summe}=    Get Text    id=summe
+    New Page    zahlung.html
+    Get Text    id=betrag    ==    ${summe}
 ```
 
 ```robot falsch
-*** Test Cases ***
-Anmelden
-    VAR    ${SITZUNG}    abc-123    scope=TEST
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Profil öffnen
-    Should Be Equal    ${SITZUNG}    abc-123
+*** Test Cases ***
+Betrag bleibt gleich
+    New Page    warenkorb.html
+    ${summe}=    Get Text    id=summe
+    New Page    zahlung.html
+    Get Text    id=betrag    ==    55 EUR
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Betrag bleibt gleich
+    New Page    warenkorb.html
+    ${summe}=    Get Text    id=summe
+    New Page    zahlung.html
+    Get Text    id=betrag    contains    EUR
 ```
 
 ```markdown merksatz
-`scope=SUITE` gibt eine Variable an alle folgenden Tests der Datei weiter. Ohne `scope` gilt sie nur im eigenen Test.
+`${wert}=    Get Text    …` merkt sich, was auf der Seite steht. So vergleichst du zwei Stellen miteinander, ohne den Betrag zu kennen.
 ```
 
 ## Fehler finden: ein Text statt einer Liste {id=fehler-finden-text-statt-liste typ=bug sprache=robot}
@@ -246,166 +291,326 @@ Zwei Browser
 `VAR    @{liste}    a    b` macht eine Liste. Mit `${…}` und mehreren Werten wird daraus ein einziger Text.
 ```
 
-## Sitzung über zwei Tests {id=sitzung-ueber-zwei-tests typ=schreiben sprache=robot}
+## Jeder Test bringt seine Daten mit {id=jeder-test-bringt-seine-daten-mit typ=schreiben sprache=robot}
 
-**Aufgabe:** Schreib zwei Tests.
+Der erste Test legt Benutzer und Passwort mit `VAR` an. Der zweite soll ein falsches Passwort probieren. Von den Variablen des ersten weiß er nichts.
 
-- `Anmelden` legt mit `VAR` die Variable `${SITZUNG}` mit dem Wert `abc-123` für die ganze Suite an.
-- `Profil öffnen` prüft mit `Should Start With`, dass `${SITZUNG}` mit `abc` beginnt, und mit `Should Be Equal`, dass sie `abc-123` ist.
+**Aufgabe:** Schreib den Test `Falsches Passwort wird abgelehnt`:
+
+- Er legt mit `VAR` seine eigenen `${benutzer}` und `${passwort}` an, das Passwort ist `falsch`.
+- Er meldet sich damit an und prüft, dass in `id=fehler` der Text `Passwort ist falsch` steht.
 
 ```robot start-einstieg
-*** Test Cases ***
-Anmelden
-    VAR    ${SITZUNG}    ___    scope=SUITE
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Profil öffnen
-    Should Start With    ${SITZUNG}    ___
-    Should Be Equal    ${SITZUNG}    abc-123
+*** Test Cases ***
+Anmelden zeigt den Gruß
+    VAR    ${benutzer}    anna
+    VAR    ${passwort}    geheim
+    New Page     login.html
+    Fill Text    id=benutzer    ${benutzer}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ${benutzer}
+
+Falsches Passwort wird abgelehnt
+    VAR    ${benutzer}    anna
+    VAR    ${passwort}    ___
+    New Page     login.html
+    Fill Text    id=benutzer    ${benutzer}
+    Fill Text    id=passwort    ___
+    Click        id=anmelden
+    Get Text     id=___    ==    Passwort ist falsch
 ```
 
 ```robot start
-*** Test Cases ***
-Anmelden
-    # VAR mit scope=SUITE
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Profil öffnen
-    # Should Start With und Should Be Equal
+*** Test Cases ***
+Anmelden zeigt den Gruß
+    VAR    ${benutzer}    anna
+    VAR    ${passwort}    geheim
+    New Page     login.html
+    Fill Text    id=benutzer    ${benutzer}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ${benutzer}
+
+Falsches Passwort wird abgelehnt
+    # Eigene Variablen, dann anmelden und die Fehlermeldung prüfen
 ```
 
 ```robot start-sicher
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-# Tests „Anmelden“ und „Profil öffnen“
+Falsches Passwort wird abgelehnt
+    # Eigene Variablen, dann anmelden und die Fehlermeldung prüfen
+```
+
+```robot beilage login.html
+<html><head><title>Shop - Login</title></head><body>
+<h1>Willkommen zurück</h1>
+<form>
+  <label for="benutzer">Benutzer</label>
+  <input id="benutzer">
+  <label for="passwort">Passwort</label>
+  <input id="passwort" type="password">
+  <button id="anmelden" type="submit">Anmelden</button>
+</form>
+<p id="gruss" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=anna; passwort=geheim">Hallo anna</p>
+<p id="fehler" data-erscheint-nach="id=anmelden" data-nur-wenn="passwort!=geheim">Passwort ist falsch</p>
+</body></html>
 ```
 
 ```text tipp
-`VAR    ${SITZUNG}    abc-123    scope=SUITE` steht im Test `Anmelden`.
+Die Zeilen sind fast dieselben wie im ersten Test. Zwei Dinge sind anders: der Wert von `${passwort}` und die Prüfung am Ende.
 ```
 
 ```text tipp
-Die Reihenfolge zählt: `Anmelden` muss vor `Profil öffnen` stehen.
+`VAR    ${passwort}    falsch` legt das Passwort an. Die Meldung steht in `id=fehler`: `Get Text     id=fehler    ==    Passwort ist falsch`.
 ```
 
 ```python check
-a = test("Anmelden")
-p = test("Profil öffnen")
-pruefe(a is not None and p is not None, f"Es braucht die Tests „Anmelden“ und „Profil öffnen“. Gefunden: {namen()}")
-pruefe(benutzt(p, "Should Start With") and benutzt(p, "Should Be Equal"), "„Profil öffnen“ prüft mit Should Start With und Should Be Equal.")
-pruefe(a["status"] == "PASS" and p["status"] == "PASS", f"Beide Tests sollen grün sein: {p['message']}")
-pruefe("VAR" in code.split("Profil öffnen")[0], "Lege die Sitzung im Test Anmelden mit VAR an.")
+t = test("Falsches Passwort wird abgelehnt")
+pruefe(t is not None, f"Es fehlt der Test Falsches Passwort wird abgelehnt. Gefunden: {namen()}")
+pruefe(alle_gruen(), f"Noch rot: {rote()}")
+pruefe("scope=" not in code, "Ohne scope: Jeder Test legt seine eigenen Variablen an, dann läuft er auch allein.")
+zweiter = code.split("Falsches Passwort wird abgelehnt")[1]
+pruefe("VAR" in zweiter and "${passwort}" in zweiter, "Leg im zweiten Test ${benutzer} und ${passwort} mit VAR an und setz sie in Fill Text ein.")
+pruefe("Falsches Passwort wird abgelehnt" in rote_auf("login.html", {">Passwort ist falsch<": "><"}), "Zeigt die Seite keine Fehlermeldung, wäre dein Test trotzdem grün. Prüf den Text in id=fehler.")
 ```
 
 ```robot loesung
-*** Test Cases ***
-Anmelden
-    VAR    ${SITZUNG}    abc-123    scope=SUITE
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Profil öffnen
-    Should Start With    ${SITZUNG}    abc
-    Should Be Equal    ${SITZUNG}    abc-123
+*** Test Cases ***
+Anmelden zeigt den Gruß
+    VAR    ${benutzer}    anna
+    VAR    ${passwort}    geheim
+    New Page     login.html
+    Fill Text    id=benutzer    ${benutzer}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ${benutzer}
+
+Falsches Passwort wird abgelehnt
+    VAR    ${benutzer}    anna
+    VAR    ${passwort}    falsch
+    New Page     login.html
+    Fill Text    id=benutzer    ${benutzer}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+    Get Text     id=fehler    ==    Passwort ist falsch
 ```
 
 ```robot richtig
-*** Test Cases ***
-Anmelden
-    VAR    ${SITZUNG}    abc-123    scope=GLOBAL
-    Log    Sitzung angelegt
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Profil öffnen
-    Should Be Equal    ${SITZUNG}    abc-123
-    Should Start With    ${SITZUNG}    abc
+*** Test Cases ***
+Anmelden zeigt den Gruß
+    VAR    ${benutzer}    anna
+    VAR    ${passwort}    geheim
+    New Page     login.html
+    Fill Text    id=benutzer    ${benutzer}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ${benutzer}
+
+Falsches Passwort wird abgelehnt
+    VAR    ${passwort}    falsch
+    VAR    ${benutzer}    anna
+    New Page     login.html
+    Fill Text    id=benutzer    ${benutzer}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+    Get Text     id=fehler    ==    Passwort ist falsch
 ```
 
 ```robot falsch
-*** Test Cases ***
-Anmelden
-    VAR    ${SITZUNG}    abc-123
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Profil öffnen
-    Should Start With    ${SITZUNG}    abc
-    Should Be Equal    ${SITZUNG}    abc-123
+*** Test Cases ***
+Anmelden zeigt den Gruß
+    VAR    ${benutzer}    anna
+    VAR    ${passwort}    geheim
+    New Page     login.html
+    Fill Text    id=benutzer    ${benutzer}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ${benutzer}
+
+Falsches Passwort wird abgelehnt
+    New Page     login.html
+    Fill Text    id=benutzer    ${benutzer}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+    Get Text     id=fehler    ==    Passwort ist falsch
 ```
 
 ```robot falsch
-*** Test Cases ***
-Profil öffnen
-    Should Start With    ${SITZUNG}    abc
-    Should Be Equal    ${SITZUNG}    abc-123
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Anmelden
-    VAR    ${SITZUNG}    abc-123    scope=SUITE
+*** Test Cases ***
+Anmelden zeigt den Gruß
+    VAR    ${benutzer}    anna
+    VAR    ${passwort}    geheim
+    New Page     login.html
+    Fill Text    id=benutzer    ${benutzer}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ${benutzer}
+
+Falsches Passwort wird abgelehnt
+    VAR    ${benutzer}    anna
+    VAR    ${passwort}    falsch
+    New Page     login.html
+    Fill Text    id=benutzer    ${benutzer}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Anmelden zeigt den Gruß
+    VAR    ${benutzer}    anna
+    VAR    ${passwort}    geheim
+    New Page     login.html
+    Fill Text    id=benutzer    ${benutzer}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ${benutzer}
+
+Falsches Passwort wird abgelehnt
+    VAR    ${benutzer}    anna
+    VAR    ${passwort}    geheim
+    New Page     login.html
+    Fill Text    id=benutzer    ${benutzer}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo anna
 ```
 
 ```markdown merksatz
-Eine Variable mit `scope=SUITE` gibt es erst, wenn der Test gelaufen ist, der sie anlegt. Reihenfolge und Gültigkeit gehören zusammen.
+Ein guter Test hängt von keinem anderen ab. Er bringt seine Daten mit und läuft auch allein.
 ```
 
-## Herausforderung: Zähler über drei Tests {id=herausforderung-zaehler typ=schreiben sprache=robot niveau=sicher}
+## Herausforderung: Betrag vergleichen und melden {id=herausforderung-betrag-vergleichen typ=schreiben sprache=robot niveau=sicher}
 
-**Aufgabe:** Schreib drei Tests.
+**Aufgabe:** Schreib den Test `Betrag bleibt gleich` ohne Vorlage:
 
-- `Start` legt `${ZAEHLER}` mit der Zahl 0 für die Suite an.
-- `Erhöhen` rechnet mit `Evaluate` den Zähler plus 1 und legt `${ZAEHLER}` mit dem neuen Wert wieder für die Suite an.
-- `Prüfen` prüft mit `Should Be Equal As Integers`, dass der Zähler 1 ist.
+- Er liest die Summe im Warenkorb (`warenkorb.html`, `id=summe`) in eine Variable.
+- Er vergleicht sie mit dem Betrag auf der Zahlungsseite (`zahlung.html`, `id=betrag`).
+- Er setzt mit `Set Test Message` die Meldung `Geprüft mit 55 EUR`. Der Betrag kommt aus der Variablen.
 
 ```robot start
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-# Tests „Start“, „Erhöhen“, „Prüfen“
+# Test „Betrag bleibt gleich“
+
+```
+
+```robot beilage warenkorb.html
+<html><head><title>Shop - Warenkorb</title></head><body>
+<h1>Warenkorb</h1>
+<ul id="artikel">
+  <li class="artikel" data-testid="artikel">Buch <span class="preis">12 EUR</span></li>
+  <li class="artikel" data-testid="artikel">Stift <span class="preis">3 EUR</span></li>
+  <li class="artikel" data-testid="artikel">Lampe <span class="preis">40 EUR</span></li>
+</ul>
+<p>Summe: <strong id="summe" data-testid="summe">55 EUR</strong></p>
+<button class="btn" data-testid="gutschein">Gutschein einlösen</button>
+<button class="btn btn-primary" data-testid="kasse">Zur Kasse</button>
+</body></html>
+```
+
+```robot beilage zahlung.html
+<html><head><title>Shop - Zahlung</title></head><body>
+<h1>Zahlung</h1>
+<p>Zu zahlen: <strong id="betrag">55 EUR</strong></p>
+<button id="bezahlen">Jetzt bezahlen</button>
+</body></html>
 ```
 
 ```text tipp
-`${neu}=    Evaluate    ${ZAEHLER} + 1` rechnet, `VAR    ${ZAEHLER}    ${neu}    scope=SUITE` speichert.
+Die Variable gilt im ganzen Test, auch nach dem Wechsel auf die andere Seite und in der Meldung am Ende.
 ```
 
 ```python check
-namen = namen()
-pruefe(namen == ["Start", "Erhöhen", "Prüfen"], f"Es braucht die Tests Start, Erhöhen und Prüfen in dieser Reihenfolge. Gefunden: {namen}")
-pruefe(benutzt(test("Erhöhen"), "Evaluate"), "„Erhöhen“ rechnet mit Evaluate.")
-pruefe(benutzt(test("Prüfen"), "Should Be Equal As Integers"), "„Prüfen“ prüft mit Should Be Equal As Integers.")
-pruefe(alle_gruen(), f"Alle drei Tests sollen grün sein: {rote()}")
-pruefe(code.count("scope=SUITE") >= 2, "Start und Erhöhen legen den Zähler beide mit scope=SUITE an.")
+t = test("Betrag bleibt gleich")
+pruefe(t is not None, f"Der Test soll „Betrag bleibt gleich“ heißen. Gefunden: {namen()}")
+pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
+pruefe(t["message"] == "Geprüft mit 55 EUR", f"Die Meldung des Tests soll „Geprüft mit 55 EUR“ sein, sie ist „{t['message']}“.")
+pruefe(rote_auf("zahlung.html", {">55 EUR<": ">65 EUR<"}), "Steht auf der Zahlungsseite ein anderer Betrag, wäre dein Test trotzdem grün.")
+pruefe("55" not in code, "Im Test steht noch eine feste Zahl. Nimm überall die Variable.")
 ```
 
 ```robot loesung
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-Start
-    VAR    ${ZAEHLER}    ${0}    scope=SUITE
-
-Erhöhen
-    ${neu}=    Evaluate    ${ZAEHLER} + 1
-    VAR    ${ZAEHLER}    ${neu}    scope=SUITE
-
-Prüfen
-    Should Be Equal As Integers    ${ZAEHLER}    1
+Betrag bleibt gleich
+    New Page    warenkorb.html
+    ${summe}=    Get Text    id=summe
+    New Page    zahlung.html
+    Get Text    id=betrag    ==    ${summe}
+    Set Test Message    Geprüft mit ${summe}
 ```
 
 ```robot richtig
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-Start
-    VAR    ${ZAEHLER}    0    scope=SUITE
-
-Erhöhen
-    ${neu}    Evaluate    int(${ZAEHLER}) + 1
-    VAR    ${ZAEHLER}    ${neu}    scope=SUITE
-
-Prüfen
-    Should Be Equal As Integers    ${ZAEHLER}    1
+Betrag bleibt gleich
+    New Page    warenkorb.html
+    ${summe}=    Get Text    id=summe
+    New Page    zahlung.html
+    ${betrag}=    Get Text    id=betrag
+    Should Be Equal    ${betrag}    ${summe}
+    Set Test Message    Geprüft mit ${betrag}
 ```
 
 ```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-Start
-    VAR    ${ZAEHLER}    ${0}    scope=SUITE
+Betrag bleibt gleich
+    New Page    warenkorb.html
+    ${summe}=    Get Text    id=summe
+    New Page    zahlung.html
+    Get Text    id=betrag    ==    55 EUR
+    Set Test Message    Geprüft mit 55 EUR
+```
 
-Erhöhen
-    ${neu}=    Evaluate    ${ZAEHLER} + 1
-    VAR    ${ZAEHLER}    ${neu}
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Prüfen
-    Should Be Equal As Integers    ${ZAEHLER}    1
+*** Test Cases ***
+Betrag bleibt gleich
+    New Page    warenkorb.html
+    ${summe}=    Get Text    id=summe
+    New Page    zahlung.html
+    Set Test Message    Geprüft mit ${summe}
 ```
 
 ```markdown merksatz
-Wer eine Suite-Variable ändern will, legt sie mit `VAR … scope=SUITE` neu an. Ohne `scope` entsteht eine zweite, lokale Variable gleichen Namens.
+Eine Meldung mit dem gelesenen Wert hilft später im Report: Du siehst, womit der Test gerechnet hat.
 ```
 
 ## Wiederholung {typ=karten}

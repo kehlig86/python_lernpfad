@@ -371,7 +371,7 @@
             {
               "id": "stabile-selektoren",
               "titel": "Stabile Selektoren",
-              "dauer_min": 40,
+              "dauer_min": 35,
               "fuehrt_ein": [
                 "rf-selektoren"
               ]
@@ -398,7 +398,7 @@
             {
               "id": "variablen",
               "titel": "Variablen",
-              "dauer_min": 30,
+              "dauer_min": 35,
               "fuehrt_ein": [
                 "rf-variablen"
               ]
