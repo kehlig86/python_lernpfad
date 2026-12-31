@@ -1968,6 +1968,7 @@ test('Übungsseiten zum Testen mit der echten Browser Library: dieselben Seiten 
   await page.getByRole('link', { name: 'anmeldung.html' }).click();
   await expect(page.locator('#gruss')).toHaveCount(0);
   await page.locator('[data-testid="benutzername"]').fill('anna');
+  await page.locator('[data-testid="passwort"]').fill('geheim');
   await page.locator('[data-testid="login-absenden"]').click();
   await expect(page.locator('#gruss')).toHaveText('Willkommen im Shop');
   await expect(page.locator('[data-testid="benutzername"]')).toHaveValue('anna');
