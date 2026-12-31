@@ -921,3 +921,16 @@
     background-position: 300px 0;
   }
 }
+
+/* Lauf mit unverändertem Startcode: kein Versuch, nur Hinweis. */
+.startcode-hinweis {
+  animation: einblenden var(--dauer) var(--kurve);
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fdf1d2;
+  border: 1px solid #f1dc9c;
+  color: #4a3a0a;
+  font-size: 15px;
+  line-height: 1.45;
+}
