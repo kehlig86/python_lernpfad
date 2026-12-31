@@ -1132,6 +1132,15 @@ describe('Übungsbrowser: Nachbildung der Browser Library für Übungsseiten', (
 });
 
 describe('runner.py', () => {
+  it('Zwei Leerzeichen durch print("Text: ", wert): Hinweis hängt an jeder fehlgeschlagenen Prüfung', () => {
+    const check = 'pruefe("Tests: 12" in ausgabe.splitlines(), "Die Zeile fehlt noch.")';
+    const e = lauf('t = 12\nprint("Tests: ", t)\n', check);
+    expect(e.status).toBe('nicht_bestanden');
+    expect(e.meldung).toContain('zwei Leerzeichen');
+    // Ohne Leerzeichen vor dem Komma kein Hinweis.
+    expect(lauf('t = 11\nprint("Tests:", t)\n', check).meldung).not.toContain('Leerzeichen');
+  });
+
   it('Speicher voll: deutscher Hinweis statt leerem MemoryError (O6)', () => {
     const e = lauf('raise MemoryError\n');
     expect(e.status).toBe('fehler');

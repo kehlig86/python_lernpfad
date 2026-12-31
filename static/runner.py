@@ -56,6 +56,20 @@ def pruefe(bedingung, meldung="Das Ergebnis stimmt noch nicht."):
         raise PruefungFehlgeschlagen(meldung)
 
 
+LEERZEICHEN_HINWEIS = ("Achtung: In deiner Ausgabe stehen zwei Leerzeichen hintereinander. "
+                       "Beim Komma in print() setzt Python selbst eines, lösch das Leerzeichen am Ende des Textes.")
+
+
+def _mit_leerzeichen_hinweis(meldung, code, ausgabe):
+    """Häufigster Beinahe-Treffer: print("Text: ", wert) gibt zwei Leerzeichen aus (Rückmeldung Kai, 31.12.)."""
+    if "Leerzeichen" in meldung:
+        return meldung
+    text_mit_leerzeichen_vor_komma = re.search(r"""print\([^\n]*\s["'],""", code)
+    if text_mit_leerzeichen_vor_komma and re.search(r"\S  \S", ausgabe):
+        return f"{meldung} {LEERZEICHEN_HINWEIS}"
+    return meldung
+
+
 def _logging_zuruecksetzen():
     """Setzt das logging-Modul vor jedem Lauf zurück.
 
@@ -431,7 +445,7 @@ def fuehre_aus(code, check=None):
         with redirect_stdout(_Puffer()), redirect_stderr(_Puffer()):
             exec(compile(check, DATEI_CHECK, "exec"), namensraum)
     except (PruefungFehlgeschlagen, AssertionError) as exc:
-        return _ergebnis("nicht_bestanden", ausgabe, str(exc) or "Das Ergebnis stimmt noch nicht.")
+        return _ergebnis("nicht_bestanden", ausgabe, _mit_leerzeichen_hinweis(str(exc) or "Das Ergebnis stimmt noch nicht.", code, ausgabe))
     except SystemExit:
         return _ergebnis("nicht_bestanden", ausgabe,
                          "Bei einem weiteren Testfall hat sich dein Code mit sys.exit() beendet.")

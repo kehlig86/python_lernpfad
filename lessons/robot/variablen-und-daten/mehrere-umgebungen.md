@@ -95,7 +95,23 @@ Was für `qa` eigens festgelegt ist, überschreibt den gemeinsamen Wert.
 
 ## Welcher Wert gewinnt? {id=welcher-wert-gewinnt typ=frage}
 
-Mit der Variablendatei von oben startet jemand:
+Die Variablendatei aus Schritt 1:
+
+```python
+# umgebung.py
+GEMEINSAM = {"BROWSER": "chromium", "TIMEOUT": "10s"}
+UMGEBUNGEN = {
+    "dev": {"BASIS_URL": "https://dev.example.test"},
+    "qa": {"BASIS_URL": "https://qa.example.test", "TIMEOUT": "20s"},
+}
+
+def get_variables(umgebung="dev"):
+    werte = dict(GEMEINSAM)
+    werte.update(UMGEBUNGEN[umgebung])
+    return werte
+```
+
+Damit startet jemand:
 
 ```text
 robot --variablefile umgebung.py:qa --variable TIMEOUT:30s tests.robot

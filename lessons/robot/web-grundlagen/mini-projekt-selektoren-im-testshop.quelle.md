@@ -58,7 +58,63 @@ Brüchig sind Selektoren, die am Aufbau der Seite hängen statt an einem Merkmal
 
 ## Welcher Test wird rot? {id=welcher-test-wird-rot typ=frage}
 
-Die Suite läuft gegen `anmeldung.html` und `warenkorb.html` wie in den Lektionen dieses Blocks. Welcher Test wird rot?
+Die Suite aus „Die Suite lesen“ läuft gegen die beiden Übungsseiten unten:
+
+```robot
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Titel der Anmeldung
+    New Page    anmeldung.html
+    Get Title    ==    Shop - Anmeldung
+
+Anmelden als anna
+    New Page    anmeldung.html
+    Fill Text    css=input    anna
+    Fill Text    id=passwort    geheim
+    Click    css=.btn-primary
+    Get Text    id=gruss    ==    Willkommen im Shop
+
+Drei Artikel im Warenkorb
+    New Page    warenkorb.html
+    Get Element Count    css=li    ==    3
+
+Summe im Warenkorb
+    New Page    warenkorb.html
+    Get Text    css=strong    ==    55 EUR
+```
+
+Welcher Test wird rot?
+
+```robot beilage anmeldung.html
+<html><head><title>Shop - Anmeldung</title></head><body>
+<h1>Anmelden</h1>
+<form id="anmeldung">
+  <label for="benutzer">Benutzer</label>
+  <input id="benutzer" name="benutzer" data-testid="benutzername">
+  <label for="passwort">Passwort</label>
+  <input id="passwort" name="passwort" type="password" data-testid="passwort">
+  <button type="submit" class="btn btn-primary" data-testid="login-absenden">Anmelden</button>
+  <button type="button" class="btn">Passwort vergessen</button>
+</form>
+<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]">Willkommen im Shop</p>
+</body></html>
+```
+
+```robot beilage warenkorb.html
+<html><head><title>Shop - Warenkorb</title></head><body>
+<h1>Warenkorb</h1>
+<ul id="artikel">
+  <li class="artikel" data-testid="artikel">Buch <span class="preis">12 EUR</span></li>
+  <li class="artikel" data-testid="artikel">Stift <span class="preis">3 EUR</span></li>
+  <li class="artikel" data-testid="artikel">Lampe <span class="preis">40 EUR</span></li>
+</ul>
+<p>Summe: <strong id="summe" data-testid="summe">55 EUR</strong></p>
+<button class="btn" data-testid="gutschein">Gutschein einlösen</button>
+<button class="btn btn-primary" data-testid="kasse">Zur Kasse</button>
+</body></html>
+```
 
 ```text wahl-richtig
 `Anmelden als anna`: `css=input` trifft zwei Felder, im strikten Modus scheitert `Fill Text`.

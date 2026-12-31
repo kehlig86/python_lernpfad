@@ -67,7 +67,22 @@ Scope `SUITE` oder `GLOBAL` bedeutet: Ein Test kann Spuren für den nächsten hi
 
 ## Wie viele Objekte? {id=wie-viele-objekte typ=frage}
 
-Die Library `Testdaten` oben hat kein `ROBOT_LIBRARY_SCOPE` und keinen Teardown. Eine Suite hat zwei Tests, beide rufen einmal `Lege Kunde An` auf und schreiben die ID in die Konsole. Was erscheint?
+Die Library aus Schritt 1, diesmal ohne `ROBOT_LIBRARY_SCOPE` und ohne Teardown in der Suite:
+
+```python
+# Testdaten.py
+class Testdaten:
+
+    def __init__(self, praefix="test"):
+        self.praefix = praefix
+        self.kunden = []
+
+    def lege_kunde_an(self, name):
+        self.kunden.append(name)
+        return f"{self.praefix}-{len(self.kunden)}"
+```
+
+Eingebunden ist sie mit `Library    Testdaten.py    praefix=pilot`. Eine Suite hat zwei Tests, beide rufen einmal `Lege Kunde An` auf und schreiben die ID in die Konsole. Was erscheint?
 
 ```text wahl-richtig
 `pilot-1` und noch einmal `pilot-1`
