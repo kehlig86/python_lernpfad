@@ -42,11 +42,29 @@ Alles hinter einem `#` ist ein **Kommentar**. Python überspringt ihn. Kommentar
 print('Anmeldung startet')   # einfache Anführungszeichen gehen auch
 ```
 
-Der Editor färbt Code ein: Strings grün, Kommentare grau und schräg, `print` gelb. Fehlt ein Anführungszeichen, wird plötzlich der Rest der Zeile grün. So siehst du den Fehler, bevor du ausführst. Diese Färbung heißt Syntax-Hervorhebung. Jeder Code-Editor im Arbeitsalltag hat sie, auch VS Code.
-
 ```markdown hintergrund
 Warum überhaupt Anführungszeichen? Ohne sie hält Python ein Wort für einen **Namen**, also für etwas, das vorher irgendwo festgelegt sein müsste. `print(Test)` endet deshalb mit der Meldung `NameError: name 'Test' is not defined`. Mit Anführungszeichen ist klar: Das ist einfach Text.
 ```
+
+## Farben im Editor {id=farben-im-editor typ=info niveau=einstieg,basis}
+
+Der Editor färbt Code ein. So siehst du auf einen Blick, was was ist:
+
+```python
+print("Login startet")   # Notiz für Menschen
+```
+
+- Grün: Text in Anführungszeichen
+- Grau und schräg: ein Kommentar
+- Gelb: `print`
+
+Fehlt ein Anführungszeichen, wird der Rest der Zeile grün:
+
+```python
+print("Login startet)   # Notiz für Menschen
+```
+
+Ist plötzlich viel zu viel grün, fehlt meist ein Anführungszeichen. Jeder Code-Editor färbt so, auch VS Code.
 
 ## Was gibt der Code aus? {id=was-gibt-der-code-aus typ=vorhersage}
 

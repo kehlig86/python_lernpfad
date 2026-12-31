@@ -310,6 +310,7 @@ test('Lücke per Tastatur markiert und mit Anführungszeichen getippt: kein dopp
         schritte: {
           'von-oben-nach-unten': erledigt,
           'text-und-notizen': erledigt,
+          'farben-im-editor': erledigt,
           'was-gibt-der-code-aus': { ...erledigt, vorhersageRichtig: true },
           'mehrere-teile': { ...erledigt, vorhersageRichtig: true },
           'fehler-finden-anfuehrungszeichen': erledigt,
@@ -747,6 +748,7 @@ test('Lektion 1: Syntaxfehler reparieren, Debug-Zeile per Kommentar abschalten',
       schritte: {
         'von-oben-nach-unten': { erledigt: true, versuche: 1 },
         'text-und-notizen': { erledigt: true, versuche: 1 },
+        'farben-im-editor': { erledigt: true, versuche: 1 },
         'was-gibt-der-code-aus': { erledigt: true, versuche: 1, vorhersageRichtig: true },
         'mehrere-teile': { erledigt: true, versuche: 1, vorhersageRichtig: true },
       },
@@ -761,7 +763,7 @@ test('Lektion 1: Syntaxfehler reparieren, Debug-Zeile per Kommentar abschalten',
   await ersetzeCode(page, 'print("Test startet")\nprint("Test fertig")');
   await expect(await ausfuehren(page)).toHaveText('PASS');
 
-  await page.getByRole('button', { name: 'Weiter zu Schritt 6' }).click();
+  await page.getByRole('button', { name: 'Weiter zu Schritt 7' }).click();
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Debug-Ausgabe abschalten');
   await expect(page.locator('.schritt-kopf h1')).toBeFocused();
 
@@ -1902,6 +1904,7 @@ test('Lektionsende als Erfolgsmoment: PASS, Bilanz, Etappenbalken, Ausblick frei
       schritte: {
         'von-oben-nach-unten': erledigt,
         'text-und-notizen': erledigt,
+        'farben-im-editor': erledigt,
         'was-gibt-der-code-aus': { ...erledigt, vorhersageRichtig: true },
         'mehrere-teile': { ...erledigt, vorhersageRichtig: true },
         'fehler-finden-anfuehrungszeichen': erledigt,
@@ -1927,7 +1930,7 @@ test('Lektionsende als Erfolgsmoment: PASS, Bilanz, Etappenbalken, Ausblick frei
   await expect(ausblick).not.toHaveAttribute('open');
   await ausblick.locator('summary').click();
   await expect(ausblick).toContainText('Log To Console');
-  await expect(page.locator('details.abschluss-details .abschluss-zeile')).toHaveCount(7);
+  await expect(page.locator('details.abschluss-details .abschluss-zeile')).toHaveCount(8);
   await expect(page.getByRole('button', { name: /^Weiter: Variablen und Zahlen · \d+ Min$/ })).toBeVisible();
 });
 
