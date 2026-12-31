@@ -493,7 +493,7 @@
             {
               "id": "eigene-keywords",
               "titel": "Eigene Keywords",
-              "dauer_min": 30,
+              "dauer_min": 35,
               "fuehrt_ein": [
                 "rf-keywords"
               ]
@@ -569,11 +569,11 @@
         {
           "id": "warten-und-abschluss",
           "fach": "robot",
-          "titel": "Warten",
-          "warum": "Webseiten brauchen Zeit. Wer richtig wartet, bekommt Tests, die nicht zufällig rot sind.",
+          "titel": "Warten und Abschluss",
+          "warum": "Webseiten brauchen Zeit. Wer richtig wartet, bekommt verlässliche Tests. Danach schreibst du deinen eigenen.",
           "kannst": [
             "Statt fester Pausen auf den Zustand einer Seite warten",
-            "Erkennen, warum ein Web-Test manchmal rot ist"
+            "Einen eigenen Web-Test ohne Vorlage schreiben"
           ],
           "lektionen": [
             {
@@ -583,6 +583,13 @@
               "fuehrt_ein": [
                 "rf-warten"
               ]
+            },
+            {
+              "id": "abschluss-etappe-2",
+              "titel": "Abschluss: Dein eigener Web-Test",
+              "dauer_min": 45,
+              "fuehrt_ein": [],
+              "art": "abschluss"
             }
           ]
         }

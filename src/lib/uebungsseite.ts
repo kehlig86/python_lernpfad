@@ -26,6 +26,8 @@ export function erfuellt(bedingung: string | null, wert: (feld: string) => strin
     });
 }
 
+const PLATZHALTER = /\{([\w-]+)\}/g;
+
 /** Selektor aus einem data-Attribut (css=…, id=… oder CSS) als CSS. */
 function css(selektor: string): string {
   const m = /^(css|id)=(.*)$/.exec(selektor.trim());
@@ -34,9 +36,12 @@ function css(selektor: string): string {
 
 /** Lässt die Seite in `wurzel` auf Klicks reagieren. Was erst nach einem Klick erscheint, fehlt bis dahin. */
 export function belebe(wurzel: HTMLElement): void {
-  const verborgen = Array.from(wurzel.querySelectorAll('[data-erscheint-nach]')).map((el) => ({ el, platz: document.createComment('') }));
+  const verborgen = Array.from(wurzel.querySelectorAll('[data-erscheint-nach]')).map((el) => ({ el, platz: document.createComment(''), vorlage: el.textContent ?? '' }));
   for (const v of verborgen) v.el.replaceWith(v.platz);
   const wert = (feld: string) => wurzel.querySelector<HTMLInputElement>(`[id="${feld}"]`)?.value ?? '';
+
+  // „Hallo {benutzer}“ in einem Text, der nach dem Klick erscheint: der Wert aus dem Feld mit dieser id.
+  const eingesetzt = (text: string) => text.replace(PLATZHALTER, (_, feld: string) => wert(feld).trim());
 
   wurzel.addEventListener('click', (e) => {
     const alle = [...Array.from(wurzel.querySelectorAll('*')), ...verborgen.map((v) => v.el)];
@@ -48,11 +53,14 @@ export function belebe(wurzel: HTMLElement): void {
         const ziel = selektor && wurzel.querySelector(css(selektor));
         if (!ziel || !ziel.contains(e.target as Node) || !erfuellt(el.getAttribute('data-nur-wenn'), wert)) continue;
         const ms = Number((aktion === 'verschwindet' && el.getAttribute('data-verzoegerung-weg')) || el.getAttribute('data-verzoegerung') || 0);
+        const versteckt = verborgen.find((v) => v.el === el);
+        const vorlage = aktion === 'text' ? el.getAttribute('data-neuer-text') : aktion === 'erscheint' ? versteckt?.vorlage : undefined;
+        const text = vorlage != null && (aktion === 'text' || vorlage !== eingesetzt(vorlage)) ? eingesetzt(vorlage) : null;
         taten.push([ms, () => {
-          if (aktion === 'erscheint') verborgen.find((v) => v.el === el)?.platz.replaceWith(el);
+          if (text !== null) el.textContent = text;
+          if (aktion === 'erscheint') versteckt?.platz.replaceWith(el);
           if (aktion === 'verschwindet') el.remove();
           if (aktion === 'aktiv') el.removeAttribute('disabled');
-          if (aktion === 'text') el.textContent = el.getAttribute('data-neuer-text');
         }]);
       }
     }

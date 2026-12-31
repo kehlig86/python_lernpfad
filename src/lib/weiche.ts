@@ -10,12 +10,14 @@ import { lehrplan, planBlock, type PlanBlock } from './lehrplan';
  * den Fehler zeigt, nicht mit (wie in niveau.ts).
  */
 const MAX_FEHLVERSUCHE = 2;
+/** Freies Schreiben entsteht Zeile für Zeile: Wer oft ausführt, arbeitet richtig. Darum sind dort mehr Anläufe erlaubt. */
+const MAX_FEHLVERSUCHE_SCHREIBEN = 8;
 
 interface BlockErgebnis {
   block: PlanBlock;
   /** Aufgaben dieses Blocks im Abschluss. */
   aufgaben: number;
-  /** Davon gelöst: richtig beantwortet bzw. ohne Musterlösung und mit höchstens MAX_FEHLVERSUCHE Fehlversuchen. */
+  /** Davon gelöst: richtig beantwortet bzw. ohne Musterlösung und mit nicht zu vielen Fehlversuchen. */
   geloest: number;
 }
 
@@ -31,7 +33,7 @@ export interface Weiche {
 export function geloest(schritt: Schritt, st: SchrittStand): boolean {
   if (!st.erledigt) return false;
   if (ANTWORT_TYPEN.includes(schritt.typ)) return !!st.vorhersageRichtig;
-  const erlaubt = MAX_FEHLVERSUCHE + 1 + (schritt.typ === 'bug' ? 1 : 0);
+  const erlaubt = (schritt.typ === 'schreiben' ? MAX_FEHLVERSUCHE_SCHREIBEN : MAX_FEHLVERSUCHE) + 1 + (schritt.typ === 'bug' ? 1 : 0);
   return !st.mitLoesung && st.versuche <= erlaubt;
 }
 

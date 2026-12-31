@@ -1,7 +1,7 @@
 ---
 titel: Warten statt schlafen
 dauer_min: 35
-version: 2
+version: 3
 fuehrt_ein: [rf-warten]
 ziele:
   - Erklären, wie die Browser Library von selbst wartet und wie lange
@@ -40,12 +40,14 @@ Mit Warten auf den Zustand
     Get Text    id=status    ==    2 Bestellungen geladen
 ```
 
+Am sichersten wartest du auf das *Ergebnis*, das du brauchst: `Wait For Elements State    text=Bestellung 8    visible`. Auf das Verschwinden einer Ladeanzeige zu warten klappt nur, wenn sie beim Warten schon da ist.
+
 Der Übungsbrowser der App kennt dieselben Einstellungen. Auf der Übungsseite `bestellungen.html` erscheinen die Bestellungen 1,5 Sekunden nach dem Klick, solange zeigt die Seite eine Ladeanzeige.
 
 ```markdown hintergrund
 Für Prüfungen außerhalb des Browsers, etwa ob eine Datei angekommen ist, gibt es in BuiltIn `Wait Until Keyword Succeeds    30s    2s    Datei Sollte Da Sein`: Es versucht ein Keyword alle zwei Sekunden, höchstens dreißig Sekunden lang.
 
-Auf das Verschwinden einer Ladeanzeige zu warten klappt nur, wenn sie beim Warten schon da ist. Zeigt eine Anwendung sie erst einen Moment nach dem Klick, ist `detached` sofort erfüllt, und der Test prüft zu früh. Dann wartest du besser auf das Ergebnis selbst, etwa `Wait For Elements State    text=Bestellung 8    visible`.
+Zeigt eine Anwendung die Ladeanzeige erst einen Moment nach dem Klick, ist `detached` sofort erfüllt, und der Test prüft zu früh. Darum ist das Ergebnis selbst der bessere Punkt zum Warten.
 
 Ein höherer Timeout macht einen kaputten Test nur langsamer rot. Wartet ein Test regelmäßig lange, steckt meist ein Problem in der Anwendung oder in der Testumgebung dahinter, das man melden sollte.
 ```
@@ -369,7 +371,7 @@ Statt einer geratenen Pause wartet der Test auf genau das, was er braucht. Er is
 **Aufgabe:** Schreib den Test `Bestellungen laden` für `bestellungen.html`, ohne Sleep:
 
 - Auf `id=laden` klicken.
-- Warten, bis die Ladeanzeige `css=.ladeanzeige` weg ist.
+- Warten, bis die Ladeanzeige `css=.ladeanzeige` weg ist oder `text=Bestellung 8` erscheint.
 - Prüfen, dass `id=status` den Text `2 Bestellungen geladen` hat und es zwei Bestellungen (`css=.bestellung`) gibt.
 
 ```robot start-einstieg
@@ -379,10 +381,10 @@ Library    Uebungsbrowser    timeout=3s
 *** Test Cases ***
 Bestellungen laden
     New Page    bestellungen.html
-    Click    id=laden
-    ___    css=.ladeanzeige    detached
-    Get Text    id=status    ==    2 Bestellungen geladen
-    Get Element Count    css=.bestellung    ==    ___
+    ___
+    ___
+    ___
+    Get Element Count    css=.bestellung    ==    2
 ```
 
 ```robot start
@@ -415,11 +417,11 @@ Library    Uebungsbrowser    timeout=3s
 ```
 
 ```text tipp
-`Wait For Elements State    css=.ladeanzeige    detached` wartet, bis sie weg ist.
+Der Ablauf ist immer derselbe: handeln, warten, prüfen. Schreib zuerst den Klick, dann das Warten, dann die Prüfung des Status.
 ```
 
 ```text tipp
-Danach `Get Text    id=status    ==    2 Bestellungen geladen` und `Get Element Count    css=.bestellung    ==    2`.
+`Click    id=laden`, danach `Wait For Elements State    css=.ladeanzeige    detached`, danach `Get Text    id=status    ==    2 Bestellungen geladen`.
 ```
 
 ```python check

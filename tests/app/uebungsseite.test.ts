@@ -35,6 +35,17 @@ describe('Übungsseite von Hand bedienen', () => {
     expect(mitCode.querySelector('#hinweis')).toBeNull();
   });
 
+  it('setzt Feldwerte in den Text ein, der nach dem Klick erscheint, auch beim zweiten Mal', () => {
+    const el = seite('<input id="benutzer"><button id="los">Los</button><p id="gruss" data-erscheint-nach="id=los">Hallo {benutzer}</p>');
+    const feld = el.querySelector<HTMLInputElement>('#benutzer')!;
+    feld.value = 'ben';
+    klick(el, '#los');
+    expect(el.querySelector('#gruss')!.textContent).toBe('Hallo ben');
+    feld.value = 'anna';
+    klick(el, '#los');
+    expect(el.querySelector('#gruss')!.textContent).toBe('Hallo anna');
+  });
+
   it('verzögert, was eine Verzögerung hat', async () => {
     const el = seite();
     klick(el, '#einloesen');

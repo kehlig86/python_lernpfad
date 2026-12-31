@@ -4,7 +4,7 @@ import { dauerText } from '../lib/einstufung';
 import type { LektionStand, SchrittStand } from '../lib/fortschritt';
 import { ANTWORT_TYPEN, ausblickVon, mitNiveau, NIVEAUS, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
 import { ZIEL } from '../lib/kurs';
-import { planBlock } from '../lib/lehrplan';
+import { LETZTE_PFLICHT, planBlock } from '../lib/lehrplan';
 import { restText, type EtappenStand, type Meilenstein } from '../lib/lernweg';
 import { NIVEAU_INFO, niveauVorschlag } from '../lib/niveau';
 import { weiche as weicheVon, type Weiche } from '../lib/weiche';
@@ -121,13 +121,14 @@ function KartenHinweis({ lektion, schritte, stand }: Pick<Props, 'lektion' | 'sc
  */
 function WeicheErgebnis({ weiche, lektion }: { weiche: Weiche; lektion: Lektion }) {
   const naechsteEtappe = (planBlock(lektion.blockId)?.etappe ?? 0) + 1;
+  const bereitTitel = naechsteEtappe > LETZTE_PFLICHT ? 'Alles sitzt' : `Bereit für Etappe ${naechsteEtappe}`;
   return (
     <section className={weiche.bereit ? 'weiche weiche-bereit' : 'weiche'} aria-labelledby="weiche-titel">
-      <h2 id="weiche-titel">{weiche.bereit ? `Bereit für Etappe ${naechsteEtappe}` : `Wiederhole zuerst: ${weiche.wiederholen!.titel}`}</h2>
+      <h2 id="weiche-titel">{weiche.bereit ? bereitTitel : `Wiederhole zuerst: ${weiche.wiederholen!.titel}`}</h2>
       <p>
         {weiche.bereit
-          ? 'Du hast jede Aufgabe ohne Musterlösung und mit höchstens zwei Fehlversuchen gelöst.'
-          : 'Hier sitzt noch nicht alles. Ein zweiter Durchgang durch diesen Block lohnt sich vor der nächsten Etappe. Weitergehen kannst du trotzdem.'}
+          ? 'Du hast jede Aufgabe selbst gelöst, ohne Musterlösung.'
+          : 'Hier sitzt noch nicht alles. Ein zweiter Durchgang durch diesen Block lohnt sich, bevor du weitergehst. Weitergehen kannst du trotzdem.'}
       </p>
       <ul className="weiche-bloecke">
         {weiche.bloecke.map((b) => (

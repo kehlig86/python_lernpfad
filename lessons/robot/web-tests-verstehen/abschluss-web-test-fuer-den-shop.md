@@ -12,7 +12,7 @@ ziele:
 
 ## Die Shop-Suite {id=die-shop-suite typ=info niveau=einstieg}
 
-Vor dir liegt eine Web-Testsuite, wie sie im Team aussieht. Alles aus den Robot-Blöcken steckt drin: eine Resource-Datei mit Keywords, Setup und Teardown (Block „Eigene Keywords“), Tags (Block „Tags, Ablauf und Testdaten“), stabile Selektoren (Block „Web-Grundlagen“) und Warten statt Schlafen (Block „Warten“).
+Vor dir liegt eine Web-Testsuite, wie sie im Team aussieht. Alles aus den Robot-Blöcken steckt drin: eine Resource-Datei mit Keywords, Setup und Teardown (Block „Eigene Keywords“), Tags (Block „Tags, Ablauf und Testdaten“), stabile Selektoren (Block „Web-Grundlagen“) und Warten statt Schlafen (Block „Warten und Abschluss“).
 
 ```robot
 *** Settings ***

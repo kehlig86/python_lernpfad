@@ -1,7 +1,7 @@
 ---
 titel: Eigene Keywords
-dauer_min: 30
-version: 2
+dauer_min: 35
+version: 3
 fuehrt_ein: [rf-keywords]
 ziele:
   - Schritte im Abschnitt *** Keywords *** unter einem fachlichen Namen zusammenfassen
@@ -11,34 +11,40 @@ ziele:
 
 ## Keywords selbst bauen {id=keywords-selbst-bauen typ=info}
 
-Eigene Keywords stehen im Abschnitt `*** Keywords ***`. Sie fassen Schritte unter einem fachlichen Namen zusammen:
+Fünf Zeilen für jede Anmeldung, in jedem Test: Das wird schnell unübersichtlich. Ein **eigenes Keyword** fasst Schritte unter einem fachlichen Namen zusammen. Es steht im Abschnitt `*** Keywords ***`:
 
 ```robot
 *** Test Cases ***
-Startseite nach dem Login
-    Melde Admin An
-    Startseite Sollte Erreichbar Sein
+Gruß erscheint
+    Melde Anna An
+    Get Text     id=gruss    ==    Hallo anna
 
 *** Keywords ***
-Melde Admin An
-    [Documentation]    Meldet den Testbenutzer admin an.
-    ${benutzer}=    Set Variable    admin
-    Log To Console    Angemeldet als ${benutzer}
-
-Startseite Sollte Erreichbar Sein
-    ${titel}=    Set Variable    Stage Client - Startseite
-    Should Contain    ${titel}    Startseite
+Melde Anna An
+    [Documentation]    Öffnet die Kontoseite und meldet die Testkundin anna an.
+    New Page     konto.html
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
 ```
+
+Das kennst du schon: Es ist eine Funktion.
+
+| Python | Robot Framework |
+| --- | --- |
+| `def melde_anna_an():` | `Melde Anna An` unter `*** Keywords ***` |
+| eingerückte Zeilen darunter | eingerückte Schritte darunter |
+| `melde_anna_an()` | `Melde Anna An` als Schritt im Test |
 
 - Ein Keyword ist aufgebaut wie ein Test: der Name ganz links, darunter eingerückt die Schritte.
 - `[Documentation]` erklärt in einem Satz, was das Keyword tut. Der Satz erscheint im Log und im Editor.
 - Aufgerufen wird ein eigenes Keyword wie jedes andere: mit seinem Namen. Eigene Keywords dürfen andere Keywords aufrufen, auch eigene.
 - Die Reihenfolge der Abschnitte ist egal. Üblich: `*** Settings ***`, `*** Variables ***`, `*** Test Cases ***`, `*** Keywords ***`.
 
-Der eigentliche Gewinn ist die Sprache: Ein Test aus fachlichen Keywords wie `Melde Admin An` versteht auch jemand, der den Code dahinter nie gesehen hat. Die technischen Details stecken in den Keywords, und ändert sich ein Detail, änderst du es an einer Stelle.
+Der eigentliche Gewinn ist die Sprache: Einen Test aus fachlichen Keywords wie `Melde Anna An` versteht auch jemand, der den Code dahinter nie gesehen hat. Die technischen Details stecken in den Keywords, und ändert sich ein Detail, änderst du es an einer Stelle.
 
 ```markdown hintergrund
-Faustregel für gute Keywords: Der Name sagt, **was** passiert, nicht **wie**. `Melde Admin An` statt `Setze Variable Und Logge Benutzer`. Prüf-Keywords heißen oft `… Sollte … Sein`.
+Faustregel für gute Keywords: Der Name sagt, **was** passiert, nicht **wie**. `Melde Anna An` statt `Fülle Zwei Felder Und Klicke`. Prüf-Keywords heißen oft `… Sollte … Sein`.
 
 Im Log steht ein eigenes Keyword als ein Schritt, darunter eingerückt seine eigenen Schritte. Ist es rot, siehst du dort, welcher innere Schritt gescheitert ist.
 ```
@@ -125,16 +131,18 @@ Der Abschnitt entscheidet: Unter `*** Test Cases ***` ist `Melde An` ein Test, k
 
 ## Ein Keyword im Log {id=ein-keyword-im-log typ=frage niveau=einstieg,basis}
 
-Das eigene Keyword aus Schritt 1:
+Das eigene Keyword aus dem Beispiel:
 
 ```robot
-Melde Admin An
-    [Documentation]    Meldet den Testbenutzer admin an.
-    ${benutzer}=    Set Variable    admin
-    Log To Console    Angemeldet als ${benutzer}
+Melde Anna An
+    [Documentation]    Öffnet die Kontoseite und meldet die Testkundin anna an.
+    New Page     konto.html
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
 ```
 
-Wie zeigt das Log den Schritt `Melde Admin An`?
+Wie zeigt das Log den Schritt `Melde Anna An`?
 
 ```text wahl-richtig
 Als einen Schritt, darunter eingerückt seine eigenen Schritte mit ihren Meldungen.
@@ -147,13 +155,13 @@ Eigene Keywords stehen im Log genauso wie andere. Klappst du sie auf, siehst du 
 ```
 
 ```text wahl
-Als zwei einzelne Schritte ohne den Namen `Melde Admin An`.
+Als vier einzelne Schritte ohne den Namen `Melde Anna An`.
 ---
 Der Name bleibt sichtbar. So erkennst du im Log die fachlichen Schritte wieder.
 ```
 
 ```markdown erklaerung
-Im Log bleibt die Struktur erhalten: `Melde Admin An` ist ein Schritt, darunter `Set Variable` und `Log To Console`. Bei einem Fehler zeigt das Log genau den inneren Schritt, der rot ist.
+Im Log bleibt die Struktur erhalten: `Melde Anna An` ist ein Schritt, darunter stehen `New Page`, `Fill Text` und `Click`. Bei einem Fehler zeigt das Log genau den inneren Schritt, der rot ist.
 ```
 
 ## Den Abschnitt benennen {id=den-abschnitt-benennen typ=luecke sprache=robot}
@@ -255,139 +263,249 @@ Startseite
 Ein Keyword braucht eingerückte Schritte. `User keyword cannot be empty` heißt: Unter dem Namen steht nichts Eingerücktes.
 ```
 
-## Ein Prüf-Keyword für zwei Tests {id=ein-pruef-keyword-fuer-zwei-tests typ=schreiben sprache=robot}
+## Vier Zeilen, die sich wiederholen {id=vier-zeilen-die-sich-wiederholen typ=schreiben sprache=robot}
 
-**Aufgabe:** Schreib das Keyword `Umgebung Sollte QA Sein`: Es speichert `QA` in `${umgebung}`, prüft mit `Should Be Equal`, dass es `QA` ist, und schreibt `Umgebung geprüft` in die Konsole.
+Jeder Test zum Konto beginnt mit denselben vier Zeilen der Anmeldung.
 
-- Rufe es in beiden Tests auf.
+**Aufgabe:** Zieh die vier Zeilen in ein Keyword `Melde Anna An` und ruf es in beiden Tests auf. Die Prüfungen bleiben in den Tests.
 
 ```robot start-einstieg
-*** Test Cases ***
-Anmeldung
-    Umgebung Sollte QA Sein
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Suche
-    Umgebung Sollte QA Sein
+*** Test Cases ***
+Gruß erscheint
+    Melde Anna An
+    Get Text     id=gruss    ==    Hallo anna
+
+Punkte werden angezeigt
+    ___
+    Get Text     id=punkte    ==    120 Punkte
 
 *** Keywords ***
-Umgebung Sollte QA Sein
-    ${umgebung}=    Set Variable    ___
-    Should Be Equal    ${umgebung}    QA
-    Log To Console    ___
+Melde Anna An
+    New Page     konto.html
+    Fill Text    id=benutzer    anna
+    ___
+    Click        id=anmelden
 ```
 
 ```robot start
-*** Test Cases ***
-Anmeldung
-    Umgebung Sollte QA Sein
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Suche
-    Umgebung Sollte QA Sein
+*** Test Cases ***
+Gruß erscheint
+    New Page     konto.html
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo anna
+
+Punkte werden angezeigt
+    Melde Anna An
+    Get Text     id=punkte    ==    120 Punkte
 
 *** Keywords ***
-# Keyword „Umgebung Sollte QA Sein“
+# Keyword „Melde Anna An“
 ```
 
 ```robot start-sicher
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-Anmeldung
-    # das Keyword aufrufen
+Gruß erscheint
+    New Page     konto.html
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo anna
+
+Punkte werden angezeigt
+    Melde Anna An
+    Get Text     id=punkte    ==    120 Punkte
+```
+
+```robot beilage konto.html
+<html><head><title>Shop - Konto</title></head><body>
+<h1>Dein Konto</h1>
+<form>
+  <label for="benutzer">Benutzer</label>
+  <input id="benutzer">
+  <label for="passwort">Passwort</label>
+  <input id="passwort" type="password">
+  <button id="anmelden" type="submit">Anmelden</button>
+</form>
+<p id="gruss" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=*; passwort=geheim">Hallo {benutzer}</p>
+<p id="punkte" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=*; passwort=geheim">120 Punkte</p>
+<p id="fehler" data-erscheint-nach="id=anmelden" data-nur-wenn="passwort!=geheim">Passwort ist falsch</p>
+</body></html>
 ```
 
 ```text tipp
-Das Keyword ist aufgebaut wie ein Test: Name ganz links, Schritte eingerückt darunter.
+Das Keyword ist aufgebaut wie ein Test: Name ganz links, Schritte eingerückt darunter. Die vier Zeilen kannst du unverändert übernehmen.
 ```
 
 ```text tipp
-Beide Tests rufen es mit seinem Namen auf: `Umgebung Sollte QA Sein`.
+Im Test bleiben zwei Zeilen übrig: `Melde Anna An` und die Prüfung mit `Get Text`.
 ```
 
 ```python check
-pruefe(test("Anmeldung") is not None and test("Suche") is not None, f"Es braucht die Tests Anmeldung und Suche. Gefunden: {namen()}")
+pruefe(test("Gruß erscheint") is not None and test("Punkte werden angezeigt") is not None, f"Es braucht die Tests Gruß erscheint und Punkte werden angezeigt. Gefunden: {namen()}")
+pruefe("*** Keywords ***" in code, "Das Keyword steht im Abschnitt *** Keywords ***.")
 for t in tests:
-    pruefe(benutzt(t, "Umgebung Sollte QA Sein"), f"„{t['name']}“ soll das Keyword Umgebung Sollte QA Sein aufrufen.")
+    pruefe(benutzt(t, "Melde Anna An"), f"„{t['name']}“ soll das Keyword Melde Anna An aufrufen.")
     pruefe(t["status"] == "PASS", f"„{t['name']}“ ist rot: {t['message']}")
-pruefe(ausgabe.count("Umgebung geprüft") == 2, "Jeder Test soll „Umgebung geprüft“ in die Konsole schreiben, über das Keyword.")
-pruefe("*** Keywords ***" in code, "Das Keyword steht unter *** Keywords ***.")
-pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
+in_tests = code.split("*** Test Cases ***")[1].split("*** Keywords ***")[0]
+pruefe("Fill Text" not in in_tests and "Click" not in in_tests, "In den Tests stehen noch Zeilen der Anmeldung. Sie gehören ins Keyword.")
+rot = rote_auf("konto.html", {"Hallo {benutzer}": "Fehler 500", "120 Punkte": "0 Punkte"})
+pruefe("Gruß erscheint" in rot and "Punkte werden angezeigt" in rot, "Zeigt die Seite etwas Falsches, bleibt mindestens ein Test grün. Die Prüfungen mit Get Text gehören weiter in die Tests.")
 ```
 
 ```robot loesung
-*** Test Cases ***
-Anmeldung
-    Umgebung Sollte QA Sein
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Suche
-    Umgebung Sollte QA Sein
+*** Test Cases ***
+Gruß erscheint
+    Melde Anna An
+    Get Text     id=gruss    ==    Hallo anna
+
+Punkte werden angezeigt
+    Melde Anna An
+    Get Text     id=punkte    ==    120 Punkte
 
 *** Keywords ***
-Umgebung Sollte QA Sein
-    ${umgebung}=    Set Variable    QA
-    Should Be Equal    ${umgebung}    QA
-    Log To Console    Umgebung geprüft
+Melde Anna An
+    New Page     konto.html
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
 ```
 
 ```robot richtig
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Keywords ***
-Umgebung Sollte QA Sein
-    [Documentation]    Prüft, dass die Tests gegen QA laufen.
-    VAR    ${umgebung}    QA
-    Should Be Equal    ${umgebung}    QA
-    Log To Console    Umgebung geprüft
+Melde Anna An
+    [Documentation]    Meldet anna an.
+    New Page     konto.html
+    Fill Text    id=passwort    geheim
+    Fill Text    id=benutzer    anna
+    Click        id=anmelden
 
 *** Test Cases ***
-Anmeldung
-    Umgebung Sollte QA Sein
+Gruß erscheint
+    Melde Anna An
+    Get Text     id=gruss    ==    Hallo anna
 
-Suche
-    Umgebung Sollte QA Sein
+Punkte werden angezeigt
+    Melde Anna An
+    Get Text     id=punkte    ==    120 Punkte
 ```
 
 ```robot falsch
-*** Test Cases ***
-Anmeldung
-    ${umgebung}=    Set Variable    QA
-    Should Be Equal    ${umgebung}    QA
-    Log To Console    Umgebung geprüft
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Suche
-    ${umgebung}=    Set Variable    QA
-    Should Be Equal    ${umgebung}    QA
-    Log To Console    Umgebung geprüft
+*** Test Cases ***
+Gruß erscheint
+    New Page     konto.html
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo anna
+
+Punkte werden angezeigt
+    New Page     konto.html
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
+    Get Text     id=punkte    ==    120 Punkte
 ```
 
 ```robot falsch
-*** Test Cases ***
-Anmeldung
-    Umgebung Sollte QA Sein
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Suche
-    Log To Console    Umgebung geprüft
+*** Test Cases ***
+Gruß erscheint
+    Melde Anna An
+    Get Text     id=gruss    ==    Hallo anna
+
+Punkte werden angezeigt
+    New Page     konto.html
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
+    Get Text     id=punkte    ==    120 Punkte
 
 *** Keywords ***
-Umgebung Sollte QA Sein
-    ${umgebung}=    Set Variable    QA
-    Should Be Equal    ${umgebung}    QA
-    Log To Console    Umgebung geprüft
+Melde Anna An
+    New Page     konto.html
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Gruß erscheint
+    Melde Anna An
+    Get Text     id=gruss    ==    Hallo anna
+
+Punkte werden angezeigt
+    Melde Anna An
+
+*** Keywords ***
+Melde Anna An
+    New Page     konto.html
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
 ```
 
 ```markdown merksatz
-Was mehrere Tests gleich tun, gehört in ein Keyword. Ändert sich etwas, änderst du es an einer Stelle.
+Was mehrere Tests gleich tun, gehört in ein Keyword. Ändert sich die Anmeldung, änderst du eine Stelle statt zwanzig.
 ```
 
 ## Herausforderung: Keywords bauen aufeinander auf {id=herausforderung-keywords-aufeinander typ=schreiben sprache=robot niveau=sicher}
 
-**Aufgabe:** Schreib zwei Keywords.
+**Aufgabe:** Schreib zwei Keywords, beide mit einer `[Documentation]`.
 
-- `Öffne Stage Client` schreibt `Stage Client offen` in die Konsole.
-- `Melde Admin An` ruft zuerst `Öffne Stage Client` auf und schreibt dann `Admin angemeldet`.
-- Beide haben eine `[Documentation]`.
-- Der Test `Login` ruft nur `Melde Admin An` auf.
+- `Öffne Konto` öffnet `konto.html`.
+- `Melde Anna An` ruft zuerst `Öffne Konto` auf und meldet dann `anna` mit `geheim` an.
+- Der Test bleibt, wie er ist.
 
 ```robot start
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-Login
-    Melde Admin An
+Gruß erscheint
+    Melde Anna An
+    Get Text     id=gruss    ==    Hallo anna
+```
+
+```robot beilage konto.html
+<html><head><title>Shop - Konto</title></head><body>
+<h1>Dein Konto</h1>
+<form>
+  <label for="benutzer">Benutzer</label>
+  <input id="benutzer">
+  <label for="passwort">Passwort</label>
+  <input id="passwort" type="password">
+  <button id="anmelden" type="submit">Anmelden</button>
+</form>
+<p id="gruss" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=*; passwort=geheim">Hallo {benutzer}</p>
+<p id="punkte" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=*; passwort=geheim">120 Punkte</p>
+<p id="fehler" data-erscheint-nach="id=anmelden" data-nur-wenn="passwort!=geheim">Passwort ist falsch</p>
+</body></html>
 ```
 
 ```text tipp
@@ -395,74 +513,99 @@ Ein eigenes Keyword ruft ein anderes eigenes Keyword auf wie jedes Keyword: mit 
 ```
 
 ```python check
-t = test("Login")
+t = test("Gruß erscheint")
 pruefe(t is not None and t["status"] == "PASS", f"Der Test ist rot: {t['message'] if t else ''}")
-pruefe(benutzt(t, "Melde Admin An") and benutzt(t, "Öffne Stage Client"), "Melde Admin An soll Öffne Stage Client aufrufen.")
-pruefe(ausgabe.find("Stage Client offen") < ausgabe.find("Admin angemeldet") and "Stage Client offen" in ausgabe, "Erst „Stage Client offen“, dann „Admin angemeldet“.")
+pruefe(benutzt(t, "Melde Anna An") and benutzt(t, "Öffne Konto"), "Melde Anna An soll Öffne Konto aufrufen.")
 pruefe(code.count("[Documentation]") >= 2, "Beide Keywords bekommen eine [Documentation].")
-pruefe(code.split("*** Test Cases ***")[1].split("***")[0].count("Öffne Stage Client") == 0, "Der Test ruft nur Melde Admin An auf.")
+pruefe(code.count("New Page") == 1, "Die Seite öffnet nur noch Öffne Konto.")
+pruefe(code.split("*** Test Cases ***")[1].split("***")[0].count("Öffne Konto") == 0, "Der Test ruft nur Melde Anna An auf.")
+pruefe(rote_auf("konto.html", {"Hallo {benutzer}": "Fehler 500"}), "Lass die Prüfung im Test stehen.")
 ```
 
 ```robot loesung
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-Login
-    Melde Admin An
+Gruß erscheint
+    Melde Anna An
+    Get Text     id=gruss    ==    Hallo anna
 
 *** Keywords ***
-Öffne Stage Client
-    [Documentation]    Öffnet die Startseite des Stage Client.
-    Log To Console    Stage Client offen
+Öffne Konto
+    [Documentation]    Öffnet die Kontoseite.
+    New Page     konto.html
 
-Melde Admin An
-    [Documentation]    Öffnet den Stage Client und meldet admin an.
-    Öffne Stage Client
-    Log To Console    Admin angemeldet
+Melde Anna An
+    [Documentation]    Öffnet die Kontoseite und meldet anna an.
+    Öffne Konto
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
 ```
 
 ```robot richtig
-*** Keywords ***
-Melde Admin An
-    [Documentation]    Meldet admin an.
-    Öffne Stage Client
-    Log To Console    Admin angemeldet
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Öffne Stage Client
-    [Documentation]    Öffnet den Client.
-    Log To Console    Stage Client offen
+*** Keywords ***
+Melde Anna An
+    [Documentation]    Öffnet die Kontoseite und meldet anna an.
+    Öffne Konto
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
+
+Öffne Konto
+    [Documentation]    Öffnet die Kontoseite.
+    New Page     konto.html
 
 *** Test Cases ***
-Login
-    Melde Admin An
+Gruß erscheint
+    Melde Anna An
+    Get Text     id=gruss    ==    Hallo anna
 ```
 
 ```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-Login
-    Melde Admin An
+Gruß erscheint
+    Melde Anna An
+    Get Text     id=gruss    ==    Hallo anna
 
 *** Keywords ***
-Öffne Stage Client
-    Log To Console    Stage Client offen
+Öffne Konto
+    New Page     konto.html
 
-Melde Admin An
-    Öffne Stage Client
-    Log To Console    Admin angemeldet
+Melde Anna An
+    Öffne Konto
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
 ```
 
 ```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-Login
-    Melde Admin An
+Gruß erscheint
+    Melde Anna An
+    Get Text     id=gruss    ==    Hallo anna
 
 *** Keywords ***
-Öffne Stage Client
-    [Documentation]    Öffnet die Startseite des Stage Client.
-    Log To Console    Stage Client offen
+Öffne Konto
+    [Documentation]    Öffnet die Kontoseite.
+    New Page     konto.html
 
-Melde Admin An
-    [Documentation]    Meldet admin an.
-    Log To Console    Admin angemeldet
-    Öffne Stage Client
+Melde Anna An
+    [Documentation]    Öffnet die Kontoseite und meldet anna an.
+    New Page     konto.html
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
 ```
 
 ```markdown merksatz

@@ -1,7 +1,7 @@
 ---
 titel: Setup und Teardown – vorbereiten und aufräumen
 dauer_min: 30
-version: 2
+version: 3
 fuehrt_ein: [rf-setup]
 ziele:
   - Vorbereitung und Aufräumen mit Suite- und Test-Setup und -Teardown trennen
@@ -292,151 +292,225 @@ Räume Auf
 Aufräumen gehört in den Teardown, nicht ans Ende des Tests. Nur der Teardown läuft auch nach einem Fehler.
 ```
 
-## Rahmen für eine Suite {id=rahmen-fuer-eine-suite typ=schreiben sprache=robot}
+## Anmelden vor jedem Test {id=anmelden-vor-jedem-test typ=schreiben sprache=robot}
 
-**Aufgabe:** Ergänze in `*** Settings ***` den Rahmen für die Suite: Ein `Suite Setup` schreibt `Umgebung bereit`, ein `Test Setup` schreibt `anmelden`, ein `Test Teardown` ruft das Keyword `Abmelden` auf.
+Beide Tests brauchen eine angemeldete Kundin. Das Keyword dafür gibt es schon, nur ruft es niemand auf. Darum sind beide rot.
+
+**Aufgabe:** Ergänze in `*** Settings ***` zwei Zeilen. Die Tests bleiben, wie sie sind.
+
+- Vor jedem Test läuft `Melde Kunden An` mit `anna`.
+- Nach jedem Test schließt `Close Page` die Seite.
 
 ```robot start-einstieg
 *** Settings ***
-Suite Setup      Log To Console    Umgebung bereit
-Test Setup       Log To Console    ___
+Library    Uebungsbrowser    timeout=2s
+Test Setup       ___    anna
 Test Teardown    ___
 
 *** Test Cases ***
-Startseite
-    Log To Console    Startseite ok
+Gruß erscheint
+    Get Text     id=gruss    ==    Hallo anna
 
-Suche
-    Log To Console    Suche ok
+Punkte werden angezeigt
+    Get Text     id=punkte    ==    120 Punkte
 
 *** Keywords ***
-Abmelden
-    Log To Console    abmelden
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
 ```
 
 ```robot start
 *** Settings ***
-# Suite Setup, Test Setup, Test Teardown
+Library    Uebungsbrowser    timeout=2s
+# Test Setup
+Test Teardown    Close Page
 
 *** Test Cases ***
-Startseite
-    Log To Console    Startseite ok
+Gruß erscheint
+    Get Text     id=gruss    ==    Hallo anna
 
-Suche
-    Log To Console    Suche ok
+Punkte werden angezeigt
+    Get Text     id=punkte    ==    120 Punkte
 
 *** Keywords ***
-Abmelden
-    Log To Console    abmelden
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
 ```
 
 ```robot start-sicher
-*** Test Cases ***
-Startseite
-    Log To Console    Startseite ok
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Suche
-    Log To Console    Suche ok
+*** Test Cases ***
+Gruß erscheint
+    Get Text     id=gruss    ==    Hallo anna
+
+Punkte werden angezeigt
+    Get Text     id=punkte    ==    120 Punkte
 
 *** Keywords ***
-Abmelden
-    Log To Console    abmelden
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+```
+
+```robot beilage konto.html
+<html><head><title>Shop - Konto</title></head><body>
+<h1>Dein Konto</h1>
+<form>
+  <label for="benutzer">Benutzer</label>
+  <input id="benutzer">
+  <label for="passwort">Passwort</label>
+  <input id="passwort" type="password">
+  <button id="anmelden" type="submit">Anmelden</button>
+</form>
+<p id="gruss" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=*; passwort=geheim">Hallo {benutzer}</p>
+<p id="punkte" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=*; passwort=geheim">120 Punkte</p>
+<p id="fehler" data-erscheint-nach="id=anmelden" data-nur-wenn="passwort!=geheim">Passwort ist falsch</p>
+</body></html>
 ```
 
 ```text tipp
-Jede Einstellung steht in einer eigenen Zeile unter `*** Settings ***`, dahinter das Keyword mit seinen Argumenten.
+Hinter `Test Setup` steht ein Keyword mit seinen Argumenten, genau wie ein Schritt im Test.
 ```
 
 ```text tipp
-`Test Teardown    Abmelden` ruft dein Keyword nach jedem Test auf.
+`Test Setup    Melde Kunden An    anna` und darunter `Test Teardown    Close Page`.
 ```
 
 ```python check
-pruefe(alle_gruen() and len(tests) == 2, "Beide Tests sollen grün bleiben.")
-pruefe(ausgabe.count("Umgebung bereit") == 1, "„Umgebung bereit“ soll genau einmal erscheinen, vor allen Tests.")
-pruefe(ausgabe.count("anmelden") == 2, "„anmelden“ soll vor jedem Test erscheinen.")
-pruefe(ausgabe.count("abmelden") == 2, "„abmelden“ soll nach jedem Test erscheinen.")
-reihe = []
-for x in ["Umgebung bereit", "anmelden", "Startseite ok", "abmelden"]:
-    reihe.append(ausgabe.find(x))
-pruefe(reihe == sorted(reihe), "Die Reihenfolge stimmt nicht: erst Umgebung bereit, dann anmelden, der Test, abmelden.")
-pruefe("Abmelden" in code.split("*** Test Cases ***")[0], "Der Test Teardown ruft das Keyword Abmelden auf.")
+pruefe(len(tests) == 2, f"Lass die zwei Tests, wie sie sind. Gefunden: {namen()}")
+pruefe(alle_gruen(), f"Noch rot: {rote()}")
+einstellungen = code.split("*** Test Cases ***")[0]
+pruefe("Test Setup" in einstellungen and "Melde Kunden An" in einstellungen, "Ruf Melde Kunden An mit Test Setup in *** Settings *** auf, nicht in den Tests.")
+pruefe("Test Teardown" in einstellungen and "Close Page" in einstellungen, "Es fehlt noch Test Teardown mit Close Page.")
+in_tests = code.split("*** Test Cases ***")[1].split("*** Keywords ***")[0]
+pruefe("Melde Kunden An" not in in_tests, "In den Tests steht die Anmeldung nicht mehr, sie läuft über das Test Setup.")
+pruefe(len(rote_auf("konto.html", {"Hallo {benutzer}": "Fehler", "120 Punkte": "0 Punkte"})) == 2, "Lass die Prüfungen in den Tests stehen.")
 ```
 
 ```robot loesung
 *** Settings ***
-Suite Setup      Log To Console    Umgebung bereit
-Test Setup       Log To Console    anmelden
-Test Teardown    Abmelden
+Library    Uebungsbrowser    timeout=2s
+Test Setup       Melde Kunden An    anna
+Test Teardown    Close Page
 
 *** Test Cases ***
-Startseite
-    Log To Console    Startseite ok
+Gruß erscheint
+    Get Text     id=gruss    ==    Hallo anna
 
-Suche
-    Log To Console    Suche ok
+Punkte werden angezeigt
+    Get Text     id=punkte    ==    120 Punkte
 
 *** Keywords ***
-Abmelden
-    Log To Console    abmelden
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
 ```
 
 ```robot richtig
 *** Settings ***
-Test Teardown    Abmelden
-Test Setup       Log To Console    anmelden
-Suite Setup      Log To Console    Umgebung bereit
+Library    Uebungsbrowser    timeout=2s
+Test Teardown    Close Page
+Test Setup       Melde Kunden An    name=anna    passwort=geheim
 
 *** Test Cases ***
-Startseite
-    Log To Console    Startseite ok
+Gruß erscheint
+    Get Text     id=gruss    ==    Hallo anna
 
-Suche
-    Log To Console    Suche ok
+Punkte werden angezeigt
+    Get Text     id=punkte    ==    120 Punkte
 
 *** Keywords ***
-Abmelden
-    Log To Console    abmelden
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
 ```
 
 ```robot falsch
 *** Settings ***
-Suite Setup      Log To Console    Umgebung bereit
-Test Setup       Log To Console    anmelden
-Suite Teardown   Abmelden
+Library    Uebungsbrowser    timeout=2s
+Suite Setup      Melde Kunden An    anna
+Test Teardown    Close Page
 
 *** Test Cases ***
-Startseite
-    Log To Console    Startseite ok
+Gruß erscheint
+    Get Text     id=gruss    ==    Hallo anna
 
-Suche
-    Log To Console    Suche ok
+Punkte werden angezeigt
+    Get Text     id=punkte    ==    120 Punkte
 
 *** Keywords ***
-Abmelden
-    Log To Console    abmelden
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
 ```
 
 ```robot falsch
 *** Settings ***
-Suite Setup      Log To Console    Umgebung bereit
-Test Setup       Log To Console    anmelden
-Test Teardown    Log To Console    abmelden
+Library    Uebungsbrowser    timeout=2s
 
 *** Test Cases ***
-Startseite
-    Log To Console    Startseite ok
+Gruß erscheint
+    Melde Kunden An    anna
+    Get Text     id=gruss    ==    Hallo anna
 
-Suche
-    Log To Console    Suche ok
+Punkte werden angezeigt
+    Melde Kunden An    anna
+    Get Text     id=punkte    ==    120 Punkte
 
 *** Keywords ***
-Abmelden
-    Log To Console    abmelden
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+Test Setup       Melde Kunden An    anna
+
+*** Test Cases ***
+Gruß erscheint
+    Get Text     id=gruss    ==    Hallo anna
+
+Punkte werden angezeigt
+    Get Text     id=punkte    ==    120 Punkte
+
+*** Keywords ***
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
 ```
 
 ```markdown merksatz
-Suite Setup einmal vorher, Test Setup und Test Teardown um jeden Test. Mehrere Schritte packst du in ein Keyword.
+Was jeder Test vorher braucht, steht einmal im `Test Setup`. Die Tests darunter prüfen nur noch.
 ```
 
 ## Herausforderung: ein Bildschirmfoto nur bei Rot {id=herausforderung-bildschirmfoto typ=schreiben sprache=robot niveau=sicher}

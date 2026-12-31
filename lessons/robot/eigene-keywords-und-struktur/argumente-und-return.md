@@ -1,7 +1,7 @@
 ---
 titel: Argumente und RETURN – Werte hinein, Werte heraus
 dauer_min: 35
-version: 1
+version: 2
 fuehrt_ein: [rf-argumente]
 ziele:
   - Eigenen Keywords mit [Arguments] Werte übergeben, auch mit Standardwert und Namen
@@ -11,36 +11,43 @@ ziele:
 
 ## Werte hinein, Werte heraus {id=werte-hinein-werte-heraus typ=info}
 
-Ein Keyword wird nützlicher, wenn es Werte bekommt und zurückgibt, wie eine Funktion in Python:
+`Melde Anna An` kann nur anna. Mit **Argumenten** meldet ein Keyword jeden an, wie eine Funktion mit Parametern in Python. Und mit `RETURN` gibt es einen Wert zurück:
 
 ```robot
 *** Test Cases ***
-Anmeldung begrüßt mit Namen
-    ${gruss}=    Melde Benutzer An    anna
-    Should Be Equal    ${gruss}    Willkommen anna
-    ${url}=    Baue Adresse    qa    pfad=/login
-    Should Be Equal    ${url}    https://qa.example.test/login
+Ben sieht seine Punkte
+    Melde Kunden An    ben
+    ${punkte}=    Punktestand
+    Should Be Equal    ${punkte}    120 Punkte
 
 *** Keywords ***
-Melde Benutzer An
-    [Arguments]    ${name}    ${rolle}=tester
-    Log    ${name} meldet sich als ${rolle} an
-    RETURN    Willkommen ${name}
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
 
-Baue Adresse
-    [Arguments]    ${umgebung}    ${pfad}=/
-    RETURN    https://${umgebung}.example.test${pfad}
+Punktestand
+    ${text}=    Get Text    id=punkte
+    RETURN    ${text}
 ```
 
+| Python | Robot Framework |
+| --- | --- |
+| `def melde_an(name, passwort="geheim"):` | `[Arguments]    ${name}    ${passwort}=geheim` |
+| `melde_an("ben")` | `Melde Kunden An    ben` |
+| `return text` | `RETURN    ${text}` |
+
 - `[Arguments]` steht direkt unter dem Namen und legt die Argumente fest. Im Keyword sind sie Variablen.
-- `${rolle}=tester` hat einen **Standardwert**: Fehlt das Argument, gilt `tester`. Wie `def melde_an(name, rolle="tester")` in Python.
-- Beim Aufruf gibst du Argumente der Reihe nach oder **mit Namen**: `pfad=/login`.
-- `RETURN` gibt einen Wert zurück und beendet das Keyword. Im Test speicherst du ihn mit `${gruss}=`. Ohne `RETURN` liefert ein Keyword `None`.
+- `${passwort}=geheim` hat einen **Standardwert**: Fehlt das Argument beim Aufruf, gilt `geheim`.
+- Beim Aufruf gibst du Argumente der Reihe nach oder **mit Namen**: `passwort=falsch`.
+- `RETURN` gibt einen Wert zurück und beendet das Keyword. Im Test speicherst du ihn mit `${punkte}=`. Ohne `RETURN` liefert ein Keyword `None`.
 
 ```markdown hintergrund
 Argumente lassen sich auch in den Namen einbetten: Ein Keyword `Benutzer ${name} Meldet Sich An` ruft man als `Benutzer anna Meldet Sich An` auf. Das liest sich flüssig, wird bei vielen Varianten aber unübersichtlich.
 
-Stimmt die Zahl der Argumente nicht, meldet Robot Framework `Keyword 'Melde Benutzer An' expected 1 to 2 arguments, got 3.` Vor Robot Framework 5 schrieb man `[Return]` statt `RETURN`; in älteren Suiten triffst du das noch.
+Stimmt die Zahl der Argumente nicht, meldet Robot Framework `Keyword 'Melde Kunden An' expected 1 to 2 arguments, got 3.` Vor Robot Framework 5 schrieb man `[Return]` statt `RETURN`; in älteren Suiten triffst du das noch.
 ```
 
 ## Was zeigt die Konsole? {id=was-zeigt-die-konsole typ=vorhersage sprache=robot}
@@ -269,135 +276,247 @@ Melde An
 Optionale Argumente bekommen in `[Arguments]` einen Standardwert: `${rolle}=tester`. Sie stehen hinter den Pflicht-Argumenten.
 ```
 
-## Ein Keyword mit Rückgabe {id=ein-keyword-mit-rueckgabe typ=schreiben sprache=robot}
+## Ein Keyword für alle Kunden {id=ein-keyword-fuer-alle-kunden typ=schreiben sprache=robot}
 
-**Aufgabe:** Schreib das Keyword `Testnutzer Für`: Es bekommt eine `${nummer}` und optional eine `${domain}` mit dem Standardwert `example.com` und gibt `testuser<nummer>@<domain>` zurück.
+Die drei Tests sind fertig. Es fehlt nur das Keyword, das sie alle benutzen.
 
-- Die beiden Tests nutzen es schon.
+**Aufgabe:** Schreib das Keyword `Melde Kunden An`:
+
+- Es bekommt `${name}` und `${passwort}`. Das Passwort hat den Standardwert `geheim`.
+- Es öffnet `konto.html`, füllt beide Felder und klickt auf `id=anmelden`.
 
 ```robot start-einstieg
-*** Test Cases ***
-Standard-Domain
-    ${mail}=    Testnutzer Für    1
-    Should Be Equal    ${mail}    testuser1@example.com
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Andere Domain
-    ${mail}=    Testnutzer Für    2    domain=int.example.com
-    Should Be Equal    ${mail}    testuser2@int.example.com
+*** Test Cases ***
+Anna meldet sich an
+    Melde Kunden An    anna
+    Get Text     id=gruss    ==    Hallo anna
+
+Ben meldet sich an
+    Melde Kunden An    ben
+    Get Text     id=gruss    ==    Hallo ben
+
+Falsches Passwort wird abgelehnt
+    Melde Kunden An    anna    passwort=falsch
+    Get Text     id=fehler    ==    Passwort ist falsch
 
 *** Keywords ***
-Testnutzer Für
-    [Arguments]    ${nummer}    ${domain}=___
-    RETURN    testuser${nummer}@___
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=___
+    New Page     konto.html
+    Fill Text    id=benutzer    ___
+    Fill Text    id=passwort    ___
+    Click        id=anmelden
 ```
 
 ```robot start
-*** Test Cases ***
-Standard-Domain
-    ${mail}=    Testnutzer Für    1
-    Should Be Equal    ${mail}    testuser1@example.com
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Andere Domain
-    ${mail}=    Testnutzer Für    2    domain=int.example.com
-    Should Be Equal    ${mail}    testuser2@int.example.com
+*** Test Cases ***
+Anna meldet sich an
+    Melde Kunden An    anna
+    Get Text     id=gruss    ==    Hallo anna
+
+Ben meldet sich an
+    Melde Kunden An    ben
+    Get Text     id=gruss    ==    Hallo ben
+
+Falsches Passwort wird abgelehnt
+    Melde Kunden An    anna    passwort=falsch
+    Get Text     id=fehler    ==    Passwort ist falsch
 
 *** Keywords ***
-Testnutzer Für
-    # [Arguments] mit Standardwert, RETURN
+Melde Kunden An
+    # [Arguments] mit Standardwert, dann die vier Schritte der Anmeldung
 ```
 
 ```robot start-sicher
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-Standard-Domain
-    ${mail}=    Testnutzer Für    1
-    Should Be Equal    ${mail}    testuser1@example.com
+Anna meldet sich an
+    Melde Kunden An    anna
+    Get Text     id=gruss    ==    Hallo anna
+
+Ben meldet sich an
+    Melde Kunden An    ben
+    Get Text     id=gruss    ==    Hallo ben
+
+Falsches Passwort wird abgelehnt
+    Melde Kunden An    anna    passwort=falsch
+    Get Text     id=fehler    ==    Passwort ist falsch
+```
+
+```robot beilage konto.html
+<html><head><title>Shop - Konto</title></head><body>
+<h1>Dein Konto</h1>
+<form>
+  <label for="benutzer">Benutzer</label>
+  <input id="benutzer">
+  <label for="passwort">Passwort</label>
+  <input id="passwort" type="password">
+  <button id="anmelden" type="submit">Anmelden</button>
+</form>
+<p id="gruss" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=*; passwort=geheim">Hallo {benutzer}</p>
+<p id="punkte" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=*; passwort=geheim">120 Punkte</p>
+<p id="fehler" data-erscheint-nach="id=anmelden" data-nur-wenn="passwort!=geheim">Passwort ist falsch</p>
+</body></html>
 ```
 
 ```text tipp
-`[Arguments]    ${nummer}    ${domain}=example.com` legt beide Argumente fest.
+`[Arguments]    ${name}    ${passwort}=geheim` steht direkt unter dem Namen. Darunter kommen die vier Zeilen, die du aus `Melde Anna An` kennst.
 ```
 
 ```text tipp
-`RETURN    testuser${nummer}@${domain}` setzt die Adresse zusammen.
+Statt der festen Werte stehen die Argumente da: `Fill Text    id=benutzer    ${name}`.
 ```
 
 ```python check
-pruefe(test("Standard-Domain") is not None, "Der Test Standard-Domain bleibt.")
-for t in tests:
-    pruefe(t["status"] == "PASS", f"„{t['name']}“ ist rot: {t['message']}")
-pruefe("[Arguments]" in code and "RETURN" in code, "Das Keyword braucht [Arguments] und RETURN.")
-pruefe("${domain}=example.com" in code.replace(" ", ""), "domain bekommt den Standardwert example.com.")
-pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass die Prüfungen stehen (Should …, Get … mit ==, Wait For …).")
+pruefe(len(tests) == 3, f"Lass die drei Tests, wie sie sind. Gefunden: {namen()}")
+pruefe(alle_gruen(), f"Noch rot: {rote()}")
+pruefe("[Arguments]" in code, "Das Keyword bekommt seine Werte über [Arguments].")
+pruefe("${passwort}=geheim" in code.replace(" ", ""), "Das Passwort bekommt den Standardwert geheim.")
+pruefe("Melde Kunden An    anna    passwort=falsch" in code and "Melde Kunden An    ben" in code, "Lass die Aufrufe in den Tests, wie sie sind, und schreib nur das Keyword.")
+pruefe(len(rote_auf("konto.html", {"Hallo {benutzer}": "Hallo", "Passwort ist falsch": "Fehler"})) == 3, "Die Prüfungen in den Tests bleiben stehen.")
 ```
 
 ```robot loesung
-*** Test Cases ***
-Standard-Domain
-    ${mail}=    Testnutzer Für    1
-    Should Be Equal    ${mail}    testuser1@example.com
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Andere Domain
-    ${mail}=    Testnutzer Für    2    domain=int.example.com
-    Should Be Equal    ${mail}    testuser2@int.example.com
+*** Test Cases ***
+Anna meldet sich an
+    Melde Kunden An    anna
+    Get Text     id=gruss    ==    Hallo anna
+
+Ben meldet sich an
+    Melde Kunden An    ben
+    Get Text     id=gruss    ==    Hallo ben
+
+Falsches Passwort wird abgelehnt
+    Melde Kunden An    anna    passwort=falsch
+    Get Text     id=fehler    ==    Passwort ist falsch
 
 *** Keywords ***
-Testnutzer Für
-    [Arguments]    ${nummer}    ${domain}=example.com
-    RETURN    testuser${nummer}@${domain}
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
 ```
 
 ```robot richtig
-*** Test Cases ***
-Standard-Domain
-    ${mail}=    Testnutzer Für    1
-    Should Be Equal    ${mail}    testuser1@example.com
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Andere Domain
-    ${mail}=    Testnutzer Für    2    domain=int.example.com
-    Should Be Equal    ${mail}    testuser2@int.example.com
+*** Test Cases ***
+Anna meldet sich an
+    Melde Kunden An    anna
+    Get Text     id=gruss    ==    Hallo anna
+
+Ben meldet sich an
+    Melde Kunden An    ben
+    Get Text     id=gruss    ==    Hallo ben
+
+Falsches Passwort wird abgelehnt
+    Melde Kunden An    anna    passwort=falsch
+    Get Text     id=fehler    ==    Passwort ist falsch
 
 *** Keywords ***
-Testnutzer Für
-    [Documentation]    Baut die Adresse eines Testnutzers.
-    [Arguments]    ${nummer}    ${domain}=example.com
-    VAR    ${mail}    testuser${nummer}@${domain}
-    RETURN    ${mail}
+Melde Kunden An
+    [Documentation]    Meldet einen Kunden an.
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=passwort    ${passwort}
+    Fill Text    id=benutzer    ${name}
+    Click        id=anmelden
 ```
 
 ```robot falsch
-*** Test Cases ***
-Standard-Domain
-    ${mail}=    Testnutzer Für    1
-    Should Be Equal    ${mail}    testuser1@example.com
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Andere Domain
-    ${mail}=    Testnutzer Für    2    domain=int.example.com
-    Should Be Equal    ${mail}    testuser2@int.example.com
+*** Test Cases ***
+Anna meldet sich an
+    Melde Kunden An    anna
+    Get Text     id=gruss    ==    Hallo anna
+
+Ben meldet sich an
+    Melde Kunden An    ben
+    Get Text     id=gruss    ==    Hallo ben
+
+Falsches Passwort wird abgelehnt
+    Melde Kunden An    anna    passwort=falsch
+    Get Text     id=fehler    ==    Passwort ist falsch
 
 *** Keywords ***
-Testnutzer Für
-    [Arguments]    ${nummer}    ${domain}=example.com
-    RETURN    testuser${nummer}@example.com
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
 ```
 
 ```robot falsch
-*** Test Cases ***
-Standard-Domain
-    ${mail}=    Testnutzer Für    1
-    Should Be Equal    ${mail}    testuser1@example.com
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-Andere Domain
-    ${mail}=    Testnutzer Für    2    domain=int.example.com
-    Should Be Equal    ${mail}    testuser2@int.example.com
+*** Test Cases ***
+Anna meldet sich an
+    Melde Kunden An    anna
+    Get Text     id=gruss    ==    Hallo anna
+
+Ben meldet sich an
+    Melde Kunden An    ben
+    Get Text     id=gruss    ==    Hallo ben
+
+Falsches Passwort wird abgelehnt
+    Melde Kunden An    anna    passwort=falsch
+    Get Text     id=fehler    ==    Passwort ist falsch
 
 *** Keywords ***
-Testnutzer Für
-    [Arguments]    ${nummer}    ${domain}
-    RETURN    testuser${nummer}@${domain}
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Anna meldet sich an
+    Melde Kunden An    anna
+    Get Text     id=gruss    ==    Hallo anna
+
+Ben meldet sich an
+    Melde Kunden An    ben
+    Get Text     id=gruss    ==    Hallo ben
+
+Falsches Passwort wird abgelehnt
+    Melde Kunden An    anna    passwort=falsch
+    Get Text     id=fehler    ==    Passwort ist falsch
+
+*** Keywords ***
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
 ```
 
 ```markdown merksatz
-`[Arguments]` mit Standardwert und `RETURN`: So wird ein Keyword zur Funktion, die Tests mit passenden Werten versorgt.
+Ein Keyword mit `[Arguments]` arbeitet für viele Fälle. Was fast immer gleich ist, bekommt einen Standardwert.
 ```
 
 ## Herausforderung: eingebettete Argumente {id=herausforderung-eingebettete-argumente typ=schreiben sprache=robot niveau=sicher}

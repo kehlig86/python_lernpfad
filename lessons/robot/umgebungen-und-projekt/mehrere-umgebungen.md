@@ -1,7 +1,7 @@
 ---
 titel: Mehrere Umgebungen
 dauer_min: 35
-version: 2
+version: 3
 fuehrt_ein: [rf-umgebungen]
 ziele:
   - Werte pro Umgebung in einer Variablendatei in Python ablegen
@@ -22,10 +22,12 @@ UMGEBUNGEN = {
 }
 
 def get_variables(umgebung="dev"):
-    werte = dict(GEMEINSAM)
+    werte = GEMEINSAM.copy()
     werte.update(UMGEBUNGEN[umgebung])
     return werte
 ```
+
+`GEMEINSAM.copy()` ist eine Kopie der gemeinsamen Werte. `.update(…)` trägt die Werte der Umgebung dazu ein und überschreibt, was schon da ist.
 
 Robot Framework ruft `get_variables` auf, und jeder Schlüssel des Dictionarys wird eine Variable: `${BASIS_URL}`, `${TIMEOUT}`, `${BROWSER}`. Die Umgebung wählst du an einer von zwei Stellen:
 
@@ -62,7 +64,7 @@ UMGEBUNGEN = {
 }
 
 def get_variables(umgebung="dev"):
-    werte = dict(GEMEINSAM)
+    werte = GEMEINSAM.copy()
     werte.update(UMGEBUNGEN[umgebung])
     return werte
 ```
@@ -106,7 +108,7 @@ UMGEBUNGEN = {
 }
 
 def get_variables(umgebung="dev"):
-    werte = dict(GEMEINSAM)
+    werte = GEMEINSAM.copy()
     werte.update(UMGEBUNGEN[umgebung])
     return werte
 ```
@@ -369,16 +371,17 @@ Eine Variablendatei ist normales Python. Scheitert sie, steht die Python-Meldung
 
 ## Eine Variablendatei schreiben {id=eine-variablendatei-schreiben typ=schreiben sprache=robot datei=umgebung.py}
 
-Die Testdatei daneben lädt `umgebung.py` für `qa` und prüft Adresse und Zeitlimit.
+Auf DEV heißt der Testkunde `anna`, auf QA `ben`. Die Testdatei daneben lädt `umgebung.py` für `qa` und meldet den passenden Kunden an.
 
-**Aufgabe:** Schreib `umgebung.py` mit der Funktion `get_variables(umgebung="dev")`.
+**Aufgabe:** Schreib `umgebung.py` mit der Funktion `get_variables(umgebung="dev")`. Sie liefert:
 
-- Sie gibt für `dev` die Werte `BASIS_URL` = `https://dev.example.test` und `TIMEOUT` = `10s` zurück, für `qa` die Werte `BASIS_URL` = `https://qa.example.test` und `TIMEOUT` = `20s`.
+- für `dev`: `KUNDE` = `anna` und `TIMEOUT` = `2s`
+- für `qa`: `KUNDE` = `ben` und `TIMEOUT` = `3s`
 
 ```python start-einstieg
 UMGEBUNGEN = {
-    "dev": {"BASIS_URL": "https://dev.example.test", "TIMEOUT": "10s"},
-    "qa": {"BASIS_URL": ___, "TIMEOUT": "20s"},
+    "dev": {"KUNDE": "anna", "TIMEOUT": "2s"},
+    "qa": {"KUNDE": ___, "TIMEOUT": "3s"},
 }
 
 def get_variables(umgebung="dev"):
@@ -387,7 +390,7 @@ def get_variables(umgebung="dev"):
 
 ```python start
 UMGEBUNGEN = {
-    "dev": {"BASIS_URL": "https://dev.example.test", "TIMEOUT": "10s"},
+    "dev": {"KUNDE": "anna", "TIMEOUT": "2s"},
 }
 
 # def get_variables(umgebung="dev"):
@@ -399,12 +402,33 @@ UMGEBUNGEN = {
 
 ```robot beilage tests.robot
 *** Settings ***
+Library      Uebungsbrowser
 Variables    umgebung.py    qa
 
 *** Test Cases ***
-Gegen QA
-    Should Be Equal    ${BASIS_URL}    https://qa.example.test
-    Should Be Equal    ${TIMEOUT}    20s
+Testkunde meldet sich an
+    Set Browser Timeout    ${TIMEOUT}
+    New Page     konto.html
+    Fill Text    id=benutzer    ${KUNDE}
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ben
+```
+
+```robot beilage konto.html
+<html><head><title>Shop - Konto</title></head><body>
+<h1>Dein Konto</h1>
+<form>
+  <label for="benutzer">Benutzer</label>
+  <input id="benutzer">
+  <label for="passwort">Passwort</label>
+  <input id="passwort" type="password">
+  <button id="anmelden" type="submit">Anmelden</button>
+</form>
+<p id="gruss" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=*; passwort=geheim">Hallo {benutzer}</p>
+<p id="punkte" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=*; passwort=geheim">120 Punkte</p>
+<p id="fehler" data-erscheint-nach="id=anmelden" data-nur-wenn="passwort!=geheim">Passwort ist falsch</p>
+</body></html>
 ```
 
 ```text tipp
@@ -412,23 +436,23 @@ Ein Dictionary pro Umgebung, alle in einem Dictionary `UMGEBUNGEN`. `get_variabl
 ```
 
 ```text tipp
-Die Werte sind Texte, also in Anführungszeichen: `"20s"`.
+Hier schreibst du Python: Texte stehen in Anführungszeichen, `"ben"` und `"3s"`. In der Robot-Datei stehen sie ohne.
 ```
 
 ```python check
-t = test("Gegen QA")
+t = test("Testkunde meldet sich an")
 pruefe(t is not None and t["status"] == "PASS", f"Der Test ist noch rot: {t['message'] if t else ''}")
 ns = {}
 exec(code, ns)
 pruefe("get_variables" in ns, "Es fehlt die Funktion get_variables.")
 dev = ns["get_variables"]()
-pruefe(dev == {"BASIS_URL": "https://dev.example.test", "TIMEOUT": "10s"}, f"Ohne Argument soll get_variables die Werte für dev liefern, sie liefert {dev}.")
+pruefe(dev == {"KUNDE": "anna", "TIMEOUT": "2s"}, f"Ohne Argument soll get_variables die Werte für dev liefern, sie liefert {dev}.")
 ```
 
 ```python loesung
 UMGEBUNGEN = {
-    "dev": {"BASIS_URL": "https://dev.example.test", "TIMEOUT": "10s"},
-    "qa": {"BASIS_URL": "https://qa.example.test", "TIMEOUT": "20s"},
+    "dev": {"KUNDE": "anna", "TIMEOUT": "2s"},
+    "qa": {"KUNDE": "ben", "TIMEOUT": "3s"},
 }
 
 def get_variables(umgebung="dev"):
@@ -438,14 +462,14 @@ def get_variables(umgebung="dev"):
 ```python richtig
 def get_variables(umgebung="dev"):
     if umgebung == "qa":
-        return {"BASIS_URL": "https://qa.example.test", "TIMEOUT": "20s"}
-    return {"BASIS_URL": "https://dev.example.test", "TIMEOUT": "10s"}
+        return {"KUNDE": "ben", "TIMEOUT": "3s"}
+    return {"KUNDE": "anna", "TIMEOUT": "2s"}
 ```
 
 ```python falsch
 UMGEBUNGEN = {
-    "dev": {"BASIS_URL": "https://dev.example.test", "TIMEOUT": "10s"},
-    "qa": {"BASIS_URL": "https://qa.example.test", "TIMEOUT": "20s"},
+    "dev": {"KUNDE": "anna", "TIMEOUT": "2s"},
+    "qa": {"KUNDE": "ben", "TIMEOUT": "3s"},
 }
 
 def get_variables(umgebung="qa"):
@@ -454,8 +478,8 @@ def get_variables(umgebung="qa"):
 
 ```python falsch
 UMGEBUNGEN = {
-    "dev": {"BASIS_URL": "https://dev.example.test", "TIMEOUT": "10s"},
-    "qa": {"BASIS_URL": "https://qa.example.test", "TIMEOUT": 20},
+    "dev": {"KUNDE": "anna", "TIMEOUT": "2s"},
+    "qa": {"KUNDE": "anna", "TIMEOUT": "3s"},
 }
 
 def get_variables(umgebung="dev"):
@@ -490,7 +514,7 @@ Gegen QA
 ```
 
 ```text tipp
-`werte = dict(GEMEINSAM)` kopiert, `werte.update(...)` ergänzt und überschreibt.
+`werte = GEMEINSAM.copy()` kopiert, `werte.update(...)` ergänzt und überschreibt.
 ```
 
 ```python check
@@ -512,7 +536,7 @@ UMGEBUNGEN = {
 }
 
 def get_variables(umgebung="dev"):
-    werte = dict(GEMEINSAM)
+    werte = GEMEINSAM.copy()
     werte.update(UMGEBUNGEN[umgebung])
     return werte
 ```
