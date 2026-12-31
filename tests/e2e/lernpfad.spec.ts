@@ -1018,6 +1018,40 @@ test('Listen: Vorhersage in anderer Listen-Schreibweise zählt, Indexfehler auf 
   await expect(page.locator('.werkbank .protokoll')).toContainText('Python zählt ab 0');
 });
 
+test('Unveränderter Startcode zählt nicht als Versuch', async ({ page }) => {
+  const erledigt = { erledigt: true, versuche: 1 };
+  await mitFortschritt(page, {
+    [LEKTION]: {
+      version: 2,
+      aktiv: 'server-steckbrief',
+      schritte: {
+        ...bisQa[LEKTION].schritte,
+        'neue-umgebung-qa': erledigt,
+        'fehler-finden-schluessel-fehlt': erledigt,
+        'sicher-nachschlagen-mit-get': erledigt,
+      },
+    },
+  }, { niveau: 'basis' });
+  await oeffneLektion(page);
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Server-Steckbrief');
+  await expect(await ausfuehren(page)).toHaveText('FAIL');
+  await expect(page.locator('.startcode-hinweis')).toContainText('Das ist noch der Startcode');
+  await expect(await ausfuehren(page)).toHaveText('FAIL');
+  const versuche = await page.evaluate((s) => JSON.parse(localStorage.getItem(s)!).lektionen.dictionaries.schritte['server-steckbrief']?.versuche ?? 0, SPEICHER);
+  expect(versuche).toBe(0);
+
+  // Sobald der Code geändert ist, zählt der Lauf wieder.
+  await page.locator('.werkbank .monaco-editor').first().click();
+  await page.keyboard.press('ControlOrMeta+End');
+  await page.keyboard.type('\nprint("x")');
+  await expect(page.locator('.startcode-hinweis')).toHaveCount(0);
+  await expect(await ausfuehren(page)).toHaveText('FAIL');
+  await expect(page.locator('.startcode-hinweis')).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate((s) => JSON.parse(localStorage.getItem(s)!).lektionen.dictionaries.schritte['server-steckbrief']?.versuche ?? 0, SPEICHER))
+    .toBe(1);
+});
+
 test('Pilot: Fehlversuch im Fehlerprotokoll, Export mit Protokoll und Zeit pro Schritt', async ({ page }) => {
   await mitFortschritt(page, bisQa);
   await oeffneLektion(page);
