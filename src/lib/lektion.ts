@@ -505,7 +505,6 @@ export function parseLektion(roh: string, quelle: string): Lektion {
     const wo = `Abschnitt "${s.titel}"`;
     if (!etappenAbschluss && s.block !== undefined) fehler(`${wo}: block=… gibt es nur im Etappen-Abschluss (art: abschluss)`);
     if (etappenAbschluss && s.typ !== 'info' && !s.block) fehler(`${wo}: Aufgaben im Etappen-Abschluss brauchen block=<block-id>`);
-    if (etappenAbschluss && s.tipps.length) fehler(`${wo}: der Etappen-Abschluss zeigt keine Tipps`);
   }
   if (etappenAbschluss && einstufung.length) fehler('Der Etappen-Abschluss hat keine Einstufungsaufgaben');
   // Die ID ist der Dateiname; alles zur Einordnung steht im Lehrplan. Unbekannte Dateien (Tests) stehen allein.

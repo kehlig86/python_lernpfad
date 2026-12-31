@@ -78,6 +78,16 @@ describe('fortschrittReducer', () => {
     expect(f.lektionen[lektion.id]).toMatchObject({ version: lektion.version, schritte: { [ids[0]]: { erledigt: true, versuche: 0 } } });
   });
 
+  it('bleibt beim gerade gelösten Schritt stehen, auch beim ersten: Das Ergebnis soll zu sehen sein', () => {
+    const f = fortschrittReducer(leererFortschritt(), { typ: 'schritt', lektion, slug: ids[0], aenderung: { erledigt: true } });
+    expect(ablauf(einstieg, f.lektionen[lektion.id]).aktivIndex).toBe(0);
+    const weiter = fortschrittReducer(f, { typ: 'gehe-zu', lektion, schritte: einstieg, ziel: 1 });
+    expect(ablauf(einstieg, weiter.lektionen[lektion.id]).aktivIndex).toBe(1);
+    // Nur Code getippt: nichts festhalten.
+    const getippt = fortschrittReducer(leererFortschritt(), { typ: 'schritt', lektion, slug: ids[0], aenderung: { code: 'x' } });
+    expect(getippt.lektionen[lektion.id].aktiv).toBeUndefined();
+  });
+
   it('legt beim Abschluss Wiederholungskarten an: holprig heute, sonst morgen', () => {
     const glatt: Fortschritt = { ...leererFortschritt(), lektionen: { [lektion.id]: erledigtBis(ids.length) } };
     const f1 = fortschrittReducer(glatt, { typ: 'gehe-zu', lektion, schritte: einstieg, ziel: ABSCHLUSS });

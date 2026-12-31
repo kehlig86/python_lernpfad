@@ -59,8 +59,11 @@ function aendern(f: Fortschritt, a: Exclude<Aktion, { typ: 'ersetzen' | 'gesiche
       const alt = stand.schritte[a.slug] ?? LEERER_SCHRITT;
       const patch = typeof a.aenderung === 'function' ? a.aenderung(alt) : a.aenderung;
       const neu: SchrittStand = { ...alt, ...patch };
-      if (neu.erledigt && !alt.erledigt && !neu.erledigtAm) neu.erledigtAm = new Date().toISOString();
-      return mitLektion(f, a.lektion, { ...stand, schritte: { ...stand.schritte, [a.slug]: neu } });
+      const geradeErledigt = neu.erledigt && !alt.erledigt;
+      if (geradeErledigt && !neu.erledigtAm) neu.erledigtAm = new Date().toISOString();
+      // Beim gelösten Schritt stehen bleiben, bis jemand auf „Weiter“ klickt: Sonst verschwindet das Ergebnis des ersten
+      // Schritts im selben Moment, weil ohne `aktiv` der nächste offene Schritt gezeigt wird.
+      return mitLektion(f, a.lektion, { ...stand, ...(geradeErledigt && { aktiv: a.slug }), schritte: { ...stand.schritte, [a.slug]: neu } });
     }
 
     case 'gehe-zu': {

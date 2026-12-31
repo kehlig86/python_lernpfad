@@ -23,6 +23,8 @@ Verhalten der Übungsseiten, über Attribute im HTML:
     data-verzoegerung-weg="1500" eigene Verzögerung fürs Verschwinden (Ladeanzeige: erst da, dann weg)
     data-aktiv-nach="SEL"        disabled fällt nach einem Klick auf SEL weg
     data-text-nach="SEL"         der Text wird nach einem Klick auf SEL zu data-neuer-text
+    data-nur-wenn="code=SOMMER"  ... aber nur, wenn das Feld mit der id code beim Klick genau diesen Wert hat.
+                                 Mehrere Bedingungen trennt ;, != heißt ungleich, * steht für „irgendetwas eingetragen“.
 """
 
 import os
@@ -101,6 +103,19 @@ class _Leser(HTMLParser):
 
 def _normal(text):
     return re.sub(r"\s+", " ", text).strip()
+
+
+def _bedingungen(text):
+    """data-nur-wenn: „feld=wert; feld!=wert“ als Liste aus (id des Felds, gleich?, Wert)."""
+    ergebnis = []
+    for teil in text.split(";"):
+        if not teil.strip():
+            continue
+        m = re.fullmatch(r"\s*([\w-]+)\s*(!=|=)\s*(.*?)\s*", teil)
+        if not m:
+            raise ValueError(f"data-nur-wenn: „{teil.strip()}“ verstehe ich nicht. Erwartet wird feld=wert oder feld!=wert.")
+        ergebnis.append((m.group(1), m.group(2) == "=", m.group(3)))
+    return ergebnis
 
 
 # ---------- Selektoren ----------
@@ -497,12 +512,22 @@ class Uebungsbrowser:
             for attr, aktion in (("data-erscheint-nach", "erscheint"), ("data-verschwindet-nach", "verschwindet"),
                                  ("data-aktiv-nach", "aktiv"), ("data-text-nach", "text")):
                 sel = k.attrs.get(attr)
-                if sel and geklickt in _finde(self._seite, sel):
+                if sel and geklickt in _finde(self._seite, sel) and self._erfuellt(k.attrs.get("data-nur-wenn", "")):
                     verzoegerung = k.attrs.get("data-verzoegerung-weg") if aktion == "verschwindet" else None
                     warte = int(verzoegerung or k.attrs.get("data-verzoegerung", "0")) / 1000
                     self._ereignisse.append((jetzt + warte, aktion, k))
         self._ereignisse.sort(key=lambda e: e[0])
         self._zeit_vergeht()
+
+    def _erfuellt(self, bedingung):
+        """Stehen in den Feldern gerade die Werte aus data-nur-wenn? Ohne Angabe immer ja."""
+        for feld, gleich, soll in _bedingungen(bedingung):
+            k = next((x for x in self._seite.elemente() if x.attrs.get("id") == feld), None)
+            ist = k.wert.strip() if k is not None else ""
+            passt = bool(ist) if soll == "*" else ist == soll
+            if passt != gleich:
+                return False
+        return True
 
     def _zeit_vergeht(self):
         jetzt = time.monotonic()

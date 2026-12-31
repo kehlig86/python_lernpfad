@@ -60,13 +60,13 @@ describe('Weiche am Ende einer Etappe (F46)', () => {
     expect(istUeberspringbar(abschluss, ohneLog, lektionen)).toBe(false);
   });
 
-  it('Format: block= nur im Etappen-Abschluss, dort Pflicht für Aufgaben, keine Tipps', () => {
+  it('Format: block= nur im Etappen-Abschluss, dort Pflicht für Aufgaben; Tipps sind erlaubt', () => {
     const kopf = (art: string) => `---\ntitel: T\ndauer_min: 5\n${art}ziele:\n  - Z\n---\n\n`;
     const aufgabe = (attr: string, extra = '') =>
       `## A {id=a typ=schreiben${attr}}\n\n\`\`\`python start\nx = 1\n\`\`\`\n\n\`\`\`python check\npruefe(True)\n\`\`\`\n\n\`\`\`python loesung\nx = 1\n\`\`\`\n${extra}`;
     expect(() => parseLektion(kopf('fuehrt_ein: [print]\n') + aufgabe(' block=datenstrukturen'), 'x.md')).toThrow(/nur im Etappen-Abschluss/);
     expect(() => parseLektion(kopf('art: abschluss\n') + aufgabe(''), 'x.md')).toThrow(/brauchen block=/);
-    expect(() => parseLektion(kopf('art: abschluss\n') + aufgabe(' block=datenstrukturen', '\n```text tipp\nT\n```\n'), 'x.md')).toThrow(/keine Tipps/);
+    expect(parseLektion(kopf('art: abschluss\n') + aufgabe(' block=datenstrukturen', '\n```text tipp\nT\n```\n'), 'x.md').schritte[0].tipps).toEqual(['T']);
     expect(parseLektion(kopf('art: abschluss\n') + aufgabe(' block=datenstrukturen'), 'x.md').schritte[0].block).toBe('datenstrukturen');
   });
 });
