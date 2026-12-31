@@ -1222,7 +1222,7 @@ test('Stufe 2 im Browser: Robot Framework kommt vom eigenen Server und läuft, a
   await oeffneLektion(page, 'Der erste Test');
   await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit');
   // Startcode auf Basis unverändert: Der Test enthält nur einen Kommentar, Robot meldet ihn rot.
-  await expect(await ausfuehren(page)).toHaveText('FAIL');
+  await expect(await ausfuehren(page)).toHaveText('NOCH NICHT');
   await expect(page.locator('.werkbank .protokoll')).toContainText('1 test, 0 passed, 1 failed');
 });
 
@@ -1239,14 +1239,14 @@ test('Stufe 2 im Browser: echtes Robot Framework, Prüfung über das Ergebnis, e
   // Ein Leerzeichen zu wenig: Robot sucht ein Keyword mit dem ganzen Text, die Prüfung nennt die Ursache.
   await fuegeCodeEin(page, '*** Test Cases ***\nUmgebung stimmt\n    ${umgebung}=    Set Variable    INT\n    Should Be Equal ${umgebung} INT\n');
   const start = Date.now();
-  await expect(await ausfuehren(page)).toHaveText('FAIL');
+  await expect(await ausfuehren(page)).toHaveText('NOCH NICHT');
   console.log(`Erster Robot-Lauf: ${Date.now() - start} ms`);
   await expect(page.locator('.werkbank .protokoll')).toContainText('mindestens zwei Leerzeichen');
   await expect(page.locator('.werkbank .protokoll')).toContainText('1 test, 0 passed, 1 failed');
 
   await fuegeCodeEin(page, '*** Test Cases ***\nUmgebung stimmt\n    ${umgebung}=    Set Variable    INT\n    Should Be Equal    ${umgebung}    INT\n');
   const zweiter = Date.now();
-  await expect(await ausfuehren(page)).toHaveText('PASS');
+  await expect(await ausfuehren(page)).toHaveText('GELÖST');
   console.log(`Zweiter Robot-Lauf: ${Date.now() - zweiter} ms`);
   await expect(page.locator('.werkbank .protokoll')).toContainText('1 test, 1 passed, 0 failed');
   await expect(page.locator('.merksatz')).toContainText('mindestens zwei Leerzeichen');
@@ -1265,7 +1265,7 @@ test('Stufe 2: Robot-Lauf endlos, nach 20 Sekunden abgebrochen; Entwurf bleibt, 
   await expect(page.locator('.werkbank .monaco-editor .view-lines')).toContainText('WHILE');
   await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit', { timeout: 60_000 });
   await fuegeCodeEin(page, '*** Test Cases ***\nUmgebung stimmt\n    ${umgebung}=    Set Variable    INT\n    Should Be Equal    ${umgebung}    INT\n');
-  await expect(await ausfuehren(page)).toHaveText('PASS');
+  await expect(await ausfuehren(page)).toHaveText('GELÖST');
 });
 
 test('Stufe 2: Robot Framework lädt langsam, „Ausführen“ wartet sichtbar und der Lauf zählt erst danach', async ({ page }) => {
@@ -1285,7 +1285,7 @@ test('Stufe 2: Robot Framework lädt langsam, „Ausführen“ wartet sichtbar u
   setTimeout(() => freigeben(), 25_000);
   await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit', { timeout: 90_000 });
   await fuegeCodeEin(page, '*** Test Cases ***\nUmgebung stimmt\n    ${umgebung}=    Set Variable    INT\n    Should Be Equal    ${umgebung}    INT\n');
-  await expect(await ausfuehren(page)).toHaveText('PASS');
+  await expect(await ausfuehren(page)).toHaveText('GELÖST');
 });
 
 test('Stufe 2: Robot Framework lädt nicht, der Hinweis erklärt es und „Erneut laden“ hilft (F64)', async ({ page }) => {
@@ -1333,7 +1333,7 @@ test('Stufe 2: Befehl unter dem Editor wählt Tests aus, das Log zeigt jeden Sch
   await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit');
   const befehl = page.getByRole('textbox', { name: 'Befehl, mit dem der Test startet' });
   await expect(befehl).toHaveValue('robot tests.robot');
-  await expect(await ausfuehren(page)).toHaveText('FAIL');
+  await expect(await ausfuehren(page)).toHaveText('NOCH NICHT');
   await expect(page.locator('.werkbank .protokoll')).toContainText('3 tests, 2 passed, 1 failed');
   // F121: Die Konsole bricht nicht um, und bei einem roten Test ist das Log offen.
   await expect(page.locator('.werkbank pre.robot-konsole')).toHaveCSS('white-space', 'pre');
@@ -1343,7 +1343,7 @@ test('Stufe 2: Befehl unter dem Editor wählt Tests aus, das Log zeigt jeden Sch
   // Nur den Befehl ändern, Enter startet den Lauf.
   await befehl.fill('robot --test Abmelden tests.robot');
   await befehl.press('Enter');
-  await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('PASS', { timeout: 20_000 });
+  await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('GELÖST', { timeout: 20_000 });
   await expect(page.locator('.werkbank .protokoll')).toContainText('1 test, 1 passed, 0 failed');
   // Alles grün: Das Log ist zu und lässt sich aufklappen.
   await expect(page.locator('.werkbank .robot-log')).not.toHaveAttribute('open', '');
@@ -1412,11 +1412,11 @@ test('Stufe 2: Web-Test mit dem Übungsbrowser, die Übungsseite liegt als HTML 
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Spickzettel' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Spickzettel' })).toBeFocused();
-  await expect(await ausfuehren(page)).toHaveText('FAIL');
+  await expect(await ausfuehren(page)).toHaveText('NOCH NICHT');
   await expect(page.locator('.werkbank .protokoll')).toContainText('Gelesen wurde „55 EUR“, erwartet war „55“');
   const start = startcode('robot/web-grundlagen/tests-mit-der-browser-library-lesen.md', 'fehler-finden-zu-genau');
   await ersetzeZeile(page, start, '    Get Text    id=summe    ==    55', '    Get Text    id=summe    ==    55 EUR');
-  await expect(await ausfuehren(page)).toHaveText('PASS');
+  await expect(await ausfuehren(page)).toHaveText('GELÖST');
 });
 
 test('Block-Check im Lernpfad: nach zwei unbekannten Themen aufhören, der Block ist der Start', async ({ page }) => {
@@ -1534,7 +1534,7 @@ test('Block-Check „Eigene Python-Libraries“: mit .py-Datei und Beilagen lös
     if (aufgabe.beilagen.length) await expect(page.locator('.beilage summary').first()).toContainText(aufgabe.beilagen[0].name);
     await fuegeCodeEin(page, aufgabe.loesung!);
     await page.getByRole('button', { name: /^Prüfen/ }).click();
-    await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('PASS', { timeout: 30_000 });
+    await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('GELÖST', { timeout: 30_000 });
     await page.getByRole('button', { name: i + 1 < aufgaben.length ? 'Nächste Aufgabe' : 'Zum Ergebnis' }).click();
   }
   await expect(page.getByRole('heading', { name: 'Ergebnis für „Eigene Python-Libraries“' })).toBeVisible();
