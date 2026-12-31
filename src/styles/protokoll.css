@@ -470,3 +470,36 @@
 .weiche-offen .weiche-wert {
   color: var(--blau);
 }
+
+/* Daneben: abweichende Zeilen getönt, die Stelle darin kräftig markiert. Farbe allein trägt die Bedeutung nicht:
+   Die Legende sagt es, und für Screenreader steht bei fehlenden oder überzähligen Zeilen ein Hinweis. */
+.ausgabe-markiert .vz {
+  display: block;
+  min-height: 1lh;
+  margin: 0 -8px;
+  padding: 0 8px;
+  border-radius: 3px;
+}
+
+.ausgabe-markiert .vz-anders,
+.ausgabe-markiert .vz-allein {
+  background: #fdf1d2;
+}
+
+.ausgabe-markiert .vz-stelle,
+.vergleich-legende .vz-stelle {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: #f5c842;
+  color: #2b2100;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.vergleich-legende {
+  margin: -4px 0 0;
+  padding: 0 16px 14px;
+  font-size: 13px;
+  color: #c9d3dc;
+}
