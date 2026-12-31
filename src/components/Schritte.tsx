@@ -74,11 +74,20 @@ export function Hintergrund({ text, niveau }: { text?: string; niveau: Niveau })
   );
 }
 
-/** Schmal (Handy): Nach dem Ausführen das Protokoll ins Bild holen, statt die Lernenden danach suchen zu lassen. */
+/** So viel vom Protokoll soll nach dem Ausführen mindestens zu sehen sein: Ergebnis und Meldung. */
+const PROTOKOLL_SICHTBAR_PX = 180;
+
+/** Nach dem Ausführen das Ergebnis ins Bild holen, statt die Lernenden danach suchen zu lassen: am Handy ganz, am Laptop den Anfang. */
 function ergebnisZeigen(werkbank: HTMLElement | null) {
-  if (!werkbank || !istSchmal()) return;
-  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  requestAnimationFrame(() => werkbank.querySelector('.protokoll')?.scrollIntoView({ block: 'nearest', behavior: ruhig ? 'auto' : 'smooth' }));
+  if (!werkbank) return;
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  requestAnimationFrame(() => {
+    const protokoll = werkbank.querySelector('.protokoll');
+    if (!protokoll) return;
+    if (istSchmal()) return protokoll.scrollIntoView({ block: 'nearest', behavior });
+    const fehlt = protokoll.getBoundingClientRect().top + PROTOKOLL_SICHTBAR_PX - window.innerHeight;
+    if (fehlt > 0) window.scrollBy({ top: fehlt, behavior });
+  });
 }
 
 /** Breit oder schmal: steuert, wo die Tipps stehen. */
@@ -295,9 +304,10 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
       <section className="lesen">
         <Markdown text={schritt.text} />
         <Hintergrund text={schritt.hintergrund} niveau={niveau} />
-        <Seiten beilagen={schritt.beilagen} />
-        {/* Breit: Tipps unter dem Aufgabentext, wo man liest, wenn man hängt (UX-13). Schmal: unter der Werkbank. */}
+        {/* Breit: Tipps direkt unter dem Aufgabentext, wo man liest, wenn man hängt (UX-13), vor der langen Übungsseite: So
+            bleiben Tipp und Editor zusammen im Bild. Schmal: unter der Werkbank. */}
         {!schmal && tippLeiste}
+        <Seiten beilagen={schritt.beilagen} />
       </section>
       <div className="werkbank-spalte">
         <section className="werkbank" aria-label="Werkbank" ref={werkbankRef}>
@@ -356,9 +366,14 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
               „Ausführen“ startet deinen Code und prüft ihn gleich. Schneller geht es mit {AUSFUEHREN_TASTE} + Enter.
             </ErstHinweis>
           )}
-          {ergebnis && !stand.erledigt && (
+          {ergebnis && !stand.erledigt && !robot && (
             <ErstHinweis id="protokoll" dunkel>
               Im Protokoll darunter steht das Ergebnis: PASS heißt gelöst, FAIL noch nicht. Weiter geht es nach einem PASS.
+            </ErstHinweis>
+          )}
+          {ergebnis?.log && (
+            <ErstHinweis id="protokoll-robot" dunkel>
+              Oben steht, ob die Aufgabe gelöst ist. PASS und FAIL in der Ausgabe gehören zu deinem Test.
             </ErstHinweis>
           )}
           {loesungAnbieten && (
@@ -379,6 +394,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
             merksatz={schritt.merksatz}
             tracebackOffen={niveau !== 'einstieg'}
             absturzErwartet={absturzErwartet}
+            robot={robot}
           />
         </section>
         {schmal && tippLeiste}

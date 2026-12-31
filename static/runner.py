@@ -680,6 +680,17 @@ def _befehl_optionen(befehl):
         name = teil.split("=", 1)[0]
         if _gesperrt(name):
             return f"Die Option {name} geht in der App nicht. Hier schreibt Robot seine Dateien selbst."
+    # `--test Anmelden als Admin`: Ohne Anführungszeichen hält Robot „als“ und „Admin“ für Dateien. Nach einer Option steht
+    # höchstens ein Wert, zwei Wörter ohne - nacheinander sind darum ein Name mit Leerzeichen.
+    for i in range(1, len(optionen) - 1):
+        if optionen[i - 1].startswith("-") and not optionen[i].startswith("-") and not optionen[i + 1].startswith("-"):
+            ganz = [optionen[i]]
+            for wort in optionen[i + 1:]:
+                if wort.startswith("-"):
+                    break
+                ganz.append(wort)
+            name = " ".join(ganz)
+            return f'Enthält ein Name Leerzeichen, gehört er in Anführungszeichen: {optionen[i - 1]} "{name}"'
     return optionen
 
 
@@ -757,6 +768,60 @@ def _log(ergebnis):
     return tests
 
 
+class Aufzaehlung(list):
+    """Liste für Meldungen: „Login“, „Suche“ statt ['Login', 'Suche']. Rote Tests mit Meldung: „Login“ (1 != 2)."""
+
+    def __str__(self):
+        teile = [f"„{x[0]}“ ({x[1]})" if isinstance(x, tuple) else f"„{x}“" for x in self]
+        return ", ".join(teile) or "keiner"
+
+
+def _robot_starten(ordner, alle_dateien, konsole, optionen=None, nur_ausgabe=False):
+    """Schreibt die Dateien in einen leeren Ordner und startet dort tests.robot. Liefert den Rückgabewert von Robot.
+    optionen: wie auf der Kommandozeile; None startet ohne Befehl. Das Ergebnis steht danach in ordner/output.xml."""
+    import os
+    import shutil
+    import sys
+    from robot import run as robot_run
+    from robot import run_cli
+
+    shutil.rmtree(ordner, ignore_errors=True)
+    os.makedirs(ordner)
+    for name, inhalt in alle_dateien.items():
+        os.makedirs(os.path.dirname(os.path.join(ordner, name)), exist_ok=True)
+        with open(os.path.join(ordner, name), "w", encoding="utf-8") as f:
+            f.write(inhalt)
+        # Libraries und Variablendateien neben den Tests importiert Python frisch: alte Module vergessen.
+        if name.endswith(".py"):
+            sys.modules.pop(name[:-3].split("/")[-1], None)
+    # Gestartet wird immer tests.robot, auch wenn im Editor eine andere Datei offen ist (F124).
+    start_datei = os.path.join(ordner, "tests.robot")
+    ausgabe_xml = os.path.join(ordner, "output.xml")
+    # Log To Console schreibt nach sys.__stdout__, nicht nach stdout=: für die Dauer des Laufs umlenken.
+    echt = sys.__stdout__, sys.__stderr__
+    sys.__stdout__ = sys.__stderr__ = konsole
+    alt_stdout, alt_stderr = sys.stdout, sys.stderr
+    # Wie auf der Kommandozeile im Projektordner: relative Pfade (etwa --variablefile umgebung.py) gelten dort.
+    alt_ordner = os.getcwd()
+    os.chdir(ordner)
+    try:
+        if optionen is None:
+            return robot_run(start_datei, outputdir=ordner, output=ausgabe_xml, log="NONE", report="NONE",
+                             stdout=konsole, stderr=konsole, consolecolors="off", consolewidth=56,
+                             console="none" if nur_ausgabe else "verbose")
+        # Wie auf der Kommandozeile: Robot liest die Optionen selbst, die Ausgabedateien legt die App fest.
+        sys.stdout = sys.stderr = konsole
+        try:
+            return run_cli(["--outputdir", ordner, "--output", ausgabe_xml, "--log", "NONE", "--report", "NONE",
+                            "--consolecolors", "off", "--consolewidth", "56", *optionen, start_datei], exit=False)
+        except SystemExit as exc:  # unbekannte Option: Robot beendet sich trotz exit=False
+            return exc.code
+    finally:
+        sys.__stdout__, sys.__stderr__ = echt
+        sys.stdout, sys.stderr = alt_stdout, alt_stderr
+        os.chdir(alt_ordner)
+
+
 def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=None, datei="tests.robot"):
     """Führt den Inhalt einer .robot-Datei aus und prüft das Ergebnis. Liefert JSON wie fuehre_aus.
 
@@ -765,6 +830,7 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
 
     Im Prüf-Code verfügbar: tests (Liste mit name, status, message, tags, keywords), test(name),
     benutzt(t, keyword), fest_gewartet(t=None) (Sleep oder Evaluate mit sleep wurde ausgeführt),
+    rote_auf(seite, ersetze) (zweiter Lauf auf einer veränderten Übungsseite: welche Tests werden rot?),
     code (in .robot/.resource ohne Kommentare), code_roh, meldungen(t) (Log-Meldungen mit stufe und text), ausgabe (Konsole), fehler (Meldungen beim Einlesen), rc, ergebnis
     (robot.api.ExecutionResult), befehl und optionen (Kommandozeile) und pruefe(bedingung, meldung).
     befehl: Kommandozeile wie `robot --include smoke tests.robot`; ohne befehl läuft robot tests.robot.
@@ -777,58 +843,21 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
 
     import io
     import os
-    import shutil
-    import sys
-    from robot import run as robot_run
-    from robot import run_cli
     from robot.api import ExecutionResult
 
-    shutil.rmtree(ROBOT_ARBEIT, ignore_errors=True)
-    os.makedirs(ROBOT_ARBEIT)
     weitere = json.loads(dateien) if dateien else {}
-    for name, inhalt in {**weitere, datei: code}.items():
+    alle_dateien = {**weitere, datei: code}
+    for name in alle_dateien:
         if not re.fullmatch(r"([\w-]+/)?[\w-]+\.(robot|resource|py|json|html)", name):
             return _ergebnis("fehler", "", f"Ungültiger Dateiname: {name}")
-        os.makedirs(os.path.dirname(os.path.join(ROBOT_ARBEIT, name)), exist_ok=True)
-        with open(os.path.join(ROBOT_ARBEIT, name), "w", encoding="utf-8") as f:
-            f.write(inhalt)
-    # Libraries und Variablendateien neben den Tests importiert Python frisch: alte Module vergessen.
-    for name in weitere | {datei: code}:
-        if name.endswith(".py"):
-            sys.modules.pop(name[:-3].split("/")[-1], None)
-    # Eigene Variable für den Startpfad: `datei` bleibt der Name der Datei im Editor (F124).
-    start_datei = os.path.join(ROBOT_ARBEIT, "tests.robot")
-    konsole = io.StringIO()
-    ausgabe_xml = os.path.join(ROBOT_ARBEIT, "output.xml")
-    # Log To Console schreibt nach sys.__stdout__, nicht nach stdout=: für die Dauer des Laufs umlenken.
-    echt = sys.__stdout__, sys.__stderr__
     optionen = []
     if befehl:
         optionen = _befehl_optionen(befehl)
         if isinstance(optionen, str):
             return _ergebnis("fehler", "", optionen)
-    sys.__stdout__ = sys.__stderr__ = konsole
-    alt_stdout, alt_stderr = sys.stdout, sys.stderr
-    # Wie auf der Kommandozeile im Projektordner: relative Pfade (etwa --variablefile umgebung.py) gelten dort.
-    alt_ordner = os.getcwd()
-    os.chdir(ROBOT_ARBEIT)
-    try:
-        if befehl:
-            # Wie auf der Kommandozeile: Robot liest die Optionen selbst, die Ausgabedateien legt die App fest.
-            sys.stdout = sys.stderr = konsole
-            try:
-                rc = run_cli(["--outputdir", ROBOT_ARBEIT, "--output", ausgabe_xml, "--log", "NONE", "--report", "NONE",
-                              "--consolecolors", "off", "--consolewidth", "56", *optionen, start_datei], exit=False)
-            except SystemExit as exc:  # unbekannte Option: Robot beendet sich trotz exit=False
-                rc = exc.code
-        else:
-            rc = robot_run(start_datei, outputdir=ROBOT_ARBEIT, output=ausgabe_xml, log="NONE", report="NONE",
-                           stdout=konsole, stderr=konsole, consolecolors="off", consolewidth=56,
-                           console="none" if nur_ausgabe else "verbose")
-    finally:
-        sys.__stdout__, sys.__stderr__ = echt
-        sys.stdout, sys.stderr = alt_stdout, alt_stderr
-        os.chdir(alt_ordner)
+    konsole = io.StringIO()
+    ausgabe_xml = os.path.join(ROBOT_ARBEIT, "output.xml")
+    rc = _robot_starten(ROBOT_ARBEIT, alle_dateien, konsole, optionen if befehl else None, nur_ausgabe)
     ausgabe = konsole.getvalue().replace(ROBOT_ARBEIT + "/", "")
     if not os.path.exists(ausgabe_xml):
         if "matching" in ausgabe and "contains no tests" in ausgabe:
@@ -896,7 +925,7 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
 
     def ungeprueft():
         """Namen der grünen Tests, die keine Prüfung ausgeführt haben (F123): Wer die Prüfzeilen löscht, fällt hier auf."""
-        return [x.name for x in ergebnis.suite.all_tests if x.status == "PASS" and not _pruefungen_in(x)]
+        return Aufzaehlung(x.name for x in ergebnis.suite.all_tests if x.status == "PASS" and not _pruefungen_in(x))
 
     def fest_gewartet(t=None):
         """Hat der Test (ohne t: irgendein Test) mit einer festen Pause gewartet? Zählt ausgeführte Keywords, nicht Text."""
@@ -919,15 +948,28 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
 
     def namen():
         """Namen aller Tests in Reihenfolge."""
-        return [x["name"] for x in tests]
+        return Aufzaehlung(x["name"] for x in tests)
 
     def rote():
         """(Name, Meldung) jedes Tests, der nicht PASS ist."""
-        return [(x["name"], x["message"]) for x in tests if x["status"] != "PASS"]
+        return Aufzaehlung((x["name"], x["message"]) for x in tests if x["status"] != "PASS")
 
     def alle_gruen():
         """Sind alle Tests PASS (und gibt es mindestens einen)?"""
         return bool(tests) and all(x["status"] == "PASS" for x in tests)
+
+    def rote_auf(seite, ersetze):
+        """Startet dieselben Tests noch einmal auf einer veränderten Seite und liefert {Name: Meldung} der roten Tests.
+        So zeigt sich, ob ein Test einen Fehler der Anwendung findet. ersetze: {alter Text: neuer Text} im HTML."""
+        html = weitere[seite]
+        for alt, neu in ersetze.items():
+            if alt not in html:
+                raise ValueError(f"rote_auf: „{alt}“ steht nicht in {seite}")
+            html = html.replace(alt, neu)
+        ordner = ROBOT_ARBEIT + "-probe"
+        _robot_starten(ordner, {**alle_dateien, seite: html}, io.StringIO(), nur_ausgabe=True)
+        probe = ExecutionResult(os.path.join(ordner, "output.xml"))
+        return {t.name: t.message for t in probe.suite.all_tests if t.status == "FAIL"}
 
     def texte(t, stufe=None):
         """Texte der Log-Meldungen eines Tests, wahlweise nur einer Stufe (INFO, WARN …)."""
@@ -935,7 +977,7 @@ def fuehre_robot_aus(code, check=None, nur_ausgabe=False, befehl=None, dateien=N
 
     robot_datei = datei.endswith((".robot", ".resource"))
     namensraum = {"tests": tests, "test": test, "benutzt": benutzt, "namen": namen, "rote": rote, "alle_gruen": alle_gruen, "texte": texte,
-                  "zeilen_von": zeilen_von, "alle_zeilen_von": alle_zeilen_von, "fest_gewartet": fest_gewartet, "ungeprueft": ungeprueft, "argumente": argumente, "steht_im_code": steht_im_code, "meldungen": meldungen,
+                  "zeilen_von": zeilen_von, "alle_zeilen_von": alle_zeilen_von, "fest_gewartet": fest_gewartet, "ungeprueft": ungeprueft, "argumente": argumente, "steht_im_code": steht_im_code, "meldungen": meldungen, "rote_auf": rote_auf,
                   "ausgabe": ausgabe, "fehler": fehler, "rc": rc, "ergebnis": ergebnis,
                   "code": _trenner_einheitlich(_ohne_kommentare(code)) if robot_datei else code, "code_roh": code, "pruefe": pruefe, "befehl": befehl or "robot tests.robot",
                   "optionen": optionen}

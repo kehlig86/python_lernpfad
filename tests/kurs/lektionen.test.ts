@@ -47,6 +47,7 @@ interface Ergebnis {
   meldung: string;
   traceback: string;
   zeile: number | null;
+  log?: { name: string; status: string }[] | null;
 }
 const WURZEL = join(__dirname, '../..');
 /** Der Lehrplan, wie ihn die App liest: Blöcke flach in Lernreihenfolge, mit Etappe und Fach. */
@@ -652,7 +653,7 @@ function niveauRegeln(lektion: Lektion) {
 
 }
 
-/** Etappen-Abschluss (F46): Aufgaben ohne Tipps aus jedem Block der Etappe, für alle Niveaus gleich. */
+/** Etappen-Abschluss (F46): Aufgaben aus jedem Block der Etappe, für alle Niveaus dieselben. Auf Einstieg mit Lücken, Tipps wie überall. */
 function abschlussRegeln(lektion: Lektion) {
   planRegeln(lektion);
 
@@ -666,8 +667,8 @@ function abschlussRegeln(lektion: Lektion) {
       expect(lektion.dauerMin).toBeLessThanOrEqual(30);
     });
 
-    it('für alle Niveaus dieselben Aufgaben: kein niveau=, kein Startcode je Niveau', () => {
-      expect(lektion.schritte.filter((s) => s.niveaus || NIVEAUS.some((n) => s.startVarianten[n])).map((s) => s.titel)).toEqual([]);
+    it('für alle Niveaus dieselben Aufgaben: kein niveau=', () => {
+      expect(lektion.schritte.filter((s) => s.niveaus).map((s) => s.titel)).toEqual([]);
     });
 
     it('keine Karten, keine Einstufung, keine neuen Konzepte, nichts auf dem eigenen Rechner', () => {
@@ -1128,6 +1129,43 @@ describe('Übungsbrowser: Nachbildung der Browser Library für Übungsseiten', (
     expect(zeit).toContain('Nach 1 s war id=fehlt noch nicht da');
     expect(lauf('    Get Element Count    css=#gruss    ==    1').meldung).toContain("Element count for selector `css=#gruss` is '0' (int) should be '1' (int)");
     expect(lauf('    Get Text    css=form >> text=Hilfe    ==    Hilfe').status).toBe('ok');
+  });
+});
+
+describe('Übungsseiten reagieren auf Eingaben, Prüfungen auf mehreren Seiten', () => {
+  const seite =
+    '<html><head><title>Shop</title></head><body><strong id="summe" data-text-nach="id=einloesen" data-nur-wenn="code=SOMMER" data-neuer-text="42 EUR">52 EUR</strong>' +
+    '<input id="code"><button id="einloesen">Einlösen</button><p id="hinweis" data-erscheint-nach="id=einloesen" data-nur-wenn="code!=SOMMER">Diesen Code gibt es nicht.</p></body></html>';
+  const check =
+    'pruefe(alle_gruen(), f"Noch rot: {rote()}")\n' +
+    'pruefe("Gutschein" in rote_auf("seite.html", {"42 EUR": "52 EUR"}), "Bleibt grün, obwohl die Seite den Gutschein nicht abzieht.")\n' +
+    'pruefe("Gutschein" in rote_auf("seite.html", {"code=SOMMER": "code=WINTER"}), "Prüft den Code nicht.")';
+  const lauf = (schritte: string, pruefung = check) =>
+    JSON.parse(
+      fuehreRobotAus(`*** Settings ***\nLibrary    Uebungsbrowser    timeout=1s\n\n*** Test Cases ***\nGutschein\n    New Page    seite.html\n${schritte}\n`, pruefung, false, null, JSON.stringify({ 'seite.html': seite }), 'tests.robot'),
+    ) as Ergebnis;
+
+  it('nimmt an, was den Fehler der Seite findet, und lehnt ab, was nichts eingibt oder nichts prüft', () => {
+    const gut = lauf('    Fill Text    id=code    SOMMER\n    Click    id=einloesen\n    Get Text    id=summe    ==    42 EUR');
+    expect(gut.status, gut.meldung).toBe('bestanden');
+    // Das Log gehört zum ersten Lauf auf der richtigen Seite.
+    expect(gut.log!.map((t) => t.status)).toEqual(['PASS']);
+    expect(lauf('    Click    id=einloesen\n    Get Text    id=summe    ==    42 EUR').meldung).toContain("Noch rot: „Gutschein“ (Text '52 EUR' (str) should be '42 EUR' (str))");
+    expect(lauf('    Fill Text    id=code    X\n    Click    id=einloesen\n    Get Text    id=hinweis    contains    gibt es nicht').meldung).toContain('Bleibt grün');
+    expect(lauf('    Fill Text    id=code    SOMMER\n    Click    id=einloesen').meldung).toContain('Bleibt grün');
+  });
+
+  it('Befehl ohne Anführungszeichen um einen Namen mit Leerzeichen: Der Hinweis nennt genau das', () => {
+    const mit = (befehl: string) => JSON.parse(fuehreRobotAus('*** Test Cases ***\nAnmelden als Admin\n    Log    x\n', 'pruefe(alle_gruen())', false, befehl)) as Ergebnis;
+    expect(mit('robot --test Anmelden als Admin tests.robot').meldung).toBe('Enthält ein Name Leerzeichen, gehört er in Anführungszeichen: --test "Anmelden als Admin"');
+    expect(mit('robot --test "Anmelden als Admin" --loglevel DEBUG tests.robot').status).toBe('bestanden');
+    expect(mit('robot --dryrun tests.robot').status).toBe('bestanden');
+  });
+
+  it('Listen in Meldungen stehen als Text, nicht als Python-Liste', () => {
+    expect(lauf('    Log    x', 'pruefe(False, f"Gelaufen: {namen()}. Ohne Prüfung: {ungeprueft()}. Rot: {rote()}.")').meldung).toBe(
+      'Gelaufen: „Gutschein“. Ohne Prüfung: „Gutschein“. Rot: keiner.',
+    );
   });
 });
 

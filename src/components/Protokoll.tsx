@@ -12,10 +12,22 @@ const CHIP: Record<Status, { text: string; art: string; titel: string }> = {
   ok: { text: 'OK', art: 'neutral', titel: 'Ausgeführt' },
 };
 
+/**
+ * Bei Robot-Aufgaben gehören PASS und FAIL dem Test. Ob die Aufgabe gelöst ist, sagt die Leiste mit eigenen Wörtern:
+ * Sonst stünde bei einem Test, der rot sein soll, oben „PASS“ und darunter „FAIL“.
+ */
+const CHIP_ROBOT: Partial<typeof CHIP> = {
+  bestanden: { text: 'GELÖST', art: 'pass', titel: 'Aufgabe gelöst' },
+  nicht_bestanden: { text: 'NOCH NICHT', art: 'fail', titel: 'Aufgabe noch nicht gelöst' },
+};
+
+const chipFuer = (status: Status, robot: boolean) => (robot && CHIP_ROBOT[status]) || CHIP[status];
+
 /** Syntax- und Einrückungsfehler: Der Code ist gar nicht erst gestartet (Meldungstexte aus runner.py). */
 function titelFuer(ergebnis: Ergebnis): string {
   if (ergebnis.status === 'fehler' && /^(Syntaxfehler|Die Einrückung)/.test(ergebnis.meldung)) return 'Der Code startet nicht';
-  return CHIP[ergebnis.status].titel;
+  if (ergebnis.status === 'bestanden' && ergebnis.log?.some((t) => t.status === 'FAIL')) return 'Aufgabe gelöst: Der Test ist rot, wie er hier sein soll';
+  return chipFuer(ergebnis.status, !!ergebnis.log).titel;
 }
 
 /** `Code` in Meldungen als Code zeigen statt mit sichtbaren Backticks (F133). */
@@ -26,8 +38,8 @@ function mitCode(text: string) {
 }
 
 /** sanft (Einstufung): Fehlschläge neutral statt rot, "NOCH NICHT" statt "FAIL". */
-export function StatusChip({ status, sanft = false }: { status: Status; sanft?: boolean }) {
-  const chip = CHIP[status];
+export function StatusChip({ status, sanft = false, robot = false }: { status: Status; sanft?: boolean; robot?: boolean }) {
+  const chip = chipFuer(status, robot);
   const neutral = sanft && chip.art === 'fail';
   return (
     <span className={`chip chip-${neutral ? 'neutral' : chip.art}`} title={chip.titel}>
@@ -47,6 +59,8 @@ interface Props {
   tracebackOffen?: boolean;
   /** „Fehler finden“, erster Lauf mit dem Startcode: Der Absturz ist gewollt und erscheint neutral (UX-15). */
   absturzErwartet?: boolean;
+  /** Robot-Aufgabe: „GELÖST“ statt „PASS“. */
+  robot?: boolean;
 }
 
 export function Merksatz({ text }: { text?: string }) {
@@ -59,7 +73,7 @@ export function Merksatz({ text }: { text?: string }) {
   );
 }
 
-export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft = false, tracebackOffen = true, absturzErwartet = false }: Props) {
+export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft = false, tracebackOffen = true, absturzErwartet = false, robot = false }: Props) {
   if (laeuft) {
     return (
       <section className="protokoll" aria-live="polite" aria-busy="true">
@@ -77,8 +91,8 @@ export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft 
         <div className="protokoll-leiste">
           {bereitsBestanden ? (
             <>
-              <StatusChip status="bestanden" />
-              <span>Diese Aufgabe hast du schon bestanden.</span>
+              <StatusChip status="bestanden" robot={robot} />
+              <span>Diese Aufgabe hast du schon gelöst.</span>
             </>
           ) : (
             <span>
@@ -100,7 +114,7 @@ export function Protokoll({ ergebnis, laeuft, bereitsBestanden, merksatz, sanft 
     <section className="protokoll" aria-live="polite">
       {/* Eigene Schlüssel: Nach jedem Lauf wird das Ergebnis neu eingehängt und blendet ein (Übergang 6). */}
       <div className="protokoll-leiste" key="ergebnis">
-        {erwartet ? <span className="chip chip-neutral">ERWARTET</span> : <StatusChip status={ergebnis.status} sanft={sanft} />}
+        {erwartet ? <span className="chip chip-neutral">ERWARTET</span> : <StatusChip status={ergebnis.status} sanft={sanft} robot={!!ergebnis.log} />}
         <span className="protokoll-titel">{erwartet ? 'Wie erwartet: Der Code stürzt ab. Lies die Meldung.' : titelFuer(ergebnis)}</span>
         <span className="protokoll-dauer">{ergebnis.dauerMs} ms</span>
       </div>

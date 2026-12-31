@@ -2,6 +2,13 @@
 // und in der Gegenprobe mit der echten Browser Library (scripts/browser-gegenprobe/).
 (() => {
   const css = (sel) => { const m = /^(css|id)=(.*)$/.exec(sel.trim()); if (!m) return sel; return m[1] === 'id' ? `#${m[2]}` : m[2]; };
+  // data-nur-wenn="code=SOMMER; name!=*": nur, wenn die Felder beim Klick diese Werte haben (wie im Übungsbrowser).
+  const erfuellt = (text) => (text ?? '').split(';').filter((t) => t.trim()).every((teil) => {
+    const m = /^\s*([\w-]+)\s*(!=|=)\s*(.*?)\s*$/.exec(teil);
+    if (!m) return false;
+    const ist = (document.getElementById(m[1])?.value ?? '').trim();
+    return (m[3] === '*' ? ist !== '' : ist === m[3]) === (m[2] === '=');
+  });
   const verborgen = [];
   for (const el of [...document.querySelectorAll('[data-erscheint-nach]')]) {
     verborgen.push({ el, eltern: el.parentNode, naechstes: el.nextSibling });
@@ -14,7 +21,7 @@
         const sel = el.getAttribute(attr);
         if (!sel) continue;
         const ziel = document.querySelector(css(sel));
-        if (!ziel || !(ziel === e.target || ziel.contains(e.target))) continue;
+        if (!ziel || !(ziel === e.target || ziel.contains(e.target)) || !erfuellt(el.getAttribute('data-nur-wenn'))) continue;
         const ms = Number((aktion === 'verschwindet' && el.getAttribute('data-verzoegerung-weg')) || el.getAttribute('data-verzoegerung') || 0);
         const tun = () => {
           if (aktion === 'erscheint') { const v = verborgen.find((x) => x.el === el); if (v) v.eltern.insertBefore(el, v.naechstes && v.naechstes.parentNode ? v.naechstes : null); }
