@@ -132,7 +132,7 @@ def plan_aus(roh):
 
 
 def ueberspringbar(einstufung, plan):
-    """Wie in der App: alle neuen Konzepte sitzen; ein Mini-Projekt, wenn jede reguläre Lektion seines Blocks es ist;
+    """Wie in der App: alle neuen Konzepte sitzen; ein Mini-Projekt, wenn jede reguläre Lektion seines Blocks es ist (allein im Block: die seiner Etappe);
     ein Etappen-Abschluss (F46), wenn das für jede reguläre Lektion seiner Etappe gilt (er prüft jeden ihrer Blöcke)."""
     def regulaer(info):
         return bool(info["fuehrt_ein"]) and all(einstufung.get(k) == "sicher" for k in info["fuehrt_ein"])
@@ -145,7 +145,9 @@ def ueberspringbar(einstufung, plan):
         elif not info["projekt"]:
             ok = regulaer(info)
         else:
-            block = [i for i in plan.values() if not i["projekt"] and not i["abschluss"] and i["block"] == info["block"]]
+            lehrt = [i for i in plan.values() if not i["projekt"] and not i["abschluss"]]
+            # Steht das Mini-Projekt allein in seinem Block, zählen die Lektionen seiner Etappe.
+            block = [i for i in lehrt if i["block"] == info["block"]] or [i for i in lehrt if i["etappe"] == info["etappe"]]
             ok = bool(block) and all(regulaer(i) for i in block)
         if ok:
             ids.append(lid)
