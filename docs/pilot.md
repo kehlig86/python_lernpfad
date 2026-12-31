@@ -11,7 +11,7 @@ Der Pilot umfasst **Etappe 1 „Python und erste Tests“**: die Einführung, �
 | Etappe | Lektionen | Zeit (Plan aus `dauer_min`) | Läuft |
 | --- | --- | --- | --- |
 | 1 Python und erste Tests, Pflicht | 18 plus Einführung | etwa 8 Stunden | im Browser |
-| 2 Web-Tests schreiben, Pflicht | 21 | etwa 12 Stunden | im Browser |
+| 2 Web-Tests schreiben, Pflicht | 22 | etwa 12 Stunden | im Browser |
 | 3 Testsuite ausbauen, Vertiefung | 5 | etwa 3 Stunden | im Browser |
 | 4 Lokal und im Team, Vertiefung | 9 | etwa 5 Stunden | auf dem eigenen Rechner |
 | 5 Keywords in Python, Vertiefung | 28 | etwa 13 Stunden | im Browser, der letzte Block auf dem eigenen Rechner |

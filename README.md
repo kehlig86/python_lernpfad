@@ -13,7 +13,7 @@ Der Kurs hat fünf Etappen. Etappe 1 und 2 sind der gemeinsame Pflichtweg für a
 | Etappe | Blöcke | Lektionen | Zeit | Läuft |
 | --- | --- | --- | --- | --- |
 | 1 Python und erste Tests, Pflicht | „Wie Python tickt“, „Dein erster Robot-Test“, „Datenstrukturen“, „Tests starten und Fehler finden“ | 18; dazu die Einführung | etwa 8 Stunden | im Browser |
-| 2 Web-Tests schreiben, Pflicht | „Web-Grundlagen“, „Variablen“, „if, for und Funktionen“, „Eigene Keywords“, „Umgebungen und Projektaufbau“, „Warten“ | 21 | etwa 12 Stunden | im Browser |
+| 2 Web-Tests schreiben, Pflicht | „Web-Grundlagen“, „Variablen“, „if, for und Funktionen“, „Eigene Keywords“, „Umgebungen und Projektaufbau“, „Warten und Abschluss“ | 22 | etwa 12 Stunden | im Browser |
 | 3 Testsuite ausbauen, Vertiefung | „Tags, Ablauf und Testdaten“, „Web-Suite für den Shop“ | 5 | etwa 3 Stunden | im Browser |
 | 4 Lokal und im Team, Vertiefung | „Auf dem eigenen Rechner“, „Abschlussprojekt“ | 9 | etwa 5 Stunden | auf dem eigenen Rechner |
 | 5 Keywords in Python, Vertiefung | „Schleifen und Auswertung“, „Module“, „Fehler und Dateien“, „Klassen“, „Debugging und Pakete“, „Eigene Python-Libraries“, „Libraries testen“ | 28 | etwa 13 Stunden | im Browser, der letzte Block auf dem eigenen Rechner |
