@@ -84,6 +84,14 @@ Beim Auspacken bekommt jeder Name den Wert an derselben Stelle: `host` den erste
 Ein Set behält jeden Wert nur einmal. Aus fünf Läufen bleiben drei verschiedene Tests übrig.
 ```
 
+```text tipp
+Beim Auspacken in Zeile 2 bekommt jeder Name den Wert an seiner Stelle im Tupel.
+```
+
+```text tipp
+`set()` behält jeden Wert nur einmal. Zähl in `laeufe`, wie viele verschiedene Tests es gibt.
+```
+
 ```markdown erklaerung
 `port` bekommt den zweiten Wert des Tupels. Die Liste hat 5 Einträge, das Set daraus nur 3: login, suche und kasse.
 ```
@@ -114,6 +122,14 @@ print(sorted(erwartet & gefunden))
 ['login', 'suche', 'kasse', 'hilfe']
 ---
 `&` liefert nur, was in beiden Sets steht. Alle zusammen wären `|`.
+```
+
+```text tipp
+Lies jeden Ausdruck von links: Was steht im linken Set, und was davon auch im rechten?
+```
+
+```text tipp
+`-` ist, was links steht, aber nicht rechts. `&` ist, was in beiden steht. `sorted()` gibt eine sortierte Liste aus.
 ```
 
 ```markdown erklaerung

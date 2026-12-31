@@ -67,6 +67,14 @@ Suite QA
 Zwischen den Variablen steht ein Bindestrich, und der bleibt stehen: `QA-7.5`.
 ```
 
+```text tipp
+Setz in jeder `Log To Console`-Zeile für `${…}` den Wert aus `*** Variables ***` ein.
+```
+
+```text tipp
+Alles um die Variablen herum bleibt stehen, auch Bindestriche und Wörter wie `Suite`.
+```
+
 ```markdown erklaerung
 Aus `${UMGEBUNG}-${VERSION}` wird `QA-7.5`. `${kennung}` speichert `Suite QA`. Wie bei f-Strings in Python wird jede Variable durch ihren Wert ersetzt.
 ```

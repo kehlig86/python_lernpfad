@@ -74,6 +74,14 @@ Ein Dictionary behält die Reihenfolge, in der die Schlüssel dazukommen. `INFO`
 Kommt ein Level ein zweites Mal, liefert `.get()` den bisherigen Stand, und plus 1 zählt weiter.
 ```
 
+```text tipp
+Schreib für jede Log-Zeile auf, welches Level `split()[0]` liefert und wie das Dictionary danach aussieht.
+```
+
+```text tipp
+`.get(level, 0)` liefert beim ersten Mal 0, danach den bisherigen Stand. Die Schlüssel stehen in der Reihenfolge, in der sie dazukamen.
+```
+
 ```markdown erklaerung
 `INFO` und `ERROR` kommen je zweimal vor, `WARN` einmal. Die Reihenfolge ist die des ersten Auftretens.
 ```
@@ -105,6 +113,14 @@ Prüfung 1 bestanden
 Prüfung 2 bestanden
 ---
 Die Meldung erscheint nur, wenn die Prüfung **fehlschlägt**. Hier stimmt sie.
+```
+
+```text tipp
+Prüf beide `assert`-Bedingungen: Stimmen sie?
+```
+
+```text tipp
+Ein `assert`, das stimmt, gibt nichts aus. Die Meldung nach dem Komma erscheint nur, wenn die Prüfung fehlschlägt.
 ```
 
 ```markdown erklaerung

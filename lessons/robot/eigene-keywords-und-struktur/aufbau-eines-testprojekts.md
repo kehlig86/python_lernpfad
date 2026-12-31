@@ -71,6 +71,14 @@ qa-bot
 `Melde An` schreibt den Namen und den Text dahinter: `qa-bot meldet sich an`.
 ```
 
+```text tipp
+Such den Wert von `BENUTZER` in `variablen/umgebung.py` und das Keyword `Melde An` in `resources/login.resource`.
+```
+
+```text tipp
+Robot Framework setzt `${BENUTZER}` ein und ruft dann das Keyword mit diesem Wert auf.
+```
+
 ```markdown erklaerung
 `Variables    variablen/umgebung.py` macht aus `BENUTZER = "qa-bot"` die Variable `${BENUTZER}`. `Melde An` aus der Resource-Datei schreibt `qa-bot meldet sich an`.
 ```

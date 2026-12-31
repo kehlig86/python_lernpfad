@@ -90,6 +90,14 @@ Modul geladen
 Hier wird die Datei direkt gestartet, `__name__` ist `"__main__"`. Der Startteil läuft also auch.
 ```
 
+```text tipp
+Welche Zeilen laufen beim Start sofort? `def` legt die Funktion nur an, sie läuft erst beim Aufruf.
+```
+
+```text tipp
+Beim direkten Start ist `__name__` gleich `"__main__"`, der Startteil läuft also. `print("Modul geladen")` läuft immer.
+```
+
 ```markdown erklaerung
 Beim direkten Start laufen beide Ausgaben. Beim Import liefe nur `Modul geladen`, und genau solche Zeilen gehören deshalb nicht auf die oberste Ebene.
 ```
@@ -115,6 +123,14 @@ dein_code
 False
 ---
 Beim direkten Start setzt Python `__name__` immer auf `__main__`, egal wie die Datei heißt. Den Dateinamen bekommt es nur beim Import.
+```
+
+```text tipp
+Die Datei wird direkt gestartet, nicht importiert.
+```
+
+```text tipp
+Beim direkten Start ist `__name__` immer `__main__`, mit zwei Unterstrichen vorn und hinten.
 ```
 
 ```markdown erklaerung

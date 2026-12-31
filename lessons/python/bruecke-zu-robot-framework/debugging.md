@@ -89,6 +89,14 @@ fertig
 Die eingestellte Stufe selbst gehört dazu. `WARNING` erscheint, und alles darüber auch.
 ```
 
+```text tipp
+Ordne die vier Meldungen nach Stufe: DEBUG, INFO, WARNING, ERROR. Welche liegen ab `WARNING`?
+```
+
+```text tipp
+Ab der eingestellten Stufe erscheint alles, darunter nichts. `%s` wird durch den Wert dahinter ersetzt, das Format ist `Stufe: Text`.
+```
+
 ```markdown erklaerung
 Ab `WARNING` aufwärts erscheint alles: die Warnung und der Fehler, mit den eingesetzten Werten. `print` hat keine Stufe und erscheint immer.
 ```
@@ -116,6 +124,14 @@ int
 str
 ---
 Mit `=` in den geschweiften Klammern zeigt der f-String den Namen und den Wert: `dauer='850'`.
+```
+
+```text tipp
+Schau genau hin: Steht `"850"` im Dictionary mit oder ohne Anführungszeichen?
+```
+
+```text tipp
+`{dauer=}` zeigt Name und Wert, Texte mit einfachen Anführungszeichen. `type(…).__name__` nennt den Typ.
 ```
 
 ```markdown erklaerung

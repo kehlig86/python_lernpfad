@@ -84,6 +84,14 @@ dev.example.com
 `[-1]` ist der letzte Eintrag der Port-Liste von DEV, also 8081.
 ```
 
+```text tipp
+Geh jede eckige Klammer einzeln von links nach rechts: Was liefert `umgebungen["DEV"]`, was dann `["host"]`?
+```
+
+```text tipp
+`len()` zählt nur die Ebene, auf die du es anwendest. `[-1]` ist der letzte Eintrag einer Liste.
+```
+
 ```markdown erklaerung
 Erst die Umgebung, dann das Feld, dann bei Bedarf der Index: `umgebungen["DEV"]["ports"][-1]` ist 8081. INT hat einen Port, es gibt zwei Umgebungen.
 ```
@@ -116,6 +124,14 @@ admin
 2 4
 ---
 `len(benutzer[0])` zählt die Felder von anna: name und rolle, also 2.
+```
+
+```text tipp
+Zuerst wählt die Zahl einen Eintrag der Liste, dann der Text ein Feld darin.
+```
+
+```text tipp
+Python zählt ab 0. `len(benutzer)` zählt die Personen, `len(benutzer[0])` die Felder einer Person.
 ```
 
 ```markdown erklaerung

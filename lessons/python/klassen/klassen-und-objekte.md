@@ -79,6 +79,14 @@ dict
 Ein Objekt ist kein Dictionary, sondern ein Exemplar seiner Klasse: `Umgebung`.
 ```
 
+```text tipp
+Schreib für `dev` und `prod` je eine kleine Tabelle mit `name`, `url` und `timeout`.
+```
+
+```text tipp
+Jedes Objekt hat eigene Attribute, eine Änderung an `dev` betrifft `prod` nicht. Ohne Angabe gilt `timeout=30`.
+```
+
 ```markdown erklaerung
 `dev` bekommt erst den Standardwert 30 und dann 60. `prod` behält seine 10. Der Typ eines Objekts ist seine Klasse.
 ```
@@ -110,6 +118,14 @@ anna
 admin
 ---
 `anna.rolle` ist ein ganz normaler Text. `upper()` macht daraus `ADMIN`.
+```
+
+```text tipp
+Was wurde beim Erzeugen von `anna` in `self.name` und `self.rolle` gespeichert?
+```
+
+```text tipp
+`anna.name` liefert den gespeicherten Wert. `.upper()` macht einen Text groß.
 ```
 
 ```markdown erklaerung

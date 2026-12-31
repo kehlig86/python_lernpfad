@@ -73,6 +73,14 @@ ben Moin
 `RETURN` setzt die Werte in der Reihenfolge `${gruss} ${name}` zusammen.
 ```
 
+```text tipp
+Ordne bei jedem Aufruf die Werte den Argumenten `${name}` und `${gruss}` zu.
+```
+
+```text tipp
+Fehlt das zweite Argument, gilt der Standardwert `Hallo`. `RETURN` liefert den zusammengesetzten Text zurück.
+```
+
 ```markdown erklaerung
 Der erste Aufruf nutzt den Standardwert: `Hallo anna`. Beim zweiten Aufruf ersetzt `Moin` den Standardwert: `Moin ben`. Wie in Python mit `def begruesse(name, gruss="Hallo")`.
 ```

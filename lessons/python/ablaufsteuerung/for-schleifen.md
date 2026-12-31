@@ -81,6 +81,14 @@ gesamt: 50
 `summe` behält ihren Wert zwischen den Durchläufen: 0 + 12, dann 12 + 30, dann 42 + 8.
 ```
 
+```text tipp
+Mach dir eine kleine Tabelle: Durchlauf, Wert von `dauer`, Wert von `summe` danach.
+```
+
+```text tipp
+Das eingerückte `print()` läuft in jedem Durchlauf, das letzte nur einmal nach der Schleife.
+```
+
 ```markdown erklaerung
 Die Schleife läuft dreimal, `summe` wächst auf 12, 42 und 50. Die letzte Zeile steht außerhalb der Schleife und läuft einmal danach.
 ```
@@ -112,6 +120,14 @@ Versuch 3
 [1, 2, 3]
 ---
 Ohne Startwert beginnt `range()` bei 0: `range(3)` ist 0, 1, 2.
+```
+
+```text tipp
+Schreib die Zahlen auf, die `range(1, 4)` liefert, und dann die von `range(3)`.
+```
+
+```text tipp
+Bei `range()` gehört das Ende nicht dazu. Ohne Startwert beginnt es bei 0. `list()` zeigt die Zahlen als Liste.
 ```
 
 ```markdown erklaerung

@@ -70,6 +70,14 @@ Maximal gesamt Sekunden
 `gesamt` steht ohne Anführungszeichen. Es ist ein Name, `print()` zeigt seinen Wert.
 ```
 
+```text tipp
+Schreib dir neben jede Zeile, welchen Wert `timeout`, `wiederholungen` und `gesamt` gerade haben.
+```
+
+```text tipp
+`gesamt` wird in Zeile 3 einmal ausgerechnet. Ändert sich `timeout` danach, rechnet Python `gesamt` nicht neu.
+```
+
 ```markdown erklaerung
 Python arbeitet von oben nach unten. `gesamt` bekommt in Zeile 3 den Wert 90 und behält ihn. Die Zeile `timeout = 10` legt nur unter `timeout` einen neuen Wert ab, `gesamt` bleibt 90.
 ```
@@ -99,6 +107,14 @@ print(dauer % 2)
 1
 ---
 `//` teilt ganzzahlig und schneidet den Rest ab: `7 // 2` ist `3`.
+```
+
+```text tipp
+Jede Zeile rechnet mit `dauer = 7`. Drei Zeichen, drei verschiedene Rechnungen.
+```
+
+```text tipp
+`/` teilt mit Kommastelle, `//` teilt ganzzahlig, `%` liefert den Rest der Division: 7 geteilt durch 2 ist 3, Rest 1.
 ```
 
 ```markdown erklaerung

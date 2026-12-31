@@ -285,7 +285,7 @@ function parseKopf(kopf: string, fehler: (m: string) => never) {
 const ERLAUBT: Record<SchrittTyp | 'karten', readonly Rolle[]> = {
   info: ['hintergrund'],
   robot: ['hintergrund'],
-  vorhersage: ['code', 'erklaerung', 'hintergrund', 'denkfehler', 'beilage'],
+  vorhersage: ['code', 'erklaerung', 'hintergrund', 'denkfehler', 'beilage', 'tipp'],
   luecke: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung', 'beilage'],
   bug: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung', 'beilage'],
   aendern: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung', 'beilage'],

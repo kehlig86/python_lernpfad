@@ -88,6 +88,14 @@ Jede Zeile außer der letzten enthält noch den Zeilenumbruch. `len` zählt ihn 
 Die leere Zeile wird mitgelesen. Sie besteht nur aus dem Zeilenumbruch, also Länge 1.
 ```
 
+```text tipp
+Teil den Text an jedem `\n` in Zeilen. Wie viele Zeilen sind es, und welche ist leer?
+```
+
+```text tipp
+Jede Zeile außer der letzten enthält ihren Zeilenumbruch, `len()` zählt ihn mit. `strip()` entfernt ihn nur für die Ausgabe.
+```
+
 ```markdown erklaerung
 `"a\n"` hat zwei Zeichen, `"bb\n"` drei, die leere Zeile `"\n"` eins. `"ccc"` steht am Ende ohne Umbruch und hat drei. `strip()` entfernt die Umbrüche für die Ausgabe.
 ```
@@ -117,6 +125,14 @@ Der Umbruch am Ende schließt die zweite Zeile ab. Danach beginnt keine dritte.
 INFO b
 ---
 `zeilen[0]` ist die erste Zeile, wie bei jeder Liste.
+```
+
+```text tipp
+Wie viele Zeilen hat der Text? Ein Umbruch am Ende beginnt keine neue Zeile.
+```
+
+```text tipp
+`readlines()` liefert eine Liste mit einer Zeile pro Eintrag. `strip()` entfernt den Umbruch.
 ```
 
 ```markdown erklaerung

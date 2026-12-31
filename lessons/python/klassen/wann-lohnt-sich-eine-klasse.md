@@ -91,6 +91,14 @@ True False
 Die Ausgabe einer dataclass nennt jedes Feld mit Namen: `name='dev', timeout=30`.
 ```
 
+```text tipp
+Schreib für `a`, `b` und `c` die Werte von `name` und `timeout` auf.
+```
+
+```text tipp
+Eine dataclass zeigt sich als `Umgebung(name='…', timeout=…)` und vergleicht mit `==` die Inhalte.
+```
+
 ```markdown erklaerung
 `print` zeigt Klassenname, Felder und Werte. `a` und `b` stimmen in allen Feldern überein, `c` nicht.
 ```
@@ -124,6 +132,14 @@ anna leser
 Benutzer(anna, leser)
 ---
 In der Ausgabe stehen auch die Feldnamen: `name='anna', rolle='leser'`.
+```
+
+```text tipp
+Beim Erzeugen wird nur der Name angegeben. Welchen Wert bekommt `rolle`?
+```
+
+```text tipp
+Der Standardwert greift, wenn nichts übergeben wird. `print(b)` zeigt Klasse und Felder mit Namen.
 ```
 
 ```markdown erklaerung

@@ -77,6 +77,14 @@ print(meldung("Ende", prefix="#"))
 Das zweite Argument ohne Namen landet im zweiten Parameter, `level`. Der Text bleibt `Timeout`.
 ```
 
+```text tipp
+Ordne bei jedem Aufruf die Argumente den Parametern zu. Was nicht übergeben wird, bekommt den Standardwert.
+```
+
+```text tipp
+Argumente ohne Namen landen der Reihe nach in den Parametern, `prefix="#"` landet genau in `prefix`.
+```
+
 ```markdown erklaerung
 Ohne Angabe gelten die Standardwerte. `"ERROR"` füllt der Reihe nach `level`, `prefix="#"` geht gezielt an `prefix`.
 ```
@@ -108,6 +116,14 @@ print(versuche(anzahl=1))
 [1, 2, 3]
 ---
 Wer ein Argument angibt, ob mit oder ohne Namen, überschreibt den Standardwert.
+```
+
+```text tipp
+Welchen Wert hat `anzahl` bei jedem der drei Aufrufe?
+```
+
+```text tipp
+`range(1, anzahl + 1)` beginnt bei 1 und endet mit `anzahl`. `list()` zeigt die Zahlen als Liste.
 ```
 
 ```markdown erklaerung

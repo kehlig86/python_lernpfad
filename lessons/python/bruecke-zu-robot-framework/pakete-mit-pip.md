@@ -100,6 +100,14 @@ Das Skript zerlegt nur Zeilen mit `==`. Die Zeile mit `>=` landet unverändert a
 Kommentare und leere Zeilen überspringt `continue`. Es bleiben drei Pakete.
 ```
 
+```text tipp
+Streich die Zeilen, die `continue` überspringt. Welche Zeilen enthalten `==`?
+```
+
+```text tipp
+Nur Zeilen mit `==` werden in Name und Version zerlegt, alle anderen werden ganz zum Schlüssel. Ein Dictionary behält die Reihenfolge.
+```
+
 ```markdown erklaerung
 Drei Pakete. `robotframework` hat die Version `7.5.1`, `requests` keine. Der zweite Schlüssel ist die ganze Zeile `robotframework-browser>=21.0`, weil sie kein `==` enthält.
 ```
@@ -125,6 +133,14 @@ False
 False
 ---
 Tupel aus Zahlen vergleicht Python Zahl für Zahl: 10 ist größer als 9.
+```
+
+```text tipp
+In der ersten Zeile stehen Texte, in der zweiten Tupel aus Zahlen.
+```
+
+```text tipp
+Texte vergleicht Python Zeichen für Zeichen, Tupel Zahl für Zahl.
 ```
 
 ```markdown erklaerung

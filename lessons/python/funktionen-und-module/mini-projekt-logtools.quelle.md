@@ -112,6 +112,14 @@ WARN: 0
 `filtere(beispiel, "WARN")` übergibt `"WARN"` als Level. Die Zeile `suche langsam` passt.
 ```
 
+```text tipp
+Die Funktionen laufen erst im Startteil unten. Fang dort an und schau bei jedem Aufruf in die passende Funktion.
+```
+
+```text tipp
+`lade` lässt leere Zeilen aus, `filtere` nimmt ohne Angabe das Level `ERROR`. `pro_dienst` zählt in der Reihenfolge, in der die Dienste vorkommen.
+```
+
 ```markdown erklaerung
 4 Einträge, davon 3 mit ERROR: login zweimal, suche einmal, sortiert nach Häufigkeit. Eine Warnung gibt es auch.
 ```
@@ -142,6 +150,14 @@ suche HTTP 500
 5
 ---
 Das Dictionary hat vier Schlüssel: zeit, level, dienst und text. `len` zählt die Schlüssel.
+```
+
+```text tipp
+Zerleg die Zeile von Hand: Was wird `zeit`, `level`, `dienst` und `text`?
+```
+
+```text tipp
+`split(" ", 3)` trennt höchstens dreimal, der Rest bleibt zusammen. `len()` zählt die Schlüssel des Dictionarys.
 ```
 
 ```markdown erklaerung

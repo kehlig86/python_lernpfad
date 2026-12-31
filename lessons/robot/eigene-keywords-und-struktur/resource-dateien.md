@@ -87,6 +87,14 @@ weiter nach /home
 Das Keyword `Melde Benutzer An` aus der Resource-Datei schreibt zuerst `anna angemeldet`.
 ```
 
+```text tipp
+Öffne die Beilage `keywords.resource`: Was macht `Melde Benutzer An`, und welchen Wert hat `${STARTSEITE}`?
+```
+
+```text tipp
+Mit `Resource` sind Keywords und Variablen der Datei in der Testdatei bekannt. Das Keyword schreibt zuerst.
+```
+
 ```markdown erklaerung
 `Resource    keywords.resource` holt Keywords und Variablen in die Testdatei. Der Test meldet `anna angemeldet` und schreibt dann `weiter nach /home`.
 ```

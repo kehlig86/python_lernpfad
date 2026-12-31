@@ -75,6 +75,14 @@ PROD
 `status["PROD"]` liefert den **Wert** zum Schlüssel PROD, also `gruen`. Den Schlüssel selbst kennst du ja schon.
 ```
 
+```text tipp
+Links vom Doppelpunkt steht der Schlüssel, rechts der Wert. Such den Eintrag mit dem Schlüssel `PROD`.
+```
+
+```text tipp
+`status["PROD"]` liefert den Wert, nicht den Schlüssel. `len()` zählt die Paare aus Schlüssel und Wert.
+```
+
 ```markdown erklaerung
 `len()` zählt die **Einträge**, also die Paare. Hier sind es 3, nicht 6.
 ```
@@ -103,6 +111,14 @@ rot
 2
 ---
 PROD gab es vorher nicht. `status["PROD"] = "gruen"` legt deshalb einen **neuen Eintrag** an. Danach sind es 3.
+```
+
+```text tipp
+Prüf bei jeder Zuweisung: Gibt es den Schlüssel schon?
+```
+
+```text tipp
+Ein vorhandener Schlüssel bekommt einen neuen Wert, ein neuer Schlüssel einen neuen Eintrag.
 ```
 
 ```markdown erklaerung

@@ -69,6 +69,14 @@ suche
 `neu = alt` kopiert nichts. Beide Namen zeigen auf dieselbe Liste, darum steht `kasse` auch in `alt`.
 ```
 
+```text tipp
+Frag dich bei `neu = alt`: Entsteht hier eine zweite Liste oder nur ein zweiter Name?
+```
+
+```text tipp
+`=` kopiert keine Liste. `alt` und `neu` zeigen auf dieselbe Liste, `append` ändert also beide.
+```
+
 ```markdown erklaerung
 Es gibt nur eine Liste mit zwei Namen. Nach dem `append` hat sie 3 Einträge, der letzte ist `kasse`. Mit `neu = alt.copy()` bliebe `alt` bei 2.
 ```
@@ -98,6 +106,14 @@ Der Eintrag an der Endposition gehört nicht mehr dazu: `[1:3]` liefert die Indi
 ['kasse', 'logout']
 ---
 Auch bei Ausschnitten zählt Python ab 0: `[1:3]` beginnt beim zweiten Eintrag.
+```
+
+```text tipp
+Schreib die Indizes 0 bis 3 über die Liste und markiere für jeden Ausschnitt Anfang und Ende.
+```
+
+```text tipp
+Der Anfang gehört dazu, das Ende nicht. Fehlt eine Zahl, geht der Ausschnitt bis zum Rand. `print()` zeigt Listen mit eckigen Klammern und einfachen Anführungszeichen.
 ```
 
 ```markdown erklaerung

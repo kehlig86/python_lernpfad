@@ -79,6 +79,14 @@ Im dritten Durchlauf wird `versuche` zuerst 3, dann `status` grün. Erst danach 
 `status` wird im dritten Durchlauf auf `grün` gesetzt. Genau deshalb endet die Schleife.
 ```
 
+```text tipp
+Mach eine Tabelle: Durchlauf, `versuche`, `status`. Prüf am Anfang jedes Durchlaufs, ob `status` noch `rot` ist.
+```
+
+```text tipp
+`while` prüft die Bedingung nur am Anfang eines Durchlaufs. Das `print()` steht nach der Schleife und läuft einmal.
+```
+
 ```markdown erklaerung
 Die Bedingung wird vor jedem Durchlauf geprüft. Nach dem dritten Durchlauf ist `status` grün, die Schleife endet, `print` zeigt `3 grün`.
 ```
@@ -108,6 +116,14 @@ Bei 4 beendet `break` die ganze Schleife. Die 5 kommt nicht mehr dran.
 1
 ---
 `continue` beendet die Schleife nicht, es überspringt nur die 2. Weiter geht es mit 3.
+```
+
+```text tipp
+Geh die Zahlen 1 bis 5 einzeln durch und frag bei jeder: Kommt sie bis zum `print()`?
+```
+
+```text tipp
+`continue` überspringt nur den Rest dieses Durchlaufs, `break` beendet die ganze Schleife.
 ```
 
 ```markdown erklaerung

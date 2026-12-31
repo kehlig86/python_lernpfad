@@ -594,6 +594,9 @@ test('Einführung: von der Startseite in die erste Lektion, ohne Niveau, Lücke 
   await expect(page.getByLabel('Niveau', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Weiter zu Schritt 2' }).click();
   await pythonBereit(page);
+  // Auch Vorhersagen haben in der Einführung (wie auf Einstieg) sofort Tipps.
+  await page.getByRole('button', { name: /^Tipp anzeigen/ }).click();
+  await expect(page.locator('.tipps')).toContainText('Drei Zeilen Code ergeben drei Zeilen Ausgabe');
   await page.getByLabel('Deine Vorhersage').fill('Browser öffnen\nBenutzer anmelden\nAbmelden');
   await page.getByRole('button', { name: /Ausführen und vergleichen/ }).click();
   await expect(page.getByText('Vorhersage stimmt')).toBeVisible();
@@ -613,7 +616,7 @@ test('Einführung: von der Startseite in die erste Lektion, ohne Niveau, Lücke 
   await expect(page.locator('.block-titel').first()).toHaveText('Einführung');
 });
 
-test('Einführung: am Ende geht es mit Lektion 1 oder der Einstufung weiter', async ({ page }) => {
+test('Einführung: am Ende geht es mit Etappe 1 oder der Einstufung weiter', async ({ page }) => {
   const lektion = parseLektion(readFileSync(join(process.cwd(), 'lessons/einfuehrung/fehler-sind-normal.md'), 'utf8'), 'l03');
   const fertig = { schritte: {}, abgeschlossenAm: '2026-12-20T10:00:00Z' };
   await mitFortschritt(
@@ -1251,6 +1254,26 @@ test('Stufe 2: Robot-Lauf endlos, nach 20 Sekunden abgebrochen; Entwurf bleibt, 
   // Der Entwurf steht noch im Editor, Robot Framework ist im neuen Worker wieder geladen.
   await expect(page.locator('.werkbank .monaco-editor .view-lines')).toContainText('WHILE');
   await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit', { timeout: 60_000 });
+  await fuegeCodeEin(page, '*** Test Cases ***\nUmgebung stimmt\n    ${umgebung}=    Set Variable    INT\n    Should Be Equal    ${umgebung}    INT\n');
+  await expect(await ausfuehren(page)).toHaveText('PASS');
+});
+
+test('Stufe 2: Robot Framework lädt langsam, „Ausführen“ wartet sichtbar und der Lauf zählt erst danach', async ({ page }) => {
+  test.setTimeout(150_000);
+  // Robot Framework kommt erst nach 25 Sekunden: länger als die 20 Sekunden Laufzeitgrenze.
+  let freigeben!: () => void;
+  const frei = new Promise<void>((r) => (freigeben = r));
+  await page.route('**/robot/robotframework-*.whl', async (route) => {
+    await frei;
+    await route.continue();
+  });
+  await mitFortschritt(page, bisErsterTestImBrowser);
+  await page.goto('./#/lektion/der-erste-test');
+  const knopf = page.locator('.werkbank .knopf-ausfuehren');
+  await expect(knopf).toHaveText(/Robot Framework lädt/, { timeout: 60_000 });
+  await expect(knopf).toBeDisabled();
+  setTimeout(() => freigeben(), 25_000);
+  await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit', { timeout: 90_000 });
   await fuegeCodeEin(page, '*** Test Cases ***\nUmgebung stimmt\n    ${umgebung}=    Set Variable    INT\n    Should Be Equal    ${umgebung}    INT\n');
   await expect(await ausfuehren(page)).toHaveText('PASS');
 });

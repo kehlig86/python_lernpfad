@@ -79,6 +79,14 @@ fertig
 `IN RANGE    4` zählt wie `range(4)` in Python: 0, 1, 2, 3.
 ```
 
+```text tipp
+Schreib die Zahlen auf, die `IN RANGE    4` liefert, und streich die, bei der `CONTINUE` greift.
+```
+
+```text tipp
+`IN RANGE    4` zählt 0, 1, 2, 3. `fertig` steht nach `END` und kommt einmal am Schluss.
+```
+
 ```markdown erklaerung
 `IN RANGE    4` liefert 0 bis 3. Bei 2 springt `CONTINUE` zum nächsten Durchlauf. Nach der Schleife schreibt der Test `fertig`.
 ```

@@ -96,6 +96,14 @@ danach: 0
 `Wait For Elements State` wartet, bis die Ladeanzeige weg ist. Dann sind die Bestellungen da.
 ```
 
+```text tipp
+Frag bei jedem `Get Element Count`: Wartet es, oder zählt es sofort, was gerade da ist?
+```
+
+```text tipp
+Ohne Operator zählt `Get Element Count` sofort. `Wait For Elements State` wartet, bis die Ladeanzeige weg ist.
+```
+
 ```markdown erklaerung
 Ohne Operator liest `Get Element Count` einfach den Stand: direkt nach dem Klick noch keine Bestellung. `Wait For Elements State` wartet, bis die Ladeanzeige verschwunden ist; dann zählt es zwei.
 ```

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { beobachteSchmal, istSchmal } from '../lib/ansicht';
 import type { SchrittStand } from '../lib/fortschritt';
 import type { StandAenderung } from '../lib/fortschrittReducer';
@@ -35,23 +35,28 @@ export interface SchrittProps {
 export const FEHLVERSUCH: Ergebnis['status'][] = ['fehler', 'nicht_bestanden', 'timeout'];
 
 
-export function AusfuehrenKnopf({ pyZustand, laeuft, onClick, text = 'Ausführen', gesperrt = false }: {
+export function AusfuehrenKnopf({ pyZustand, laeuft, onClick, text = 'Ausführen', gesperrt = false, robot = false }: {
   pyZustand: RunnerZustand;
   laeuft: boolean;
   onClick: () => void;
   text?: string;
   gesperrt?: boolean;
+  /** Robot-Schritt: erst ausführbar, wenn Robot Framework geladen ist. */
+  robot?: boolean;
 }) {
-  const bereit = pyZustand === 'bereit';
+  const robotZustand = useSyncExternalStore(pyRunner.abonnieren, () => pyRunner.aktuellerRobotZustand);
+  // Lädt Robot Framework noch, wartet der Knopf sichtbar darauf; schlägt das Laden fehl, bleibt er aktiv und lädt beim Klick neu.
+  const robotLaedt = robot && pyZustand === 'bereit' && (robotZustand === 'laedt' || robotZustand === 'aus');
+  const bereit = pyZustand === 'bereit' && !robotLaedt;
   return (
     <button
       type="button"
-      className={`knopf knopf-ausfuehren${gesperrt && bereit && !laeuft ? ' knopf-noch-nicht' : ''}${laeuft || pyZustand === 'laedt' ? ' knopf-laeuft' : ''}`}
+      className={`knopf knopf-ausfuehren${gesperrt && bereit && !laeuft ? ' knopf-noch-nicht' : ''}${laeuft || pyZustand === 'laedt' || robotLaedt ? ' knopf-laeuft' : ''}`}
       onClick={onClick}
       disabled={!bereit || laeuft || gesperrt}
-      aria-busy={laeuft || pyZustand === 'laedt' || undefined}
+      aria-busy={laeuft || pyZustand === 'laedt' || robotLaedt || undefined}
     >
-      {pyZustand === 'laedt' || pyZustand === 'aus' ? 'Startet …' : laeuft ? 'Läuft …' : text}
+      {pyZustand === 'laedt' || pyZustand === 'aus' ? 'Startet …' : robotLaedt ? 'Robot Framework lädt …' : laeuft ? 'Läuft …' : text}
       {bereit && !laeuft && !gesperrt && <kbd className="kbd-dunkel nur-tastatur">{AUSFUEHREN_TASTE}+Enter</kbd>}
     </button>
   );
@@ -155,12 +160,25 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
 
   // Nach dem Neuladen gibt es kein Ergebnis mehr, aber die gespeicherte Wertung.
   const vergleich: Vergleich | null = neuerVergleich ?? (stand.erledigt ? { richtig: !!stand.vorhersageRichtig } : null);
+  // Tipps vor der ersten Vorhersage: Gewertet wird nur ein Versuch, also gibt es keine Fehlversuche, nach denen sie kämen.
+  // Auf Einstieg sofort, auf Basis und Sicher nicht (dort zählt das eigene Lesen).
+  const schmal = useSchmal();
+  const tippLeiste = !stand.erledigt && (
+    <TippLeiste
+      tipps={schritt.tipps}
+      gezeigt={stand.tippsGezeigt ?? 0}
+      fehlversuche={0}
+      niveau={niveau}
+      onZeigen={() => onStand((s) => ({ tippsGezeigt: (s.tippsGezeigt ?? 0) + 1 }))}
+    />
+  );
 
   return (
     <div className="aufgabe">
       <section className="lesen">
         <Markdown text={schritt.text} />
         <Hintergrund text={schritt.hintergrund} niveau={niveau} />
+        {!schmal && tippLeiste}
       </section>
       <section className="werkbank" aria-label="Werkbank" ref={werkbankRef}>
         <WerkbankKopf datei={robot ? 'beispiel.robot' : 'beispiel.py'} hinweis="nur lesen" robot={robot} />
@@ -183,6 +201,7 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
             }}
             gesperrt={leer}
             text={leer ? 'Tippe zuerst deine Vorhersage' : 'Ausführen und vergleichen'}
+            robot={robot}
           />
           {stand.erledigt && (
             <button type="button" className="knopf knopf-weiter" onClick={onWeiter}>
@@ -197,6 +216,7 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
         )}
         <VergleichAnzeige vergleich={vergleich} ergebnis={ergebnis} vorhersage={vorhersage} erklaerung={schritt.erklaerung} />
       </section>
+      {schmal && tippLeiste}
     </div>
   );
 }
@@ -304,7 +324,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
             <BefehlZeile wert={befehl} onAenderung={(neu) => onStand({ befehl: neu })} onAusfuehren={() => void ausfuehren()} />
           )}
           <div className="werkbank-aktionen">
-            <AusfuehrenKnopf pyZustand={pyZustand} laeuft={laeuft} onClick={() => void ausfuehren()} />
+            <AusfuehrenKnopf pyZustand={pyZustand} laeuft={laeuft} onClick={() => void ausfuehren()} robot={robot} />
             <button
               type="button"
               className="knopf knopf-leise"

@@ -90,6 +90,14 @@ T-Ende
 Die Suite umschließt die Tests: Ihr Setup kommt zuerst, ihr Teardown zuletzt.
 ```
 
+```text tipp
+Zeichne die Klammern: Die Suite umschließt beide Tests, jeder Test hat seine eigenen Klammern.
+```
+
+```text tipp
+Test Setup und Test Teardown laufen um jeden Test, Suite Setup und Suite Teardown einmal ganz außen.
+```
+
 ```markdown erklaerung
 Die Suite rahmt alles ein, jeder Test hat seinen eigenen Rahmen aus Test Setup und Test Teardown. Im Log stehen Setup und Teardown als eigene Zeilen über und unter den Schritten jedes Tests.
 ```

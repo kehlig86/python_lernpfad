@@ -87,6 +87,14 @@ str
 `json.loads` liefert kein Text mehr, sondern ein Dictionary.
 ```
 
+```text tipp
+Übersetz das JSON in Python-Werte: Was wird aus `true` und `null`?
+```
+
+```text tipp
+Nach `json.loads` sind es Python-Werte: `True`, `None`, eine Liste mit echten Zahlen und ein Dictionary.
+```
+
 ```markdown erklaerung
 `true` und `null` werden zu `True` und `None`, die Zahlen bleiben Zahlen. Das Ganze ist ein `dict`.
 ```
@@ -112,6 +120,14 @@ print(json.dumps(daten))
 {"name": "anna", "admin": False, "rollen": ["leser"]}
 ---
 JSON schreibt Wahrheitswerte klein: `false`.
+```
+
+```text tipp
+Geh jeden Wert durch: Wie schreibt JSON `False` und ein Tupel?
+```
+
+```text tipp
+JSON schreibt Wahrheitswerte klein und kennt keine Tupel, nur Listen in eckigen Klammern. Texte stehen in doppelten Anführungszeichen.
 ```
 
 ```markdown erklaerung

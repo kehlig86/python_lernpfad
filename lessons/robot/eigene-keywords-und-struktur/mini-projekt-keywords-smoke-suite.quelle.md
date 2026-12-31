@@ -83,6 +83,14 @@ QA bekannt
 `Umgebung Sollte Bekannt Sein` läuft zweimal, einmal für `QA` und einmal für `PROD`.
 ```
 
+```text tipp
+Öffne `smoke.resource` und schreib für jedes Keyword auf, was es in die Konsole schreibt.
+```
+
+```text tipp
+Ein Keyword, das zweimal aufgerufen wird, schreibt auch zweimal. `${rolle}` enthält den Rückgabewert von `Rolle Von`.
+```
+
 ```markdown erklaerung
 `Startseite Sollte Erreichbar Sein` schreibt `Startseite ok`. `Rolle Von    admin` liefert `ADMIN`, der Test schreibt `ADMIN ok`. Das Prüf-Keyword für Umgebungen läuft zweimal und schreibt `QA bekannt` und `PROD bekannt`.
 ```

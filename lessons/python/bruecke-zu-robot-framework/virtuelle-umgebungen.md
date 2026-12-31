@@ -97,6 +97,14 @@ Werkbank in venv: True
 In der Werkbank läuft Python im Browser ohne venv. `sys.prefix` und `sys.base_prefix` sind gleich.
 ```
 
+```text tipp
+Vergleiche bei Pipeline und Laptop jeweils `prefix` und `base`.
+```
+
+```text tipp
+Verschiedene Ordner bedeuten eine venv. Die Werkbank läuft im Browser ohne venv.
+```
+
 ```markdown erklaerung
 Bei der Pipeline sind die Ordner verschieden: venv. Beim Laptop gleich: System-Python. Die Werkbank hat keine venv.
 ```
@@ -125,6 +133,14 @@ print(python)
 .venv/bin/python
 ---
 `system` ist `"windows"`, also läuft der `if`-Zweig.
+```
+
+```text tipp
+Welchen Wert hat `system`, welcher Zweig läuft also?
+```
+
+```text tipp
+`"\\"` im Code ist ein einzelner Backslash im Text.
 ```
 
 ```markdown erklaerung

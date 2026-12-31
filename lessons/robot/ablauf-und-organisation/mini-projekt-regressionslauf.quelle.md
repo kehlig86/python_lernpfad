@@ -67,6 +67,14 @@ Warenkorb geleert
 Der Test Teardown läuft nach **jedem** Test, nicht einmal am Ende.
 ```
 
+```text tipp
+Ordne die Ausgaben in die richtige Reihenfolge: zuerst das Suite Setup, dann für jeden Test das Template und danach den Teardown.
+```
+
+```text tipp
+Ab 10 Stück gibt es 10 % Rabatt. Der Satz „Foto von …“ erscheint nur, wenn ein Test fehlschlägt, und alle sind grün.
+```
+
 ```markdown erklaerung
 Das Suite Setup schreibt einmal `Umgebung QA bereit`. Jede Zeile der Tabelle ist ein Test: Das Template schreibt den Preis, danach räumt der Teardown auf. Fotos gibt es keine, weil alle Tests grün sind.
 ```

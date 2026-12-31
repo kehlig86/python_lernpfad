@@ -76,6 +76,14 @@ print(type(port))
 `int(port)` wandelt nur für diese eine Rechnung um. `port` selbst bleibt ein String.
 ```
 
+```text tipp
+`port` steht in Anführungszeichen. Frag dich bei jeder Zeile: Rechnet Python hier mit Text oder mit einer Zahl?
+```
+
+```text tipp
+`+` hängt Texte aneinander, rechnet aber Zahlen zusammen. `int(port)` wandelt nur für diese Zeile um, `port` bleibt Text.
+```
+
 ```markdown erklaerung
 Zeile 2 hängt Text an Text: `84431`. Zeile 3 wandelt erst in eine Zahl um und rechnet: `8444`. `port` selbst hat sich dabei nicht geändert, es ist weiterhin `str`.
 ```
@@ -106,6 +114,14 @@ print(int(7.9))
 `int()` schneidet die Nachkommastellen ab, es rundet nicht: `int(7.9)` ist `7`.
 ```
 
+```text tipp
+Schau bei jeder Zeile zuerst, was die Umwandlung liefert, und erst dann, was `+` damit macht.
+```
+
+```text tipp
+`str(42)` ist Text, Text plus Text wird aneinandergehängt. `int()` rundet nicht, es schneidet die Nachkommastellen ab.
+```
+
 ```markdown erklaerung
 `int("42") + 8` rechnet: `50`. `str(42) + "8"` hängt an: `428`. `int(7.9)` schneidet ab: `7`.
 ```
@@ -126,10 +142,11 @@ print("Port: " + port)
 ```
 
 ```text tipp
-Mach aus der Zahl Text: `str(port)`. Oder trenne die Teile in `print()` mit Komma.
+Mach aus der Zahl Text: `str(port)`. Oder trenne die Teile in `print()` mit Komma: Dann setzt `print()` selbst ein Leerzeichen dazwischen, das im Text muss weg.
 ```
 
 ```python check
+pruefe("Port:  8443" not in ausgabe.splitlines(), "Fast: Da stehen zwei Leerzeichen. Beim Komma setzt print() selbst eines, lösch das Leerzeichen hinter dem Doppelpunkt im Text.")
 pruefe("Port: 8443" in ausgabe.splitlines(), "Die Zeile Port: 8443 fehlt noch.")
 fall = nochmal(port=9000)
 pruefe("Port: 9000" in fall.ausgabe.splitlines(), "Gib den Wert der Variable aus, nicht eine feste Zahl.")
@@ -153,6 +170,16 @@ print("Port: 8443")
 ```python falsch
 port = 8443
 print("Port: " + int(port))
+```
+
+```python falsch
+port = 8443
+print("Port: ", port)
+```
+
+```python richtig
+port = 8443
+print("Port:", port)
 ```
 
 ```markdown merksatz

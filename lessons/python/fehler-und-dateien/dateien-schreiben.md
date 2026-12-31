@@ -80,6 +80,14 @@ drei
 Mit `file=datei` schreibt `print` in die Datei, nicht auf den Bildschirm.
 ```
 
+```text tipp
+Schreib den Dateiinhalt Zeichen für Zeichen auf, so wie die drei Befehle ihn hinterlassen. Wo entsteht ein Zeilenumbruch?
+```
+
+```text tipp
+`write()` setzt keinen Umbruch dazu, `print(…, file=datei)` schon. `splitlines()` liefert eine Liste mit einer Zeile pro Eintrag.
+```
+
 ```markdown erklaerung
 `eins` und `zwei` stehen ohne Umbruch zusammen, danach folgt der Umbruch aus `"zwei\n"`. `print(..., file=datei)` schreibt `drei` mit eigenem Umbruch in die zweite Zeile.
 ```
@@ -113,6 +121,14 @@ Lauf 1
 Lauf 2
 ---
 Auch das dritte Öffnen schreibt. Mit `"w"` ersetzt es alles, was vorher da war.
+```
+
+```text tipp
+Verfolge den Inhalt der Datei nach jedem der drei Öffnen.
+```
+
+```text tipp
+`"a"` hängt an, `"w"` löscht zuerst alles und schreibt neu.
 ```
 
 ```markdown erklaerung
