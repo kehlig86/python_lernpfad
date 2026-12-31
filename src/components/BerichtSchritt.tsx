@@ -9,7 +9,7 @@ import { Markdown, MarkdownZeile } from './Markdown';
 import { Merksatz } from './Protokoll';
 
 /** Gespeicherte Texte lesen: JSON-Liste, ein Eintrag pro Feld. Passt sie nicht (mehr), beginnt der Bericht leer. */
-export function leseEntwurf(code: string | undefined, anzahl: number): string[] {
+function leseEntwurf(code: string | undefined, anzahl: number): string[] {
   try {
     const liste: unknown = JSON.parse(code ?? '');
     if (Array.isArray(liste) && liste.length === anzahl && liste.every((t) => typeof t === 'string')) return liste as string[];
