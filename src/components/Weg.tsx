@@ -8,6 +8,7 @@ import { einfuehrungsLektionen, etappenRest, etappenUmfang, lernpfadStand, naech
 import { faelligeKarten } from '../lib/wiederholung';
 import { sichtbareSchritte, type Lektion, type Niveau } from '../lib/lektion';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
+import { vorladenBeiAbsicht } from '../lib/vorladen';
 
 function status(l: Lektion, f: Fortschritt, alle: Lektion[], faellig: Set<string>) {
   const stand = f.lektionen[l.id];
@@ -48,7 +49,7 @@ function Lektionsliste({ block, verfuegbar, fortschritt, onOeffne }: {
         const st = status(l, fortschritt, alle, faellig);
         return (
           <li key={plan.id}>
-            <button type="button" className={`pfad-zeile pfad-${st.art}`} onClick={() => onOeffne(l.id)}>
+            <button type="button" className={`pfad-zeile pfad-${st.art}`} onClick={() => onOeffne(l.id)} {...vorladenBeiAbsicht}>
               <span className="pfad-nr">{st.art === 'fertig' || st.art === 'wiederholen' ? '✓' : i + 1}</span>
               <span className="pfad-titel">{l.titel}</span>
               <span className="pfad-status">{st.text}</span>

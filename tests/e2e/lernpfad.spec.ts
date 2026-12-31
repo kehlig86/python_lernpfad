@@ -179,7 +179,7 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg in Etappen
     expect(new Set(rechts).size).toBe(1);
   }
   await expect(page.getByRole('button', { name: 'Mit der Einführung starten' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Mit Lektion 1 starten' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Mit Etappe 1 starten' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Meinen Stand prüfen' })).toBeVisible();
   // Gerätewechsel als eigene Zeile unter den Wegen (F94).
   await expect(page.locator('.wahl-laden').getByRole('button', { name: 'Fortschritt laden' })).toBeVisible();
@@ -361,7 +361,7 @@ test('Fortschritt zurücksetzen: erst nach Rückfrage, danach alles leer', async
   await page.keyboard.down(' ');
   await expect(page.getByText('Fortschritt zurückgesetzt.')).toBeVisible({ timeout: 5000 });
   await page.keyboard.up(' ');
-  await expect(page.getByRole('button', { name: 'Mit Lektion 1 starten' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Mit Etappe 1 starten' })).toBeVisible();
   const gespeichert = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), SPEICHER);
   expect(gespeichert).toMatchObject({ lektionen: {} });
   expect(gespeichert.niveau).toBeUndefined();
@@ -391,9 +391,9 @@ test('Einstufung: Einstieg mit Ablauf, Hinweis auf die Einführung und den drei 
   await expect(page.getByText('18 kurze Aufgaben, etwa 30 Minuten.')).toBeVisible();
   const kasten = page.getByRole('complementary', { name: 'Unsicher, ob das passt?' });
   await expect(kasten.getByRole('heading', { name: 'Programmieren ist neu für dich?' })).toBeVisible();
-  // Wie die Startseite: Code gesehen, Python neu -> Lektion 1 (F135).
-  await expect(kasten.locator('.einsteiger-zeile').nth(1)).toContainText('Dann starte direkt mit Lektion 1');
-  await expect(kasten.getByRole('button', { name: 'Mit Lektion 1 starten' })).toBeVisible();
+  // Wie die Startseite: Code gesehen, Python neu -> Etappe 1 (F135).
+  await expect(kasten.locator('.einsteiger-zeile').nth(1)).toContainText('Dann starte direkt mit Etappe 1');
+  await expect(kasten.getByRole('button', { name: 'Mit Etappe 1 starten' })).toBeVisible();
   await expect(page.locator('.niveau-karte')).toHaveCount(3);
   await page.getByRole('button', { name: 'Zur Einführung' }).click();
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Ein Programm ist eine Liste von Aufträgen');
@@ -636,7 +636,7 @@ test('Einführung: am Ende geht es mit Lektion 1 oder der Einstufung weiter', as
   await page.locator('button.pfad-zeile', { hasText: 'Fehler sind normal' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Einführung geschafft' })).toBeFocused();
   await expect(page.getByRole('button', { name: 'Meinen Stand prüfen' })).toBeVisible();
-  await page.getByRole('button', { name: 'Mit Lektion 1 starten' }).click();
+  await page.getByRole('button', { name: 'Mit Etappe 1 starten' }).click();
   await expect(page.locator('.lektion-titel')).toHaveText('Ausgabe und Kommentare');
   await page.locator('.niveau-zeile').getByRole('button', { name: 'ändern' }).click();
   await expect(page.getByLabel('Niveau', { exact: true }).locator('option:checked')).toHaveText('Einstieg: Lücken füllen, viel Hilfe');

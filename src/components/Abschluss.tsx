@@ -198,14 +198,14 @@ function EinfuehrungGeschafft({ lektion, schritte, stand, sicherungFaellig, onEx
           <div className="wahl-karte wahl-karte-haupt">
             <h3>Mit Python anfangen</h3>
             <p>
-              Lektion 1 baut direkt auf der Einführung auf und startet auf dem Niveau {NIVEAU_INFO[niveau1].name}. Die meisten machen
+              Etappe 1 baut direkt auf der Einführung auf und startet auf dem Niveau {NIVEAU_INFO[niveau1].name}. Die meisten machen
               hier weiter.
             </p>
             <button type="button" className="knopf knopf-weiter" onClick={() => onOeffne(lektion1.id)}>
-              Mit Lektion 1 starten
+              Mit Etappe 1 starten
             </button>
             <p className="wahl-fuss">
-              {lektion1.titel}, etwa {lektion1.dauerMin} Minuten
+              Erste Lektion: {lektion1.titel}, etwa {lektion1.dauerMin} Minuten
             </p>
           </div>
           {zurEinstufung && (
