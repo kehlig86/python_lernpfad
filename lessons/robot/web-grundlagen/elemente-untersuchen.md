@@ -65,7 +65,21 @@ Die DevTools bieten „Copy selector“, und Playwright hat einen Rekorder, der 
 
 ## Wie viele Treffer? {id=wie-viele-treffer typ=frage}
 
-Im Formular oben sucht jemand im Reiter „Elements“ nach dem CSS-Selektor `button`. Unten steht „1 of 2“. Was passiert mit `Click    css=button` im Test?
+Im Anmeldeformular aus Schritt 1 (hier noch einmal: als Seite und als HTML) sucht jemand im Reiter „Elements“ nach dem CSS-Selektor `button`. Unten steht „1 of 2“. Was passiert mit `Click    css=button` im Test?
+
+```robot beilage anmeldeformular.html
+<html><head><title>Shop - Anmeldung</title></head><body>
+<h1>Anmelden</h1>
+<form id="anmeldung">
+  <label for="benutzer">Benutzer</label>
+  <input id="benutzer" name="benutzer" data-testid="benutzername">
+  <label for="passwort">Passwort</label>
+  <input id="passwort" name="passwort" type="password" data-testid="passwort">
+  <button type="submit" class="btn btn-primary" data-testid="login-absenden">Anmelden</button>
+  <button type="button" class="btn">Passwort vergessen</button>
+</form>
+</body></html>
+```
 
 ```text wahl-richtig
 Der Schritt scheitert, weil der Selektor im strikten Modus zwei Elemente findet.
@@ -90,6 +104,20 @@ Mehrdeutige Selektoren sind eine häufige Quelle für zufällig grüne oder rote
 ## Welches Merkmal taugt? {id=welches-merkmal-taugt typ=frage niveau=einstieg,basis}
 
 Welches Merkmal des Knopfs „Anmelden“ eignet sich am besten für einen Selektor?
+
+```robot beilage anmeldeformular.html
+<html><head><title>Shop - Anmeldung</title></head><body>
+<h1>Anmelden</h1>
+<form id="anmeldung">
+  <label for="benutzer">Benutzer</label>
+  <input id="benutzer" name="benutzer" data-testid="benutzername">
+  <label for="passwort">Passwort</label>
+  <input id="passwort" name="passwort" type="password" data-testid="passwort">
+  <button type="submit" class="btn btn-primary" data-testid="login-absenden">Anmelden</button>
+  <button type="button" class="btn">Passwort vergessen</button>
+</form>
+</body></html>
+```
 
 ```text wahl-richtig
 `data-testid="login-absenden"`

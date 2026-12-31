@@ -24,13 +24,13 @@ export function Beilagen({ beilagen }: { beilagen: Beilage[] }) {
 }
 
 /** Übungsseiten einer Aufgabe in der Lesespalte: gerendert und als HTML, neben dem Code statt eingeklappt darunter. */
-export function Seiten({ beilagen }: { beilagen: Beilage[] }) {
+export function Seiten({ beilagen, imTest = true }: { beilagen: Beilage[]; imTest?: boolean }) {
   const seiten = beilagen.filter(istSeite);
   if (!seiten.length) return null;
   return (
     <div className="seiten">
       {seiten.map((b) => (
-        <SeitenVorschau key={b.name} name={b.name} html={b.inhalt} />
+        <SeitenVorschau key={b.name} name={b.name} html={b.inhalt} imTest={imTest} />
       ))}
     </div>
   );

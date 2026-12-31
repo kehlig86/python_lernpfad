@@ -30,7 +30,7 @@ export function seiteZeichnen(el: HTMLElement, html: string): HTMLDivElement {
 }
 
 /** Übungsseite einer Beilage: gerendert mit Titel wie im Browser-Tab, das HTML darunter. */
-export function SeitenVorschau({ name, html }: { name: string; html: string }) {
+export function SeitenVorschau({ name, html, imTest = true }: { name: string; html: string; imTest?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const { titel, koerper } = useMemo(() => {
     // Lektionen kommen aus dem Repo; DOMPurify entfernt trotzdem Skripte und Event-Handler.
@@ -43,9 +43,18 @@ export function SeitenVorschau({ name, html }: { name: string; html: string }) {
   return (
     <figure className="uebungsseite seiten-vorschau">
       <figcaption>
-        <span className="datei">{name}</span>
+        <span className="datei">Übungsseite {name}</span>
         {titel && <span className="werkbank-hinweis">Titel: {titel}</span>}
       </figcaption>
+      {/* Für Einsteiger der Bezug zwischen Test, Seite und HTML in einem Satz (Rückmeldung Kai). */}
+      <p className="seiten-bezug">
+        {imTest && (
+          <>
+            Diese Seite öffnet der Test mit <code>New Page    {name}</code>.{' '}
+          </>
+        )}
+        Im HTML darunter stehen <code>id</code>, <code>class</code> und Text, auf die sich die Selektoren beziehen.
+      </p>
       <div ref={box} className="uebungsseite-inhalt" aria-label={`${name}, so sieht die Seite im Browser aus`} />
       <details className="uebungsseite-quelle" open>
         <summary>HTML der Seite</summary>

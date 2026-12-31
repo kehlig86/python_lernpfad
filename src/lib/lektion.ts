@@ -413,7 +413,9 @@ export function parseLektion(roh: string, quelle: string): Lektion {
 
     if (rollen.befehl !== undefined && sprache !== 'robot') fehler(`${wo}: befehl geht nur mit sprache=robot`);
     const fuerProbe = typ === 'frage' && rollen.probe !== undefined;
-    if ((attribute.datei !== undefined || beilagen.length) && sprache !== 'robot' && !fuerProbe) fehler(`${wo}: datei und beilage gehen nur mit sprache=robot oder einer probe`);
+    // Eine Frage darf Übungsseiten (.html) zum Ansehen mitbringen, auch ohne Robot-Lauf.
+    const nurSeiten = typ === 'frage' && attribute.datei === undefined && beilagen.length > 0 && beilagen.every((b) => b.name.endsWith('.html'));
+    if ((attribute.datei !== undefined || beilagen.length) && sprache !== 'robot' && !fuerProbe && !nurSeiten) fehler(`${wo}: datei und beilage gehen nur mit sprache=robot oder einer probe`);
     if (attribute.datei !== undefined && (!DATEINAME.test(attribute.datei) || attribute.datei.endsWith('.html'))) {
       fehler(`${wo}: datei=${attribute.datei} ist kein gültiger Dateiname`);
     }

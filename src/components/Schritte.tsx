@@ -3,6 +3,7 @@ import { beobachteSchmal, istSchmal } from '../lib/ansicht';
 import type { SchrittStand } from '../lib/fortschritt';
 import type { StandAenderung } from '../lib/fortschrittReducer';
 import { editorSprache, laufDateien, startFuer, type Niveau, type Schritt, type Vergleich } from '../lib/lektion';
+import { mischen } from '../lib/mischen';
 import { NIVEAU_INFO } from '../lib/niveau';
 import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
 import { AUSFUEHREN_TASTE } from '../lib/tasten';
@@ -391,6 +392,8 @@ export function FrageSchritt({ schritt, stand, niveau, weiterText, onStand, onWe
   const [gewaehlt, setGewaehlt] = useState<number | null>(null);
   const [daneben, setDaneben] = useState<number[]>([]);
   const richtigIndex = schritt.wahlen.findIndex((w) => w.richtig);
+  // In der Datei steht die richtige Antwort meist zuerst: gemischt anzeigen, fest pro Frage, damit die Reihenfolge beim Neuladen bleibt.
+  const reihenfolge = mischen(schritt.wahlen.length, schritt.slug);
   const wahl = gewaehlt === null ? null : schritt.wahlen[gewaehlt];
   const gefunden = gewaehlt === richtigIndex || (gewaehlt === null && stand.erledigt);
 
@@ -405,6 +408,7 @@ export function FrageSchritt({ schritt, stand, niveau, weiterText, onStand, onWe
     <div className="aufgabe">
       <section className="lesen">
         <Markdown text={schritt.text} />
+        <Seiten beilagen={schritt.beilagen} imTest={false} />
         <Hintergrund text={schritt.hintergrund} niveau={niveau} />
       </section>
       <section className="werkbank werkbank-frage" aria-label="Antworten">
@@ -413,7 +417,8 @@ export function FrageSchritt({ schritt, stand, niveau, weiterText, onStand, onWe
           <span className="werkbank-hinweis">eine ist richtig</span>
         </div>
         <div className="frage-wahlen" role="group" aria-label="Antworten">
-          {schritt.wahlen.map((w, i) => {
+          {reihenfolge.map((i, pos) => {
+            const w = schritt.wahlen[i];
             const art = daneben.includes(i) ? 'daneben' : gefunden && i === richtigIndex ? 'richtig' : '';
             return (
               <button
@@ -424,7 +429,7 @@ export function FrageSchritt({ schritt, stand, niveau, weiterText, onStand, onWe
                 onClick={() => waehle(i)}
               >
                 <span className="frage-marke" aria-hidden="true">
-                  {art === 'richtig' ? '✓' : art === 'daneben' ? '✗' : String.fromCharCode(65 + i)}
+                  {art === 'richtig' ? '✓' : art === 'daneben' ? '✗' : String.fromCharCode(65 + pos)}
                 </span>
                 <MarkdownZeile text={w.text} />
                 {art && <span className="sr-only">{art === 'richtig' ? ' (richtig)' : ' (falsch)'}</span>}
