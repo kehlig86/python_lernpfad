@@ -125,7 +125,16 @@ Der Abschnitt entscheidet: Unter `*** Test Cases ***` ist `Melde An` ein Test, k
 
 ## Ein Keyword im Log {id=ein-keyword-im-log typ=frage niveau=einstieg,basis}
 
-Wie zeigt das Log den Schritt `Melde Admin An` aus dem Beispiel oben?
+Das eigene Keyword aus Schritt 1:
+
+```robot
+Melde Admin An
+    [Documentation]    Meldet den Testbenutzer admin an.
+    ${benutzer}=    Set Variable    admin
+    Log To Console    Angemeldet als ${benutzer}
+```
+
+Wie zeigt das Log den Schritt `Melde Admin An`?
 
 ```text wahl-richtig
 Als einen Schritt, darunter eingerückt seine eigenen Schritte mit ihren Meldungen.
