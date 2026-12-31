@@ -1213,6 +1213,7 @@ const bisErsterTestImBrowser = {
     aktiv: 'erster-test-im-browser',
     schritte: {
       'aufbau-einer-robot-datei': schrittErledigt,
+      'werte-speichern-und-vergleichen': schrittErledigt,
       'was-zeigt-die-konsole': { ...schrittErledigt, vorhersageRichtig: true },
       'ein-leerzeichen-zu-wenig': schrittErledigt,
       'was-laeuft-noch': schrittErledigt,
@@ -1231,7 +1232,7 @@ test('Dein erster Web-Test: von Hand anmelden, dann macht es der Test; am Ende d
   await seite.locator('#benutzer').fill('anna');
   await seite.locator('#passwort').fill('geheim');
   await seite.locator('#anmelden').click();
-  await expect(seite.getByText('Hallo anna')).toBeVisible();
+  await expect(seite.locator('#gruss')).toHaveText('Hallo anna');
   await page.locator('.frage-wahl', { hasText: 'Hallo anna' }).click();
   await page.getByRole('button', { name: /^Weiter zu Schritt 3|Nächster Schritt|^Weiter/ }).first().click();
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Jetzt macht es der Test');
