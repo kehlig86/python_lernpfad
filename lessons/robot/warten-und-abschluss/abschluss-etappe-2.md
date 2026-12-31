@@ -475,16 +475,11 @@ Gutschein senkt die Summe
 ```robot beilage gutschein.html
 <html><head><title>Shop - Warenkorb</title></head><body>
 <h1>Warenkorb</h1>
-<ul>
-  <li class="artikel">Buch <span class="preis">12 EUR</span></li>
-  <li class="artikel">Lampe <span class="preis">40 EUR</span></li>
-</ul>
-<p>
-  <label for="code">Gutschein</label>
-  <input id="code">
-  <button id="einloesen">Einlösen</button>
-</p>
+<p>Buch 12 EUR, Lampe 40 EUR</p>
 <p>Summe: <strong id="summe" data-text-nach="id=einloesen" data-neuer-text="42 EUR" data-nur-wenn="code=SOMMER">52 EUR</strong></p>
+<label for="code">Gutschein</label>
+<input id="code">
+<button id="einloesen">Einlösen</button>
 <p id="hinweis" data-erscheint-nach="id=einloesen" data-nur-wenn="code=SOMMER">Gutschein eingelöst</p>
 <p id="fehler" data-erscheint-nach="id=einloesen" data-nur-wenn="code!=SOMMER">Diesen Code gibt es nicht</p>
 </body></html>
@@ -633,16 +628,11 @@ Ungültiger Code ändert nichts
 ```robot beilage gutschein.html
 <html><head><title>Shop - Warenkorb</title></head><body>
 <h1>Warenkorb</h1>
-<ul>
-  <li class="artikel">Buch <span class="preis">12 EUR</span></li>
-  <li class="artikel">Lampe <span class="preis">40 EUR</span></li>
-</ul>
-<p>
-  <label for="code">Gutschein</label>
-  <input id="code">
-  <button id="einloesen">Einlösen</button>
-</p>
+<p>Buch 12 EUR, Lampe 40 EUR</p>
 <p>Summe: <strong id="summe" data-text-nach="id=einloesen" data-neuer-text="42 EUR" data-nur-wenn="code=SOMMER">52 EUR</strong></p>
+<label for="code">Gutschein</label>
+<input id="code">
+<button id="einloesen">Einlösen</button>
 <p id="hinweis" data-erscheint-nach="id=einloesen" data-nur-wenn="code=SOMMER">Gutschein eingelöst</p>
 <p id="fehler" data-erscheint-nach="id=einloesen" data-nur-wenn="code!=SOMMER">Diesen Code gibt es nicht</p>
 </body></html>
