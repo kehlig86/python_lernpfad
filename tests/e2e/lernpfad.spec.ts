@@ -350,18 +350,13 @@ test('Fortschritt zurücksetzen: erst nach Rückfrage, danach alles leer', async
   expect(await page.evaluate((k) => Object.keys(JSON.parse(localStorage.getItem(k)!).lektionen), SPEICHER)).toEqual([LEKTION]);
 
   await page.getByRole('button', { name: 'Fortschritt zurücksetzen …' }).click();
-  // Löschen nur durch Halten (Übergang 2): Kurz loslassen bricht ab, 2 Sekunden halten löscht.
-  const halten = page.getByRole('button', { name: 'Gedrückt halten: Fortschritt löschen' });
-  await halten.focus();
-  await page.keyboard.down(' ');
-  await page.waitForTimeout(500);
-  await page.keyboard.up(' ');
-  await expect(halten).toBeVisible();
+  // Esc bricht ab, ohne zu löschen.
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
   expect(await page.evaluate((k) => Object.keys(JSON.parse(localStorage.getItem(k)!).lektionen), SPEICHER)).toEqual([LEKTION]);
-  await halten.focus();
-  await page.keyboard.down(' ');
-  await expect(page.getByText('Fortschritt zurückgesetzt.')).toBeVisible({ timeout: 5000 });
-  await page.keyboard.up(' ');
+  await page.getByRole('button', { name: 'Fortschritt zurücksetzen …' }).click();
+  await page.getByRole('button', { name: 'Ja, Fortschritt löschen' }).click();
+  await expect(page.getByText('Fortschritt zurückgesetzt.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Mit Etappe 1 starten' })).toBeVisible();
   const gespeichert = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), SPEICHER);
   expect(gespeichert).toMatchObject({ lektionen: {} });

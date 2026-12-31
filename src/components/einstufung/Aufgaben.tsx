@@ -103,7 +103,7 @@ export function CodeAufgabe({ aufgabe, pyZustand, onAntwort, fuss }: AufgabeProp
           </p>
         )}
         {fertig === 'falsch' && (
-          <p className="einstufung-versuche">Die Versuche sind aufgebraucht. Kein Problem: Das Thema kommt in der Lektion dran.</p>
+          <p className="einstufung-versuche">Die Versuche sind aufgebraucht, der Editor ist deshalb gesperrt. Dein Code bleibt zum Nachlesen stehen. Kein Problem: Das Thema kommt in der Lektion dran.</p>
         )}
       </section>
       <section className="werkbank" aria-label="Werkbank">

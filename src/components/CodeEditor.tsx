@@ -46,6 +46,7 @@ export function CodeEditor({ wert, label, sprache = 'python', nurLesen, fehlerZe
       theme: THEMA,
       readOnly: nurLesen,
       domReadOnly: nurLesen,
+      readOnlyMessage: { value: 'Hier lässt sich nichts mehr ändern.' },
       ariaLabel: `${label}. Tab rückt ein, Escape verlässt den Editor.`,
       fontFamily: SCHRIFT,
       fontSize: 14,
@@ -152,7 +153,7 @@ export function CodeEditor({ wert, label, sprache = 'python', nurLesen, fehlerZe
 
   // Schreibschutz kann sich nach dem Anlegen ändern (z. B. Einstufung: Versuche aufgebraucht).
   useEffect(() => {
-    editorRef.current?.updateOptions({ readOnly: nurLesen, domReadOnly: nurLesen });
+    editorRef.current?.updateOptions({ readOnly: nurLesen, domReadOnly: nurLesen, renderLineHighlight: nurLesen ? 'none' : 'line' });
   }, [nurLesen]);
 
   useEffect(() => {
@@ -176,5 +177,6 @@ export function CodeEditor({ wert, label, sprache = 'python', nurLesen, fehlerZe
     }
   }, [fehlerZeile, fehlerText]);
 
-  return <div ref={huelle} className="editor" />;
+  // Gesperrt sichtbar machen: kein Cursor, Hinweis "Nur lesen" statt "Esc: Editor verlassen" (Rückmeldung Kai).
+  return <div ref={huelle} className={nurLesen ? 'editor editor-nur-lesen' : 'editor'} />;
 }
