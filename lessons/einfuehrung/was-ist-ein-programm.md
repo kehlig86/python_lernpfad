@@ -52,6 +52,14 @@ Browser öffnen
 Python arbeitet von oben nach unten. Die erste Zeile im Code ist auch die erste Zeile der Ausgabe.
 ```
 
+```text tipp
+Jede `print`-Zeile schreibt eine Zeile, von oben nach unten. Drei Zeilen Code ergeben drei Zeilen Ausgabe.
+```
+
+```text tipp
+In die Ausgabe kommt nur der Text zwischen den Anführungszeichen, ohne `print`, Klammern und Anführungszeichen.
+```
+
 ```markdown erklaerung
 Python führt die drei Anweisungen von oben nach unten aus. Jede zeigt eine Zeile an, ohne `print` und ohne Anführungszeichen.
 ```

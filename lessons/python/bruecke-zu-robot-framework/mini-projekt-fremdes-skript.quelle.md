@@ -169,6 +169,14 @@ Probleme: 1
 In der Werkbank sind `sys.prefix` und `sys.base_prefix` gleich. Die Warnung zur venv kommt zuerst.
 ```
 
+```text tipp
+Geh den Startteil von oben durch. Schreib für jede Log-Meldung ihre Stufe auf und streich, was unter `INFO` liegt.
+```
+
+```text tipp
+In der Werkbank läuft keine venv, die Warnung kommt also. `pruefe_pakete` geht die Pakete alphabetisch durch, Log-Zeilen haben das Format `STUFE Text`.
+```
+
 ```markdown erklaerung
 Erst die venv-Warnung, dann die Pakete in sortierter Reihenfolge: `robotframework` passt (nur `DEBUG`, unsichtbar), die Browser-Library ist zu alt. Danach der letzte Lauf und die Zahl der Probleme.
 ```
@@ -200,6 +208,14 @@ False
 False
 ---
 20 ist kleiner als 21. Damit ist `[20, 6, 0]` kleiner als `[21, 0]`, egal was danach kommt.
+```
+
+```text tipp
+Wandle jede Version in eine Liste aus Zahlen um und vergleiche die Listen von vorn.
+```
+
+```text tipp
+Der erste Unterschied entscheidet. Stimmt eine Liste mit dem Anfang der anderen überein, ist die längere größer.
 ```
 
 ```markdown erklaerung

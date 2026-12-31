@@ -83,6 +83,14 @@ gelb
 Die letzte Zeile ist nicht eingerückt. Sie gehört nicht zum `if` und läuft immer.
 ```
 
+```text tipp
+Prüf die Bedingungen von oben nach unten mit `fehler = 3`. Bei der ersten, die stimmt, hörst du auf.
+```
+
+```text tipp
+Python nimmt nur den ersten zutreffenden Zweig. Die letzte Zeile ist nicht eingerückt und läuft immer.
+```
+
 ```markdown erklaerung
 `fehler == 0` ist `False`, `fehler < 5` ist `True`: Es läuft nur der Zweig mit `gelb`. Die letzte Zeile steht ohne Einrückung und läuft danach in jedem Fall.
 ```
@@ -113,6 +121,14 @@ True
 False
 ---
 `umgebung == "PROD"` ist `False`, `not` kehrt das um: `True`.
+```
+
+```text tipp
+Rechne jeden Vergleich einzeln zu `True` oder `False` aus, bevor du `and`, `or` oder `not` anwendest.
+```
+
+```text tipp
+`and` braucht beide Seiten wahr, `or` nur eine. `>` heißt echt größer: `3 > 3` ist `False`.
 ```
 
 ```markdown erklaerung

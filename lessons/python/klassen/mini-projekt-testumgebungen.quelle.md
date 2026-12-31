@@ -126,6 +126,14 @@ Fehler: Unbekannte Umgebung: stage
 `test` hat zwei Tags, darunter `intern`. `tag in u.tags` findet es in der Liste.
 ```
 
+```text tipp
+Fang im Startteil an. Schreib nach `lade_json` die drei Umgebungen mit Timeout und Tags auf.
+```
+
+```text tipp
+Der Standardwert 30 gilt nur ohne Angabe. `hole("stage")` löst einen `ValueError` aus, den das `except` abfängt.
+```
+
 ```markdown erklaerung
 Drei Umgebungen, zwei davon mit dem Tag `intern`. `test` hat den Timeout 60 und kein Tag `prod`. `stage` gibt es nicht, `hole` meldet das.
 ```
@@ -165,6 +173,14 @@ True
 False
 ---
 `prod` hat das Tag `"prod"` in seiner Liste, also liefert `ist_produktion()` `True`.
+```
+
+```text tipp
+Welche Werte bekommt `dev`, wenn nur Name und URL angegeben sind?
+```
+
+```text tipp
+Ohne Angabe ist `tags` eine leere Liste. `ist_produktion()` prüft, ob `"prod"` in dieser Liste steht.
 ```
 
 ```markdown erklaerung

@@ -140,6 +140,14 @@ suche: 1
 `anzeigen` enthält auch `WARN`. Die Zeile `suche langsam` kommt deshalb mit in den Bericht.
 ```
 
+```text tipp
+Zähl zuerst die Einträge: Welche Zeile überspringt `continue`? Dann markiere alle Einträge mit einem Level aus `anzeigen`.
+```
+
+```text tipp
+Der Bericht hat drei Teile: die Zählzeile, eine Zeile pro gefiltertem Eintrag und eine Zeile pro Dienst. `assert` gibt nichts aus, wenn es stimmt.
+```
+
 ```markdown erklaerung
 Von 8 Zeilen bleiben ohne die leere 7 Einträge. Angezeigt werden die drei ERROR- und die eine WARN-Zeile, in der Reihenfolge des Logs. login hat 2 angezeigte Einträge, suche ebenfalls 2.
 ```
@@ -167,6 +175,14 @@ ERROR suche
 500
 ---
 Der vierte Teil ist der ganze Rest der Zeile, nicht nur das letzte Wort.
+```
+
+```text tipp
+Zähl die Leerzeichen in der Zeile. Wie oft trennt `split(" ", 3)` höchstens?
+```
+
+```text tipp
+Nach dem dritten Trennen bleibt der Rest zusammen, mit seinen Leerzeichen.
 ```
 
 ```markdown erklaerung

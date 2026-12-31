@@ -76,6 +76,14 @@ QA
 `Get Length` zählt hier die Einträge der Liste, nicht die Zeichen des ursprünglichen Texts.
 ```
 
+```text tipp
+Es gibt zwei `Log To Console`-Zeilen. Verfolge für jede, was in der Variablen steht.
+```
+
+```text tipp
+`${text}` speichert den Rückgabewert von `Convert To Upper Case`. `Get Length` zählt die Einträge der Liste aus `Split String`.
+```
+
 ```markdown erklaerung
 `Convert To Upper Case    qa` liefert `QA`. `Split String` macht aus `dev,test,prod` die Liste `['dev', 'test', 'prod']`, und `Get Length` zählt drei Einträge. Wie in Python: `"qa".upper()` und `len("dev,test,prod".split(","))`.
 ```

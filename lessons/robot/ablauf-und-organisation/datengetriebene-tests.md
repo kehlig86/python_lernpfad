@@ -79,6 +79,14 @@ anna ist admin
 Mit `Test Template` läuft das Keyword für jede Zeile, hier zweimal.
 ```
 
+```text tipp
+Jede Zeile unter `*** Test Cases ***` ist ein Test. Die erste Spalte ist sein Name.
+```
+
+```text tipp
+Das Template bekommt die Werte hinter dem Namen als Argumente, der Reihe nach.
+```
+
 ```markdown erklaerung
 Jede Zeile ist ein Test. Robot Framework ruft `Begrüße` mit den Werten der Zeile auf: `anna` und `admin`, dann `ben` und `gast`.
 ```

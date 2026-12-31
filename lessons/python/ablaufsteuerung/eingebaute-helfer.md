@@ -85,6 +85,14 @@ print(zeiten)
 `max()` liefert den größten Wert, `min()` den kleinsten.
 ```
 
+```text tipp
+Rechne `sum()` und `max()` von Hand aus und schreib die Liste einmal sortiert auf.
+```
+
+```text tipp
+`sorted()` baut eine neue Liste. Die letzte Zeile zeigt `zeiten` selbst, also in der alten Reihenfolge.
+```
+
 ```markdown erklaerung
 Die Summe ist 4850, der größte Wert 2400. `sorted()` gibt eine neue, sortierte Liste zurück; die Originalliste ändert sich nicht.
 ```
@@ -114,6 +122,14 @@ False True
 True False
 ---
 In die Liste kommt `e == "PASS"`, also ein Wahrheitswert, nicht der Text.
+```
+
+```text tipp
+Was kommt bei jedem Durchlauf in die Liste: der Text oder das Ergebnis des Vergleichs?
+```
+
+```text tipp
+`e == "PASS"` liefert `True` oder `False`. `any()` braucht mindestens ein `True`, `all()` nur `True`.
 ```
 
 ```markdown erklaerung

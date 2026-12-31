@@ -77,6 +77,14 @@ Wert: 8
 Der Aufruf `melde(a)` führt das `print` in der Funktion aus. `Wert: 8` erscheint vor der letzten Zeile.
 ```
 
+```text tipp
+Geh die Aufrufe von oben nach unten durch: Was gibt jede Funktion zurück, und was gibt sie selbst aus?
+```
+
+```text tipp
+`melde` hat kein `return` und liefert deshalb `None`. Ihr eigenes `print` erscheint schon beim Aufruf.
+```
+
 ```markdown erklaerung
 `verdoppeln(4)` liefert 8. `melde(8)` gibt `Wert: 8` aus und liefert `None`. Die letzte Zeile zeigt beide Werte.
 ```
@@ -110,6 +118,14 @@ Fehler
 Fehler
 ---
 Bei 200 endet die Funktion beim ersten `return "OK"`. Das zweite `return` kommt nicht mehr dran.
+```
+
+```text tipp
+Spiel die Funktion für 200 und für 500 einzeln durch. Wo endet sie jeweils?
+```
+
+```text tipp
+Nach einem `return` ist die Funktion sofort zu Ende. Die Zeile mit `print` wird nie erreicht.
 ```
 
 ```markdown erklaerung

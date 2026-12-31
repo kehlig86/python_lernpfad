@@ -90,6 +90,14 @@ fertig
 `pruefe_port(0)` läuft, bevor `print` etwas ausgeben kann. Der Fehler kommt vorher.
 ```
 
+```text tipp
+Prüf jeden Port: Liegt er zwischen 1 und 65535?
+```
+
+```text tipp
+Bei `raise` springt Python zum `except`. Das `try` steht in der Schleife, also geht es danach mit dem nächsten Port weiter.
+```
+
 ```markdown erklaerung
 443 und 8080 sind gültig. Bei 0 löst `pruefe_port` den Fehler aus, `except` gibt seine Meldung aus, und die Schleife läuft weiter.
 ```
@@ -124,6 +132,14 @@ Fehler: Name fehlt
 Fehler: Name fehlt
 ---
 Die erste Zeile der Funktion läuft noch vor der Prüfung. `print("lade", name)` gibt `lade` und den leeren Namen aus.
+```
+
+```text tipp
+Geh die Funktion für den leeren Namen Zeile für Zeile durch. Was läuft vor der Prüfung?
+```
+
+```text tipp
+`raise` beendet die Funktion sofort. `print("Fehler:", fehler)` gibt den Text aus `ValueError(…)` aus.
 ```
 
 ```markdown erklaerung

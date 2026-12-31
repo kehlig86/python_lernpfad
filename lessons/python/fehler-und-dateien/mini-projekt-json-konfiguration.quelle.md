@@ -172,6 +172,14 @@ kaputt.json: kein gültiges JSON
 Auch `fehlt.json` wird geprüft. `pruefe_datei` fängt den `FileNotFoundError` ab und meldet `Datei fehlt`.
 ```
 
+```text tipp
+Prüf jede der vier Dateien einzeln: Ist das JSON gültig? Welche Pflichtfelder fehlen? Stimmen Umgebung und Timeout?
+```
+
+```text tipp
+`probleme` sammelt alle Probleme, sie stehen mit `; ` getrennt in einer Zeile. Ein Komma vor `}` ist kein gültiges JSON, eine fehlende Datei wird zu „Datei fehlt“.
+```
+
 ```markdown erklaerung
 `test.json` erfüllt alle Regeln. `stage.json` hat drei Probleme, `"30"` in Anführungszeichen ist Text. `kaputt.json` hat ein Komma zu viel, und `fehlt.json` gibt es nicht.
 ```
@@ -206,6 +214,14 @@ Die Schleife behält die Felder, die **nicht** in der Konfiguration stehen.
 []
 ---
 In einem leeren Dictionary fehlen alle drei Pflichtfelder.
+```
+
+```text tipp
+Geh die drei Pflichtfelder durch und frag bei jedem: Steht es in der Konfiguration?
+```
+
+```text tipp
+Die Liste sammelt die Felder, die fehlen, in der Reihenfolge von `PFLICHT`.
 ```
 
 ```markdown erklaerung

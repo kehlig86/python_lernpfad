@@ -79,6 +79,14 @@ ERROR
 `most_common(1)` liefert eine Liste mit dem häufigsten Paar aus Wert und Anzahl, nicht nur den Wert.
 ```
 
+```text tipp
+Zähl selbst, wie oft jedes Level in der Liste vorkommt.
+```
+
+```text tipp
+`most_common(1)` liefert eine Liste mit einem Paar aus Wert und Anzahl. Für einen unbekannten Schlüssel liefert ein `Counter` 0.
+```
+
 ```markdown erklaerung
 `ERROR` kommt dreimal vor. `most_common(1)` liefert die Liste mit dem häufigsten Paar. Nach `DEBUG` gefragt, antwortet der Counter mit 0.
 ```
@@ -106,6 +114,14 @@ print((date(2027, 3, 1) - start).days)
 32
 ---
 Vom 29. Januar bis 1. Februar sind es 3 Tage, dann 28 Tage Februar (2027 ist kein Schaltjahr): zusammen 31.
+```
+
+```text tipp
+Rechne im Kalender: Was ist drei Tage nach dem 29. Januar? Wie viele Tage hat der Februar 2027?
+```
+
+```text tipp
+`date` wird als Jahr-Monat-Tag mit Bindestrichen ausgegeben. `.days` liefert die Anzahl der Tage als Zahl.
 ```
 
 ```markdown erklaerung

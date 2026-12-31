@@ -86,6 +86,14 @@ Test fertig
 Ein `#` mitten in der Zeile beendet den Code. Was dahinter steht, ist Kommentar und erscheint nicht.
 ```
 
+```text tipp
+Geh Zeile für Zeile von oben nach unten. Streich zuerst alle Zeilen, die mit `#` beginnen: Sie laufen nicht.
+```
+
+```text tipp
+Ein `#` mitten in der Zeile beendet den Code. Übrig bleiben die `print()`-Zeilen, jede schreibt eine Zeile ohne Anführungszeichen.
+```
+
 ```markdown erklaerung
 Nur die drei `print()`-Zeilen ohne `#` davor laufen. Kommentare erscheinen nie in der Ausgabe, egal ob sie am Zeilenanfang oder hinter dem Code stehen.
 ```
@@ -113,6 +121,14 @@ Umgebung: INT
 Status: gruen
 ---
 `print()` ohne Inhalt gibt eine **leere Zeile** aus.
+```
+
+```text tipp
+Drei `print()`-Zeilen ergeben drei Zeilen Ausgabe, auch die mittlere.
+```
+
+```text tipp
+Stehen mehrere Teile mit Komma in einem `print()`, setzt Python ein Leerzeichen dazwischen. Ein leeres `print()` schreibt eine leere Zeile.
 ```
 
 ```markdown erklaerung

@@ -80,6 +80,14 @@ False
 `len()` zählt alle Einträge, hier 4. Der höchste Index ist 3, weil das Zählen bei 0 beginnt.
 ```
 
+```text tipp
+Schreib die Indizes über die Liste: `login` hat 0, `suche` 1 und so weiter.
+```
+
+```text tipp
+`[-1]` ist der letzte Eintrag, `len()` zählt alle Einträge, `in` liefert `True` oder `False`.
+```
+
 ```markdown erklaerung
 `tests[1]` ist der zweite Eintrag, `tests[-1]` der letzte. `len()` zählt 4 Einträge. `kasse` steht nicht in der Liste, also `False`.
 ```
@@ -109,6 +117,14 @@ False
 True
 ---
 Bei einer Liste sucht `in` nach ganzen Einträgen. `"PR"` ist nur ein Teil von `"PROD"`, kein eigener Eintrag.
+```
+
+```text tipp
+Vergleiche jeden gesuchten Text Zeichen für Zeichen mit den Einträgen der Liste.
+```
+
+```text tipp
+`in` sucht bei Listen nur ganze Einträge, und Groß- und Kleinschreibung zählt.
 ```
 
 ```markdown erklaerung

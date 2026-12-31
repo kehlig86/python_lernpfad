@@ -80,6 +80,14 @@ außen: INT
 Der Aufruf `setze_umgebung()` führt das `print` in der Funktion aus, bevor die letzte Zeile drankommt.
 ```
 
+```text tipp
+Frag dich: Ändert die Zuweisung in der Funktion die Variable draußen oder legt sie eine neue an?
+```
+
+```text tipp
+Eine Zuweisung in einer Funktion erzeugt eine lokale Variable. Die äußere `umgebung` bleibt, wie sie war.
+```
+
 ```markdown erklaerung
 Es gibt zwei Variablen mit demselben Namen: eine lokale in der Funktion (`QA`) und die globale (`INT`). Die Funktion ändert die globale nicht.
 ```
@@ -111,6 +119,14 @@ Timeout: 60 s
 Timeout: 60 s
 ---
 Der erste Aufruf kommt vor der Zeile `timeout = 60`. Da ist es noch 30.
+```
+
+```text tipp
+Achte darauf, wann die Funktion aufgerufen wird: vor oder nach `timeout = 60`?
+```
+
+```text tipp
+Die Funktion liest `timeout` erst beim Aufruf, nicht beim Definieren.
 ```
 
 ```markdown erklaerung

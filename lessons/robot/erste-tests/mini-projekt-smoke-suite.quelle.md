@@ -66,6 +66,14 @@ Version 7.5.1
 `Set Test Message` schreibt nicht in die Konsole. Die Meldung steht im Log und im Report beim Test.
 ```
 
+```text tipp
+Such in jedem Test die Zeile mit `Log To Console`. Ein Test hat keine.
+```
+
+```text tipp
+`${rolle}` enthält den Rückgabewert von `Convert To Upper Case`. `Set Test Message` schreibt in den Report, nicht in die Konsole.
+```
+
 ```markdown erklaerung
 Die Tests laufen von oben nach unten. Drei schreiben in die Konsole: `Startseite ok`, `ADMIN ok` und `3 Umgebungen`. `Version prüfen` setzt nur die Meldung des Tests, die du im Log beim Test siehst.
 ```

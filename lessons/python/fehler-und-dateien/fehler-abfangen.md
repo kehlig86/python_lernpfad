@@ -85,6 +85,14 @@ Summe: 40
 `int("x")` scheitert, bevor `print("ok:", w)` drankommt. Der Rest des `try`-Blocks wird übersprungen.
 ```
 
+```text tipp
+Geh die drei Werte einzeln durch. Bei welchem scheitert `int()`?
+```
+
+```text tipp
+Scheitert `int(w)`, springt Python sofort zu `except`. Danach geht die Schleife mit dem nächsten Wert weiter.
+```
+
 ```markdown erklaerung
 Bei `x` springt Python mitten aus dem `try`-Block in den `except`-Block. Die Schleife läuft weiter, die Summe ist 10 + 30.
 ```
@@ -117,6 +125,14 @@ C
 D
 ---
 `print("A")` läuft noch, bevor der Fehler passiert.
+```
+
+```text tipp
+Geh den `try`-Block Zeile für Zeile durch. Wo passiert der Fehler?
+```
+
+```text tipp
+Nach dem Fehler läuft der Rest des `try`-Blocks nicht mehr, Python springt zu `except` und macht danach normal weiter.
 ```
 
 ```markdown erklaerung

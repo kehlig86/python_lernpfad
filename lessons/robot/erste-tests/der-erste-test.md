@@ -68,6 +68,14 @@ A
 Robot Framework führt die Tests in der Reihenfolge aus, in der sie in der Datei stehen.
 ```
 
+```text tipp
+Zähl nur die Zeilen mit `Log To Console`. Die Tests laufen von oben nach unten.
+```
+
+```text tipp
+`Log` schreibt ins Log, nicht in die Konsole.
+```
+
 ```markdown erklaerung
 Die Tests laufen von oben nach unten. `Log To Console    A` schreibt `A`, `Log    B` landet nur im Log, dann schreibt der zweite Test `C`. `Log` ist trotzdem nützlich: Im Log siehst du später jeden Schritt mit seinen Meldungen.
 ```

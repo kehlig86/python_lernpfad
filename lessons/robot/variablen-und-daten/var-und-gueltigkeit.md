@@ -62,6 +62,14 @@ nur hier
 `${GETEILT}` gilt mit `scope=SUITE` auch im zweiten Test.
 ```
 
+```text tipp
+Jeder Test hat genau eine `Log To Console`-Zeile. Welche Variable gibt sie jeweils aus?
+```
+
+```text tipp
+`scope=SUITE` macht eine Variable auch in den folgenden Tests bekannt.
+```
+
 ```markdown erklaerung
 Der erste Test schreibt `nur hier`. `${GETEILT}` hat `scope=SUITE` und ist im zweiten Test noch da: `für alle`. `${lokal}` dagegen gibt es dort nicht mehr.
 ```

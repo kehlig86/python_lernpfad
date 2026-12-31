@@ -594,6 +594,9 @@ test('Einführung: von der Startseite in die erste Lektion, ohne Niveau, Lücke 
   await expect(page.getByLabel('Niveau', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Weiter zu Schritt 2' }).click();
   await pythonBereit(page);
+  // Auch Vorhersagen haben in der Einführung (wie auf Einstieg) sofort Tipps.
+  await page.getByRole('button', { name: /^Tipp anzeigen/ }).click();
+  await expect(page.locator('.tipps')).toContainText('Drei Zeilen Code ergeben drei Zeilen Ausgabe');
   await page.getByLabel('Deine Vorhersage').fill('Browser öffnen\nBenutzer anmelden\nAbmelden');
   await page.getByRole('button', { name: /Ausführen und vergleichen/ }).click();
   await expect(page.getByText('Vorhersage stimmt')).toBeVisible();
@@ -613,7 +616,7 @@ test('Einführung: von der Startseite in die erste Lektion, ohne Niveau, Lücke 
   await expect(page.locator('.block-titel').first()).toHaveText('Einführung');
 });
 
-test('Einführung: am Ende geht es mit Lektion 1 oder der Einstufung weiter', async ({ page }) => {
+test('Einführung: am Ende geht es mit Etappe 1 oder der Einstufung weiter', async ({ page }) => {
   const lektion = parseLektion(readFileSync(join(process.cwd(), 'lessons/einfuehrung/fehler-sind-normal.md'), 'utf8'), 'l03');
   const fertig = { schritte: {}, abgeschlossenAm: '2026-12-20T10:00:00Z' };
   await mitFortschritt(

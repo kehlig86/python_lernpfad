@@ -128,6 +128,14 @@ Login: anna, Reserve: ['cem', 'dora']
 Nur QA hat einen eigenen Timeout. INT steht nicht in `timeouts`, darum liefert `.get()` den Standardwert 5.
 ```
 
+```text tipp
+Fang bei `ziel` an: Was machen `.strip()` und `.upper()` aus `" int "`? Damit wählst du die Daten aus allen Dictionaries.
+```
+
+```text tipp
+`.get(ziel, 5)` liefert 5, wenn `ziel` fehlt. `set(alle) - gesperrt` nimmt gesperrte Namen heraus, `sorted()` sortiert danach.
+```
+
 ```markdown erklaerung
 `ziel` ist nach dem Aufbereiten `INT`, `umgebungen` hat drei Einträge. INT hat keinen eigenen Timeout, also gilt 5. Von den vier Benutzern ist `ben` gesperrt; `sorted()` macht aus dem Rest die Liste `['anna', 'cem', 'dora']`. `anna` loggt sich ein, `[1:]` sind die übrigen.
 ```
@@ -162,6 +170,14 @@ ben 1
 4 2
 ---
 `len(umgebungen)` zählt nur die äußere Ebene: DEV und QA, also 2.
+```
+
+```text tipp
+`qa` ist das innere Dictionary von QA. Arbeite mit ihm weiter, nicht mit `umgebungen`.
+```
+
+```text tipp
+`len()` zählt immer nur die Ebene, auf die du es anwendest. `[-1]` ist der letzte Eintrag einer Liste.
 ```
 
 ```markdown erklaerung

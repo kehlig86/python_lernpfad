@@ -79,6 +79,14 @@ Benutzer qa-bot
 Auch `Login-Seite` schreibt eine Zeile: die Adresse mit `/login`.
 ```
 
+```text tipp
+Öffne `umgebung.py` und schreib dir die Werte für `qa` heraus. Dann such in jedem Test die `Log To Console`-Zeile.
+```
+
+```text tipp
+Jeder der vier Tests schreibt eine Zeile. Für `qa` gilt der eigene Timeout, nicht der gemeinsame.
+```
+
 ```markdown erklaerung
 `get_variables("qa")` liefert `UMGEBUNG` = `qa`, die QA-Adresse, `TIMEOUT` = `20s` und den Benutzer aus `GEMEINSAM`. Die vier Tests schreiben der Reihe nach: Umgebung und Adresse, die Login-Adresse, das Zeitlimit und den Namen des Benutzers.
 ```

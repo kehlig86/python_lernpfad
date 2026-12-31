@@ -90,6 +90,14 @@ fehler 3
 Die Werte in `print` werden von links nach rechts ermittelt. `warnungen.wert` ist noch 1, erst danach erhöht `erhoehe()` auf 2.
 ```
 
+```text tipp
+Führ für `fehler` und `warnungen` getrennt Buch: Wie ändert jeder Aufruf `wert`?
+```
+
+```text tipp
+Jedes Objekt hat seinen eigenen `wert`. In einem `print` mit mehreren Werten wird von links nach rechts ausgewertet.
+```
+
 ```markdown erklaerung
 `fehler` zählt 1 + 2 = 3 und wird dann auf 0 gesetzt. `warnungen` steht auf 1, `erhoehe()` macht daraus 2 und gibt das zurück.
 ```
@@ -125,6 +133,14 @@ offen
 offen
 ---
 `bestehe()` ändert `self.status`, und das ist das Attribut von `t`.
+```
+
+```text tipp
+Achte auf die Reihenfolge: Wann wird `bestehe()` aufgerufen, vor oder nach dem ersten `print`?
+```
+
+```text tipp
+`bestehe()` ändert `self.status` des Objekts `t`.
 ```
 
 ```markdown erklaerung

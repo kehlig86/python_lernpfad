@@ -77,6 +77,14 @@ LOGIN-TEST
 `.replace("-", " ")` ersetzt den Bindestrich durch ein Leerzeichen.
 ```
 
+```text tipp
+Achte auf Zeile 2: Wird das Ergebnis von `name.upper()` irgendwo gespeichert?
+```
+
+```text tipp
+Methoden wie `.upper()` ändern den Text nicht, sie liefern einen neuen. Ohne `=` geht das Ergebnis verloren.
+```
+
 ```markdown erklaerung
 Zeile 2 erzeugt `LOGIN-TEST`, legt es aber nirgends ab. Erst `gross = name.upper()` behält das Ergebnis. `replace` macht daraus `LOGIN TEST`.
 ```
@@ -97,6 +105,14 @@ https://int.example.com:8443/login
 https://int.example.com:8443/login
 ---
 Ohne das `f` vor dem Anführungszeichen setzt Python nichts ein. Die geschweiften Klammern bleiben stehen.
+```
+
+```text tipp
+Die beiden `print()`-Zeilen unterscheiden sich nur in einem Zeichen. Such es.
+```
+
+```text tipp
+Nur mit `f` vor dem Anführungszeichen setzt Python Werte in `{…}` ein. Ohne `f` bleiben die Klammern einfach stehen.
 ```
 
 ```markdown erklaerung

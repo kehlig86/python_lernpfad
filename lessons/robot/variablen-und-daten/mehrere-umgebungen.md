@@ -81,6 +81,14 @@ https://dev.example.test
 Das Argument `qa` hinter dem Dateinamen landet in `umgebung`. Der Standardwert `dev` gilt nur ohne Argument.
 ```
 
+```text tipp
+Öffne die Beilage `umgebung.py`. Das Argument `qa` hinter dem Dateinamen wählt die Umgebung.
+```
+
+```text tipp
+Was für `qa` eigens festgelegt ist, überschreibt den gemeinsamen Wert.
+```
+
 ```markdown erklaerung
 `get_variables("qa")` startet mit den gemeinsamen Werten und überschreibt sie mit denen von `qa`: `BASIS_URL` ist `https://qa.example.test`, `TIMEOUT` ist `20s`, `BROWSER` bleibt `chromium`.
 ```

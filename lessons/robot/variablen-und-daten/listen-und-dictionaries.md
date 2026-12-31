@@ -68,6 +68,14 @@ qa-bot
 `[-1]` zählt von hinten: der letzte Eintrag, `webkit`.
 ```
 
+```text tipp
+Schreib die Einträge von `@{BROWSER}` mit ihren Nummern auf, ab 0.
+```
+
+```text tipp
+`[-1]` ist der letzte Eintrag. Bei `&{ZUGANG}` steht in der eckigen Klammer der Schlüssel, ausgegeben wird sein Wert.
+```
+
 ```markdown erklaerung
 `[0]` ist der erste Eintrag (`chromium`), `[-1]` der letzte (`webkit`), `[benutzer]` der Wert zum Schlüssel `benutzer` (`qa-bot`). Wie in Python: `browser[0]`, `browser[-1]`, `zugang["benutzer"]`.
 ```

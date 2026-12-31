@@ -78,6 +78,14 @@ Artikel im Korb
 Ein Keyword läuft komplett, bevor der nächste Schritt des Tests startet. `fertig` kommt zuletzt.
 ```
 
+```text tipp
+Spring bei jedem Keyword-Aufruf nach unten zu `*** Keywords ***` und schreib auf, was es ausgibt.
+```
+
+```text tipp
+Ein Keyword kann selbst andere Keywords aufrufen. Es läuft komplett, bevor der nächste Schritt des Tests startet.
+```
+
 ```markdown erklaerung
 Der Test ruft `Öffne Shop` auf (`Shop offen`), dann `Lege Artikel Ab`. Das ruft zuerst wieder `Öffne Shop` auf (`Shop offen`) und schreibt dann `Artikel im Korb`. Zum Schluss schreibt der Test `fertig`.
 ```

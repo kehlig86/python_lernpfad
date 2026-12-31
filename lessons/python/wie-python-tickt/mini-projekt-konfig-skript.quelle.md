@@ -85,6 +85,14 @@ Ergebnis: 37/40 bestanden (92.5 %)
 Beim Aufbereiten entfernt `.strip()` die Leerzeichen am Rand, bevor die Adresse entsteht.
 ```
 
+```text tipp
+Nimm dir eine Variable nach der anderen vor, zum Beispiel `umgebung`: Welcher Text steht oben, was machen `.strip()` und `.lower()` daraus?
+```
+
+```text tipp
+Im Bericht macht `.upper()` den Namen nur für diese eine Zeile groß. `:.1f` zeigt die Quote mit einer Nachkommastelle.
+```
+
 ```markdown erklaerung
 `umgebung` ist nach dem Aufbereiten `int`, der Bericht zeigt sie groß. `2.5 * 3` ergibt `7.5`, `37 / 40 * 100` ergibt `92.5`, mit `:.1f` eine Nachkommastelle.
 ```
@@ -108,6 +116,14 @@ print(float(timeout_text) * versuche)
 7.5
 ---
 `versuche_text` ist noch Text. Text mal 2 wiederholt ihn: `33`.
+```
+
+```text tipp
+Frag bei jedem `print()`: Ist der Wert hier noch Text oder schon eine Zahl?
+```
+
+```text tipp
+Text mal 2 wiederholt den Text. Erst nach `int()` oder `float()` rechnet Python wirklich.
 ```
 
 ```markdown erklaerung

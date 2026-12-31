@@ -38,6 +38,14 @@ Schritt 2
 Die Ausgabe zeigt den ganzen Text zwischen den Anführungszeichen, auch alles nach dem Doppelpunkt.
 ```
 
+```text tipp
+Zwei `print`-Zeilen ergeben zwei Zeilen Ausgabe.
+```
+
+```text tipp
+Übernimm den ganzen Text zwischen den Anführungszeichen, auch alles nach dem Doppelpunkt.
+```
+
 ```markdown erklaerung
 Jedes `print()` zeigt seinen Text als eigene Zeile, genau so, wie er zwischen den Anführungszeichen steht.
 ```
