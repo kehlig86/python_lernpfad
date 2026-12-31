@@ -469,7 +469,7 @@ with open("nachtlauf.log", "w", encoding="utf-8") as datei:
 ```
 
 ```text tipp
-Zähl die Dienste in einem Dictionary mit `.get(dienst, 0) + 1`, wie im Block „Ablaufsteuerung“. Ein Dictionary behält die Reihenfolge, in der die Schlüssel dazukamen.
+Zähl die Dienste in einem Dictionary mit `.get(dienst, 0) + 1`, wie im Block „Schleifen und Auswertung“. Ein Dictionary behält die Reihenfolge, in der die Schlüssel dazukamen.
 ```
 
 ```python check

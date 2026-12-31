@@ -29,7 +29,7 @@ Typische Ursachen und was hilft:
 | Zu frühes Prüfen | `TimeoutError` oder ein alter Wert in der Meldung | Auf einen Zustand warten, nie `Sleep` („Warten statt Schlafen“) |
 | Wackeliger Selektor | `strict mode violation` oder falsches Element | Stabiles Attribut wie `data-testid` („Web-Grundlagen“) |
 | Geteilte Testdaten | Rot nur nach einem bestimmten anderen Test | Eigene Daten anlegen und im Teardown entfernen („Ablauf und Organisation“) |
-| Langsame Umgebung | Rot nur auf TEST oder in der Pipeline | Zeitlimit aus der Variablendatei („Variablen und Daten“) |
+| Langsame Umgebung | Rot nur auf TEST oder in der Pipeline | Zeitlimit aus der Variablendatei („Umgebungen und Projektaufbau“) |
 
 Zwei Schalter decken versteckte Abhängigkeiten auf: `--randomize tests` startet die Tests in zufälliger Reihenfolge, und ohne `headless=False` läuft der Browser unsichtbar wie in der Pipeline.
 

@@ -2,11 +2,11 @@
 titel: "Mini-Projekt: Testdaten pro Umgebung"
 art: projekt
 dauer_min: 30
-version: 1
+version: 2
 fuehrt_ein: []
 ziele:
   - Ein fremdes Skript mit verschachtelten Testdaten lesen und seine Ausgabe vorhersagen
-  - Einen Fehler finden, bei dem ein Set wie eine Liste benutzt wird
+  - Einen KeyError deuten, bei dem eine Ebene der Testdaten vergessen wurde
   - Testdaten ergänzen und den Bericht erweitern, ohne andere Umgebungen zu verändern
 ---
 
@@ -14,11 +14,11 @@ ziele:
 
 Die Kollegin, die die Testdaten für den Nachtlauf pflegt, wechselt ins andere Team. Ab heute kümmerst du dich um ihr Skript. So gehst du an verschachtelte Daten heran:
 
-1. **Klammern lesen.** `{ }` mit Doppelpunkten ist ein Dictionary, `{ }` ohne Doppelpunkte ein Set, `[ ]` eine Liste.
+1. **Klammern lesen.** `{ }` ist ein Dictionary, `[ ]` eine Liste.
 2. **Ebenen verfolgen.** Von außen nach innen: erst die Umgebung, dann das Feld.
 3. **Erst vorhersagen, dann ändern.** Sag vorher, was herauskommt, und prüfe es dann.
 
-Alles in diesem Skript kennst du aus den bisherigen Python-Lektionen. Neu ist nur, dass alles zusammenkommt.
+Die einzelnen Bausteine kennst du aus den bisherigen Python-Lektionen. Neu ist, dass alles in einem Skript zusammenkommt. Nimm dir Zeit dafür, das ist normal.
 
 ## Das Skript lesen {id=das-skript-lesen typ=info}
 
@@ -32,12 +32,11 @@ umgebungen = {
     "QA": {"host": "qa.example.com", "port": 9443},
 }
 benutzer = {
-    "DEV": ["anna", "ben"],
-    "INT": ["anna", "ben", "cem", "dora"],
-    "QA": ["qa-bot"],
+    "DEV": {"aktiv": ["ben", "anna"], "gesperrt": []},
+    "INT": {"aktiv": ["dora", "anna", "cem"], "gesperrt": ["ben"]},
+    "QA": {"aktiv": ["qa-bot"], "gesperrt": []},
 }
 timeouts = {"QA": 10}
-gesperrt = {"ben", "erik"}
 
 # Auswahl: Umgebung für den Testlauf
 ziel_text = " int "
@@ -47,8 +46,8 @@ daten = umgebungen[ziel]
 # Ableiten: was der Testlauf braucht
 url = f"https://{daten['host']}:{daten['port']}"
 timeout = timeouts.get(ziel, 5)
-alle = benutzer[ziel]
-nutzbar = sorted(set(alle) - gesperrt)
+konten = benutzer[ziel]
+nutzbar = sorted(konten["aktiv"])
 login = nutzbar[0]
 reserve = nutzbar[1:]
 
@@ -56,11 +55,11 @@ reserve = nutzbar[1:]
 print(f"Umgebung: {ziel} ({len(umgebungen)} bekannt)")
 print(f"Adresse: {url}")
 print(f"Timeout: {timeout} s")
-print(f"Benutzer: {len(nutzbar)} von {len(alle)} nutzbar")
+print(f"Benutzer: {len(nutzbar)} nutzbar, {len(konten['gesperrt'])} gesperrt")
 print(f"Login: {login}, Reserve: {reserve}")
 ```
 
-Die Testdaten stehen in Tabellen, die alle nach Umgebung geordnet sind: `umgebungen` mit Host und Port, `benutzer` mit den Testbenutzern, `timeouts` mit Ausnahmen vom Standard-Timeout. Gesperrte Konten stehen in einem Set, denn es zählt nur, ob jemand drin ist.
+Die Testdaten stehen in Tabellen, die alle nach Umgebung geordnet sind: `umgebungen` mit Host und Port, `benutzer` mit den aktiven und den gesperrten Testkonten, `timeouts` mit Ausnahmen vom Standard-Timeout. `konten` ist das innere Dictionary der gewählten Umgebung.
 
 ```markdown hintergrund
 `timeouts.get(ziel, 5)` liefert den Timeout der Umgebung, wenn sie einen hat, sonst 5. So braucht nur QA einen Eintrag, alle anderen nehmen den Standardwert.
@@ -72,7 +71,7 @@ Im f-String stehen die Schlüssel in einfachen Anführungszeichen: `{daten['host
 
 Sag die fünf Zeilen des Berichts voraus. Geh dafür jede Variable vom Anfang bis zum Bericht durch. Listen schreibst du so, wie `print()` sie zeigt.
 
-```python code
+```python code name=skript
 # Testdaten pro Umgebung
 umgebungen = {
     "DEV": {"host": "dev.example.com", "port": 8080},
@@ -80,12 +79,11 @@ umgebungen = {
     "QA": {"host": "qa.example.com", "port": 9443},
 }
 benutzer = {
-    "DEV": ["anna", "ben"],
-    "INT": ["anna", "ben", "cem", "dora"],
-    "QA": ["qa-bot"],
+    "DEV": {"aktiv": ["ben", "anna"], "gesperrt": []},
+    "INT": {"aktiv": ["dora", "anna", "cem"], "gesperrt": ["ben"]},
+    "QA": {"aktiv": ["qa-bot"], "gesperrt": []},
 }
 timeouts = {"QA": 10}
-gesperrt = {"ben", "erik"}
 
 # Auswahl: Umgebung für den Testlauf
 ziel_text = " int "
@@ -95,8 +93,8 @@ daten = umgebungen[ziel]
 # Ableiten: was der Testlauf braucht
 url = f"https://{daten['host']}:{daten['port']}"
 timeout = timeouts.get(ziel, 5)
-alle = benutzer[ziel]
-nutzbar = sorted(set(alle) - gesperrt)
+konten = benutzer[ziel]
+nutzbar = sorted(konten["aktiv"])
 login = nutzbar[0]
 reserve = nutzbar[1:]
 
@@ -104,7 +102,7 @@ reserve = nutzbar[1:]
 print(f"Umgebung: {ziel} ({len(umgebungen)} bekannt)")
 print(f"Adresse: {url}")
 print(f"Timeout: {timeout} s")
-print(f"Benutzer: {len(nutzbar)} von {len(alle)} nutzbar")
+print(f"Benutzer: {len(nutzbar)} nutzbar, {len(konten['gesperrt'])} gesperrt")
 print(f"Login: {login}, Reserve: {reserve}")
 ```
 
@@ -112,17 +110,17 @@ print(f"Login: {login}, Reserve: {reserve}")
 Umgebung: INT (3 bekannt)
 Adresse: https://int.example.com:8443
 Timeout: 5 s
-Benutzer: 4 von 4 nutzbar
-Login: anna, Reserve: ['ben', 'cem', 'dora']
+Benutzer: 3 nutzbar, 1 gesperrt
+Login: dora, Reserve: ['anna', 'cem']
 ---
-`ben` steht in `gesperrt`. `set(alle) - gesperrt` nimmt ihn heraus, bevor sortiert wird.
+`sorted()` macht aus der Liste eine sortierte: `['anna', 'cem', 'dora']`. Der erste Eintrag ist danach `anna`.
 ```
 
 ```text denkfehler
 Umgebung: INT (3 bekannt)
 Adresse: https://int.example.com:8443
 Timeout: 10 s
-Benutzer: 3 von 4 nutzbar
+Benutzer: 3 nutzbar, 1 gesperrt
 Login: anna, Reserve: ['cem', 'dora']
 ---
 Nur QA hat einen eigenen Timeout. INT steht nicht in `timeouts`, darum liefert `.get()` den Standardwert 5.
@@ -133,11 +131,11 @@ Fang bei `ziel` an: Was machen `.strip()` und `.upper()` aus `" int "`? Damit w�
 ```
 
 ```text tipp
-`.get(ziel, 5)` liefert 5, wenn `ziel` fehlt. `set(alle) - gesperrt` nimmt gesperrte Namen heraus, `sorted()` sortiert danach.
+`.get(ziel, 5)` liefert 5, wenn `ziel` fehlt. `konten` ist `benutzer["INT"]`, also das innere Dictionary mit `aktiv` und `gesperrt`.
 ```
 
 ```markdown erklaerung
-`ziel` ist nach dem Aufbereiten `INT`, `umgebungen` hat drei Einträge. INT hat keinen eigenen Timeout, also gilt 5. Von den vier Benutzern ist `ben` gesperrt; `sorted()` macht aus dem Rest die Liste `['anna', 'cem', 'dora']`. `anna` loggt sich ein, `[1:]` sind die übrigen.
+`ziel` ist nach dem Aufbereiten `INT`, `umgebungen` hat drei Einträge. INT hat keinen eigenen Timeout, also gilt 5. `sorted()` macht aus den drei aktiven Konten die Liste `['anna', 'cem', 'dora']`. `anna` loggt sich ein, `[1:]` sind die übrigen.
 ```
 
 ## Ebenen verfolgen {id=ebenen-verfolgen typ=vorhersage niveau=einstieg}
@@ -186,205 +184,133 @@ ben 1
 
 ## Fehler finden: Abbruch beim Login {id=fehler-finden-abbruch-login typ=bug}
 
-Die Kollegin hat vor dem Wechsel noch „vereinfacht“. Seitdem bricht das Skript mit einem `TypeError` ab.
+Die Kollegin hat vor dem Wechsel noch „vereinfacht“. Seitdem bricht das Skript mit `KeyError: 'aktiv'` ab.
 
-**Aufgabe:** Python bricht beim Login ab. Der Fehler entsteht eine Zeile weiter oben. Finde heraus, welchen Typ `nutzbar` hat, und repariere die Stelle, an der es entsteht.
+**Aufgabe:** Python findet den Schlüssel `aktiv` nicht. Schau dir `benutzer` an: Auf welcher Ebene steht er? Repariere die Zeile.
 
-```python start
-# Testdaten pro Umgebung
-umgebungen = {
-    "DEV": {"host": "dev.example.com", "port": 8080},
-    "INT": {"host": "int.example.com", "port": 8443},
-    "QA": {"host": "qa.example.com", "port": 9443},
-}
-benutzer = {
-    "DEV": ["anna", "ben"],
-    "INT": ["anna", "ben", "cem", "dora"],
-    "QA": ["qa-bot"],
-}
-timeouts = {"QA": 10}
-gesperrt = {"ben", "erik"}
-
-# Auswahl: Umgebung für den Testlauf
-ziel_text = " int "
-ziel = ziel_text.strip().upper()
-daten = umgebungen[ziel]
-
-# Ableiten: was der Testlauf braucht
-url = f"https://{daten['host']}:{daten['port']}"
-timeout = timeouts.get(ziel, 5)
-alle = benutzer[ziel]
-nutzbar = set(alle) - gesperrt
-login = nutzbar[0]
-reserve = nutzbar[1:]
-
-# Bericht
-print(f"Umgebung: {ziel} ({len(umgebungen)} bekannt)")
-print(f"Adresse: {url}")
-print(f"Timeout: {timeout} s")
-print(f"Benutzer: {len(nutzbar)} von {len(alle)} nutzbar")
-print(f"Login: {login}, Reserve: {reserve}")
+```python start aus=skript
+  konten = benutzer[ziel]
+- nutzbar = sorted(konten["aktiv"])
++ nutzbar = sorted(benutzer["aktiv"])
+  login = nutzbar[0]
 ```
 
 ```text tipp
-Python bricht bei `login = nutzbar[0]` ab. Was für ein Wert entsteht bei `set(alle) - gesperrt`?
+`benutzer` hat außen nur die Schlüssel `DEV`, `INT` und `QA`. `aktiv` steht eine Ebene weiter innen.
 ```
 
 ```text tipp
-Zwei Sets ergeben wieder ein Set, und ein Set hat keinen Index. `sorted()` macht daraus eine sortierte Liste: `nutzbar = sorted(set(alle) - gesperrt)`.
+`konten` ist schon das innere Dictionary der gewählten Umgebung: `nutzbar = sorted(konten["aktiv"])`.
 ```
 
 ```python check
-pruefe(isinstance(nutzbar, list), "Das Skript läuft, aber nutzbar ist weiter ein Set: Du hast erst beim Login umgewandelt. Repariere die Stelle, an der nutzbar entsteht. Dann ist nutzbar überall eine sortierte Liste.")
 zeilen = ausgabe.splitlines()
-for soll in ["Benutzer: 3 von 4 nutzbar", "Login: anna, Reserve: ['cem', 'dora']"]:
+for soll in ["Benutzer: 3 nutzbar, 1 gesperrt", "Login: anna, Reserve: ['cem', 'dora']"]:
     pruefe(soll in zeilen, f"Die Zeile {soll} fehlt noch.")
 fall = nochmal(ziel_text="dev")
-pruefe("Login: anna, Reserve: []" in fall.ausgabe.splitlines(), "Mit ziel_text = \"dev\" soll Login: anna, Reserve: [] erscheinen. Die Benutzer müssen weiter aus den Testdaten kommen, ohne die gesperrten.")
+pruefe("Login: anna, Reserve: ['ben']" in fall.ausgabe.splitlines(), "Mit ziel_text = \"dev\" soll Login: anna, Reserve: ['ben'] erscheinen. Nimm die gewählte Umgebung, nicht fest INT.")
 ```
 
 ```python loesung aus=start
-  alle = benutzer[ziel]
-- nutzbar = set(alle) - gesperrt
-+ nutzbar = sorted(set(alle) - gesperrt)
+  konten = benutzer[ziel]
+- nutzbar = sorted(benutzer["aktiv"])
++ nutzbar = sorted(konten["aktiv"])
   login = nutzbar[0]
 ```
 
 ```python falsch aus=start
-  nutzbar = set(alle) - gesperrt
-- login = nutzbar[0]
-- reserve = nutzbar[1:]
-+ login = sorted(nutzbar)[0]
-+ reserve = sorted(nutzbar)[1:]
-
-```
-
-```python falsch aus=start
-  alle = benutzer[ziel]
-- nutzbar = set(alle) - gesperrt
-+ nutzbar = sorted(alle)
+  konten = benutzer[ziel]
+- nutzbar = sorted(benutzer["aktiv"])
++ nutzbar = sorted(benutzer["INT"]["aktiv"])
   login = nutzbar[0]
 ```
 
 ```python falsch aus=start
-  alle = benutzer[ziel]
-- nutzbar = set(alle) - gesperrt
-+ nutzbar = sorted(gesperrt - set(alle))
+  konten = benutzer[ziel]
+- nutzbar = sorted(benutzer["aktiv"])
++ nutzbar = konten["aktiv"]
   login = nutzbar[0]
 ```
 
-```python richtig name=skript
-# Testdaten pro Umgebung
-umgebungen = {
-    "DEV": {"host": "dev.example.com", "port": 8080},
-    "INT": {"host": "int.example.com", "port": 8443},
-    "QA": {"host": "qa.example.com", "port": 9443},
-}
-benutzer = {
-    "DEV": ["anna", "ben"],
-    "INT": ["anna", "ben", "cem", "dora"],
-    "QA": ["qa-bot"],
-}
-timeouts = {"QA": 10}
-gesperrt = {"ben", "erik"}
+```python falsch aus=start
+  konten = benutzer[ziel]
+- nutzbar = sorted(benutzer["aktiv"])
++ nutzbar = sorted(benutzer[ziel])
+  login = nutzbar[0]
+```
 
-# Auswahl: Umgebung für den Testlauf
-ziel_text = " int "
-ziel = ziel_text.strip().upper()
-daten = umgebungen[ziel]
-
-# Ableiten: was der Testlauf braucht
-url = f"https://{daten['host']}:{daten['port']}"
-timeout = timeouts.get(ziel, 5)
-alle = benutzer[ziel]
-nutzbar = list(set(alle) - gesperrt)
-nutzbar.sort()
-login = nutzbar[0]
-reserve = nutzbar[1:]
-
-# Bericht
-print(f"Umgebung: {ziel} ({len(umgebungen)} bekannt)")
-print(f"Adresse: {url}")
-print(f"Timeout: {timeout} s")
-print(f"Benutzer: {len(nutzbar)} von {len(alle)} nutzbar")
-print(f"Login: {login}, Reserve: {reserve}")
+```python richtig aus=start
+  konten = benutzer[ziel]
+- nutzbar = sorted(benutzer["aktiv"])
++ nutzbar = sorted(benutzer[ziel]["aktiv"])
+  login = nutzbar[0]
 ```
 
 ```markdown merksatz
-Zwei Sets ergeben wieder ein Set, ohne Reihenfolge und ohne Index. Brauchst du Position oder Ausschnitt, mach mit `sorted()` eine Liste daraus, und zwar dort, wo der Wert entsteht.
+Ein `KeyError` nennt den Schlüssel, den es auf dieser Ebene nicht gibt. Oft fehlt eine Ebene davor: erst die Umgebung, dann das Feld.
 ```
 
 ## Neue Benutzerin, neue Sperre {id=neue-benutzerin-neue-sperre typ=aendern}
 
 Für INT gibt es ab heute die Testbenutzerin `emma`. Das Konto `cem` wurde gesperrt.
 
-**Aufgabe:** Ändere nur die Testdaten oben. Danach zeigt der Bericht `Benutzer: 3 von 5 nutzbar` und `Login: anna, Reserve: ['dora', 'emma']`.
+**Aufgabe:** Ändere nur die Testdaten oben. Danach zeigt der Bericht `Benutzer: 3 nutzbar, 2 gesperrt` und `Login: anna, Reserve: ['dora', 'emma']`.
 
-```python start aus=fehler-finden-abbruch-login/loesung
+```python start aus=skript
 ```
 
 ```text tipp
-`emma` gehört in die Liste von INT in `benutzer`, `cem` in das Set `gesperrt`. Der Rest rechnet mit.
+Beides steht in der Zeile von INT: `emma` kommt in die Liste `aktiv`, `cem` wandert von `aktiv` nach `gesperrt`. Der Rest rechnet mit.
 ```
 
 ```python check
 zeilen = ausgabe.splitlines()
-pruefe("Benutzer: 3 von 5 nutzbar" in zeilen, "Die Zeile Benutzer: 3 von 5 nutzbar fehlt noch.")
+pruefe("Benutzer: 3 nutzbar, 2 gesperrt" in zeilen, "Die Zeile Benutzer: 3 nutzbar, 2 gesperrt fehlt noch.")
 pruefe("Login: anna, Reserve: ['dora', 'emma']" in zeilen, "Die Zeile Login: anna, Reserve: ['dora', 'emma'] fehlt noch.")
-pruefe("emma" in benutzer["INT"] and "cem" in gesperrt, "Ändere die Testdaten oben: emma in die Liste von INT, cem in das Set gesperrt. Nicht den Bericht nachbessern.")
-pruefe(len(benutzer["DEV"]) + len(benutzer["QA"]) == 3, "DEV und QA bleiben, wie sie sind. emma ist nur für INT neu.")
+pruefe("emma" in benutzer["INT"]["aktiv"] and "cem" in benutzer["INT"]["gesperrt"], "Ändere die Testdaten oben: emma in die Liste aktiv von INT, cem in die Liste gesperrt. Nicht den Bericht nachbessern.")
+pruefe(len(benutzer["DEV"]["aktiv"]) == 2 and len(benutzer["QA"]["aktiv"]) == 1, "DEV und QA bleiben, wie sie sind. emma ist nur für INT neu.")
 ```
 
 ```python loesung aus=start
-      "DEV": ["anna", "ben"],
--     "INT": ["anna", "ben", "cem", "dora"],
-+     "INT": ["anna", "ben", "cem", "dora", "emma"],
-      "QA": ["qa-bot"],
-@@
-  timeouts = {"QA": 10}
-- gesperrt = {"ben", "erik"}
-+ gesperrt = {"ben", "erik", "cem"}
-
+      "DEV": {"aktiv": ["ben", "anna"], "gesperrt": []},
+-     "INT": {"aktiv": ["dora", "anna", "cem"], "gesperrt": ["ben"]},
++     "INT": {"aktiv": ["dora", "anna", "emma"], "gesperrt": ["ben", "cem"]},
+      "QA": {"aktiv": ["qa-bot"], "gesperrt": []},
 ```
 
 ```python falsch aus=start
-      "DEV": ["anna", "ben"],
--     "INT": ["anna", "ben", "cem", "dora"],
-+     "INT": ["anna", "ben", "dora", "emma"],
-      "QA": ["qa-bot"],
+      "DEV": {"aktiv": ["ben", "anna"], "gesperrt": []},
+-     "INT": {"aktiv": ["dora", "anna", "cem"], "gesperrt": ["ben"]},
++     "INT": {"aktiv": ["dora", "anna", "emma"], "gesperrt": ["ben"]},
+      "QA": {"aktiv": ["qa-bot"], "gesperrt": []},
 ```
 
 ```python falsch aus=start
   print(f"Timeout: {timeout} s")
-- print(f"Benutzer: {len(nutzbar)} von {len(alle)} nutzbar")
+- print(f"Benutzer: {len(nutzbar)} nutzbar, {len(konten['gesperrt'])} gesperrt")
 - print(f"Login: {login}, Reserve: {reserve}")
-+ print("Benutzer: 3 von 5 nutzbar")
++ print("Benutzer: 3 nutzbar, 2 gesperrt")
 + print("Login: anna, Reserve: ['dora', 'emma']")
 ```
 
-```python falsch aus=loesung
+```python falsch aus=start
   benutzer = {
--     "DEV": ["anna", "ben"],
--     "INT": ["anna", "ben", "cem", "dora", "emma"],
-+     "DEV": ["anna", "ben", "emma"],
-+     "INT": ["anna", "ben", "cem", "dora"],
-      "QA": ["qa-bot"],
+-     "DEV": {"aktiv": ["ben", "anna"], "gesperrt": []},
+-     "INT": {"aktiv": ["dora", "anna", "cem"], "gesperrt": ["ben"]},
++     "DEV": {"aktiv": ["ben", "anna", "emma"], "gesperrt": []},
++     "INT": {"aktiv": ["dora", "anna"], "gesperrt": ["ben", "cem"]},
+      "QA": {"aktiv": ["qa-bot"], "gesperrt": []},
 ```
 
 ```python richtig aus=start
-      "DEV": ["anna", "ben"],
--     "INT": ["anna", "ben", "cem", "dora"],
-+     "INT": ["emma", "anna", "ben", "cem", "dora"],
-      "QA": ["qa-bot"],
-@@
-  timeouts = {"QA": 10}
-- gesperrt = {"ben", "erik"}
-+ gesperrt = {"cem", "ben", "erik"}
-
+      "DEV": {"aktiv": ["ben", "anna"], "gesperrt": []},
+-     "INT": {"aktiv": ["dora", "anna", "cem"], "gesperrt": ["ben"]},
++     "INT": {"aktiv": ["emma", "dora", "anna"], "gesperrt": ["cem", "ben"]},
+      "QA": {"aktiv": ["qa-bot"], "gesperrt": []},
 ```
 
 ```markdown merksatz
-Testdaten stehen an einer Stelle: neue Benutzer, neue Sperren oben eintragen, der Rest rechnet mit. Weil `sorted()` sortiert, ist egal, an welcher Stelle du einträgst.
+Testdaten stehen an einer Stelle: neue Benutzer und neue Sperren oben eintragen, der Rest rechnet mit. Weil `sorted()` sortiert, ist egal, an welcher Stelle du einträgst.
 ```
 
 ## Bericht erweitern {id=bericht-erweitern typ=schreiben}
@@ -397,21 +323,14 @@ Das Team will im Bericht sehen, welche Konten der gewählten Umgebung gesperrt s
 Umgebung: INT (3 bekannt)
 Adresse: https://int.example.com:8443
 Timeout: 5 s
-Benutzer: 3 von 4 nutzbar
+Benutzer: 3 nutzbar, 1 gesperrt
 Login: anna, Reserve: ['cem', 'dora']
 Gesperrt: ['ben']
 ```
 
-`erik` steht zwar in `gesperrt`, hat aber kein Konto in INT. Er gehört nicht in die Zeile.
-
 ```python start-einstieg aus=skript
-  alle = benutzer[ziel]
-- nutzbar = list(set(alle) - gesperrt)
-- nutzbar.sort()
-+ nutzbar = sorted(set(alle) - gesperrt)
-  login = nutzbar[0]
   reserve = nutzbar[1:]
-+ gesperrt_hier = sorted(set(alle) ___ gesperrt)
++ gesperrt = konten[___]
 
 @@
   print(f"Login: {login}, Reserve: {reserve}")
@@ -419,12 +338,6 @@ Gesperrt: ['ben']
 ```
 
 ```python start aus=skript
-  alle = benutzer[ziel]
-- nutzbar = list(set(alle) - gesperrt)
-- nutzbar.sort()
-+ nutzbar = sorted(set(alle) - gesperrt)
-  login = nutzbar[0]
-@@
   print(f"Login: {login}, Reserve: {reserve}")
 +
 + # Ergänze: Gesperrt: ['ben']
@@ -436,7 +349,7 @@ Gesperrt: ['ben']
 - print(f"Umgebung: {ziel} ({len(umgebungen)} bekannt)")
 - print(f"Adresse: {url}")
 - print(f"Timeout: {timeout} s")
-- print(f"Benutzer: {len(nutzbar)} von {len(alle)} nutzbar")
+- print(f"Benutzer: {len(nutzbar)} nutzbar, {len(konten['gesperrt'])} gesperrt")
 - print(f"Login: {login}, Reserve: {reserve}")
 -
 - # Ergänze: Gesperrt: ['ben']
@@ -444,30 +357,30 @@ Gesperrt: ['ben']
 ```
 
 ```text tipp
-`&` zwischen zwei Sets heißt: in beiden. Welche Konten aus `alle` stehen auch in `gesperrt`? Mach aus `alle` vorher ein Set.
+Die gesperrten Konten stehen im inneren Dictionary neben den aktiven. Der Schlüssel ist ein Text und braucht Anführungszeichen.
 ```
 
 ```text tipp
-Leg das Ergebnis im Abschnitt Ableiten ab und gib es im Bericht aus: `gesperrt_hier = sorted(set(alle) & gesperrt)`, dann `print(f"Gesperrt: {gesperrt_hier}")`.
+Leg das Ergebnis im Abschnitt Ableiten ab und gib es im Bericht aus: `gesperrt = konten["gesperrt"]`, dann `print(f"Gesperrt: {gesperrt}")`.
 ```
 
 ```python check
 zeilen = alle_zeilen_von(ausgabe)
-for soll in ["Umgebung: INT (3 bekannt)", "Adresse: https://int.example.com:8443", "Timeout: 5 s", "Benutzer: 3 von 4 nutzbar", "Login: anna, Reserve: ['cem', 'dora']", "Gesperrt: ['ben']"]:
+for soll in ["Umgebung: INT (3 bekannt)", "Adresse: https://int.example.com:8443", "Timeout: 5 s", "Benutzer: 3 nutzbar, 1 gesperrt", "Login: anna, Reserve: ['cem', 'dora']", "Gesperrt: ['ben']"]:
     pruefe(soll in zeilen, f"Die Zeile {soll} fehlt noch oder ist anders geschrieben.")
-fall = nochmal(gesperrt={"dora", "anna", "erik"})
-pruefe("Gesperrt: ['anna', 'dora']" in alle_zeilen_von(fall.ausgabe), "Mit anderen gesperrten Konten soll Gesperrt: ['anna', 'dora'] erscheinen, sortiert und ohne erik. Rechne aus alle und gesperrt und sortiere mit sorted().")
+fall = nochmal(ziel_text="qa")
+pruefe("Gesperrt: []" in alle_zeilen_von(fall.ausgabe), "Mit ziel_text = \"qa\" soll Gesperrt: [] erscheinen. Lies die gesperrten Konten aus den Testdaten der gewählten Umgebung.")
 ```
 
 ```python loesung aus=start
   reserve = nutzbar[1:]
-+ gesperrt_hier = sorted(set(alle) & gesperrt)
++ gesperrt = konten["gesperrt"]
 
 @@
   print(f"Login: {login}, Reserve: {reserve}")
 -
 - # Ergänze: Gesperrt: ['ben']
-+ print(f"Gesperrt: {gesperrt_hier}")
++ print(f"Gesperrt: {gesperrt}")
 ```
 
 ```python falsch aus=start
@@ -481,25 +394,25 @@ pruefe("Gesperrt: ['anna', 'dora']" in alle_zeilen_von(fall.ausgabe), "Mit ander
   print(f"Login: {login}, Reserve: {reserve}")
 -
 - # Ergänze: Gesperrt: ['ben']
-+ print(f"Gesperrt: {sorted(gesperrt)}")
++ print(f"Gesperrt: {konten}")
 ```
 
-```python falsch aus=loesung
-  reserve = nutzbar[1:]
-- gesperrt_hier = sorted(set(alle) & gesperrt)
-+ gesperrt_hier = set(alle) & gesperrt
-
+```python falsch aus=start
+  print(f"Login: {login}, Reserve: {reserve}")
+-
+- # Ergänze: Gesperrt: ['ben']
++ print(f"Gesperrt: {benutzer['INT']['gesperrt']}")
 ```
 
 ```python richtig aus=start
   print(f"Login: {login}, Reserve: {reserve}")
 -
 - # Ergänze: Gesperrt: ['ben']
-+ print("Gesperrt:", sorted(gesperrt & set(alle)))
++ print("Gesperrt:", benutzer[ziel]["gesperrt"])
 ```
 
 ```markdown merksatz
-`a - b`: in a, aber nicht in b. `a & b`: in beiden. Für die Ausgabe immer `sorted()`, dann ist die Reihenfolge fest.
+Ein neuer Wert im Bericht braucht zwei Schritte: aus den Testdaten holen und ausgeben. Frag dabei immer die gewählte Umgebung, nie eine feste.
 ```
 
 ## Herausforderung: Neue Umgebung aus der Pipeline {id=herausforderung-neue-umgebung typ=schreiben niveau=sicher}
@@ -508,29 +421,23 @@ Die Pipeline legt eine Umgebung für Lasttests an und meldet sie als Tupel: Name
 
 **Aufgabe:** Trag die neue Umgebung im Abschnitt „Neue Umgebung“ in beide Tabellen ein, bevor ausgewählt wird.
 
-- Sie bekommt dieselben Benutzer wie INT und dazu `pipeline-bot`.
+- Sie bekommt dieselben aktiven Benutzer wie INT und dazu `pipeline-bot`. Gesperrt ist niemand.
 - INT selbst ändert sich dabei nicht.
 
 Gib am Ende diese Zeile aus:
 
 ```ausgabe
-Neu: STAGE mit 5 Benutzern
+Neu: STAGE mit 4 Benutzern
 ```
 
 Der übrige Bericht bleibt für INT gleich, nur die Zahl der bekannten Umgebungen steigt auf 4.
 
 ```python start aus=skript
-  gesperrt = {"ben", "erik"}
+  timeouts = {"QA": 10}
 + neu = ("stage", "stage.example.com", 7443)
 +
 + # Neue Umgebung: hier ergänzen
 
-@@
-  alle = benutzer[ziel]
-- nutzbar = list(set(alle) - gesperrt)
-- nutzbar.sort()
-+ nutzbar = sorted(set(alle) - gesperrt)
-  login = nutzbar[0]
 ```
 
 ```text tipp
@@ -538,18 +445,18 @@ Pack das Tupel aus: `name, host, port = neu`. Mit `.upper()` passt der Name zu d
 ```
 
 ```text tipp
-`benutzer[name] = benutzer["INT"]` legt keine neue Liste an, sondern gibt derselben Liste einen zweiten Namen. Hängst du dann an, wächst auch INT. Nimm `.copy()`.
+`benutzer["INT"]["aktiv"]` ist eine Liste. Trägst du sie so bei der neuen Umgebung ein, haben beide dieselbe Liste. Hängst du dann an, wächst auch INT. Nimm `.copy()`.
 ```
 
 ```python check
 zeilen = alle_zeilen_von(ausgabe)
 pruefe("Umgebung: INT (4 bekannt)" in zeilen, "Die neue Umgebung fehlt noch in umgebungen: Die Zeile Umgebung: INT (4 bekannt) erscheint noch nicht.")
-pruefe("Neu: stage mit 5 Benutzern" not in zeilen, "Der Name kommt klein aus der Pipeline. Mit .upper() passt er zu den anderen Schlüsseln: STAGE.")
-pruefe("Benutzer: 3 von 4 nutzbar" in zeilen, "INT hat jetzt mehr Benutzer: Die neue Umgebung und INT teilen sich dieselbe Liste. Nimm eine Kopie mit .copy(), bevor du pipeline-bot anhängst.")
-pruefe("Neu: STAGE mit 5 Benutzern" in zeilen, "Die Zeile Neu: STAGE mit 5 Benutzern fehlt noch.")
+pruefe("Neu: stage mit 4 Benutzern" not in zeilen, "Der Name kommt klein aus der Pipeline. Mit .upper() passt er zu den anderen Schlüsseln: STAGE.")
+pruefe("Benutzer: 3 nutzbar, 1 gesperrt" in zeilen, "INT hat jetzt mehr Benutzer: Die neue Umgebung und INT teilen sich dieselbe Liste. Nimm eine Kopie mit .copy(), bevor du pipeline-bot anhängst.")
+pruefe("Neu: STAGE mit 4 Benutzern" in zeilen, "Die Zeile Neu: STAGE mit 4 Benutzern fehlt noch.")
 fall = nochmal(neu=("perf", "perf.example.com", 6443), ziel_text="perf")
 neu_zeilen = alle_zeilen_von(fall.ausgabe)
-for soll in ["Umgebung: PERF (4 bekannt)", "Adresse: https://perf.example.com:6443", "Benutzer: 4 von 5 nutzbar", "Neu: PERF mit 5 Benutzern"]:
+for soll in ["Umgebung: PERF (4 bekannt)", "Adresse: https://perf.example.com:6443", "Benutzer: 4 nutzbar, 0 gesperrt", "Neu: PERF mit 4 Benutzern"]:
     pruefe(soll in neu_zeilen, f"Mit neu = (\"perf\", \"perf.example.com\", 6443) und ziel_text = \"perf\" fehlt die Zeile {soll}. Nimm Name, Host und Port aus dem Tupel und trag die Umgebung ein, bevor ausgewählt wird.")
 ```
 
@@ -560,19 +467,20 @@ for soll in ["Umgebung: PERF (4 bekannt)", "Adresse: https://perf.example.com:64
 + name, host, port = neu
 + name = name.upper()
 + umgebungen[name] = {"host": host, "port": port}
-+ benutzer[name] = benutzer["INT"].copy()
-+ benutzer[name].append("pipeline-bot")
++ aktive = benutzer["INT"]["aktiv"].copy()
++ aktive.append("pipeline-bot")
++ benutzer[name] = {"aktiv": aktive, "gesperrt": []}
 
 @@
   print(f"Login: {login}, Reserve: {reserve}")
-+ print(f"Neu: {name} mit {len(benutzer[name])} Benutzern")
++ print(f"Neu: {name} mit {len(aktive)} Benutzern")
 ```
 
 ```python falsch aus=loesung
   umgebungen[name] = {"host": host, "port": port}
-- benutzer[name] = benutzer["INT"].copy()
-+ benutzer[name] = benutzer["INT"]
-  benutzer[name].append("pipeline-bot")
+- aktive = benutzer["INT"]["aktiv"].copy()
++ aktive = benutzer["INT"]["aktiv"]
+  aktive.append("pipeline-bot")
 ```
 
 ```python falsch aus=loesung
@@ -586,11 +494,11 @@ for soll in ["Umgebung: PERF (4 bekannt)", "Adresse: https://perf.example.com:64
 - # Neue Umgebung: hier ergänzen
 + # Neue Umgebung: in beide Tabellen eintragen
 + umgebungen["STAGE"] = {"host": "stage.example.com", "port": 7443}
-+ benutzer["STAGE"] = ["anna", "ben", "cem", "dora", "pipeline-bot"]
++ benutzer["STAGE"] = {"aktiv": ["anna", "cem", "dora", "pipeline-bot"], "gesperrt": []}
 
 @@
   print(f"Login: {login}, Reserve: {reserve}")
-+ print("Neu: STAGE mit 5 Benutzern")
++ print("Neu: STAGE mit 4 Benutzern")
 ```
 
 ```python richtig aus=start
@@ -599,11 +507,11 @@ for soll in ["Umgebung: PERF (4 bekannt)", "Adresse: https://perf.example.com:64
 + # Neue Umgebung: in beide Tabellen eintragen
 + name = neu[0].upper()
 + umgebungen[name] = {"host": neu[1], "port": neu[2]}
-+ benutzer[name] = benutzer["INT"] + ["pipeline-bot"]
++ benutzer[name] = {"aktiv": benutzer["INT"]["aktiv"] + ["pipeline-bot"], "gesperrt": []}
 
 @@
   print(f"Login: {login}, Reserve: {reserve}")
-+ print(f"Neu: {name} mit {len(benutzer[name])} Benutzern")
++ print(f"Neu: {name} mit {len(benutzer[name]['aktiv'])} Benutzern")
 ```
 
 ```markdown merksatz
@@ -622,9 +530,9 @@ UMGEBUNGEN = {
     "QA": {"host": "qa.example.com", "port": 9443},
 }
 BENUTZER = {
-    "DEV": ["anna", "ben"],
-    "INT": ["anna", "ben", "cem", "dora"],
-    "QA": ["qa-bot"],
+    "DEV": {"aktiv": ["ben", "anna"], "gesperrt": []},
+    "INT": {"aktiv": ["dora", "anna", "cem"], "gesperrt": ["ben"]},
+    "QA": {"aktiv": ["qa-bot"], "gesperrt": []},
 }
 ```
 
@@ -640,7 +548,7 @@ ${ZIEL}    INT
 *** Test Cases ***
 Testdaten der Umgebung anzeigen
     ${daten}=    Set Variable    ${UMGEBUNGEN}[${ZIEL}]
-    ${login}=    Set Variable    ${BENUTZER}[${ZIEL}][0]
+    ${login}=    Set Variable    ${BENUTZER}[${ZIEL}][aktiv][0]
     Log To Console    https://${daten}[host]:${daten}[port] als ${login}
 ```
 
@@ -654,8 +562,9 @@ print(daten["INT"].get("timeout", 5))
 ```
 
 ```python karte
-nutzbar = sorted({"cem", "anna", "ben"} - {"ben"})
-print(nutzbar[0], nutzbar[1:])
+konten = {"aktiv": ["cem", "anna"], "gesperrt": ["ben"]}
+nutzbar = sorted(konten["aktiv"])
+print(nutzbar[0], len(konten["gesperrt"]))
 ```
 
 ```python karte

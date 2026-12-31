@@ -21,7 +21,7 @@ print(len(umgebungen))   # 3
 
 `len()` zählt die Einträge. In einer Liste darf alles stehen: Texte, Zahlen, auch beides gemischt.
 
-Jeden Eintrag einzeln bearbeiten, etwa alle Umgebungen nacheinander testen, geht mit Schleifen. Die kommen im Block „Ablaufsteuerung“. Hier lernst du, Listen anzulegen, einzelne Einträge zu holen und zu prüfen, was drin ist.
+Jeden Eintrag einzeln bearbeiten, etwa alle Umgebungen nacheinander testen, geht mit Schleifen. Die kommen im Block „if, for und Funktionen“. Hier lernst du, Listen anzulegen, einzelne Einträge zu holen und zu prüfen, was drin ist.
 
 ## Index und in {id=index-und-in typ=info}
 
@@ -418,7 +418,7 @@ Umgebungen prüfen
     Should Contain    ${UMGEBUNGEN}    INT
 ```
 
-`Length Should Be` ist `len()`, `Should Contain` ist `in`. Mit `FOR` jede Umgebung einzeln testen, das kommt zusammen mit den Schleifen im Block „Ablaufsteuerung“.
+`Length Should Be` ist `len()`, `Should Contain` ist `in`. Mit `FOR` jede Umgebung einzeln testen, das kommt zusammen mit den Schleifen im Block „if, for und Funktionen“.
 
 ## Wiederholung {typ=karten}
 

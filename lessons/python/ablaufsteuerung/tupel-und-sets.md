@@ -1,8 +1,8 @@
 ---
-titel: Tupel und Sets – feste Reihen und Mengen ohne Doppelte
+titel: Sets – Mengen ohne Doppelte
 dauer_min: 25
 version: 1
-fuehrt_ein: [tupel, sets]
+fuehrt_ein: [sets]
 ziele:
   - Feste Wertepaare als Tupel ablegen und auspacken
   - Mit Sets doppelte Einträge entfernen und zwei Mengen vergleichen
@@ -55,7 +55,7 @@ Ein Set merkt sich keine Reihenfolge. `print()` zeigt seine Einträge in irgende
 
 Zwei Stolperfallen: `{}` ist ein leeres Dictionary, ein leeres Set schreibst du `set()`. Und ein Tupel mit nur einem Eintrag braucht ein Komma: `("DEV",)`.
 
-Wozu Tupel, wenn es Listen gibt? Ein Tupel sagt: Diese Werte gehören fest zusammen und ändern sich nicht. Im Block „Funktionen und Module“ liefern Funktionen so mehrere Ergebnisse auf einmal zurück.
+Wozu Tupel, wenn es Listen gibt? Ein Tupel sagt: Diese Werte gehören fest zusammen und ändern sich nicht. Funktionen liefern so mehrere Ergebnisse auf einmal zurück.
 ```
 
 ## Was gibt der Code aus? {id=was-gibt-der-code-aus typ=vorhersage}

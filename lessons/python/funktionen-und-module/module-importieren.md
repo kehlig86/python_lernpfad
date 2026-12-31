@@ -248,7 +248,7 @@ Mit Datumswerten rechnest du nie von Hand, sondern mit `timedelta`. Dann stimmen
 
 ## Fehler zählen mit Counter {id=fehler-zaehlen-mit-counter typ=schreiben}
 
-Die Zählschleife aus dem Block „Ablaufsteuerung“ erledigt `Counter` in einer Zeile.
+Die Zählschleife aus dem Block „Schleifen und Auswertung“ erledigt `Counter` in einer Zeile.
 
 **Aufgabe:** Zähle mit `Counter`, wie oft jedes Level vorkommt, und gib die **zwei häufigsten** aus, jeweils als `ERROR: 3`. Die Daten: `level = ["ERROR", "INFO", "ERROR", "WARN", "INFO", "ERROR"]`.
 

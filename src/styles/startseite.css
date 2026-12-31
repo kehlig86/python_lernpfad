@@ -748,6 +748,31 @@
   color: var(--pass);
 }
 
+/* Warum der Block jetzt dran ist: direkt unter den Fakten, ruhig, höchstens zwei Zeilen am Desktop. */
+.weiter-warum {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--tinte-2);
+}
+
+/* „Erklär es jemandem im Team“: gleiche Ordnung wie „Als Nächstes“, aber ohne Rahmen, weil es keine Aktion in der App ist. */
+.abschluss-frage {
+  margin: 20px 0;
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--linie);
+}
+
+.abschluss-frage h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.abschluss-frage p {
+  margin: 0;
+}
+
 .abschluss-naechste-etappe {
   margin: 20px 0;
   padding: 14px 18px;
@@ -966,6 +991,15 @@
 
 .weg-stufe[open] > .weg-stufe-kopf .weg-stufe-titel::before {
   transform: rotate(45deg);
+}
+
+/* Pflicht oder Vertiefung, auch bei zugeklappter Etappe sichtbar. */
+.weg-art {
+  flex: none;
+  margin-left: 10px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--tinte-2);
 }
 
 .weg-stufe-stand {

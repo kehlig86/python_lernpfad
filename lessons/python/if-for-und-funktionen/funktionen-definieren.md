@@ -259,7 +259,7 @@ Eine Regel gehört in die Funktion. Änderst du sie dort, profitiert jeder Aufru
 
 ## Funktion für den Status {id=funktion-fuer-den-status typ=schreiben}
 
-Aus dem Block „Ablaufsteuerung“ kennst du die Regel für den Status einer Testumgebung: rot bei Fehlern, gelb bei mehr als 600 Sekunden, sonst grün. Jetzt soll sie als Funktion wiederverwendbar sein.
+Aus der Lektion „Entscheidungen mit if“ kennst du die Regel für den Status einer Testumgebung: rot bei Fehlern, gelb bei mehr als 600 Sekunden, sonst grün. Jetzt soll sie als Funktion wiederverwendbar sein.
 
 **Aufgabe:** Schreib die Funktion `status_fuer(fehler, laufzeit)`, die `"rot"`, `"gelb"` oder `"grün"` **zurückgibt**.
 
@@ -375,7 +375,7 @@ Eine Funktion mit `return` lässt sich überall wiederverwenden und für sich pr
 
 ## Herausforderung: Antwortzeiten als Funktion {id=herausforderung-antwortzeiten-funktion typ=schreiben niveau=sicher}
 
-Die Auswertung der Antwortzeiten aus dem Block „Ablaufsteuerung“ soll in zwei Funktionen wandern.
+Die Auswertung der Antwortzeiten aus der Lektion „for-Schleifen“ soll in zwei Funktionen wandern.
 
 **Aufgabe:** Schreib zwei Funktionen:
 
@@ -486,7 +486,11 @@ print(bericht([850, 1200, 400, 2400, 990, 460]))
 def kennzahlen(zeiten):
     if not zeiten:
         return (0, 0, 0)
-    return (len(zeiten), max(zeiten), sum(zeiten) // len(zeiten))
+    sortiert = sorted(zeiten)
+    summe = 0
+    for zeit in zeiten:
+        summe = summe + zeit
+    return (len(zeiten), sortiert[-1], summe // len(zeiten))
 
 def bericht(zeiten):
     werte = kennzahlen(zeiten)

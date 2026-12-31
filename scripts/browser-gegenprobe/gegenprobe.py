@@ -28,7 +28,7 @@ sys.path.insert(0, str(WURZEL / "static"))
 import runner  # noqa: E402
 
 # Alle Blöcke mit Web-Tests: „Web-Grundlagen“ und „Web-Tests: Warten und Abschluss“.
-BLOECKE = [WURZEL / "lessons/robot/web-grundlagen", WURZEL / "lessons/robot/web-tests-verstehen"]
+BLOECKE = [WURZEL / "lessons/robot" / b for b in ("web-grundlagen", "warten-und-abschluss", "web-tests-verstehen")]
 
 
 def abschnitte(md):

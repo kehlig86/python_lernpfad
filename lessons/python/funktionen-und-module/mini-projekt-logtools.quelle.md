@@ -80,11 +80,11 @@ if __name__ == "__main__":
 - `zerlege` macht aus einer Logzeile ein Dictionary mit den Schlüsseln `zeit`, `level`, `dienst` und `text`.
 - `lade` zerlegt eine ganze Liste von Zeilen und lässt leere aus.
 - `filtere` behält Einträge eines Levels. Ist `dienst` angegeben, nur die dieses Dienstes; `None` heißt: alle Dienste.
-- `pro_dienst` zählt mit einem Dictionary und `.get()`, wie viele Einträge jeder Dienst hat, wie im Block „Ablaufsteuerung“.
+- `pro_dienst` zählt mit einem Dictionary und `.get()`, wie viele Einträge jeder Dienst hat, wie im Block „Schleifen und Auswertung“.
 - Der **Startteil** lädt Beispielzeilen, filtert die Fehler und gibt einen kurzen Bericht aus.
 
 ```markdown hintergrund
-Warum hier Dictionaries statt Tupel wie im Mini-Projekt aus dem Block „Ablaufsteuerung“? Ein Modul wird von vielen genutzt. `e["dienst"]` versteht jeder, `e[2]` nur, wer die Reihenfolge kennt. Und kommt später ein fünfter Teil dazu, bleiben alle bisherigen Zugriffe gültig.
+Warum hier Dictionaries statt Tupel wie im Mini-Projekt aus dem Block „Schleifen und Auswertung“? Ein Modul wird von vielen genutzt. `e["dienst"]` versteht jeder, `e[2]` nur, wer die Reihenfolge kennt. Und kommt später ein fünfter Teil dazu, bleiben alle bisherigen Zugriffe gültig.
 ```
 
 ## Was gibt das Modul aus? {id=was-gibt-das-modul-aus typ=vorhersage}

@@ -36,7 +36,7 @@ AUFRUFE = {
     "list": "listen",
     "dict": "dict",
     "round": "zahlen",
-    "sorted": "sets",
+    "sorted": "listen-aendern",
     "sum": "eingebaute-helfer",
     "min": "eingebaute-helfer",
     "max": "eingebaute-helfer",

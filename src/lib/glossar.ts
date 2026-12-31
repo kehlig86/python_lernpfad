@@ -33,7 +33,7 @@ export const GLOSSAR: GlossarEintrag[] = [
   { begriff: 'Index', bereich: 'python', lektion: 'listen', erklaerung: 'Die Position in einer Liste oder einem String, gezählt ab 0: `liste[0]` ist das erste Element, `liste[-1]` das letzte.' },
   { begriff: 'Slicing', bereich: 'python', lektion: 'listen-aendern-und-ausschneiden', auch: ['Ausschnitt'], erklaerung: 'Ein Ausschnitt mit `[start:ende]`, etwa `liste[1:3]`. Das Element an `ende` gehört nicht mehr dazu.' },
   { begriff: 'Dictionary', bereich: 'python', lektion: 'dictionaries', auch: ['dict', 'Schlüssel'], erklaerung: 'Paare aus Schlüssel und Wert in geschweiften Klammern: `{"QA": "gelb"}`. Man schlägt über den Schlüssel nach, nicht über eine Position.' },
-  { begriff: 'Tupel', bereich: 'python', lektion: 'tupel-und-sets', auch: ['tuple'], erklaerung: 'Wie eine Liste, aber unveränderlich, in runden Klammern: `("QA", 8080)`.' },
+  { begriff: 'Tupel', bereich: 'python', lektion: 'welche-struktur-wann', auch: ['tuple'], erklaerung: 'Wie eine Liste, aber unveränderlich, in runden Klammern: `("QA", 8080)`.' },
   { begriff: 'Set', bereich: 'python', lektion: 'tupel-und-sets', auch: ['Menge'], erklaerung: 'Eine Menge ohne Doppelte und ohne feste Reihenfolge: `{"DEV", "QA"}`.' },
   { begriff: 'Bedingung', bereich: 'python', lektion: 'entscheidungen-mit-if', auch: ['if', 'elif', 'else'], erklaerung: '`if` führt Code nur aus, wenn eine Bedingung wahr ist; `elif` und `else` decken die anderen Fälle ab.' },
   { begriff: 'Einrückung', bereich: 'python', lektion: 'entscheidungen-mit-if', erklaerung: 'Leerzeichen am Zeilenanfang. Sie zeigen, welche Zeilen zu einem `if`, einer Schleife oder einer Funktion gehören; üblich sind vier.' },
@@ -83,7 +83,7 @@ export const GLOSSAR: GlossarEintrag[] = [
   { begriff: 'Pipeline', bereich: 'robot', lektion: 'in-die-pipeline', auch: ['CI', 'GitHub Actions', 'GitLab CI'], erklaerung: 'Ein automatischer Ablauf, der bei jeder Änderung die Tests startet, etwa in GitHub Actions oder GitLab CI.' },
 
   // In dieser App
-  { begriff: 'Etappe', bereich: 'app', auch: ['Grundlagen', 'Pflicht', 'Vertiefung', 'Block geschafft'], erklaerung: 'Ein Abschnitt des Lernpfads aus mehreren Blöcken. Etappe 1 und 2 sind der Pflichtweg für alle im Team, Etappe 3 und 4 Vertiefungen.' },
+  { begriff: 'Etappe', bereich: 'app', auch: ['Pflicht', 'Pflichtteil', 'Vertiefung', 'Block geschafft'], erklaerung: 'Ein Abschnitt des Lernpfads aus mehreren Blöcken. Etappe 1 und 2 sind der Pflichtweg für alle im Team, alles danach ist Vertiefung.' },
   { begriff: 'Niveau', bereich: 'app', auch: ['Einstieg', 'Basis', 'Sicher'], erklaerung: 'Einstieg, Basis oder Sicher: wie viel eine Lektion erklärt und wie viel du selbst schreibst. Gelernt wird auf jedem Niveau dasselbe.' },
   { begriff: 'Einstufung', bereich: 'app', auch: ['Block-Check', 'Meinen Stand prüfen'], erklaerung: 'Freiwillige Aufgaben zu Beginn und je Block (Block-Check). Was schon sitzt, ist danach als überspringbar markiert.' },
   { begriff: 'Werkbank', bereich: 'app', lektion: 'die-werkbank', auch: ['Editor'], erklaerung: 'Der Bereich mit dem Code-Editor. Dort führst du Code aus und siehst das Ergebnis.' },

@@ -400,7 +400,7 @@ def bericht(a, plan, mit_code=False, aggregiert=False):
         if g["einstufung_zu_lang"] and not aggregiert:
             z.append(f"- Einstufung über {EINSTUFUNG_GRENZE_MIN} Min: {', '.join(g['einstufung_zu_lang'])}")
     erreicht = sum(1 for t in a["personen"] if t["etappen"] and t["etappen"][0]["erreicht"])
-    z.append(f"- Etappe 1 (Grundlagen) erreicht: {erreicht} von {g['anzahl']}")
+    z.append(f"- Etappe 1 erreicht: {erreicht} von {g['anzahl']}")
     pflicht = sum(1 for t in a["personen"] if t["etappen"] and all(e["erreicht"] for e in t["etappen"] if e["pflicht"]))
     z.append(f"- Pflichtweg (Etappe 1 und 2) erreicht: {pflicht} von {g['anzahl']}")
     if g["praxisproben"]:

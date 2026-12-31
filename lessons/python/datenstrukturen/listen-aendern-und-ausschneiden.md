@@ -32,6 +32,7 @@ Diese Methoden schreiben in die Liste selbst. Du musst das Ergebnis keiner Varia
 | `liste.remove(x)` | das erste `x` entfernen |
 | `liste[1] = x` | den Eintrag an Index 1 ersetzen |
 | `liste.sort()` | die Liste selbst sortieren |
+| `sorted(liste)` | eine neue, sortierte Liste liefern; die alte bleibt |
 
 Einen **Ausschnitt** holst du mit `[start:ende]`. Der Eintrag an `ende` gehört nicht mehr dazu:
 
@@ -47,7 +48,7 @@ Ein Ausschnitt ist eine neue Liste. Die alte bleibt unverändert.
 ```markdown hintergrund
 `neu = alt` legt keine Kopie an. Beide Namen zeigen danach auf dieselbe Liste, und ein `append` über `neu` ändert auch `alt`.
 
-Das passiert schnell mit Testdaten, die mehrere Tests teilen. Eine echte Kopie bekommst du mit `alt.copy()` oder `alt[:]`, für Listen aus Texten und Zahlen. Wie es bei Listen in Listen aussieht, zeigt der Block „Funktionen und Module“.
+Das passiert schnell mit Testdaten, die mehrere Tests teilen. Eine echte Kopie bekommst du mit `alt.copy()` oder `alt[:]`, für Listen aus Texten und Zahlen. Wie es bei Listen in Listen aussieht, zeigt der Block „Module“.
 ```
 
 ## Ein Name, zwei Listen? {id=ein-name-zwei-listen typ=vorhersage}
@@ -182,7 +183,7 @@ print("Anzahl:", len(tests))
 ```
 
 ```markdown merksatz
-`.sort()`, `.append()` und `.remove()` ändern die Liste selbst und liefern `None`. Nie `x = liste.sort()` schreiben, sondern erst ändern, dann mit der Liste weiterarbeiten.
+`.sort()`, `.append()` und `.remove()` ändern die Liste selbst und liefern `None`. Nie `x = liste.sort()` schreiben, sondern erst ändern, dann mit der Liste weiterarbeiten. Oder `x = sorted(liste)`: Das liefert eine neue, sortierte Liste.
 ```
 
 ## TEST raus, QA rein {id=test-raus-qa-rein typ=aendern}

@@ -2,9 +2,9 @@
 titel: Welche Struktur wann?
 dauer_min: 25
 version: 1
-fuehrt_ein: [verschachtelt]
+fuehrt_ein: [tupel, verschachtelt]
 ziele:
-  - Die passende Struktur wählen: Liste, Dictionary, Tupel oder Set
+  - Die passende Struktur wählen: Liste, Dictionary oder Tupel
   - Daten aus verschachtelten Strukturen lesen, etwa umgebungen["INT"]["port"]
   - Einen Eintrag in einer verschachtelten Struktur ergänzen
 ---
@@ -32,7 +32,6 @@ Du liest von außen nach innen: erst die Umgebung, dann das Feld.
 | Werte in fester Reihenfolge, Zugriff per Position | Liste | `["DEV", "INT", "PROD"]` |
 | Werte per Name nachschlagen | Dictionary | `{"DEV": 8080, "INT": 8443}` |
 | feste, zusammengehörige Werte | Tupel | `("int.example.com", 8443)` |
-| jeden Wert nur einmal, Mengen vergleichen | Set | `{"login", "suche"}` |
 | mehrere Datensätze mit gleichen Feldern | Liste von Dictionaries | `[{"name": "anna"}, {"name": "ben"}]` |
 | Datensätze per Name nachschlagen | Dictionary von Dictionaries | `{"INT": {"port": 8443}}` |
 
@@ -47,6 +46,13 @@ print(benutzer[0]["rolle"])   # admin
 ```
 
 Wird es unübersichtlich, hilft eine Zwischenvariable: `erster = benutzer[0]`, dann `erster["rolle"]`.
+
+Ein **Tupel** steht in runden Klammern und ändert sich nicht. Oft packst du es gleich aus, dann bekommt jeder Wert einen Namen:
+
+```python
+ziel = ("int.example.com", 8443)
+host, port = ziel   # host ist "int.example.com", port ist 8443
+```
 
 ```markdown hintergrund
 Antworten von Web-APIs (JSON) sind genau so gebaut: Dictionaries und Listen ineinander. Wer verschachtelte Strukturen lesen kann, kann auch API-Antworten in Tests prüfen.

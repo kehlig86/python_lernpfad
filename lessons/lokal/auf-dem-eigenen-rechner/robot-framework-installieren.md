@@ -22,7 +22,7 @@ Du brauchst dafür:
 | Was | Wofür |
 | --- | --- |
 | Python (getestet mit 3.14) | Robot Framework ist ein Python-Paket |
-| eine venv pro Projekt | damit Versionen sich nicht in die Quere kommen („Brücke zu Robot Framework“) |
+| eine venv pro Projekt | ein eigener Ordner für die Pakete dieses Projekts, damit Versionen sich nicht in die Quere kommen |
 | `robotframework` aus PyPI | das Werkzeug selbst |
 | VS Code mit der Erweiterung **RobotCode** | Farben, Vervollständigung und Fehler direkt im Editor |
 

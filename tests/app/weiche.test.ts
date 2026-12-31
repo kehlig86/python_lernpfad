@@ -19,7 +19,7 @@ describe('Weiche am Ende einer Etappe (F46)', () => {
   it('der Abschluss von Etappe 1 prüft jeden Block der Etappe, in Lernreihenfolge', () => {
     expect(abschluss.etappenAbschluss).toBe(true);
     const w = weiche(abschluss, undefined)!;
-    expect(w.bloecke.map((b) => b.block.id)).toEqual(['wie-python-tickt', 'datenstrukturen', 'erste-tests']);
+    expect(w.bloecke.map((b) => b.block.id)).toEqual(['wie-python-tickt', 'dein-erster-robot-test', 'datenstrukturen', 'erste-tests']);
     expect(w.bereit).toBe(false);
   });
 
