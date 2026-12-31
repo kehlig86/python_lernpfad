@@ -1,5 +1,5 @@
 ---
-titel: "Mini-Projekt: Testdaten pro Umgebung"
+titel: "Mini-Projekt: Suite für mehrere Umgebungen"
 art: projekt
 dauer_min: 40
 version: 1

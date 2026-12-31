@@ -104,7 +104,10 @@ Die Variablendatei aus Schritt 1:
 GEMEINSAM = {"BROWSER": "chromium", "TIMEOUT": "10s"}
 UMGEBUNGEN = {
     "dev": {"BASIS_URL": "https://dev.example.test"},
-    "qa": {"BASIS_URL": "https://qa.example.test", "TIMEOUT": "20s"},
+    "qa": {
+        "BASIS_URL": "https://qa.example.test",
+        "TIMEOUT": "20s",
+    },
 }
 
 def get_variables(umgebung="dev"):

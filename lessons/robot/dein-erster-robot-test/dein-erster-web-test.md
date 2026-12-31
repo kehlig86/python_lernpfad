@@ -406,7 +406,7 @@ Steht in der Meldung eine ganze Zeile als Name („No keyword with name …“),
 Der Test soll zusätzlich prüfen, dass er auf der richtigen Seite ist. Den Titel der Seite, wie er im Browser-Tab steht, liest `Get Title`. Einen Selektor braucht es dafür nicht:
 
 ```robot
-    Get Title    ==    Der erwartete Titel
+    Get Title    ==    Erwarteter Titel
 ```
 
 **Aufgabe:** Prüf gleich nach dem Öffnen der Seite, dass ihr Titel `Shop - Login` ist.

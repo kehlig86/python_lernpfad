@@ -133,11 +133,11 @@ Nur BuiltIn ist immer da. Für alle anderen Libraries braucht die Datei `Library
 *** Test Cases ***
 Status prüfen
     ${status}=    Set Variable    500
-    Should Be Equal    ${status}    200    msg=Unerwarteter HTTP-Status
+    Should Be Equal    ${status}    200    msg=Falscher Status
 ```
 
 ```text wahl-richtig
-`Unerwarteter HTTP-Status: 500 != 200`
+`Falscher Status: 500 != 200`
 ```
 
 ```text wahl

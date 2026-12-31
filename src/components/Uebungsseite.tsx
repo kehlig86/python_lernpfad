@@ -14,6 +14,8 @@ const SEITEN_STIL = `
 .seite h1 { font-size: 20px; } .seite h2 { font-size: 17px; }
 .seite p, .seite ul, .seite form, .seite table { margin: 0 0 8px; }
 .seite input, .seite button, .seite select { font: inherit; padding: 2px 6px; margin: 2px 4px 2px 0; }
+.seite label, .seite input { display: block; }
+.seite input { box-sizing: border-box; width: min(100%, 240px); margin-bottom: 6px; }
 .seite [hidden] { display: none; }
 .seite .selektor-ziel { outline: 2px dashed #b45309; outline-offset: 2px; }
 .seite .selektor-treffer { outline: 3px solid #1d4ed8; outline-offset: 2px; background-color: rgba(29, 78, 216, 0.12); }

@@ -21,7 +21,7 @@ Gruß erscheint
 
 *** Keywords ***
 Melde Anna An
-    [Documentation]    Öffnet die Kontoseite und meldet die Testkundin anna an.
+    [Documentation]    Meldet anna auf der Kontoseite an.
     New Page     konto.html
     Fill Text    id=benutzer    anna
     Fill Text    id=passwort    geheim
@@ -135,7 +135,7 @@ Das eigene Keyword aus dem Beispiel:
 
 ```robot
 Melde Anna An
-    [Documentation]    Öffnet die Kontoseite und meldet die Testkundin anna an.
+    [Documentation]    Meldet anna auf der Kontoseite an.
     New Page     konto.html
     Fill Text    id=benutzer    anna
     Fill Text    id=passwort    geheim

@@ -559,7 +559,7 @@
             },
             {
               "id": "mini-projekt-testdaten-pro-umgebung-in-robot",
-              "titel": "Mini-Projekt: Testdaten pro Umgebung",
+              "titel": "Mini-Projekt: Suite für mehrere Umgebungen",
               "dauer_min": 40,
               "fuehrt_ein": [],
               "art": "projekt"
