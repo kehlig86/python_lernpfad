@@ -142,10 +142,11 @@ print("Port: " + port)
 ```
 
 ```text tipp
-Mach aus der Zahl Text: `str(port)`. Oder trenne die Teile in `print()` mit Komma.
+Mach aus der Zahl Text: `str(port)`. Oder trenne die Teile in `print()` mit Komma: Dann setzt `print()` selbst ein Leerzeichen dazwischen, das im Text muss weg.
 ```
 
 ```python check
+pruefe("Port:  8443" not in ausgabe.splitlines(), "Fast: Da stehen zwei Leerzeichen. Beim Komma setzt print() selbst eines, lösch das Leerzeichen hinter dem Doppelpunkt im Text.")
 pruefe("Port: 8443" in ausgabe.splitlines(), "Die Zeile Port: 8443 fehlt noch.")
 fall = nochmal(port=9000)
 pruefe("Port: 9000" in fall.ausgabe.splitlines(), "Gib den Wert der Variable aus, nicht eine feste Zahl.")
@@ -169,6 +170,16 @@ print("Port: 8443")
 ```python falsch
 port = 8443
 print("Port: " + int(port))
+```
+
+```python falsch
+port = 8443
+print("Port: ", port)
+```
+
+```python richtig
+port = 8443
+print("Port:", port)
 ```
 
 ```markdown merksatz
