@@ -160,12 +160,25 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
 
   // Nach dem Neuladen gibt es kein Ergebnis mehr, aber die gespeicherte Wertung.
   const vergleich: Vergleich | null = neuerVergleich ?? (stand.erledigt ? { richtig: !!stand.vorhersageRichtig } : null);
+  // Tipps vor der ersten Vorhersage: Gewertet wird nur ein Versuch, also gibt es keine Fehlversuche, nach denen sie kämen.
+  // Auf Einstieg sofort, auf Basis und Sicher nicht (dort zählt das eigene Lesen).
+  const schmal = useSchmal();
+  const tippLeiste = !stand.erledigt && (
+    <TippLeiste
+      tipps={schritt.tipps}
+      gezeigt={stand.tippsGezeigt ?? 0}
+      fehlversuche={0}
+      niveau={niveau}
+      onZeigen={() => onStand((s) => ({ tippsGezeigt: (s.tippsGezeigt ?? 0) + 1 }))}
+    />
+  );
 
   return (
     <div className="aufgabe">
       <section className="lesen">
         <Markdown text={schritt.text} />
         <Hintergrund text={schritt.hintergrund} niveau={niveau} />
+        {!schmal && tippLeiste}
       </section>
       <section className="werkbank" aria-label="Werkbank" ref={werkbankRef}>
         <WerkbankKopf datei={robot ? 'beispiel.robot' : 'beispiel.py'} hinweis="nur lesen" robot={robot} />
@@ -203,6 +216,7 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
         )}
         <VergleichAnzeige vergleich={vergleich} ergebnis={ergebnis} vorhersage={vorhersage} erklaerung={schritt.erklaerung} />
       </section>
+      {schmal && tippLeiste}
     </div>
   );
 }

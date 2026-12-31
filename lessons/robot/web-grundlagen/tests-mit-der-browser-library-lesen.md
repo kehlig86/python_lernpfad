@@ -108,6 +108,14 @@ Shop - Warenkorb
 `Get Text` liefert den ganzen Text des Elements, mit „EUR“.
 ```
 
+```text tipp
+Jede `Log To Console`-Zeile schreibt eine Zeile in die Konsole, also drei Zeilen. Such für jede Zeile das passende Stück in `warenkorb.html`.
+```
+
+```text tipp
+`Get Title` liest den Text in `<title>`. `Get Text    id=summe` liest den ganzen Text im Element mit `id="summe"`. `Get Element Count    css=.artikel` zählt alle Elemente mit `class="artikel"`.
+```
+
 ```markdown erklaerung
 Ohne Operator geben die `Get …`-Keywords den Wert zurück. Der Titel steht in `<title>`, der Text von `id=summe` ist `55 EUR`, und `css=.artikel` passt auf drei Einträge der Liste.
 ```
@@ -264,6 +272,10 @@ Summe prüfen
 
 ```text tipp
 Die Meldung zeigt den gelesenen Text. Vergleiche ihn mit dem erwarteten.
+```
+
+```text tipp
+`==` braucht den exakten Wert, Zeichen für Zeichen: `55` ist nicht dasselbe wie `55 EUR`. Schreib hinter `==` genau den Text, der auf der Seite steht.
 ```
 
 ```python check

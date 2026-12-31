@@ -29,6 +29,8 @@ Begrüßung stimmt
 
 `Set Variable`, `Should Be Equal` und `Log To Console` kommen aus der Library BuiltIn, die immer da ist. `Log To Console` schreibt in die Konsole, wie `print()` in Python. Ein Test ist grün (`PASS`), wenn alle Schritte durchlaufen. Scheitert ein Schritt, ist er rot (`FAIL`), und die folgenden Schritte laufen nicht mehr.
 
+Auch hier färbt der Editor ein: Abschnitte wie `*** Test Cases ***` gelb, Variablen wie `${text}` blau, Kommentare grau. Ist eine Variable nicht blau, stimmt meist eine Klammer nicht.
+
 ```markdown hintergrund
 Keyword-Namen sind unabhängig von Groß- und Kleinschreibung und Leerzeichen: `Should Be Equal`, `should be equal` und `ShouldBeEqual` meinen dasselbe. Üblich ist die Schreibweise mit großen Anfangsbuchstaben.
 
