@@ -8,13 +8,14 @@ import { lektionen } from '../lib/lektionen';
 import { lektionsNiveau, NIVEAU_INFO, NIVEAU_KURZ, standardNiveau } from '../lib/niveau';
 import { protokolliere } from '../lib/protokoll';
 import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
-import { faelligeKarten } from '../lib/wiederholung';
+import { faelligeKarten, rundeText } from '../lib/wiederholung';
 import { useAktiveZeit } from '../lib/zeit';
 import { beobachteSchmal, istSchmal, merkeSeiteEingeklappt, seiteEingeklapptGemerkt } from '../lib/ansicht';
 import { einfuehrungsLektionen, ersteLektion, etappenRest, etappenStand, meilensteinNach, naechsteLektion } from '../lib/lernweg';
 import { Abschluss, type EinfuehrungWeiter } from './Abschluss';
 import { AufgabeSchritt, FrageSchritt, InfoSchritt, LokalSchritt, VorhersageSchritt } from './Schritte';
 import { SelektorSchritt } from './SelektorSchritt';
+import { BerichtSchritt } from './BerichtSchritt';
 import { spickzettelVon } from '../lib/spickzettel';
 import { SpickzettelKnopf } from './SpickzettelKnopf';
 
@@ -29,6 +30,7 @@ const TYP_NAME: Record<SchrittTyp, string> = {
   frage: 'Frage',
   lokal: 'Auf deinem Rechner',
   selektor: 'Selektor finden',
+  bericht: 'Bericht schreiben',
 };
 
 /**
@@ -324,8 +326,7 @@ export default function LektionsAnsicht(props: Props) {
             {erledigt === 0 && faelligAndere > 0 && (
               <div className="hinweis-leiste">
                 <span>
-                  {faelligAndere} Wiederholungs{faelligAndere === 1 ? 'karte' : 'karten'} aus früheren Lektionen{' '}
-                  {faelligAndere === 1 ? 'ist' : 'sind'} fällig. Zwei Minuten zum Aufwärmen?
+                  Erst aufwärmen? Aus früheren Lektionen: {rundeText(faelligAndere)}.
                 </span>
                 <button type="button" className="knopf knopf-hell" onClick={onWiederholen}>
                   Erst wiederholen
@@ -359,6 +360,7 @@ export default function LektionsAnsicht(props: Props) {
             {istAufgabe(schritt.typ) && <AufgabeSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
             {schritt.typ === 'frage' && <FrageSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
             {schritt.typ === 'lokal' && <LokalSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
+            {schritt.typ === 'bericht' && <BerichtSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
             {schritt.typ === 'selektor' && <SelektorSchritt key={`${schritt.slug}-${niveau}`} {...schrittProps} />}
           </>
         )}

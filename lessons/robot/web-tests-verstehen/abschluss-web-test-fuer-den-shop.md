@@ -71,6 +71,25 @@ Auf deinem Rechner (Etappe „Lokal und im Team“) ersetzt du in `shop.resource
 
 `Bestellungen sehen` scheitert bei `Get Element Count`. Was passiert danach?
 
+Der Ausschnitt dazu:
+
+```robot
+*** Settings ***
+Test Teardown     Nach Dem Test
+
+*** Test Cases ***
+Bestellungen sehen
+    Anmelden Als    anna    geheim
+    Bestellungen Laden
+    Get Element Count    css=.bestellung    ==    2
+    Get Text    id=status    ==    2 Bestellungen geladen
+
+*** Keywords ***
+Nach Dem Test
+    Run Keyword If Test Failed    Take Screenshot
+    Close Page
+```
+
 ```text wahl-richtig
 Der Teardown läuft: Bei rotem Test kommt ein Bildschirmfoto ins Log, dann wird die Seite geschlossen. `Warenkorb` läuft danach normal.
 ```
@@ -94,6 +113,16 @@ Der Test Teardown `Nach Dem Test` läuft nach jedem Test. Bei einem roten Test m
 ## Wozu das Warten? {id=wozu-das-warten typ=frage niveau=einstieg,basis}
 
 Warum steht in `Bestellungen Laden` am Ende `Wait For Elements State    css=.ladeanzeige    detached`?
+
+So sieht das Keyword aus:
+
+```robot
+*** Keywords ***
+Bestellungen Laden
+    New Page    bestellungen.html
+    Click    css=[data-testid="bestellungen-laden"]
+    Wait For Elements State    css=.ladeanzeige    detached
+```
 
 ```text wahl-richtig
 Damit die Prüfungen erst laufen, wenn die Bestellungen geladen sind. `Get Element Count` würde sonst gleich nach dem Klick 0 zählen.

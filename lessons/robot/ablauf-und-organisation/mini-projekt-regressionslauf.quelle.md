@@ -83,6 +83,20 @@ Das Suite Setup schreibt einmal `Umgebung QA bereit`. Jede Zeile der Tabelle ist
 
 Welche Tests laufen mit `robot --include regression --exclude rabatt tests.robot`?
 
+Der Ausschnitt dazu:
+
+```robot
+*** Settings ***
+Test Tags         regression
+
+*** Test Cases ***    MENGE    PREIS    SUMME
+Ein Artikel           1        10       10
+Drei Artikel          3        10       30
+    [Tags]    smoke
+Rabatt ab zehn        10       10       90
+    [Tags]    rabatt
+```
+
 ```text wahl-richtig
 `Ein Artikel` und `Drei Artikel`
 ```

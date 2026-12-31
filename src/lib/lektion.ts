@@ -14,6 +14,8 @@
 //                                            | lokal (Übung auf dem eigenen Rechner mit Selbstcheck zum Abhaken)
 //                                            | selektor (Selektor für eine Übungsseite finden: ```html seite mit data-ziel
 //                                              am gesuchten Element, optional ```html seite-neu nach einem Update)
+//                                            | bericht (Text in Feldern schreiben und mit einem Beispiel vergleichen: ```text felder,
+//                                              ```text loesung mit denselben Feldern, ```text selbstcheck)
 //                                       niveau (optional): Schritt nur für diese Niveaus zeigen
 //                                       zweck=einstufung (optional): Aufgabe für den Einstufungstest,
 //                                       erscheint nicht im Lektionsablauf
@@ -24,13 +26,13 @@
 
 import { planInfo, type Fach } from './lehrplan';
 
-export type SchrittTyp = 'info' | 'vorhersage' | 'luecke' | 'bug' | 'aendern' | 'schreiben' | 'robot' | 'frage' | 'lokal' | 'selektor';
+export type SchrittTyp = 'info' | 'vorhersage' | 'luecke' | 'bug' | 'aendern' | 'schreiben' | 'robot' | 'frage' | 'lokal' | 'selektor' | 'bericht';
 export type Niveau = 'einstieg' | 'basis' | 'sicher';
 /** Sprache des Codes einer Aufgabe: Python (Standard) oder der Inhalt einer .robot-Datei, ausgeführt im Browser. */
 export type Sprache = 'python' | 'robot';
 const SPRACHEN: readonly Sprache[] = ['python', 'robot'];
 
-const SCHRITT_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'luecke', 'bug', 'aendern', 'schreiben', 'robot', 'frage', 'lokal', 'selektor'];
+const SCHRITT_TYPEN: readonly SchrittTyp[] = ['info', 'vorhersage', 'luecke', 'bug', 'aendern', 'schreiben', 'robot', 'frage', 'lokal', 'selektor', 'bericht'];
 const AUFGABEN_TYPEN: readonly SchrittTyp[] = ['luecke', 'bug', 'aendern', 'schreiben'];
 /** Schritte, deren erste Antwort gewertet wird (richtig oder daneben). */
 export const ANTWORT_TYPEN: readonly SchrittTyp[] = ['vorhersage', 'frage'];
@@ -58,6 +60,7 @@ const ROLLEN = [
   'wahl',
   'wahl-richtig',
   'selbstcheck',
+  'felder',
   'befehl',
   'befehl-loesung',
   'beilage',
@@ -73,6 +76,13 @@ interface Wahl {
   text: string;
   richtig: boolean;
   erklaerung: string;
+}
+
+/** Ein Feld eines Berichts (typ=bericht): Name, Frage dazu und ein gutes Beispiel zum Vergleichen. */
+interface BerichtFeld {
+  name: string;
+  frage: string;
+  beispiel: string;
 }
 
 /** Typische falsche Vorhersage und die Erklärung dazu. */
@@ -118,8 +128,10 @@ export interface Schritt {
   wahlen: Wahl[];
   /** Nur für Tests (F83): Robot-Datei mit {wahl}; mit jeder Antwort eingesetzt besteht nur die richtige. */
   probe?: string;
-  /** typ=lokal: Punkte zum Abhaken, bevor der Schritt erledigt ist. */
+  /** typ=lokal und typ=bericht: Punkte zum Abhaken, bevor der Schritt erledigt ist. */
   selbstcheck: string[];
+  /** typ=bericht: Felder zum Ausfüllen, je mit Frage und dem Beispiel, das nach dem Schreiben daneben erscheint. */
+  felder: BerichtFeld[];
   /** typ=selektor: HTML der Übungsseite; data-ziel markiert die gesuchten Elemente. */
   seite?: string;
   /** typ=selektor: dieselbe Seite nach einem Update; der Selektor muss auf beiden treffen. */
@@ -292,6 +304,7 @@ const ERLAUBT: Record<SchrittTyp | 'karten', readonly Rolle[]> = {
   schreiben: ['start', 'start-einstieg', 'start-sicher', 'check', 'loesung', 'hintergrund', 'tipp', 'falsch', 'richtig', 'merksatz', 'befehl', 'befehl-loesung', 'beilage'],
   frage: ['wahl', 'wahl-richtig', 'erklaerung', 'hintergrund', 'probe', 'beilage'],
   lokal: ['selbstcheck', 'tipp', 'hintergrund', 'merksatz'],
+  bericht: ['felder', 'loesung', 'selbstcheck', 'tipp', 'hintergrund', 'merksatz', 'beilage'],
   selektor: ['seite', 'seite-neu', 'start', 'loesung', 'richtig', 'falsch', 'tipp', 'hintergrund', 'merksatz'],
   karten: ['karte'],
 };
@@ -413,8 +426,8 @@ export function parseLektion(roh: string, quelle: string): Lektion {
 
     if (rollen.befehl !== undefined && sprache !== 'robot') fehler(`${wo}: befehl geht nur mit sprache=robot`);
     const fuerProbe = typ === 'frage' && rollen.probe !== undefined;
-    // Eine Frage darf Übungsseiten (.html) zum Ansehen mitbringen, auch ohne Robot-Lauf.
-    const nurSeiten = typ === 'frage' && attribute.datei === undefined && beilagen.length > 0 && beilagen.every((b) => b.name.endsWith('.html'));
+    // Eine Frage und ein Bericht dürfen Übungsseiten (.html) zum Ansehen mitbringen, auch ohne Robot-Lauf.
+    const nurSeiten = (typ === 'frage' || typ === 'bericht') && attribute.datei === undefined && beilagen.length > 0 && beilagen.every((b) => b.name.endsWith('.html'));
     if ((attribute.datei !== undefined || beilagen.length) && sprache !== 'robot' && !fuerProbe && !nurSeiten) fehler(`${wo}: datei und beilage gehen nur mit sprache=robot oder einer probe`);
     if (attribute.datei !== undefined && (!DATEINAME.test(attribute.datei) || attribute.datei.endsWith('.html'))) {
       fehler(`${wo}: datei=${attribute.datei} ist kein gültiger Dateiname`);
@@ -439,7 +452,20 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       .split('\n')
       .map((z) => /^\s*-\s+(.+)$/.exec(z)?.[1].trim())
       .filter((z): z is string => !!z);
-    if (typ === 'lokal' && !selbstcheck.length) fehler(`${wo}: typ=lokal braucht einen "selbstcheck" mit Punkten "- …"`);
+    if ((typ === 'lokal' || typ === 'bericht') && !selbstcheck.length) fehler(`${wo}: typ=${typ} braucht einen "selbstcheck" mit Punkten "- …"`);
+    // „- Titel: Frage“ in felder, „- Titel: Beispiel“ in loesung; dieselben Namen in derselben Reihenfolge.
+    const paare = (block = '') =>
+      block
+        .split('\n')
+        .map((z) => /^\s*-\s+([^:]+):\s+(.+)$/.exec(z))
+        .filter((m): m is RegExpExecArray => !!m)
+        .map((m) => [m[1].trim(), m[2].trim()] as const);
+    const fragen = typ === 'bericht' ? paare(rollen.felder) : [];
+    const beispiele = typ === 'bericht' ? paare(rollen.loesung) : [];
+    if (typ === 'bericht') {
+      if (fragen.length < 2) fehler(`${wo}: typ=bericht braucht mindestens zwei Zeilen "- Name: Frage" in "felder"`);
+      if (fragen.map((f) => f[0]).join() !== beispiele.map((b) => b[0]).join()) fehler(`${wo}: loesung braucht dieselben Felder wie felder, in derselben Reihenfolge`);
+    }
     if (typ === 'selektor') {
       for (const r of ['seite', 'loesung'] as const) if (!rollen[r]) fehler(`${wo}: typ=selektor braucht einen "${r}"-Block`);
       for (const r of ['seite', 'seite-neu'] as const) {
@@ -484,6 +510,7 @@ export function parseLektion(roh: string, quelle: string): Lektion {
       wahlen,
       probe: rollen.probe,
       selbstcheck,
+      felder: fragen.map(([name, frage], i) => ({ name, frage, beispiel: beispiele[i][1] })),
       seite: rollen.seite,
       seiteNeu: rollen['seite-neu'],
       ...(attribute.block !== undefined && { block: attribute.block }),

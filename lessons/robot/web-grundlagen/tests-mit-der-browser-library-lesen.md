@@ -2,7 +2,7 @@
 titel: Tests mit der Browser Library lesen
 dauer_min: 35
 version: 2
-fuehrt_ein: [rf-browser]
+fuehrt_ein: [rf-browser-keywords]
 ziele:
   - Einen Web-Test mit der Browser Library lesen und sagen, was er im Browser tut
   - Mit Get Text, Get Title und Get Element Count Werte lesen und mit Operatoren prüfen

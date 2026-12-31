@@ -113,6 +113,7 @@ In PRIMM-Reihenfolge (vorhersagen, ausführen, untersuchen, ändern, selbst schr
 | `robot` | – | „Wofür in Robot Framework?“, immer der letzte Schritt. In Python-Lektionen zeigt die App ihn nicht als Schritt, sondern als eingeklappten, freiwilligen Ausblick am Lektionsende: nur zum Wiedererkennen, Fachwörter darin nicht fett |
 | `frage` | mindestens drei `wahl`/`wahl-richtig`, `erklaerung` | Antwort wählen (etwa Robot-Code lesen); die erste Antwort zählt |
 | `lokal` | `selbstcheck`, `merksatz` | Übung auf dem eigenen Rechner, mit Selbstcheck abhaken (nur `lessons/lokal/`) |
+| `bericht` | `felder`, `loesung`, `selbstcheck`, `merksatz` | Text in Feldern schreiben, etwa eine Fehlerbeschreibung; das Beispiel erscheint erst danach zum Vergleichen, dazu ein Selbstcheck |
 | `selektor` | `seite`, `loesung`, `falsch`, `merksatz` | Selektor für eine Übungsseite finden, siehe „Web-Tests“ unten |
 
 ## Code-Blöcke
@@ -232,6 +233,8 @@ Jede Aussage über Robot Framework wird vor dem Schreiben mit einem echten Lauf 
 ## Lokal
 
 Etappe 4 „Lokal und im Team“ liegt unter `lessons/lokal/`: Robot Framework und VS Code auf dem eigenen Rechner, der erste lokale Lauf, die echte Browser Library, Pipeline und das Abschlussprojekt; in Etappe 5 kommt `lessons/lokal/libraries-testen/` mit pytest dazu. Hier gibt es `lokal`-Übungen mit Selbstcheck (Anleitung, `selbstcheck` mit zwei bis sechs Punkten, `tipp`, `merksatz`); die App kann nicht prüfen, was auf dem Rechner passiert, sie vertraut dem Selbstcheck. Befehle, die man eintippt, stehen als eigener Codeblock: Die App zeigt daneben „Kopieren“, und `npm test` lehnt Befehle ab, die nur im Satz stehen. Die Ansicht hat eine Spalte, der Selbstcheck steht unter der Anleitung.
+
+`bericht`: für freien Text, den die App nicht bewerten kann. `felder` und `loesung` haben dieselben Namen in derselben Reihenfolge, eine Zeile pro Feld (`- Titel: Was ist kaputt?` und `- Titel: Versand kostenlos schon unter 30,00 EUR`). `selbstcheck` nennt, worauf es ankommt. Was jemand schreibt, liegt wie ein Code-Entwurf im Lernstand.
 
 `frage`: je eine Antwort pro Block. Falsche Antworten (`wahl`) bekommen nach `---` die Erklärung, warum sie nicht stimmen; genau eine ist `wahl-richtig`, deren Erklärung steht in `erklaerung`.
 

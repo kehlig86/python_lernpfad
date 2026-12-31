@@ -95,6 +95,21 @@ Jeder der vier Tests schreibt eine Zeile. Für `qa` gilt der eigene Timeout, nic
 
 Für `qa` steht in `UMGEBUNGEN` kein `BENUTZER`. Was meldet `Testbenutzer vorhanden`?
 
+Der Ausschnitt dazu:
+
+```python
+GEMEINSAM = {"TIMEOUT": "10s", "BENUTZER": {"name": "qa-bot", "rolle": "tester"}}
+UMGEBUNGEN = {
+    "dev": {"UMGEBUNG": "dev", "BASIS_URL": "https://dev.example.test"},
+    "qa": {"UMGEBUNG": "qa", "BASIS_URL": "https://qa.example.test", "TIMEOUT": "20s"},
+}
+
+def get_variables(umgebung="dev"):
+    werte = dict(GEMEINSAM)
+    werte.update(UMGEBUNGEN[umgebung])
+    return werte
+```
+
 ```text wahl-richtig
 Grün: Der Benutzer kommt aus `GEMEINSAM`, `get_variables` übernimmt ihn für jede Umgebung.
 ```

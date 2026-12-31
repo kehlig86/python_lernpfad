@@ -33,7 +33,7 @@ import { NIVEAU_INFO } from './lib/niveau';
 import { leereProtokoll } from './lib/protokoll';
 import { pyRunner } from './lib/pyRunner';
 import { hashZuRoute, routeZuHash, type Route, type RoutenPruefung } from './lib/route';
-import { angelegteKarten, faelligeKarten, type Karte } from './lib/wiederholung';
+import { angelegteKarten, faelligeKarten, runde, type Karte } from './lib/wiederholung';
 
 // Editor (Monaco) und Python werden erst geladen, wenn eine Lektion, die Wiederholung oder die Einstufung geöffnet wird.
 const LektionsAnsicht = lazy(() => import('./components/LektionsAnsicht'));
@@ -66,7 +66,7 @@ function ausRoute(route: Route, fortschritt: Fortschritt): Ansicht {
   if (route.art !== 'wiederholung') return route;
   const faellig = faelligeKarten(fortschritt, lektionen);
   const karten = faellig.length ? faellig : angelegteKarten(fortschritt, lektionen);
-  return karten.length ? { art: 'wiederholung', karten } : { art: 'start' };
+  return karten.length ? { art: 'wiederholung', karten: runde(karten) } : { art: 'start' };
 }
 
 /** „3 Lektionen angefangen, zuletzt am 24.12.2026“: für die Rückfrage beim Import. */
@@ -188,7 +188,7 @@ export function App() {
 
   const starteWiederholung = (alle: boolean) => {
     const karten = alle ? angelegteKarten(fortschritt, lektionen) : faelligeKarten(fortschritt, lektionen);
-    if (karten.length) setAnsicht({ art: 'wiederholung', karten });
+    if (karten.length) setAnsicht({ art: 'wiederholung', karten: runde(karten) });
   };
 
   // Import ersetzt den Stand. Gibt es schon einen, erst fragen (F38).

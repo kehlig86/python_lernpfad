@@ -1,12 +1,12 @@
 ---
 titel: Fehler beschreiben – vom roten Test zur Meldung
-dauer_min: 30
-version: 1
+dauer_min: 35
+version: 2
 fuehrt_ein: [rf-fehlerbericht]
 ziele:
   - Einen gefundenen Fehler so beschreiben, dass jemand anderes ihn nachstellen kann
   - Aus einem roten Log die Teile für die Beschreibung holen
-  - Einen Test die Umgebung und die Version ins Log schreiben lassen
+  - Unterscheiden, ob der Test oder die Anwendung falsch liegt
 ---
 
 ## Wer liest deine Meldung? {id=wer-liest-deine-meldung typ=info niveau=einstieg}
@@ -116,190 +116,355 @@ Die Zeile zeigt nur den tatsächlichen Wert. Die FAIL-Zeile zeigt tatsächlich *
 Die FAIL-Zeile ist der Kern des Belegs: tatsächlich gegen erwartet in einer Zeile. Das ganze Log hängst du zusätzlich als Datei an, wenn das Werkzeug es erlaubt.
 ```
 
-## Umgebung und Version ins Log {id=umgebung-und-version-ins-log typ=aendern sprache=robot}
+## Test oder Anwendung? {id=test-oder-anwendung typ=frage}
 
-Der Test prüft den Gutschein. Für eine Fehlerbeschreibung fehlen im Log aber Umgebung und Version.
+Die Vorgabe lautet: **Unter 30,00 EUR Warenwert kostet der Versand 4,90 EUR.** Der Test liest den Versand auf der Seite unten und ist rot:
 
-**Aufgabe:** Ergänze am Anfang des Tests eine Zeile mit `Log`, die `Umgebung: QA, Shop 2.3.1` ins Log schreibt. Die Prüfung am Ende bleibt.
-
-```robot start
-*** Test Cases ***
-Gutschein einlösen
-    ${summe}=    Set Variable    10,80 EUR
-    Should Be Equal    ${summe}    10,80 EUR
+```ausgabe
+Text '0,00 EUR' (str) should be '4,90 EUR' (str)
 ```
 
-```text tipp
-`Log    Umgebung: QA, Shop 2.3.1` schreibt die Zeile ins Log. Setz sie als ersten Schritt in den Test.
-```
-
-```python check
-t = test("Gutschein einlösen")
-pruefe(t is not None, f"Der Test soll weiter „Gutschein einlösen“ heißen. Gefunden: {namen()}")
-pruefe(t["status"] == "PASS", f"Der Test ist rot: {t['message']}")
-texte_im_log = texte(t)
-pruefe("Umgebung: QA, Shop 2.3.1" in texte_im_log, f"Im Log fehlt noch die Zeile Umgebung: QA, Shop 2.3.1. Im Log steht: {texte_im_log}")
-pruefe(texte_im_log and texte_im_log[0] == "Umgebung: QA, Shop 2.3.1", "Schreib Umgebung und Version als Erstes ins Log, vor allen anderen Schritten.")
-pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}. Lass Should Be Equal stehen.")
-```
-
-```robot loesung
-*** Test Cases ***
-Gutschein einlösen
-    Log    Umgebung: QA, Shop 2.3.1
-    ${summe}=    Set Variable    10,80 EUR
-    Should Be Equal    ${summe}    10,80 EUR
-```
-
-```robot richtig
-*** Test Cases ***
-Gutschein einlösen
-    Log    Umgebung: QA, Shop 2.3.1    level=INFO
-    ${summe}=    Set Variable    10,80 EUR
-    Should Be Equal    ${summe}    10,80 EUR
-```
-
-```robot falsch
-*** Test Cases ***
-Gutschein einlösen
-    ${summe}=    Set Variable    10,80 EUR
-    Should Be Equal    ${summe}    10,80 EUR
-    Log    Umgebung: QA, Shop 2.3.1
-```
-
-```robot falsch
-*** Test Cases ***
-Gutschein einlösen
-    Log    Umgebung: QA
-    ${summe}=    Set Variable    10,80 EUR
-    Should Be Equal    ${summe}    10,80 EUR
-```
-
-```robot falsch
-*** Test Cases ***
-Gutschein einlösen
-    Log    Umgebung: QA, Shop 2.3.1
-    ${summe}=    Set Variable    10,80 EUR
-```
-
-```markdown merksatz
-Ein Test, der Umgebung und Version als Erstes ins Log schreibt, liefert die Hälfte der Fehlerbeschreibung gleich mit.
-```
-
-## Erwartet gegen tatsächlich {id=erwartet-gegen-tatsaechlich typ=frage}
-
-Der Test ist rot. Welche Meldung steht im Log beim Schritt `Should Be Equal`?
-
-```robot
-*** Test Cases ***
-Summe nach Gutschein
-    ${summe}=    Set Variable    12,00 EUR
-    Should Be Equal    ${summe}    10,80 EUR
-```
+Wo liegt der Fehler?
 
 ```text wahl-richtig
-`12,00 EUR != 10,80 EUR`
+In der Anwendung: Bei 25,00 EUR müsste sie 4,90 EUR Versand berechnen.
 ```
 
 ```text wahl
-`10,80 EUR != 12,00 EUR`
+Im Test: Er erwartet den falschen Betrag.
 ---
-Links steht der erste Wert, hier `${summe}`, also das Tatsächliche. Rechts steht, was der Test erwartet.
+Der Test erwartet 4,90 EUR, und genau das sagt die Vorgabe. Er macht seine Arbeit.
 ```
 
 ```text wahl
-`Summe nach Gutschein`
+Im Selektor: Der Test liest das falsche Feld.
 ---
-Der Name des Tests steht in der Zeile mit FAIL; die Meldung nennt die beiden Werte.
+Schau auf die Seite: Neben „Versand“ steht wirklich 0,00 EUR. Der Test hat richtig gelesen.
+```
+
+```robot beilage kasse.html
+<html><head><title>Shop - Kasse</title></head><body>
+<h1>Kasse</h1>
+<p>Warenwert: <strong id="warenwert">25,00 EUR</strong></p>
+<p>Versand: <strong id="versand">0,00 EUR</strong></p>
+<p>Gesamt: <strong id="gesamt">25,00 EUR</strong></p>
+<p id="version">Shop 2.4.0</p>
+</body></html>
 ```
 
 ```markdown erklaerung
-`Should Be Equal` meldet `erster Wert != zweiter Wert`. Steht das Tatsächliche zuerst und das Erwartete danach, liest sich die Meldung direkt als „tatsächlich gegen erwartet“, genau der Teil für die Fehlerbeschreibung.
+Drei Fragen helfen: Was sagt die Vorgabe? Was zeigt die Seite? Was erwartet der Test? Hier passen Vorgabe und Test zusammen, nur die Seite nicht. Also liegt der Fehler in der Anwendung. Dann bleibt der Test rot, und du schreibst eine Fehlerbeschreibung.
+```
+
+## Umgebung und Version ins Log {id=umgebung-und-version-ins-log typ=aendern sprache=robot}
+
+Der Test ist zu Recht rot. Du machst ihn *nicht* grün. Für die Fehlerbeschreibung fehlen im Log aber noch Umgebung und Version.
+
+**Aufgabe:** Schreib als ersten Schritt `Umgebung: INT, Shop 2.4.0` mit `Log` ins Log. Alles andere bleibt, der Test bleibt rot.
+
+```robot start
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Versand unter 30 EUR
+    New Page    kasse.html
+    Get Text    id=warenwert    ==    25,00 EUR
+    Get Text    id=versand    ==    4,90 EUR
+```
+
+```robot beilage kasse.html
+<html><head><title>Shop - Kasse</title></head><body>
+<h1>Kasse</h1>
+<p>Warenwert: <strong id="warenwert">25,00 EUR</strong></p>
+<p>Versand: <strong id="versand">0,00 EUR</strong></p>
+<p>Gesamt: <strong id="gesamt">25,00 EUR</strong></p>
+<p id="version">Shop 2.4.0</p>
+</body></html>
+```
+
+```text tipp
+`Log    Umgebung: INT, Shop 2.4.0` schreibt die Zeile ins Log. Setz sie als ersten Schritt in den Test, noch vor `New Page`.
+```
+
+```python check
+t = test("Versand unter 30 EUR")
+pruefe(t is not None, f"Der Test soll weiter „Versand unter 30 EUR“ heißen. Gefunden: {namen()}")
+pruefe(t["status"] == "FAIL", "Der Test ist grün geworden. Der Fehler liegt aber in der Anwendung, also muss der Test rot bleiben: Erwarte weiter 4,90 EUR.")
+pruefe("4,90 EUR" in t["message"] and "0,00 EUR" in t["message"], f"Der Test ist aus einem anderen Grund rot: {t['message']}")
+texte_im_log = texte(t)
+pruefe("Umgebung: INT, Shop 2.4.0" in texte_im_log, "Im Log fehlt noch die Zeile Umgebung: INT, Shop 2.4.0.")
+pruefe(texte_im_log[0] == "Umgebung: INT, Shop 2.4.0", "Schreib Umgebung und Version als Erstes ins Log, vor allen anderen Schritten.")
+```
+
+```robot loesung
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Versand unter 30 EUR
+    Log    Umgebung: INT, Shop 2.4.0
+    New Page    kasse.html
+    Get Text    id=warenwert    ==    25,00 EUR
+    Get Text    id=versand    ==    4,90 EUR
+```
+
+```robot richtig
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Versand unter 30 EUR
+    Log    Umgebung: INT, Shop 2.4.0    level=INFO
+    New Page    kasse.html
+    Get Text    id=warenwert    ==    25,00 EUR
+    Get Text    id=versand    ==    4,90 EUR
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Versand unter 30 EUR
+    Log    Umgebung: INT, Shop 2.4.0
+    New Page    kasse.html
+    Get Text    id=warenwert    ==    25,00 EUR
+    Get Text    id=versand    ==    0,00 EUR
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Versand unter 30 EUR
+    New Page    kasse.html
+    Get Text    id=warenwert    ==    25,00 EUR
+    Log    Umgebung: INT, Shop 2.4.0
+    Get Text    id=versand    ==    4,90 EUR
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Versand unter 30 EUR
+    Log    Umgebung: INT
+    New Page    kasse.html
+    Get Text    id=warenwert    ==    25,00 EUR
+    Get Text    id=versand    ==    4,90 EUR
+```
+
+```markdown merksatz
+Hat der Test recht, bleibt er rot. Grün machst du nur einen Test, der selbst falsch ist.
+```
+
+## Deine Fehlerbeschreibung {id=deine-fehlerbeschreibung typ=bericht}
+
+Jetzt schreibst du die Meldung selbst, für jemanden, der den Test nicht gesehen hat. Das weißt du:
+
+- Vorgabe: Unter 30,00 EUR Warenwert kostet der Versand 4,90 EUR.
+- Der Test lief auf INT mit Shop 2.4.0.
+- Im Log steht `Text '0,00 EUR' (str) should be '4,90 EUR' (str)`.
+
+**Aufgabe:** Füll die fünf Felder aus. Danach siehst du ein Beispiel zum Vergleichen.
+
+```robot beilage kasse.html
+<html><head><title>Shop - Kasse</title></head><body>
+<h1>Kasse</h1>
+<p>Warenwert: <strong id="warenwert">25,00 EUR</strong></p>
+<p>Versand: <strong id="versand">0,00 EUR</strong></p>
+<p>Gesamt: <strong id="gesamt">25,00 EUR</strong></p>
+<p id="version">Shop 2.4.0</p>
+</body></html>
+```
+
+```text felder
+- Titel: Was ist kaputt, kurz und eindeutig?
+- Schritte zum Nachstellen: Was muss jemand tun, um den Fehler selbst zu sehen?
+- Erwartet und tatsächlich: Was sollte passieren, was passiert?
+- Umgebung und Version: Wo und mit welchem Stand lief der Test?
+- Anhang: Welchen Beleg legst du dazu?
+```
+
+```text loesung
+- Titel: Versand kostenlos schon unter 30,00 EUR Warenwert
+- Schritte zum Nachstellen: 1. Artikel für 25,00 EUR in den Warenkorb legen. 2. Zur Kasse gehen. 3. Zeile „Versand“ ansehen.
+- Erwartet und tatsächlich: Erwartet 4,90 EUR Versand, tatsächlich 0,00 EUR.
+- Umgebung und Version: INT, Shop 2.4.0
+- Anhang: Logzeile `Text '0,00 EUR' (str) should be '4,90 EUR' (str)`, dazu ein Screenshot der Kasse
+```
+
+```text selbstcheck
+- Der Titel sagt, was falsch ist, und nicht nur, dass ein Test rot ist.
+- Jemand, der nicht dabei war, kann den Fehler mit meinen Schritten nachstellen.
+- Erwartet und tatsächlich sind nicht vertauscht.
+- Ich beschreibe, was ich sehe, und rate keine Ursache.
+```
+
+```text tipp
+Fang mit dem Feld an, das dir am leichtesten fällt, meist „Umgebung und Version“. Für die Schritte stell dir vor, du erklärst sie am Telefon.
+```
+
+```markdown merksatz
+Eine gute Fehlerbeschreibung spart eine Rückfrage: Titel, Schritte, erwartet und tatsächlich, Umgebung, Beleg.
 ```
 
 ## Ein Test, der die Meldung vorbereitet {id=test-der-die-meldung-vorbereitet typ=schreiben sprache=robot}
 
-**Aufgabe:** Schreib den Test `Versand prüfen`.
+Zur Vorgabe gehört noch der andere Fall: Ab 30,00 EUR ist der Versand kostenlos.
 
-- Er schreibt als Erstes `Umgebung: QA, Shop 2.3.1` ins Log, setzt `${status}` mit `Set Variable` auf `versendet` und prüft mit `Should Be Equal`, dass `${status}` gleich `versendet` ist.
-- Das Tatsächliche steht zuerst, das Erwartete danach.
+**Aufgabe:** Schreib den Test `Versand ab 30 EUR ist kostenlos` für die Seite unten:
+
+- Als Erstes `Umgebung: INT, Shop 2.4.0` ins Log schreiben.
+- Seite `kasse-ab-30.html` öffnen.
+- Prüfen, dass der Warenwert `40,00 EUR` und der Versand `0,00 EUR` ist.
 
 ```robot start-einstieg
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-Versand prüfen
-    ___    Umgebung: QA, Shop 2.3.1
-    ${status}=    Set Variable    versendet
-    Should Be Equal    ___    versendet
+Versand ab 30 EUR ist kostenlos
+    ___    Umgebung: INT, Shop 2.4.0
+    New Page    kasse-ab-30.html
+    Get Text    id=warenwert    ==    ___
+    Get Text    id=versand    ==    ___
 ```
 
 ```robot start
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-Versand prüfen
-    # Umgebung ins Log, ${status} setzen, prüfen
+Versand ab 30 EUR ist kostenlos
+    # Umgebung ins Log, Seite öffnen, Warenwert und Versand prüfen
 ```
 
 ```robot start-sicher
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
 ```
 
-```text tipp
-`Log    Umgebung: QA, Shop 2.3.1` ist der erste Schritt, `${status}=    Set Variable    versendet` der zweite.
+```robot beilage kasse-ab-30.html
+<html><head><title>Shop - Kasse</title></head><body>
+<h1>Kasse</h1>
+<p>Warenwert: <strong id="warenwert">40,00 EUR</strong></p>
+<p>Versand: <strong id="versand">0,00 EUR</strong></p>
+<p>Gesamt: <strong id="gesamt">40,00 EUR</strong></p>
+<p id="version">Shop 2.4.0</p>
+</body></html>
 ```
 
 ```text tipp
-`Should Be Equal    ${status}    versendet`: tatsächlich zuerst, erwartet danach.
+Die Selektoren stehen im HTML der Seite: `id="warenwert"` wird im Test zu `id=warenwert`.
+```
+
+```text tipp
+Vier Schritte: `Log`, `New Page`, zweimal `Get Text`. Das Muster für die Prüfung: `Get Text    id=versand    ==    0,00 EUR`.
 ```
 
 ```python check
-t = test("Versand prüfen")
-pruefe(t is not None, f"Der Test soll „Versand prüfen“ heißen. Gefunden: {namen()}")
+t = test("Versand ab 30 EUR ist kostenlos")
+pruefe(t is not None, f"Der Test soll „Versand ab 30 EUR ist kostenlos“ heißen. Gefunden: {namen()}")
 pruefe(t["status"] == "PASS", f"Der Test ist rot: {t['message']}")
-pruefe(texte(t) and texte(t)[0] == "Umgebung: QA, Shop 2.3.1", "Schreib Umgebung und Version als Erstes ins Log.")
-pruefe(benutzt(t, "Should Be Equal"), "Prüf den Status mit Should Be Equal.")
-pruefe(argumente(t, "Should Be Equal") and argumente(t, "Should Be Equal")[0][0] == "${status}", "Setz das Tatsächliche zuerst: Should Be Equal    ${status}    versendet.")
-pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}.")
+pruefe(texte(t) and texte(t)[0] == "Umgebung: INT, Shop 2.4.0", "Schreib Umgebung und Version als Erstes ins Log.")
+pruefe(rote_auf("kasse-ab-30.html", {'id="versand">0,00': 'id="versand">4,90'}), "Berechnet die Seite 4,90 EUR Versand, wäre dein Test trotzdem grün. Prüf id=versand mit ==    0,00 EUR.")
+pruefe(rote_auf("kasse-ab-30.html", {'id="warenwert">40,00': 'id="warenwert">25,00'}), "Prüf auch den Warenwert mit id=warenwert. Sonst weiß niemand, für welchen Fall der Test gilt.")
 ```
 
 ```robot loesung
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-Versand prüfen
-    Log    Umgebung: QA, Shop 2.3.1
-    ${status}=    Set Variable    versendet
-    Should Be Equal    ${status}    versendet
+Versand ab 30 EUR ist kostenlos
+    Log    Umgebung: INT, Shop 2.4.0
+    New Page    kasse-ab-30.html
+    Get Text    id=warenwert    ==    40,00 EUR
+    Get Text    id=versand    ==    0,00 EUR
 ```
 
 ```robot richtig
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-Versand prüfen
-    Log    Umgebung: QA, Shop 2.3.1    level=INFO
-    ${status}=    Set Variable    versendet
-    Should Be Equal    ${status}    versendet
+Versand ab 30 EUR ist kostenlos
+    Log    Umgebung: INT, Shop 2.4.0
+    New Page    kasse-ab-30.html
+    Get Text    id=versand    ==    0,00 EUR
+    Get Text    id=warenwert    ==    40,00 EUR
+```
+
+```robot richtig
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Versand ab 30 EUR ist kostenlos
+    Log    Umgebung: INT, Shop 2.4.0
+    New Page    kasse-ab-30.html
+    ${wert}=    Get Text    id=warenwert
+    Should Be Equal    ${wert}    40,00 EUR
+    Get Text    id=versand    ==    0,00 EUR
 ```
 
 ```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-Versand prüfen
-    ${status}=    Set Variable    versendet
-    Should Be Equal    ${status}    versendet
+Versand ab 30 EUR ist kostenlos
+    New Page    kasse-ab-30.html
+    Get Text    id=warenwert    ==    40,00 EUR
+    Get Text    id=versand    ==    0,00 EUR
 ```
 
 ```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-Versand prüfen
-    Log    Umgebung: QA, Shop 2.3.1
-    ${status}=    Set Variable    versendet
-    Should Be Equal    versendet    ${status}
+Versand ab 30 EUR ist kostenlos
+    Log    Umgebung: INT, Shop 2.4.0
+    New Page    kasse-ab-30.html
+    Get Text    id=warenwert    ==    40,00 EUR
 ```
 
 ```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Test Cases ***
-Versand prüfen
-    Log    Umgebung: QA, Shop 2.3.1
-    ${status}=    Set Variable    versendet
+Versand ab 30 EUR ist kostenlos
+    Log    Umgebung: INT, Shop 2.4.0
+    New Page    kasse-ab-30.html
+    Get Text    id=versand    ==    0,00 EUR
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Versand ab 30 EUR ist kostenlos
+    Log    Umgebung: INT, Shop 2.4.0
+    New Page    kasse-ab-30.html
+    Get Text    id=warenwert
+    Get Text    id=versand
+```
+
+```markdown hintergrund
+Bei `Get Text … == …` steht in der Meldung von selbst zuerst das Tatsächliche. Bei `Should Be Equal` bestimmst du die Reihenfolge: Setz das Tatsächliche an die erste Stelle, dann liest sich `12,00 EUR != 10,80 EUR` immer gleich.
 ```
 
 ```markdown merksatz
-Umgebung zuerst ins Log, das Tatsächliche zuerst in die Prüfung: Dann liefert ein roter Test die Zeilen für die Fehlerbeschreibung von selbst.
+Umgebung zuerst ins Log, dann prüfen: So liefert ein roter Test die halbe Fehlerbeschreibung von selbst.
 ```
 
 ## Herausforderung: zwei Prüfungen, eine Meldung {id=herausforderung-zwei-pruefungen typ=schreiben sprache=robot niveau=sicher}

@@ -60,7 +60,7 @@ Die DevTools bieten „Copy selector“, und Playwright hat einen Rekorder, der 
 
 `data-testid` ist ein Attribut, das Entwicklerinnen eigens für Tests setzen. Es ändert sich nicht, wenn sich Text oder Aussehen ändern. Fehlt es an wichtigen Stellen, lohnt sich die Bitte ans Entwicklungsteam.
 
-**Selbst im Browser ausprobieren (G-030):** Die Übungsseiten gibt es auch als echte Seiten, etwa [anmeldung.html](uebung/anmeldung.html) und [warenkorb.html](uebung/warenkorb.html). Öffne eine davon in einem neuen Tab, drück `F12` (macOS: `Cmd+Option+I`) und such im Reiter „Elements“ mit `Strg+F` nach einem Selektor. Mit Firmenrechner und Stage Client geht es genauso.
+**Selbst im Browser ausprobieren:** Die Übungsseiten gibt es auch als echte Seiten, etwa [anmeldung.html](uebung/anmeldung.html) und [warenkorb.html](uebung/warenkorb.html). Öffne eine davon in einem neuen Tab, drück `F12` (macOS: `Cmd+Option+I`) und such im Reiter „Elements“ mit `Strg+F` nach einem Selektor. Mit Firmenrechner und Stage Client geht es genauso.
 ```
 
 ## Wie viele Treffer? {id=wie-viele-treffer typ=frage}

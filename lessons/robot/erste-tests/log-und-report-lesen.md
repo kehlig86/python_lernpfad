@@ -1,12 +1,12 @@
 ---
 titel: Log und Report lesen
 dauer_min: 35
-version: 2
+version: 3
 fuehrt_ein: [rf-log]
 ziele:
   - Im Log ablesen, welcher Schritt mit welchen Werten lief und wo ein Test scheiterte, auch in einem eigenen Keyword
-  - Mit Log, Log Many und level=WARN eigene Meldungen schreiben
-  - Mit Set Test Message eine Meldung für den Report setzen
+  - Einen Web-Test reparieren, wenn sich auf der Seite ein Name geändert hat
+  - Mit Log und Set Test Message eigene Meldungen für Log und Report schreiben
 ---
 
 ## Konsole, Log und Report {id=konsole-log-und-report typ=info}
@@ -153,7 +153,7 @@ Mit Testdaten
 `Log    Text    level=WARN` schreibt eine Warnung. Warnungen stehen im Log und in der Konsole, normale Meldungen nur im Log.
 ```
 
-## Fehler finden: zu viele Argumente für Log {id=fehler-finden-log-many typ=bug sprache=robot}
+## Fehler finden: zu viele Argumente für Log {id=fehler-finden-log-many typ=bug sprache=robot niveau=basis,sicher}
 
 Der Test soll vier Werte protokollieren und scheitert mit `Argument 'level' got value 'QA' that cannot be converted to …`.
 
@@ -335,6 +335,140 @@ Erst prüfen, ob es `id=kasse` auf der Seite überhaupt noch gibt. Oft hat sich 
 
 ```markdown erklaerung
 Lies solche Meldungen von oben: `locator.click` ist der Schritt, `Timeout 10000ms exceeded` der Grund, `waiting for locator('id=kasse')` das gesuchte Element. Häufige Ursachen: Der Selektor passt nicht mehr, oder das Element lädt später. Wie du das untersuchst, zeigt der Block „Web-Grundlagen“.
+```
+
+## Fehler finden: der Knopf heißt jetzt anders {id=fehler-finden-knopf-heisst-anders typ=bug sprache=robot}
+
+Gestern war dieser Test grün. Dann hat die Entwicklung die Anmeldung überarbeitet. Die Seite funktioniert, du kannst dich unten selbst anmelden. Der Test ist trotzdem rot.
+
+**Aufgabe:** Starte den Test und such im Log den roten Schritt. Finde im HTML der Seite, wie der Knopf jetzt heißt, und repariere den Test.
+
+```robot start
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Get Title    ==    Shop - Login
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=login
+    Get Text     id=gruss    ==    Hallo anna
+```
+
+```robot beilage login.html
+<html><head><title>Shop - Login</title></head><body>
+<h1>Willkommen zurück</h1>
+<form>
+  <label for="benutzer">Benutzer</label>
+  <input id="benutzer">
+  <label for="passwort">Passwort</label>
+  <input id="passwort" type="password">
+  <button id="anmelden" type="submit">Anmelden</button>
+</form>
+<p id="gruss" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=anna; passwort=geheim">Hallo anna</p>
+<p id="fehler" data-erscheint-nach="id=anmelden" data-nur-wenn="passwort!=geheim">Passwort ist falsch</p>
+</body></html>
+```
+
+```text tipp
+Im Log ist genau ein Schritt rot: `Click`. Darunter steht `waiting for locator('id=login')`: Dieses Element gibt es auf der Seite nicht mehr.
+```
+
+```text tipp
+Klapp unter der Seite das HTML auf und such den Knopf: `<button id="…">`. Was in den Anführungszeichen steht, gehört hinter `id=`.
+```
+
+```python check
+pruefe(len(tests) == 1, f"Es soll bei einem Test bleiben. Gefunden: {namen()}")
+pruefe(alle_gruen(), f"Der Test ist noch rot: {tests[0]['message']}")
+pruefe(rote_auf("login.html", {">Hallo anna<": ">Fehler 500<"}), "Der Test prüft den Gruß nicht mehr. Repariere den Klick und lass die Prüfung stehen.")
+```
+
+```robot loesung
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Get Title    ==    Shop - Login
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo anna
+```
+
+```robot richtig
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Get Title    ==    Shop - Login
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        "Anmelden"
+    Get Text     id=gruss    ==    Hallo anna
+```
+
+```robot richtig
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Get Title    ==    Shop - Login
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        css=button
+    Get Text     id=gruss    ==    Hallo anna
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Get Title    ==    Shop - Login
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Get Title    ==    Shop - Login
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Get Title    ==    Shop - Login
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=Anmelden
+    Get Text     id=gruss    ==    Hallo anna
+```
+
+```markdown merksatz
+Roter Schritt im Log, dann das Element auf der Seite: So findest du heraus, ob sich nur ein Name geändert hat. Das ist der häufigste Grund für rote Web-Tests.
 ```
 
 ## Ein Test, der sich erklärt {id=ein-test-der-sich-erklaert typ=schreiben sprache=robot}

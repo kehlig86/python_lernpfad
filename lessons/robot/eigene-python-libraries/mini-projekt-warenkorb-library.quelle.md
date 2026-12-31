@@ -69,6 +69,18 @@ Lies zuerst die Library, dann die Tests. Frag dich bei jedem Aufruf: Welche Meth
 
 Ein Test ruft `Lege Artikel An    Buch    12` und dann `Summe Sollte Sein    20` auf. Was steht im Report?
 
+Die beiden Methoden:
+
+```python
+    def lege_artikel_an(self, name, preis: int):
+        logging.info(f"{self.kunde} legt {name} für {preis} Euro in den Korb")
+        self.artikel[name] = preis
+
+    def summe_sollte_sein(self, erwartet: int):
+        if self.summe() != erwartet:
+            raise AssertionError(f"Summe ist {self.summe()} Euro, erwartet {erwartet} Euro")
+```
+
 ```text wahl-richtig
 `Summe ist 12 Euro, erwartet 20 Euro`
 ```
@@ -92,6 +104,17 @@ Das ist die INFO-Zeile im Log. Im Report steht nur die Meldung, an der der Test 
 ## Wie viele Artikel kennt der zweite Test? {id=wie-viele-artikel typ=frage niveau=einstieg,basis}
 
 Der erste Test legt ein Buch in den Korb. Wie viele Artikel liegen am Anfang des zweiten Tests darin?
+
+So beginnt die Library:
+
+```python
+class Warenkorb:
+    """Ein Warenkorb pro Test, Preise in ganzen Euro."""
+
+    def __init__(self, kunde="gast"):
+        self.kunde = kunde
+        self.artikel = {}
+```
 
 ```text wahl-richtig
 Keiner. Ohne `ROBOT_LIBRARY_SCOPE` bekommt jeder Test einen neuen Warenkorb.

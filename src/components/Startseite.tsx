@@ -10,7 +10,7 @@ import { planBlock } from '../lib/lehrplan';
 import { einfuehrungsLektionen, ersteLektion, etappenStand, etappenUmfang, naechsteLektion, restText } from '../lib/lernweg';
 import { mitNiveau, sichtbareSchritte, type Lektion } from '../lib/lektion';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
-import { angelegteKarten, faelligeKarten } from '../lib/wiederholung';
+import { angelegteKarten, faelligeKarten, KARTEN_PRO_RUNDE, rundeText } from '../lib/wiederholung';
 import { ImportKnopf } from './ImportKnopf';
 import { vorladenBeiAbsicht } from '../lib/vorladen';
 import { einfuehrungsDauer, WegFortschritt, WegKurz } from './Weg';
@@ -348,7 +348,8 @@ function StartZurueck(props: Props) {
                 {faellig.length ? (
                   <>
                     <p>
-                      {faellig.length} {faellig.length === 1 ? 'Karte ist' : 'Karten sind'} fällig. Gut zum Aufwärmen.
+                      Zum Aufwärmen: {rundeText(faellig.length)}.
+                      {faellig.length > KARTEN_PRO_RUNDE && ` Weitere ${faellig.length - KARTEN_PRO_RUNDE} kommen beim nächsten Mal dran.`}
                     </p>
                     <button type="button" className="knopf knopf-hell" onClick={() => onWiederholen(false)}>
                       Jetzt wiederholen
@@ -358,7 +359,7 @@ function StartZurueck(props: Props) {
                   <>
                     <p>Heute ist nichts fällig. Nächste Karte am {datumText(angelegt[0].stand.faellig)}.</p>
                     <button type="button" className="knopf knopf-hell" onClick={() => onWiederholen(true)}>
-                      Trotzdem üben ({angelegt.length})
+                      Trotzdem üben ({rundeText(angelegt.length)})
                     </button>
                   </>
                 )}

@@ -10,13 +10,13 @@ Der Pilot umfasst **Etappe 1 „Python und erste Tests“**: die Einführung, �
 
 | Etappe | Lektionen | Zeit (Plan aus `dauer_min`) | Läuft |
 | --- | --- | --- | --- |
-| 1 Python und erste Tests, Pflicht | 17 plus Einführung | etwa 8 Stunden | im Browser |
+| 1 Python und erste Tests, Pflicht | 18 plus Einführung | etwa 8 Stunden | im Browser |
 | 2 Web-Tests schreiben, Pflicht | 21 | etwa 12 Stunden | im Browser |
 | 3 Testsuite ausbauen, Vertiefung | 5 | etwa 3 Stunden | im Browser |
 | 4 Lokal und im Team, Vertiefung | 9 | etwa 5 Stunden | auf dem eigenen Rechner |
 | 5 Keywords in Python, Vertiefung | 28 | etwa 13 Stunden | im Browser, der letzte Block auf dem eigenen Rechner |
 
-Der Pflichtweg (Etappe 1 und 2) dauert mit Einführung rund 20 Stunden, alles rund 41 Stunden. Die Werte sind geschätzt; der Pilot misst die Zeit pro Lektion.
+Der Pflichtweg (Etappe 1 und 2) dauert mit Einführung rund 21 Stunden, alles rund 42 Stunden. Die Werte sind geschätzt; der Pilot misst die Zeit pro Lektion.
 
 Etappe 1 bis 3 und fast die ganze Etappe 5 brauchen nur einen aktuellen Browser (Chrome oder Edge). Etappe 4 und der Block „Libraries testen“ brauchen auf dem Rechner: Python (getestet mit 3.14), das Recht, Pakete mit pip zu installieren, Zugang zu PyPI hinter dem Proxy, VS Code mit der Erweiterung RobotCode und für die Browser Library Node.js. Das früh mit der IT klären.
 
