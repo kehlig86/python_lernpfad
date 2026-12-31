@@ -79,7 +79,7 @@ interface Wahl {
 }
 
 /** Ein Feld eines Berichts (typ=bericht): Name, Frage dazu und ein gutes Beispiel zum Vergleichen. */
-export interface BerichtFeld {
+interface BerichtFeld {
   name: string;
   frage: string;
   beispiel: string;
