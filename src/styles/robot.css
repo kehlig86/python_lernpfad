@@ -521,3 +521,10 @@
   color: var(--tinte);
   font-weight: 600;
 }
+
+.seiten-bezug {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--tinte-2);
+}
