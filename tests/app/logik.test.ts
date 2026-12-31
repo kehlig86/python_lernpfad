@@ -248,6 +248,11 @@ describe('Einstufung', () => {
     // Nach Block 1 kommt der erste Robot-Test: Die Einstufung prüft ihn in Teil 1 nicht, also wird er empfohlen, nicht übersprungen.
     expect(empfohlenerStart(alleLektionen, mittel)?.blockId).toBe('dein-erster-robot-test');
     expect(praxisproben(alleLektionen, mittel)).toEqual([projekt1]);
+    // „Shop-Suite“ steht allein im Block: Hier entscheiden die Lektionen ihrer Etappe.
+    const shop = alleLektionen.find((l) => l.id === 'abschluss-web-test-fuer-den-shop')!;
+    const etappe3 = Object.fromEntries(alleLektionen.filter((l) => etappeVon(l)?.nummer === 3).flatMap((l) => l.fuehrtEin.map((k) => [k, 'sicher' as const])));
+    expect(istUeberspringbar(shop, etappe3, alleLektionen)).toBe(true);
+    expect(istUeberspringbar(shop, mittel, alleLektionen)).toBe(false);
     // Eine Lektion des Blocks fehlt noch: Das Mini-Projekt bleibt Pflicht.
     const ohneL01 = Object.fromEntries(Object.entries(mittel).filter(([k]) => !l01.fuehrtEin.includes(k)));
     expect(istUeberspringbar(projekt1, ohneL01, alleLektionen)).toBe(false);

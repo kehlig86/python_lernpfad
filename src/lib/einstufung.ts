@@ -104,14 +104,16 @@ export function haeufigstesNiveau(auswertung: Auswertung): Niveau {
 
 /**
  * Überspringbar: Alle Konzepte der Lektion sitzen laut Einstufung. Ein Mini-Projekt führt nichts Neues ein; es ist
- * überspringbar, wenn jede reguläre Lektion seines Blocks es ist, ein Etappen-Abschluss, wenn das für alle geprüften Blöcke
+ * überspringbar, wenn jede reguläre Lektion seines Blocks es ist (steht es allein im Block, die seiner Etappe), ein Etappen-Abschluss, wenn das für alle geprüften Blöcke
  * gilt. Wird nur angezeigt, nicht abgehakt.
  */
 export function istUeberspringbar(lektion: Lektion, einstufung: Fortschritt['einstufung'], lektionen: Lektion[]): boolean {
   if (!lektion.projekt && !lektion.etappenAbschluss) return lektion.fuehrtEin.length > 0 && lektion.fuehrtEin.every((k) => einstufung?.[k] === 'sicher');
   // Mini-Projekt: die regulären Lektionen seines Blocks. Etappen-Abschluss (F46): die aller Blöcke, die er prüft.
   const bloecke = lektion.etappenAbschluss ? new Set(lektion.schritte.flatMap((s) => (s.block ? [s.block] : []))) : new Set([lektion.blockId]);
-  const regulaer = lektionen.filter((l) => !l.projekt && !l.etappenAbschluss && !l.einfuehrung && bloecke.has(l.blockId));
+  const lehrt = lektionen.filter((l) => !l.projekt && !l.etappenAbschluss && !l.einfuehrung);
+  let regulaer = lehrt.filter((l) => bloecke.has(l.blockId));
+  if (!regulaer.length && lektion.projekt) regulaer = lehrt.filter((l) => planBlock(l.blockId)?.etappe === planBlock(lektion.blockId)?.etappe);
   return regulaer.length > 0 && regulaer.every((l) => istUeberspringbar(l, einstufung, lektionen));
 }
 
