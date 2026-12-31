@@ -1189,6 +1189,10 @@ function blockLektionen(blockId: string) {
   return blockAlle(blockId).filter((l) => !l.projekt);
 }
 /** Teil 1 der Einstufung: die Aufgaben der ersten zwei Python-Blöcke. */
+/** Etappe 4 läuft auf dem eigenen Rechner und kennt keine Einstufung: Wer in Etappe 5 weitermacht, hat sie abgehakt. */
+const ETAPPE_4_FERTIG = Object.fromEntries(
+  BLOECKE.filter((b) => b.etappe === 4).flatMap((b) => b.lektionen.map((l) => [l.id, { schritte: {}, version: 1, abgeschlossenAm: '2026-12-01T10:00:00Z' }])),
+);
 const TEIL_1 = ['wie-python-tickt', 'datenstrukturen'].flatMap((b) => blockLektionen(b));
 const TEIL_1_AUFGABEN = TEIL_1.flatMap((l) => l.einstufung).length;
 
@@ -1497,7 +1501,7 @@ test('Block-Check im Lernpfad: nach zwei unbekannten Themen aufhören, der Block
 test('Block-Check: „Klassen“ sitzt, dann direkt weiter mit „Debugging und Pakete“', async ({ page }) => {
   test.setTimeout(240_000);
   // Alles bis „Fehler und Dateien“ sitzt laut Einstufung: In Etappe 5 ist „Klassen“ an der Reihe.
-  await mitFortschritt(page, {}, sicherIn(...PYTHON.slice(0, PYTHON.indexOf('klassen')), ...ROBOT.filter((b) => b !== 'eigene-python-libraries')));
+  await mitFortschritt(page, ETAPPE_4_FERTIG, sicherIn(...PYTHON.slice(0, PYTHON.indexOf('klassen')), ...ROBOT.filter((b) => b !== 'eigene-python-libraries')));
   await page.goto('./');
   const block6 = page.locator('details.weg-stufe').nth(4).locator('.block-karte', { hasText: 'Klassen' });
   await block6.getByRole('button', { name: 'Block-Check machen' }).click();
@@ -1560,7 +1564,7 @@ test('Block-Check „Tests starten und Fehler finden“: in Etappe 1 nach Python
 
 test('Block-Check „Eigene Python-Libraries“: mit .py-Datei und Beilagen lösen; danach gibt es keinen Block-Check mehr', async ({ page }) => {
   test.setTimeout(300_000);
-  await mitFortschritt(page, {}, sicherIn(...PYTHON, ...ROBOT.filter((b) => b !== 'eigene-python-libraries')));
+  await mitFortschritt(page, ETAPPE_4_FERTIG, sicherIn(...PYTHON, ...ROBOT.filter((b) => b !== 'eigene-python-libraries')));
   await page.goto('./');
   const block5 = page.locator('details.weg-stufe').nth(4).locator('.block-karte', { hasText: 'Eigene Python-Libraries' });
   await block5.getByRole('button', { name: 'Block-Check machen' }).click();
@@ -1736,9 +1740,9 @@ test('Glossar: aus jeder Ansicht als Flyout, Suche, Sprung in die Lektion, Esc s
   await page.keyboard.type('venv');
   await expect(glossar.locator('dt')).toHaveText(['Virtuelle Umgebung']);
   await glossar.getByRole('searchbox').fill('Tupel');
-  await glossar.getByRole('button', { name: /^Lektion: Tupel und Sets/ }).click();
+  await glossar.getByRole('button', { name: /^Lektion: Welche Struktur wann/ }).click();
   await expect(glossar).toHaveCount(0);
-  await expect(page).toHaveURL(/#\/lektion\/tupel-und-sets$/);
+  await expect(page).toHaveURL(/#\/lektion\/welche-struktur-wann$/);
   await expect(page.locator('.schritt-kopf h1')).toBeVisible();
   // In der Lektion: öffnen, Esc schließt, der Fokus kehrt zum Knopf zurück.
   await knopf.click();
