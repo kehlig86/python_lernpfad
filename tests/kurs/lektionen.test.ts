@@ -278,6 +278,11 @@ describe('Lehrplan', () => {
     }
   });
 
+  it('jeder Lektionstitel kommt nur einmal vor', () => {
+    const titel = lehrplan.bloecke.flatMap((b) => b.lektionen.map((l) => l.titel));
+    expect(titel.filter((x, i) => titel.indexOf(x) !== i)).toEqual([]);
+  });
+
   it('jeder Python-Block endet mit genau einem Mini-Projekt, das keine neuen Konzepte einführt', () => {
     for (const block of lehrplan.bloecke.filter((b) => b.fach === 'python')) {
       const projekte = block.lektionen.filter((l) => l.art === 'projekt');

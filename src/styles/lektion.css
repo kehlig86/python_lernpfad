@@ -394,8 +394,17 @@
   align-items: start;
 }
 
+/* Frage: Antworten sind kurz, der Code dazu ist lang. Darum hier die breitere Spalte fürs Lesen, sonst ist das Zeilenende verdeckt. */
+.aufgabe-frage {
+  grid-template-columns: minmax(280px, 1.35fr) minmax(360px, 1fr);
+}
+
 .lesen {
   max-width: 62ch;
+}
+
+.aufgabe-frage > .lesen {
+  max-width: 72ch;
 }
 
 /* Schritte auf dem eigenen Rechner (F98): eine Spalte, Anleitung breit, Selbstcheck darunter. */

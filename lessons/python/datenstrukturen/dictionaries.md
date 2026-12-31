@@ -235,8 +235,10 @@ Manchmal weißt du nicht, ob ein Schlüssel da ist. Dann hilft `.get()`: Fehlt d
 
 ```python
 status = {"DEV": "gruen"}
-print(status.get("DEV", "unbekannt"))    # gruen
-print(status.get("PROD", "unbekannt"))   # unbekannt
+print(status.get("DEV", "unbekannt"))
+# gruen
+print(status.get("PROD", "unbekannt"))
+# unbekannt
 ```
 
 Der zweite Wert in den Klammern ist der Ersatzwert. Er kommt nur, wenn der Schlüssel fehlt.

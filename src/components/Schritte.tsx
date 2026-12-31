@@ -421,7 +421,7 @@ export function FrageSchritt({ schritt, stand, niveau, weiterText, onStand, onWe
   };
 
   return (
-    <div className="aufgabe">
+    <div className="aufgabe aufgabe-frage">
       <section className="lesen">
         <Markdown text={schritt.text} />
         <Seiten beilagen={schritt.beilagen} imTest={false} />

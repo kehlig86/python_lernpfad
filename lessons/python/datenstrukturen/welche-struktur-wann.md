@@ -18,7 +18,7 @@ umgebungen = {
     "DEV": {"host": "dev.example.com", "port": 8080},
     "INT": {"host": "int.example.com", "port": 8443},
 }
-int_daten = umgebungen["INT"]      # {'host': 'int.example.com', 'port': 8443}
+int_daten = umgebungen["INT"]      # das innere Dictionary
 print(int_daten["port"])           # 8443
 print(umgebungen["INT"]["port"])   # dasselbe in einem Schritt
 ```
