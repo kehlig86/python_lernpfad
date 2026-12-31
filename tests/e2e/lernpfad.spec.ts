@@ -1392,7 +1392,16 @@ test('Stufe 2: Web-Test mit dem Übungsbrowser, die Übungsseite liegt als HTML 
   }, { niveau: 'basis' });
   await oeffneLektion(page, 'Tests mit der Browser Library lesen');
   await expect(page.locator('.schritt-kopf h1')).toHaveText('Fehler finden: zu genau verglichen');
-  await expect(page.locator('.beilage summary')).toContainText('warenkorb.html');
+  // Die Übungsseite steht gerendert in der Lesespalte, ihr HTML darunter.
+  await expect(page.locator('.lesen .seiten-vorschau figcaption')).toContainText('warenkorb.html');
+  await expect(page.locator('.lesen .seiten-vorschau figcaption')).toContainText('Titel: Shop - Warenkorb');
+  await expect(page.locator('.lesen .seiten-vorschau .uebungsseite-quelle')).toContainText('id="summe"');
+  // Spickzettel der Lektion: aus Schritt 1, auch hier über den Knopf erreichbar.
+  await page.getByRole('button', { name: 'Spickzettel' }).click();
+  await expect(page.getByRole('dialog', { name: 'Spickzettel' })).toContainText('Get Element Count');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Spickzettel' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Spickzettel' })).toBeFocused();
   await expect(await ausfuehren(page)).toHaveText('FAIL');
   await expect(page.locator('.werkbank .protokoll')).toContainText('Gelesen wurde „55 EUR“, erwartet war „55“');
   const start = startcode('robot/web-grundlagen/tests-mit-der-browser-library-lesen.md', 'fehler-finden-zu-genau');

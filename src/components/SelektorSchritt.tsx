@@ -6,6 +6,7 @@ import { pruefeSelektor, zieleEntfernen, type SelektorPruefung, type Uebungsseit
 import { Markdown } from './Markdown';
 import { Merksatz, StatusChip } from './Protokoll';
 import { Hintergrund, TippLeiste, useSchmal, type SchrittProps } from './Schritte';
+import { seiteZeichnen } from './Uebungsseite';
 
 interface Fassung {
   seite: Uebungsseite;
@@ -27,34 +28,13 @@ function nummern(fassung: Fassung, elemente: Element[]): number[] {
   return elemente.map((e) => alle.indexOf(e)).filter((i) => i >= 0);
 }
 
-// Eigene Formatierung der Übungsseite, abgeschirmt von der App (Shadow DOM): Sie sieht aus wie eine schlichte Webseite.
-const SEITEN_STIL = `
-:host { all: initial; display: block; }
-.seite { font: 15px/1.45 system-ui, sans-serif; color: #1a1a1a; background: #fff; padding: 12px 14px; }
-.seite :is(h1, h2, h3) { margin: 0 0 8px; line-height: 1.2; }
-.seite h1 { font-size: 20px; } .seite h2 { font-size: 17px; }
-.seite p, .seite ul, .seite form, .seite table { margin: 0 0 8px; }
-.seite input, .seite button, .seite select { font: inherit; padding: 2px 6px; margin: 2px 4px 2px 0; }
-.seite [hidden] { display: none; }
-.seite .selektor-ziel { outline: 2px dashed #b45309; outline-offset: 2px; }
-.seite .selektor-treffer { outline: 3px solid #1d4ed8; outline-offset: 2px; background-color: rgba(29, 78, 216, 0.12); }
-.seite .selektor-ziel.selektor-treffer { outline: 3px solid #15803d; background-color: rgba(21, 128, 61, 0.14); }
-`;
-
 function Seite({ fassung, titel, treffer }: { fassung: Fassung; titel: string; treffer: Element[] | undefined }) {
   const box = useRef<HTMLDivElement>(null);
   const inhalt = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const schatten = el.shadowRoot ?? el.attachShadow({ mode: 'open' });
-    schatten.innerHTML = `<style>${SEITEN_STIL}</style><div class="seite">${fassung.html}</div>`;
-    const seite = schatten.querySelector<HTMLDivElement>('.seite')!;
-    // Formulare der Übungsseite schicken nichts ab, Links führen nirgends hin, die Tastatur bleibt bei der Aufgabe.
-    seite.querySelectorAll('form').forEach((f) => f.addEventListener('submit', (e) => e.preventDefault()));
-    seite.querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
-    seite.querySelectorAll('input, button, select, textarea, a').forEach((k) => k.setAttribute('tabindex', '-1'));
-    inhalt.current = seite;
+    inhalt.current = seiteZeichnen(el, fassung.html);
   }, [fassung]);
   useEffect(() => {
     const seite = inhalt.current;

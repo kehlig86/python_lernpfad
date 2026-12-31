@@ -15,6 +15,8 @@ import { einfuehrungsLektionen, ersteLektion, etappenRest, etappenStand, meilens
 import { Abschluss, type EinfuehrungWeiter } from './Abschluss';
 import { AufgabeSchritt, FrageSchritt, InfoSchritt, LokalSchritt, VorhersageSchritt } from './Schritte';
 import { SelektorSchritt } from './SelektorSchritt';
+import { spickzettelVon } from '../lib/spickzettel';
+import { SpickzettelKnopf } from './SpickzettelKnopf';
 
 const TYP_NAME: Record<SchrittTyp, string> = {
   info: 'Erklärung',
@@ -153,6 +155,7 @@ export default function LektionsAnsicht(props: Props) {
   const niveau = lektionsNiveau(lektion, fortschritt);
   const standard = standardNiveau(lektion, fortschritt);
   const schritte = sichtbareSchritte(lektion, niveau);
+  const spickzettel = spickzettelVon(schritte);
   // Beim Öffnen schon Erledigtes merken: Nur was jetzt gelöst wird, füllt sich sichtbar (Übergang 10).
   const schonErledigt = useRef<Set<string> | null>(null);
   if (schonErledigt.current === null) schonErledigt.current = new Set(schritte.filter((x) => schrittStand(stand, x.slug).erledigt).map((x) => x.slug));
@@ -333,6 +336,7 @@ export default function LektionsAnsicht(props: Props) {
               <p className="schritt-ort">
                 Schritt {aktivIndex + 1} von {schritte.length}
                 <span className={`typ-marke typ-${schritt.typ}`}>{typName(schritt, niveau)}</span>
+                <SpickzettelKnopf zettel={spickzettel.filter((z) => z.abSchritt <= aktivIndex)} />
               </p>
               {/* Fortschritt der Lektion direkt am Schritt, nicht unten in der Seitenleiste (UX-09). */}
               <div
