@@ -1255,6 +1255,26 @@ test('Stufe 2: Robot-Lauf endlos, nach 20 Sekunden abgebrochen; Entwurf bleibt, 
   await expect(await ausfuehren(page)).toHaveText('PASS');
 });
 
+test('Stufe 2: Robot Framework lädt langsam, „Ausführen“ wartet sichtbar und der Lauf zählt erst danach', async ({ page }) => {
+  test.setTimeout(150_000);
+  // Robot Framework kommt erst nach 25 Sekunden: länger als die 20 Sekunden Laufzeitgrenze.
+  let freigeben!: () => void;
+  const frei = new Promise<void>((r) => (freigeben = r));
+  await page.route('**/robot/robotframework-*.whl', async (route) => {
+    await frei;
+    await route.continue();
+  });
+  await mitFortschritt(page, bisErsterTestImBrowser);
+  await page.goto('./#/lektion/der-erste-test');
+  const knopf = page.locator('.werkbank .knopf-ausfuehren');
+  await expect(knopf).toHaveText(/Robot Framework lädt/, { timeout: 60_000 });
+  await expect(knopf).toBeDisabled();
+  setTimeout(() => freigeben(), 25_000);
+  await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit', { timeout: 90_000 });
+  await fuegeCodeEin(page, '*** Test Cases ***\nUmgebung stimmt\n    ${umgebung}=    Set Variable    INT\n    Should Be Equal    ${umgebung}    INT\n');
+  await expect(await ausfuehren(page)).toHaveText('PASS');
+});
+
 test('Stufe 2: Robot Framework lädt nicht, der Hinweis erklärt es und „Erneut laden“ hilft (F64)', async ({ page }) => {
   test.setTimeout(120_000);
   const sperre = (route: Route) => route.fulfill({ status: 503, body: '' });

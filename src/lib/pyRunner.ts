@@ -41,6 +41,8 @@ export type RunnerZustand = 'aus' | 'laedt' | 'bereit' | 'fehler';
 const TIMEOUT_MS = 5000;
 // Der erste Robot-Lauf lädt und entpackt Robot Framework (etwa 0,8 MB) und braucht deshalb länger.
 const TIMEOUT_ROBOT_MS = 20_000;
+// So lange darf das erste Laden von Robot Framework dauern, bevor wir aufgeben (langsames Netz). Zählt nicht zur Laufzeit.
+const ROBOT_LADEN_MS = 120_000;
 
 
 class PyRunner {
@@ -141,6 +143,27 @@ class PyRunner {
     if (robotWieder) this.robotVorbereiten();
   }
 
+  /** Wartet, bis Robot Framework bereit ist (true) oder das Laden scheitert oder zu lange dauert (false). */
+  private robotGeladen(): Promise<boolean> {
+    if (this.robotZustand === 'fehler') this.robotZustand = 'aus';
+    this.robotVorbereiten();
+    return new Promise<boolean>((resolve) => {
+      const pruefen = () => {
+        if (this.robotZustand === 'bereit' || this.robotZustand === 'fehler') {
+          clearTimeout(zeit);
+          this.hoerer.delete(pruefen);
+          resolve(this.robotZustand === 'bereit');
+        }
+      };
+      const zeit = setTimeout(() => {
+        this.hoerer.delete(pruefen);
+        resolve(false);
+      }, ROBOT_LADEN_MS);
+      this.hoerer.add(pruefen);
+      pruefen();
+    });
+  }
+
   /** Robot Framework im Hintergrund laden, solange Lernende den Schritt noch lesen. */
   robotVorbereiten = (): void => {
     if (this.robotZustand === 'laedt' || this.robotZustand === 'bereit') return;
@@ -166,8 +189,21 @@ class PyRunner {
     const id = this.naechsteId++;
     const start = performance.now();
     const grenze = sprache === 'robot' ? TIMEOUT_ROBOT_MS : TIMEOUT_MS;
-    // Der Worker lädt Robot Framework vor dem Lauf nach, wenn es noch fehlt.
-    if (sprache === 'robot' && (this.robotZustand === 'aus' || this.robotZustand === 'fehler')) this.setzeRobotZustand('laedt');
+    // Erst Robot Framework fertig laden, dann die Laufzeit messen: Sonst bricht ein langsames erstes Laden den Lauf als
+    // „Endlosschleife“ ab, und der Neustart lädt Robot Framework von vorn.
+    if (sprache === 'robot' && this.robotZustand !== 'bereit') {
+      const geladen = await this.robotGeladen();
+      if (!geladen) {
+        return {
+          status: 'fehler',
+          ausgabe: '',
+          meldung: `Robot Framework konnte nicht geladen werden${this.robotFehlermeldung ? ` (${this.robotFehlermeldung})` : ''}. Lade die Seite neu oder prüf die Internetverbindung.`,
+          traceback: '',
+          zeile: null,
+          dauerMs: 0,
+        };
+      }
+    }
     return new Promise<Ergebnis>((resolve) => {
       const timer = setTimeout(() => {
         this.offen.delete(id);
