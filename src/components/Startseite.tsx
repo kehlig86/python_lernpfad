@@ -12,6 +12,7 @@ import { mitNiveau, sichtbareSchritte, type Lektion } from '../lib/lektion';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
 import { angelegteKarten, faelligeKarten } from '../lib/wiederholung';
 import { ImportKnopf } from './ImportKnopf';
+import { vorladenBeiAbsicht } from '../lib/vorladen';
 import { einfuehrungsDauer, WegFortschritt, WegKurz } from './Weg';
 
 /** Die zwei Meilensteine unter „Dein Ziel“: Etappe und was man danach kann. */
@@ -50,7 +51,7 @@ const Haken = () => (
 
 /** Eine Zeile in „Wo fängst du an?“: links der Satz, den man über sich sagen würde, und kurz, was kommt;
  *  rechts Dauer und Knopf. So bleibt jede Zeile in wenigen Blicken lesbar. */
-function WahlZeile({ satz, text, fuss, knopf, onClick, marke, uhr = true, haupt = false }: {
+function WahlZeile({ satz, text, fuss, knopf, onClick, marke, uhr = true, haupt = false, lektion = false }: {
   satz: string;
   text: string;
   fuss: string;
@@ -60,6 +61,8 @@ function WahlZeile({ satz, text, fuss, knopf, onClick, marke, uhr = true, haupt 
   marke?: string;
   uhr?: boolean;
   haupt?: boolean;
+  /** Knopf öffnet eine Lektion: Lektionsansicht samt Editor schon bei Zeigen oder Fokus nachladen. */
+  lektion?: boolean;
 }) {
   return (
     <li className={haupt ? 'wahl-zeile wahl-zeile-haupt' : 'wahl-zeile'}>
@@ -78,7 +81,12 @@ function WahlZeile({ satz, text, fuss, knopf, onClick, marke, uhr = true, haupt 
           )}
           {fuss}
         </span>
-        <button type="button" className={haupt ? 'knopf knopf-weiter' : 'knopf knopf-hell'} onClick={onClick}>
+        <button
+          type="button"
+          className={haupt ? 'knopf knopf-weiter' : 'knopf knopf-hell'}
+          onClick={onClick}
+          {...(lektion ? vorladenBeiAbsicht : {})}
+        >
           {knopf}
         </button>
       </div>
@@ -180,12 +188,14 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
               fuss={`${einfuehrungsDauer(einfuehrung)}, überspringbar`}
               knopf="Mit der Einführung starten"
               onClick={onEinfuehrung}
+              lektion
             />
             <WahlZeile
               satz="Ich habe schon Code gesehen, aber Python ist neu."
-              text="Lektion 1 erklärt alles ausführlich und zeigt Tipps sofort."
-              fuss={`etwa ${erste.dauerMin} Minuten`}
-              knopf="Mit Lektion 1 starten"
+              text="Du überspringst die Einführung. Etappe 1 beginnt bei null mit Python und zeigt Tipps sofort."
+              fuss={`etwa ${erste.dauerMin} Minuten für die erste Lektion`}
+              knopf="Mit Etappe 1 starten"
+              lektion
               onClick={onLektion1}
             />
             {einstufung ? (
@@ -290,7 +300,7 @@ function WeiterKarte({ fortschritt, lektionen, onOeffne }: Pick<Props, 'fortschr
           <span style={{ width: `${(erledigt / schritte.length) * 100}%` }} />
         </div>
       )}
-      <button type="button" className="knopf knopf-weiter knopf-gross" onClick={() => onOeffne(lektion.id)}>
+      <button type="button" className="knopf knopf-weiter knopf-gross" onClick={() => onOeffne(lektion.id)} {...vorladenBeiAbsicht}>
         {begonnen ? `Weiter mit Schritt ${aktivIndex + 1}` : 'Lektion starten'}
       </button>
     </div>

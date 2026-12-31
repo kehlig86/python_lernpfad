@@ -265,7 +265,7 @@ export function App() {
   if (ansicht.art === 'lektion') {
     const lektion = lektionen.find((l) => l.id === ansicht.id) ?? ersteLektion(lektionen);
     inhalt = (
-      <Suspense fallback={<LektionsSkelett />}>
+      <Suspense fallback={<LektionsSkelett titel={lektion.titel} />}>
         <LektionsAnsicht
           key={lektion.id}
           lektion={lektion}

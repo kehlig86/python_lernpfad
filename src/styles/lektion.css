@@ -867,7 +867,7 @@
 .skelett-balken {
   display: block;
   border-radius: 6px;
-  background: linear-gradient(90deg, #e3e8ed 0, #eef1f4 50%, #e3e8ed 100%) #e3e8ed;
+  background: linear-gradient(90deg, #dbe2e8 0, #e9edf1 50%, #dbe2e8 100%) #dbe2e8;
   background-size: 600px 100%;
   animation: schimmer 1.4s linear infinite;
 }
@@ -907,6 +907,7 @@
   flex-direction: column;
   gap: 12px;
   min-height: 320px;
+  position: relative;
   padding: 56px 20px 20px;
   border-radius: 12px;
   background: var(--werkbank);
@@ -933,4 +934,50 @@
   color: #4a3a0a;
   font-size: 15px;
   line-height: 1.45;
+}
+
+/* Lade-Übergang in die Lektion: echter Titel sofort, Werkbank mit Status. Erscheint erst nach 300 ms, damit schnelle Wechsel nicht flackern. */
+.skelett-titel {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--tinte);
+}
+
+.skelett-status {
+  position: absolute;
+  inset: auto 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: einblenden var(--dauer) var(--kurve) 300ms both;
+}
+
+.skelett-status-text {
+  font-size: 15px;
+  color: #c9d3dc;
+}
+
+.skelett-status-balken {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #2c3946;
+}
+
+.skelett-status-balken::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  border-radius: 2px;
+  background: #6fcf97;
+  animation: status-lauf 1.2s var(--kurve) infinite;
+}
+
+@keyframes status-lauf {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
 }

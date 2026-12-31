@@ -282,9 +282,9 @@ export default function EinstufungsAnsicht(props: Props) {
                 {/* Wie die Startseite: Code gesehen, Python neu -> Lektion 1 (F135). */}
                 <div className="einsteiger-zeile">
                   <h3>Code ja, Python nein?</h3>
-                  <p>Dann starte direkt mit Lektion 1: Sie beginnt bei den Grundlagen von Python.</p>
+                  <p>Dann starte direkt mit Etappe 1: Sie beginnt bei den Grundlagen von Python.</p>
                   <button type="button" className="knopf knopf-hell" onClick={props.onLektion1}>
-                    Mit Lektion 1 starten
+                    Mit Etappe 1 starten
                   </button>
                 </div>
               </aside>
@@ -299,7 +299,7 @@ export default function EinstufungsAnsicht(props: Props) {
                 <p>{STARTEN_OHNE_NACHTEIL}</p>
                 <div>
                   <button type="button" className="knopf knopf-hell" onClick={props.onLektion1}>
-                    Gleich mit Lektion 1 starten
+                    Gleich mit Etappe 1 starten
                   </button>
                 </div>
               </aside>
