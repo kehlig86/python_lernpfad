@@ -579,10 +579,15 @@ test('Falsche Vorhersage: DANEBEN in Orange statt FAIL, in der Schrittliste „e
   await page.getByRole('button', { name: 'Mit der Einführung starten' }).click();
   await page.getByRole('button', { name: 'Weiter zu Schritt 2' }).click();
   await pythonBereit(page);
-  await page.getByLabel('Deine Vorhersage').fill('Abmelden');
+  await page.getByLabel('Deine Vorhersage').fill('Browser öffnen\nBenutzer abmelden');
   await page.getByRole('button', { name: /Ausführen und vergleichen/ }).click();
   await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveText('DANEBEN');
   await expect(page.locator('.werkbank .protokoll .chip').first()).toHaveClass(/chip-warn/);
+  // Markiert, wo es abweicht: in der zweiten Zeile nur der Buchstabe, die fehlende dritte Zeile ganz.
+  const vergleich = page.locator('.werkbank .vergleich');
+  await expect(vergleich.locator('.protokoll-block').first().locator('mark')).toHaveText(['b']);
+  await expect(vergleich.locator('.protokoll-block').nth(1).locator('mark')).toHaveText(['n', 'Abmelden']);
+  await expect(vergleich.locator('.vz-allein')).toContainText('Zeile fehlt in deiner Vorhersage');
   await expect(page.locator('.schritt-typ').nth(1)).toContainText('erledigt, daneben');
 });
 
