@@ -275,3 +275,18 @@
     display: none;
   }
 }
+
+/*
+ * iPhone/iPad: Safari zoomt die Seite heran, sobald man in ein Feld mit weniger als 16 px Schrift tippt,
+ * und bleibt danach vergrößert. Dann ist alles rechts abgeschnitten und man schiebt hin und her.
+ * Monacos unsichtbares Eingabefeld (14 px) löst das bei jedem Tippen im Editor aus. Nur auf iOS-Safari: Dort ist
+ * -webkit-touch-callout bekannt. Das Eingabefeld des Editors ist unsichtbar, an der Optik ändert sich nichts.
+ */
+@supports (-webkit-touch-callout: none) {
+  input:not([type='radio']):not([type='checkbox']),
+  textarea,
+  select,
+  .monaco-editor textarea {
+    font-size: max(16px, 1em) !important;
+  }
+}
