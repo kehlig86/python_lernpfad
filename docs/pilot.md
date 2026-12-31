@@ -4,20 +4,21 @@ Für den Pilot sammelt die App Messwerte, nur im Browser. Verschickt wird nichts
 
 ## Umfang
 
-Der Pilot umfasst **Etappe 1 „Grundlagen“**: die Einführung, „Wie Python tickt“, „Datenstrukturen“ und „Erste Tests“ mit Robot Framework, am Ende der Abschluss der Etappe. Das sind 18 Lektionen plus Einführung, etwa 8 Stunden, bei 1 Stunde pro Woche etwa 2 Monate. Alles danach ist sichtbar und klickbar, gehört aber nicht zur Auswertung.
+Der Pilot umfasst **Etappe 1 „Python und erste Tests“**: die Einführung, „Wie Python tickt“, „Dein erster Robot-Test“, „Datenstrukturen“ und „Tests starten und Fehler finden“, am Ende der Abschluss der Etappe. Lektionen und Zeit stehen in der Tabelle unten. Alles danach ist sichtbar und klickbar, gehört aber nicht zur Auswertung.
 
 ## Für Coaches: Zeit und Voraussetzungen
 
 | Etappe | Lektionen | Zeit (Plan aus `dauer_min`) | Läuft |
 | --- | --- | --- | --- |
-| 1 Grundlagen, Pflicht | 18 plus Einführung | etwa 8 Stunden | im Browser |
-| 2 Tests schreiben, Pflicht | 33 | etwa 18 Stunden | im Browser |
-| 3 Libraries in Python, Vertiefung | 18 | etwa 8 Stunden | im Browser |
-| 4 Lokal und im Team, Vertiefung | 10 | etwa 6 Stunden | auf dem eigenen Rechner |
+| 1 Python und erste Tests, Pflicht | 17 plus Einführung | etwa 8 Stunden | im Browser |
+| 2 Web-Tests schreiben, Pflicht | 21 | etwa 12 Stunden | im Browser |
+| 3 Testsuite ausbauen, Vertiefung | 5 | etwa 3 Stunden | im Browser |
+| 4 Lokal und im Team, Vertiefung | 9 | etwa 5 Stunden | auf dem eigenen Rechner |
+| 5 Keywords in Python, Vertiefung | 28 | etwa 13 Stunden | im Browser, der letzte Block auf dem eigenen Rechner |
 
-Der Pflichtweg (Etappe 1 und 2) dauert mit Einführung rund 27 Stunden, alles rund 41 Stunden. Die Werte sind geschätzt; der Pilot misst die Zeit pro Lektion.
+Der Pflichtweg (Etappe 1 und 2) dauert mit Einführung rund 20 Stunden, alles rund 41 Stunden. Die Werte sind geschätzt; der Pilot misst die Zeit pro Lektion.
 
-Etappe 1 bis 3 brauchen nur einen aktuellen Browser (Chrome oder Edge). Etappe 4 braucht auf dem Rechner: Python (getestet mit 3.14), das Recht, Pakete mit pip zu installieren, Zugang zu PyPI hinter dem Proxy, VS Code mit der Erweiterung RobotCode und für die Browser Library Node.js. Das früh mit der IT klären.
+Etappe 1 bis 3 und fast die ganze Etappe 5 brauchen nur einen aktuellen Browser (Chrome oder Edge). Etappe 4 und der Block „Libraries testen“ brauchen auf dem Rechner: Python (getestet mit 3.14), das Recht, Pakete mit pip zu installieren, Zugang zu PyPI hinter dem Proxy, VS Code mit der Erweiterung RobotCode und für die Browser Library Node.js. Das früh mit der IT klären.
 
 ## Was die App misst
 

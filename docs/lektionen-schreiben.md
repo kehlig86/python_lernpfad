@@ -4,7 +4,7 @@ Eine Lektion ist eine Markdown-Datei mit Frontmatter. Schritte sind Abschnitte, 
 
 ## Ablauf
 
-1. Lektion in `lessons/lehrplan.json` an der Stelle eintragen, an der sie gelernt wird: Etappe → Block → Lektion. Die Reihenfolge in der Datei ist die Lernreihenfolge; Nummern gibt es nur in der Anzeige. `id` ist ein sprechender Slug (`dictionaries`), `dauer_min` wie im Frontmatter.
+1. Lektion in `lessons/lehrplan.json` an der Stelle eintragen, an der sie gelernt wird: Etappe → Block → Lektion. Die Reihenfolge in der Datei ist die Lernreihenfolge; Nummern gibt es nur in der Anzeige. `id` ist ein sprechender Slug (`dictionaries`), `dauer_min` wie im Frontmatter. Ein neuer Block braucht `warum` (warum er jetzt dran ist, höchstens 140 Zeichen) und `kannst`, ein Python-Block des Pflichtwegs dazu `frage`.
 2. Datei als `lessons/<fach>/<block-id>/<id>.md` anlegen (`fach`: `python`, `robot` oder `lokal`; Einführung: `lessons/einfuehrung/<id>.md`). Die ID ist der Dateiname. Die App findet die Datei automatisch; `npm test` meldet jede Datei, die nicht im Lehrplan steht, und jede Lehrplan-Lektion ohne Datei.
 3. `npm test` laufen lassen (lokal oder im Pull Request). Was ein Mensch zusätzlich prüft, steht unter „Definition of Done“.
 
@@ -162,7 +162,7 @@ Zeilen mit zwei Leerzeichen bleiben, `- ` fällt weg, `+ ` kommt dazu; `-` oder 
 
 ## Robot Framework im Browser
 
-Die Robot-Lektionen lehren Robot Framework von null, komplett im Browser. Sie liegen unter `lessons/robot/`, sieben Blöcke: Erste Tests, Web-Grundlagen, Variablen und Daten, Eigene Keywords und Struktur, Ablauf und Organisation, Web-Tests: Warten und Abschluss, Eigene Python-Libraries. Das Format ist das der Python-Lektionen: drei Niveaus, Vorhersage, Lücke, Bug, Ändern, Schreiben, Karten, Einstufungsaufgaben, Mini-Projekt am Blockende. Nur der Code ist Robot-Code.
+Die Robot-Lektionen lehren Robot Framework von null, komplett im Browser. Sie liegen unter `lessons/robot/`, ein Ordner pro Block; Titel und Reihenfolge stehen in `lessons/lehrplan.json`. Ordnernamen sind IDs und bleiben, auch wenn der Titel eines Blocks sich ändert. Das Format ist das der Python-Lektionen: drei Niveaus, Vorhersage, Lücke, Bug, Ändern, Schreiben, Karten, Einstufungsaufgaben, Mini-Projekt am Blockende. Nur der Code ist Robot-Code.
 
 `sprache=robot` in der Überschrift einer Aufgabe (`luecke`, `bug`, `aendern`, `schreiben`, nicht in Einstufungsaufgaben): Startcode, Lösung, `falsch` und `richtig` sind dann der Inhalt einer `.robot`-Datei und laufen mit echtem Robot Framework im Browser. Die Prüfung bleibt Python und sieht:
 
@@ -223,7 +223,7 @@ Regeln für Robot-Lektionen (prüft `npm test`, `tests/kurs/lektionen.test.ts`):
 - jedes Niveau hat mindestens eine Aufgabe mit Robot-Code und eine Schreibaufgabe; Einstieg füllt Lücken in der Musterlösung, Basis und Sicher schreiben selbst, das Gerüst nimmt ab, Sicher hat mindestens zwei Schreibaufgaben (wie in Python)
 - außerhalb des Mini-Projekts mindestens eine `frage` oder `vorhersage` und 1 bis 2 Einstufungsaufgaben
 - mindestens zwei Wiederholungskarten
-- jeder Block endet mit einem Mini-Projekt (`art: projekt`, Titel „Mini-Projekt:“, im Block „Web-Tests: Warten und Abschluss“ „Abschluss:“): eine fremde Testsuite mit mindestens 20 Codezeilen, keine neuen Konzepte
+- jeder Block mit mehr als drei Lektionen endet mit einem Mini-Projekt (`art: projekt`, Titel „Mini-Projekt:“): eine fremde Testsuite mit mindestens 20 Codezeilen, keine neuen Konzepte
 
 Ohne Lauf im Browser geht nicht: `[Timeout]`, die Bibliotheken `Process`, `Telnet`, `Dialogs`, `Screenshot` sowie die echte Browser Library und SeleniumLibrary. Was geht und was nicht, steht in `docs/architektur.md` unter „Robot Framework im Browser“.
 
@@ -231,7 +231,7 @@ Jede Aussage über Robot Framework wird vor dem Schreiben mit einem echten Lauf 
 
 ## Lokal
 
-Etappe 4 „Lokal und im Team“ liegt unter `lessons/lokal/`: Robot Framework und VS Code auf dem eigenen Rechner, der erste lokale Lauf, die echte Browser Library, pytest, Pipeline und das Abschlussprojekt gegen die Team-Anwendung. Hier gibt es `lokal`-Übungen mit Selbstcheck (Anleitung, `selbstcheck` mit zwei bis sechs Punkten, `tipp`, `merksatz`); die App kann nicht prüfen, was auf dem Rechner passiert, sie vertraut dem Selbstcheck. Befehle, die man eintippt, stehen als eigener Codeblock: Die App zeigt daneben „Kopieren“, und `npm test` lehnt Befehle ab, die nur im Satz stehen. Die Ansicht hat eine Spalte, der Selbstcheck steht unter der Anleitung.
+Etappe 4 „Lokal und im Team“ liegt unter `lessons/lokal/`: Robot Framework und VS Code auf dem eigenen Rechner, der erste lokale Lauf, die echte Browser Library, Pipeline und das Abschlussprojekt; in Etappe 5 kommt `lessons/lokal/libraries-testen/` mit pytest dazu. Hier gibt es `lokal`-Übungen mit Selbstcheck (Anleitung, `selbstcheck` mit zwei bis sechs Punkten, `tipp`, `merksatz`); die App kann nicht prüfen, was auf dem Rechner passiert, sie vertraut dem Selbstcheck. Befehle, die man eintippt, stehen als eigener Codeblock: Die App zeigt daneben „Kopieren“, und `npm test` lehnt Befehle ab, die nur im Satz stehen. Die Ansicht hat eine Spalte, der Selbstcheck steht unter der Anleitung.
 
 `frage`: je eine Antwort pro Block. Falsche Antworten (`wahl`) bekommen nach `---` die Erklärung, warum sie nicht stimmen; genau eine ist `wahl-richtig`, deren Erklärung steht in `erklaerung`.
 
@@ -311,7 +311,7 @@ Muster für die späteren Python-Blöcke:
 - höchstens 3 Sätze, dann Code
 - jedes Fachwort beim ersten Auftreten erklären
 - nur Konzepte aus früheren Lektionen benutzen, in der Lernreihenfolge des Lehrplans, also nach Etappen (prüft `npm test`, auch in Python-Beilagen und `.py`-Dateien im Editor)
-- Verweise auf andere Blöcke nennen den Titel, nicht die Position: „im Block „Ablaufsteuerung““ statt „Block 3“, „Etappe 2“ oder „nächste Lektion“. Die App zeigt Etappen und Blöcke ohne Nummern; `npm test` lehnt solche Verweise im Text ab
+- Verweise auf andere Blöcke nennen den Titel, nicht die Position: „im Block „Datenstrukturen““ statt „Block 3“, „Etappe 2“ oder „nächste Lektion“. Die App zeigt Etappen und Blöcke ohne Nummern; `npm test` lehnt solche Verweise im Text ab
 - höchstens drei fett gesetzte Fachbegriffe pro Schritt im Fließtext; Listen, die mit einem fetten Label beginnen, und Tabellen zählen nicht (prüft `npm test`). Betonung kursiv, nicht fett
 - eine Forderung pro Listenpunkt, nummeriert in der Reihenfolge, in der man sie tippt
 - Ausgaben im Text stehen als ```` ```ausgabe ````: Die App zeigt sie als helle Konsole mit dem Label „Ausgabe“, nicht wie Code (prüft `npm test`)

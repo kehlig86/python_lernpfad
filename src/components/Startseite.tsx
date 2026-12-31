@@ -132,7 +132,7 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
           <div className="zielbild-ziel">
             <span className="etappe-marke">Dein Ziel</span>
             <p className="zielbild-satz">Diesen Test schreibst du bald selbst.</p>
-            {/* Zwei Meilensteine, beide vom Lehrplan gedeckt: Etappe 1 „Grundlagen“ (lesen, Bruchstelle finden), Etappe 2 „Tests schreiben“. */}
+            {/* Zwei Meilensteine, beide vom Lehrplan gedeckt: Etappe 1 „Python und erste Tests“ (lesen, Bruchstelle finden), Etappe 2 „Web-Tests schreiben“. */}
             <ol className="zielbild-meilensteine">
               {ZIEL_MEILENSTEINE.map(([nummer, text]) => (
                 <li key={nummer}>
@@ -282,6 +282,8 @@ function WeiterKarte({ fortschritt, lektionen, onOeffne }: Pick<Props, 'fortschr
         </span>
         {mitNiveau(lektion) && <span className="weiter-niveau">Niveau {NIVEAU_INFO[niveau].name}</span>}
       </p>
+      {/* Am Anfang eines Blocks: warum er jetzt dran ist und was er mit Robot Framework zu tun hat. */}
+      {!begonnen && nr === 1 && !lektion.einfuehrung && block && <p className="weiter-warum">{block.warum}</p>}
       {begonnen && (
         <p className="weiter-meta">
           Schritt {aktivIndex + 1} von {schritte.length}: {schritte[aktivIndex].titel}

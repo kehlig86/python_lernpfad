@@ -8,16 +8,17 @@ Die App läuft komplett im Browser. Python und Robot Framework kommen per Pyodid
 
 ## Inhalt
 
-Der Kurs hat vier Etappen. Etappe 1 und 2 sind der gemeinsame Pflichtweg für alle im Team, Etappe 3 und 4 vertiefen.
+Der Kurs hat fünf Etappen. Etappe 1 und 2 sind der gemeinsame Pflichtweg für alle im Team, komplett im Browser. Alles danach ist Vertiefung. Python kommt immer kurz bevor Robot Framework es braucht.
 
 | Etappe | Blöcke | Lektionen | Zeit | Läuft |
 | --- | --- | --- | --- | --- |
-| 1 Grundlagen, Pflicht | „Wie Python tickt“, „Datenstrukturen“, „Erste Tests“ | 18, dazu die Einführung | etwa 8 Stunden | im Browser |
-| 2 Tests schreiben, Pflicht | „Web-Grundlagen“, „Ablaufsteuerung“, „Funktionen und Module“, „Variablen und Daten“, „Eigene Keywords und Struktur“, „Ablauf und Organisation“, „Web-Tests: Warten und Abschluss“ | 33 | etwa 18 Stunden | im Browser |
-| 3 Libraries in Python, Vertiefung | „Fehler und Dateien“, „Klassen“, „Brücke zu Robot Framework“, „Eigene Python-Libraries“ | 18 | etwa 8 Stunden | im Browser |
-| 4 Lokal und im Team, Vertiefung | „Auf dem eigenen Rechner“, „Abschlussprojekt“ | 10 | etwa 6 Stunden | auf dem eigenen Rechner |
+| 1 Python und erste Tests, Pflicht | „Wie Python tickt“, „Dein erster Robot-Test“, „Datenstrukturen“, „Tests starten und Fehler finden“ | 17; dazu die Einführung | etwa 8 Stunden | im Browser |
+| 2 Web-Tests schreiben, Pflicht | „Web-Grundlagen“, „Variablen“, „if, for und Funktionen“, „Eigene Keywords“, „Umgebungen und Projektaufbau“, „Warten“ | 21 | etwa 12 Stunden | im Browser |
+| 3 Testsuite ausbauen, Vertiefung | „Tags, Ablauf und Testdaten“, „Web-Suite für den Shop“ | 5 | etwa 3 Stunden | im Browser |
+| 4 Lokal und im Team, Vertiefung | „Auf dem eigenen Rechner“, „Abschlussprojekt“ | 9 | etwa 5 Stunden | auf dem eigenen Rechner |
+| 5 Keywords in Python, Vertiefung | „Schleifen und Auswertung“, „Module“, „Fehler und Dateien“, „Klassen“, „Debugging und Pakete“, „Eigene Python-Libraries“, „Libraries testen“ | 28 | etwa 13 Stunden | im Browser, der letzte Block auf dem eigenen Rechner |
 
-Die Zeiten kommen aus `dauer_min` im Lehrplan. Bei 1 Stunde Lernzeit pro Woche dauert Etappe 1 etwa 2 Monate, der Pflichtweg etwa ein halbes Jahr.
+Die Zeiten kommen aus `dauer_min` im Lehrplan. Jede Person lernt in ihrem Tempo; der Stand bleibt gespeichert.
 
 Jede Lektion gehört zu einem Fach: Python, Robot Framework (im Browser, mit echtem Robot Framework 7.5.1) oder Lokal (auf dem eigenen Rechner). Das Fach steht als Etikett am Block.
 
@@ -27,10 +28,10 @@ Jede Lektion gehört zu einem Fach: Python, Robot Framework (im Browser, mit ech
 - **Lektionen** von 15 bis 45 Minuten: Ausgabe vorhersagen, Code ändern, Fehler finden, selbst schreiben.
 - **Drei Niveaus** (Einstieg, Basis, Sicher) im Browser: Alle lernen dasselbe; das Niveau bestimmt, wie viel erklärt wird und wie viel man selbst schreibt.
 - **Einstufung**, freiwillig: Teil 1 zu Beginn (etwa 30 Minuten), danach ein Block-Check am Block, der an der Reihe ist. Was schon sitzt, ist danach als überspringbar markiert, und jede eingestufte Lektion startet auf dem passenden Niveau.
-- **Mini-Projekt** am Ende jedes Blocks: ein fremdes Skript oder eine fremde Testsuite lesen, reparieren und erweitern. Danach zeigt die Karte „Block geschafft“, was man jetzt kann.
-- **Abschluss von Etappe 1:** vier Aufgaben ohne Tipps aus allen Blöcken der Etappe. Danach empfiehlt die App, mit Etappe 2 weiterzumachen oder zuerst einen Block zu wiederholen. Gesperrt wird nichts.
+- **Mini-Projekt** am Ende jedes größeren Blocks: ein fremdes Skript oder eine fremde Testsuite lesen, reparieren und erweitern. Danach zeigt die Karte „Block geschafft“, was man jetzt kann, und bei Python-Blöcken eine Frage zum Erklären im Team.
+- **Abschluss von Etappe 1:** eine Aufgabe aus jedem Block der Etappe. Danach empfiehlt die App, mit Etappe 2 weiterzumachen oder zuerst einen Block zu wiederholen. Gesperrt wird nichts.
 - **Web-Tests** im Browser übt man mit einem Übungsbrowser, der einige Keywords der Browser Library an Übungsseiten nachbildet.
-- **Etappe 4** wechselt auf den eigenen Rechner: einrichten, VS Code, der erste lokale Lauf, echte Browser Library, pytest, Pipeline; Übungen mit Selbstcheck. Am Ende steht ein eigener Test in der Pipeline des Teams.
+- **Etappe 4** wechselt auf den eigenen Rechner: einrichten, VS Code, der erste lokale Lauf, echte Browser Library, Pipeline; Übungen mit Selbstcheck. Am Ende steht ein eigener Test in der Pipeline des Teams.
 - **Wiederholungskarten** kommen in wachsenden Abständen wieder.
 - **Glossar** in der Kopfleiste: Fachbegriffe nachschlagen, mit Sprung in die Lektion, die sie einführt.
 - **Links:** Jede Ansicht hat eine eigene Adresse (etwa `#/lektion/der-erste-test`). Browser-Zurück bleibt in der App.

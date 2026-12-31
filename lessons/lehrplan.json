@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Lernreihenfolge = Reihenfolge der Etappen, Blöcke und Lektionen in dieser Datei; Nummern gibt es nur in der Anzeige. Etappe 1 und 2 sind der gemeinsame Pflichtweg (art), 3 und 4 Vertiefung (Beschluss 28.12.2026). Lektions-ID = Dateiname ohne .md unter lessons/<fach>/<block-id>/ (Einführung: lessons/einfuehrung/). fach: python, robot oder lokal. fuehrt_ein: Konzepte, die die Lektion neu einführt; erlaubt sind in einer Lektion alle Konzepte aus früheren Lektionen plus ihre eigenen (berechnet, kein braucht mehr). kannst: 2 bis 3 Sätze für den Abschluss des Blocks. dauer_min wie in der Lektion. Jeder Block endet mit einem Mini-Projekt (art: projekt, fuehrt_ein leer). einstufung_teil_1: Blöcke, die Teil 1 der Einstufung prüft; jeder andere Block mit Einstufungsaufgaben hat einen Block-Check. Comprehensions sind kein Konzept des Kurses (Beschluss 28.12.2026, G-005); die Code-Analyse lehnt sie überall ab, auch im Prüf-Code.",
+  "_hinweis": "Lernreihenfolge = Reihenfolge der Etappen, Blöcke und Lektionen in dieser Datei; Nummern gibt es nur in der Anzeige. Etappe 1 und 2 sind der gemeinsame Pflichtweg (art), 3 bis 5 Vertiefung (Beschluss 31.12.2026); Python kommt jeweils kurz bevor Robot Framework es braucht. Lektions-ID = Dateiname ohne .md unter lessons/<fach>/<block-id>/ (Einführung: lessons/einfuehrung/). fach: python, robot oder lokal. fuehrt_ein: Konzepte, die die Lektion neu einführt; erlaubt sind in einer Lektion alle Konzepte aus früheren Lektionen plus ihre eigenen (berechnet, kein braucht mehr). warum: ein bis zwei Sätze, warum der Block jetzt dran ist. kannst: 2 bis 3 Sätze für den Abschluss des Blocks. frage: eine Frage zum Erklären im Gespräch mit Kollegen, in jedem Python-Block des Pflichtwegs. dauer_min wie in der Lektion. Jeder Python-Block und jeder Robot-Block mit mehr als drei Lektionen endet mit einem Mini-Projekt (art: projekt, fuehrt_ein leer). einstufung_teil_1: Blöcke, die Teil 1 der Einstufung prüft; jeder andere Block mit Einstufungsaufgaben hat einen Block-Check. Comprehensions sind kein Konzept des Kurses (Beschluss 28.12.2026, G-005); die Code-Analyse lehnt sie überall ab, auch im Prüf-Code.",
   "konzepte": {
     "print": "Ausgabe mit print()",
     "strings": "Strings (Text)",
@@ -111,9 +111,9 @@
   ],
   "etappen": [
     {
-      "titel": "Grundlagen",
+      "titel": "Python und erste Tests",
       "art": "Pflicht",
-      "ziel": "Du verstehst, wo ein Robot-Test bricht, und reparierst einfache Fehler selbst.",
+      "ziel": "Du verstehst, warum ein Test rot ist, und reparierst einfache Fehler selbst.",
       "danach": [
         "Python-Code lesen und vorhersagen, was er ausgibt",
         "Im Log den Schritt finden, an dem ein Test gebrochen ist",
@@ -124,11 +124,13 @@
           "id": "wie-python-tickt",
           "fach": "python",
           "titel": "Wie Python tickt",
+          "warum": "Robot Framework läuft auf Python. Wer Werte, Texte und Fehlermeldungen kennt, versteht auch, warum ein Test rot ist.",
           "kannst": [
             "Kurzen Python-Code lesen und vorhersagen, was er ausgibt",
             "Einen Syntaxfehler an der gemeldeten Zeile finden und reparieren",
             "Text in Zahlen umwandeln, wenn ein Wert als Text ankommt"
           ],
+          "frage": "Warum gibt `\"5\" + 3` einen Fehler, `\"5\" + \"3\"` aber nicht?",
           "lektionen": [
             {
               "id": "ausgabe-und-kommentare",
@@ -180,14 +182,36 @@
           ]
         },
         {
+          "id": "dein-erster-robot-test",
+          "fach": "robot",
+          "titel": "Dein erster Robot-Test",
+          "warum": "Bevor es mit Python weitergeht, siehst du, wofür du es lernst: Du startest deinen ersten Test.",
+          "kannst": [
+            "Einen Robot-Test lesen, starten und seine Ausgabe deuten",
+            "Erkennen, ob in einem Test Leerzeichen zwischen den Teilen fehlen"
+          ],
+          "lektionen": [
+            {
+              "id": "der-erste-test",
+              "titel": "Der erste Test",
+              "dauer_min": 30,
+              "fuehrt_ein": [
+                "rf-testfall"
+              ]
+            }
+          ]
+        },
+        {
           "id": "datenstrukturen",
           "fach": "python",
           "titel": "Datenstrukturen",
+          "warum": "Testdaten stehen fast immer in Listen und Dictionaries: Benutzer, Adressen, Umgebungen.",
           "kannst": [
             "Testdaten in Listen und Dictionaries lesen und ändern",
             "Einen KeyError oder IndexError deuten: Was fehlt wo?",
             "Testdaten pro Umgebung sauber ablegen"
           ],
+          "frage": "Wann nimmst du eine Liste, wann ein Dictionary? Nenn je ein Beispiel aus euren Testdaten.",
           "lektionen": [
             {
               "id": "listen",
@@ -219,19 +243,11 @@
               ]
             },
             {
-              "id": "tupel-und-sets",
-              "titel": "Tupel und Sets",
-              "dauer_min": 25,
-              "fuehrt_ein": [
-                "tupel",
-                "sets"
-              ]
-            },
-            {
               "id": "welche-struktur-wann",
               "titel": "Welche Struktur wann?",
               "dauer_min": 25,
               "fuehrt_ein": [
+                "tupel",
                 "verschachtelt"
               ]
             },
@@ -247,21 +263,14 @@
         {
           "id": "erste-tests",
           "fach": "robot",
-          "titel": "Erste Tests",
+          "titel": "Tests starten und Fehler finden",
+          "warum": "Jetzt kommt der Alltag: Tests starten, rote Tests verstehen und Fehler sauber melden.",
           "kannst": [
             "Im Log den Schritt finden, an dem ein Test gebrochen ist",
             "Einen Fehler so beschreiben, dass andere ihn nachstellen können",
             "Einfache Fehler in Tests selbst reparieren"
           ],
           "lektionen": [
-            {
-              "id": "der-erste-test",
-              "titel": "Der erste Test",
-              "dauer_min": 30,
-              "fuehrt_ein": [
-                "rf-testfall"
-              ]
-            },
             {
               "id": "keywords-aus-libraries",
               "titel": "Keywords aus Libraries",
@@ -313,19 +322,20 @@
       ]
     },
     {
-      "titel": "Tests schreiben",
+      "titel": "Web-Tests schreiben",
       "art": "Pflicht",
-      "ziel": "Du schreibst und strukturierst Tests für die Suite, auch Web-Tests.",
+      "ziel": "Du schreibst eigene Web-Tests mit eigenen Keywords.",
       "danach": [
-        "Eigene Robot-Tests mit eigenen Keywords schreiben",
-        "Web-Tests mit stabilen Selektoren bauen",
-        "Tests mit Setup, Tags und Variablendateien organisieren"
+        "Web-Tests mit stabilen Selektoren schreiben",
+        "Schritte in eigene Keywords auslagern",
+        "Die Grundlagen von Python erklären: if, for und Funktionen"
       ],
       "bloecke": [
         {
           "id": "web-grundlagen",
           "fach": "robot",
           "titel": "Web-Grundlagen",
+          "warum": "Der Web Client läuft im Browser. Hier lernst du, wie ein Test Felder und Knöpfe auf einer Seite findet.",
           "kannst": [
             "Einen Web-Test mit der Browser Library lesen und schreiben",
             "In den DevTools Elemente untersuchen und eindeutige Selektoren finden",
@@ -366,14 +376,52 @@
           ]
         },
         {
-          "id": "ablaufsteuerung",
+          "id": "variablen-und-daten",
+          "fach": "robot",
+          "titel": "Variablen",
+          "warum": "Werte wie Adresse oder Benutzer brauchst du in jedem Test. Als Variable änderst du sie nur an einer Stelle.",
+          "kannst": [
+            "Variablen, Listen und Dictionaries in Robot Framework nutzen",
+            "Erkennen, wo eine Variable gilt und woher ihr Wert kommt"
+          ],
+          "lektionen": [
+            {
+              "id": "variablen",
+              "titel": "Variablen",
+              "dauer_min": 30,
+              "fuehrt_ein": [
+                "rf-variablen"
+              ]
+            },
+            {
+              "id": "listen-und-dictionaries",
+              "titel": "Listen und Dictionaries",
+              "dauer_min": 30,
+              "fuehrt_ein": [
+                "rf-listen-dicts"
+              ]
+            },
+            {
+              "id": "var-und-gueltigkeit",
+              "titel": "VAR und Gültigkeit",
+              "dauer_min": 30,
+              "fuehrt_ein": [
+                "rf-gueltigkeit"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "if-for-und-funktionen",
           "fach": "python",
-          "titel": "Ablaufsteuerung",
+          "titel": "if, for und Funktionen",
+          "warum": "Ein eigenes Keyword ist im Kern eine Funktion. Mit Python siehst du zuerst, wie Funktionen denken.",
           "kannst": [
             "Bedingungen und Schleifen lesen und schreiben",
-            "Logzeilen zählen und auswerten",
-            "Mit assert prüfen, ob ein Ergebnis stimmt"
+            "Eigene Funktionen mit Parametern und Rückgabewert schreiben",
+            "Erklären, was eine Funktion mit einem Keyword gemeinsam hat"
           ],
+          "frage": "Was haben eine Funktion und ein Keyword gemeinsam? Und was ist der Unterschied zwischen `print` und `return`?",
           "lektionen": [
             {
               "id": "entscheidungen-mit-if",
@@ -396,6 +444,340 @@
               ]
             },
             {
+              "id": "funktionen-definieren",
+              "titel": "Funktionen definieren",
+              "dauer_min": 30,
+              "fuehrt_ein": [
+                "funktionen",
+                "return"
+              ]
+            },
+            {
+              "id": "parameter-und-standardwerte",
+              "titel": "Parameter und Standardwerte",
+              "dauer_min": 25,
+              "fuehrt_ein": [
+                "parameter"
+              ]
+            },
+            {
+              "id": "mini-projekt-testlauf-auswerten",
+              "titel": "Mini-Projekt: Testlauf auswerten",
+              "dauer_min": 30,
+              "fuehrt_ein": [],
+              "art": "projekt"
+            }
+          ]
+        },
+        {
+          "id": "eigene-keywords-und-struktur",
+          "fach": "robot",
+          "titel": "Eigene Keywords",
+          "warum": "Was du gerade bei Funktionen gelernt hast, wendest du jetzt an: Aus vielen Schritten wird ein eigenes Keyword.",
+          "kannst": [
+            "Eigene Keywords mit Argumenten und Rückgabewert schreiben",
+            "Setup und Teardown für unabhängige Tests nutzen",
+            "Keywords in Resource-Dateien auslagern und einbinden"
+          ],
+          "lektionen": [
+            {
+              "id": "eigene-keywords",
+              "titel": "Eigene Keywords",
+              "dauer_min": 30,
+              "fuehrt_ein": [
+                "rf-keywords"
+              ]
+            },
+            {
+              "id": "argumente-und-return",
+              "titel": "Argumente und RETURN",
+              "dauer_min": 35,
+              "fuehrt_ein": [
+                "rf-argumente"
+              ]
+            },
+            {
+              "id": "setup-und-teardown",
+              "titel": "Setup und Teardown",
+              "dauer_min": 30,
+              "fuehrt_ein": [
+                "rf-setup"
+              ]
+            },
+            {
+              "id": "resource-dateien",
+              "titel": "Resource-Dateien",
+              "dauer_min": 35,
+              "fuehrt_ein": [
+                "rf-resources"
+              ]
+            },
+            {
+              "id": "mini-projekt-keywords-smoke-suite",
+              "titel": "Mini-Projekt: Keywords für die Smoke-Suite",
+              "dauer_min": 40,
+              "fuehrt_ein": [],
+              "art": "projekt"
+            }
+          ]
+        },
+        {
+          "id": "umgebungen-und-projekt",
+          "fach": "robot",
+          "titel": "Umgebungen und Projektaufbau",
+          "warum": "Derselbe Test soll auf mehreren Umgebungen laufen, ohne dass du ihn änderst.",
+          "kannst": [
+            "Werte pro Umgebung in Variablendateien ablegen",
+            "Ein Testprojekt übersichtlich aufbauen"
+          ],
+          "lektionen": [
+            {
+              "id": "mehrere-umgebungen",
+              "titel": "Mehrere Umgebungen",
+              "dauer_min": 35,
+              "fuehrt_ein": [
+                "rf-umgebungen"
+              ]
+            },
+            {
+              "id": "aufbau-eines-testprojekts",
+              "titel": "Aufbau eines Testprojekts",
+              "dauer_min": 30,
+              "fuehrt_ein": [
+                "rf-projekt"
+              ]
+            },
+            {
+              "id": "mini-projekt-testdaten-pro-umgebung-in-robot",
+              "titel": "Mini-Projekt: Testdaten pro Umgebung",
+              "dauer_min": 40,
+              "fuehrt_ein": [],
+              "art": "projekt"
+            }
+          ]
+        },
+        {
+          "id": "warten-und-abschluss",
+          "fach": "robot",
+          "titel": "Warten",
+          "warum": "Webseiten brauchen Zeit. Wer richtig wartet, bekommt Tests, die nicht zufällig rot sind.",
+          "kannst": [
+            "Statt fester Pausen auf den Zustand einer Seite warten",
+            "Erkennen, warum ein Web-Test manchmal rot ist"
+          ],
+          "lektionen": [
+            {
+              "id": "warten-statt-schlafen",
+              "titel": "Warten statt schlafen",
+              "dauer_min": 35,
+              "fuehrt_ein": [
+                "rf-warten"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titel": "Testsuite ausbauen",
+      "art": "Vertiefung",
+      "ziel": "Du hältst eine wachsende Suite übersichtlich.",
+      "danach": [
+        "Tests mit Tags auswählen",
+        "Einen Ablauf mit vielen Testdaten ausführen",
+        "Eine Web-Suite mit Resource-Datei, Setup und Tags pflegen"
+      ],
+      "bloecke": [
+        {
+          "id": "ablauf-und-organisation",
+          "fach": "robot",
+          "titel": "Tags, Ablauf und Testdaten",
+          "warum": "Je mehr Tests es gibt, desto wichtiger wird, welche davon laufen und mit welchen Daten.",
+          "kannst": [
+            "Tests mit Tags auswählen und datengetrieben ausführen",
+            "IF und FOR in Tests lesen und sparsam einsetzen",
+            "Erwartete Fehler mit TRY abfangen"
+          ],
+          "lektionen": [
+            {
+              "id": "tags",
+              "titel": "Tags",
+              "dauer_min": 25,
+              "fuehrt_ein": [
+                "rf-tags"
+              ]
+            },
+            {
+              "id": "if-for-und-try-in-robot",
+              "titel": "IF, FOR und TRY",
+              "dauer_min": 35,
+              "fuehrt_ein": [
+                "rf-kontrollfluss"
+              ]
+            },
+            {
+              "id": "datengetriebene-tests",
+              "titel": "Datengetriebene Tests",
+              "dauer_min": 30,
+              "fuehrt_ein": [
+                "rf-daten"
+              ]
+            },
+            {
+              "id": "mini-projekt-regressionslauf",
+              "titel": "Mini-Projekt: Regressionslauf mit Tags und Daten",
+              "dauer_min": 40,
+              "fuehrt_ein": [],
+              "art": "projekt"
+            }
+          ]
+        },
+        {
+          "id": "web-tests-verstehen",
+          "fach": "robot",
+          "titel": "Web-Suite für den Shop",
+          "warum": "Hier kommt alles zusammen: eine Web-Suite, wie sie im Team aussieht.",
+          "kannst": [
+            "Eine fremde Web-Suite lesen und einen Fehler im Keyword finden",
+            "Doppelte Tests zusammenfassen und einen neuen ergänzen"
+          ],
+          "lektionen": [
+            {
+              "id": "abschluss-web-test-fuer-den-shop",
+              "titel": "Mini-Projekt: Shop-Suite",
+              "dauer_min": 45,
+              "fuehrt_ein": [],
+              "art": "projekt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titel": "Lokal und im Team",
+      "art": "Vertiefung",
+      "ziel": "Du schreibst einen echten Test für die Teamsuite, lokal und in der Pipeline.",
+      "danach": [
+        "Robot Framework auf dem eigenen Rechner einrichten",
+        "Einen echten Test für die Teamsuite schreiben",
+        "Den Test in die Pipeline bringen und übergeben"
+      ],
+      "bloecke": [
+        {
+          "id": "auf-dem-eigenen-rechner",
+          "fach": "lokal",
+          "titel": "Auf dem eigenen Rechner",
+          "warum": "Bisher lief alles im Browser. Für die Testsuite des Teams brauchst du Robot Framework auf deinem Rechner.",
+          "kannst": [
+            "Robot Framework und die Browser Library lokal einrichten",
+            "Tests im Terminal starten und Log und Report lesen"
+          ],
+          "lektionen": [
+            {
+              "id": "robot-framework-installieren",
+              "titel": "Robot Framework installieren",
+              "dauer_min": 30,
+              "fuehrt_ein": [
+                "rf-installation"
+              ]
+            },
+            {
+              "id": "vs-code-und-robotcode",
+              "titel": "VS Code und RobotCode",
+              "dauer_min": 25,
+              "fuehrt_ein": [
+                "rf-vscode"
+              ]
+            },
+            {
+              "id": "der-erste-lokale-lauf",
+              "titel": "Der erste lokale Lauf",
+              "dauer_min": 30,
+              "fuehrt_ein": [
+                "rf-lokaler-lauf"
+              ]
+            },
+            {
+              "id": "browser-library-einrichten",
+              "titel": "Browser Library einrichten",
+              "dauer_min": 30,
+              "fuehrt_ein": [
+                "rf-browser-einrichten"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "abschlussprojekt",
+          "fach": "lokal",
+          "titel": "Abschlussprojekt",
+          "warum": "Du planst, schreibst und übergibst einen Test, von der Idee bis zum Review.",
+          "kannst": [
+            "Einen echten Test für die Teamsuite planen, schreiben und stabilisieren",
+            "Den Test in die Pipeline bringen und im Review übergeben"
+          ],
+          "lektionen": [
+            {
+              "id": "testfall-planen",
+              "titel": "Abschlussprojekt: Testfall planen",
+              "dauer_min": 40,
+              "fuehrt_ein": [],
+              "art": "projekt"
+            },
+            {
+              "id": "test-schreiben",
+              "titel": "Abschlussprojekt: Test schreiben",
+              "dauer_min": 40,
+              "fuehrt_ein": [],
+              "art": "projekt"
+            },
+            {
+              "id": "stabil-machen",
+              "titel": "Abschlussprojekt: Stabil machen",
+              "dauer_min": 40,
+              "fuehrt_ein": [],
+              "art": "projekt"
+            },
+            {
+              "id": "in-die-pipeline",
+              "titel": "Abschlussprojekt: In die Pipeline",
+              "dauer_min": 40,
+              "fuehrt_ein": [],
+              "art": "projekt"
+            },
+            {
+              "id": "review-und-uebergabe",
+              "titel": "Abschlussprojekt: Review und Übergabe",
+              "dauer_min": 40,
+              "fuehrt_ein": [],
+              "art": "projekt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titel": "Keywords in Python",
+      "art": "Vertiefung",
+      "ziel": "Du baust eigene Keywords in Python.",
+      "danach": [
+        "Fehler abfangen und verständlich melden",
+        "Eigene Keywords in Python schreiben",
+        "Venv und Pakete verstehen"
+      ],
+      "bloecke": [
+        {
+          "id": "ablaufsteuerung",
+          "fach": "python",
+          "titel": "Schleifen und Auswertung",
+          "warum": "Eigene Keywords in Python werten oft Listen und Logs aus. Dafür brauchst du mehr als if und for.",
+          "kannst": [
+            "Schleifen mit break und continue steuern",
+            "Doppelte Werte mit Sets finden und Mengen vergleichen",
+            "Logzeilen zählen und auswerten"
+          ],
+          "lektionen": [
+            {
               "id": "while-und-break",
               "titel": "while und break",
               "dauer_min": 25,
@@ -411,6 +793,14 @@
               "fuehrt_ein": [
                 "zaehlmuster",
                 "assert"
+              ]
+            },
+            {
+              "id": "tupel-und-sets",
+              "titel": "Sets",
+              "dauer_min": 25,
+              "fuehrt_ein": [
+                "sets"
               ]
             },
             {
@@ -433,29 +823,13 @@
         {
           "id": "funktionen-und-module",
           "fach": "python",
-          "titel": "Funktionen und Module",
+          "titel": "Module",
+          "warum": "Eine Python-Library für Robot Framework ist ein Modul. Hier lernst du, Code aufzuteilen und einzubinden.",
           "kannst": [
-            "Eigene Funktionen mit Parametern und Rückgabewert schreiben",
+            "Erkennen, wo eine Variable in Python gilt",
             "Module importieren und Code in eigene Module auslagern"
           ],
           "lektionen": [
-            {
-              "id": "funktionen-definieren",
-              "titel": "Funktionen definieren",
-              "dauer_min": 30,
-              "fuehrt_ein": [
-                "funktionen",
-                "return"
-              ]
-            },
-            {
-              "id": "parameter-und-standardwerte",
-              "titel": "Parameter und Standardwerte",
-              "dauer_min": 25,
-              "fuehrt_ein": [
-                "parameter"
-              ]
-            },
             {
               "id": "gueltigkeitsbereich",
               "titel": "Gültigkeitsbereich",
@@ -490,200 +864,10 @@
           ]
         },
         {
-          "id": "variablen-und-daten",
-          "fach": "robot",
-          "titel": "Variablen und Daten",
-          "kannst": [
-            "Variablen, Listen und Dictionaries in Robot Framework nutzen",
-            "Werte pro Umgebung in Variablendateien ablegen",
-            "Erkennen, wo eine Variable gilt und woher ihr Wert kommt"
-          ],
-          "lektionen": [
-            {
-              "id": "variablen",
-              "titel": "Variablen",
-              "dauer_min": 30,
-              "fuehrt_ein": [
-                "rf-variablen"
-              ]
-            },
-            {
-              "id": "listen-und-dictionaries",
-              "titel": "Listen und Dictionaries",
-              "dauer_min": 30,
-              "fuehrt_ein": [
-                "rf-listen-dicts"
-              ]
-            },
-            {
-              "id": "var-und-gueltigkeit",
-              "titel": "VAR und Gültigkeit",
-              "dauer_min": 30,
-              "fuehrt_ein": [
-                "rf-gueltigkeit"
-              ]
-            },
-            {
-              "id": "mehrere-umgebungen",
-              "titel": "Mehrere Umgebungen",
-              "dauer_min": 35,
-              "fuehrt_ein": [
-                "rf-umgebungen"
-              ]
-            },
-            {
-              "id": "mini-projekt-testdaten-pro-umgebung-in-robot",
-              "titel": "Mini-Projekt: Testdaten pro Umgebung",
-              "dauer_min": 40,
-              "fuehrt_ein": [],
-              "art": "projekt"
-            }
-          ]
-        },
-        {
-          "id": "eigene-keywords-und-struktur",
-          "fach": "robot",
-          "titel": "Eigene Keywords und Struktur",
-          "kannst": [
-            "Eigene Keywords mit Argumenten und Rückgabewert schreiben",
-            "Keywords in Resource-Dateien auslagern und einbinden",
-            "Ein Testprojekt übersichtlich aufbauen"
-          ],
-          "lektionen": [
-            {
-              "id": "eigene-keywords",
-              "titel": "Eigene Keywords",
-              "dauer_min": 30,
-              "fuehrt_ein": [
-                "rf-keywords"
-              ]
-            },
-            {
-              "id": "argumente-und-return",
-              "titel": "Argumente und RETURN",
-              "dauer_min": 35,
-              "fuehrt_ein": [
-                "rf-argumente"
-              ]
-            },
-            {
-              "id": "resource-dateien",
-              "titel": "Resource-Dateien",
-              "dauer_min": 35,
-              "fuehrt_ein": [
-                "rf-resources"
-              ]
-            },
-            {
-              "id": "aufbau-eines-testprojekts",
-              "titel": "Aufbau eines Testprojekts",
-              "dauer_min": 30,
-              "fuehrt_ein": [
-                "rf-projekt"
-              ]
-            },
-            {
-              "id": "mini-projekt-keywords-smoke-suite",
-              "titel": "Mini-Projekt: Keywords für die Smoke-Suite",
-              "dauer_min": 40,
-              "fuehrt_ein": [],
-              "art": "projekt"
-            }
-          ]
-        },
-        {
-          "id": "ablauf-und-organisation",
-          "fach": "robot",
-          "titel": "Ablauf und Organisation",
-          "kannst": [
-            "Setup und Teardown für unabhängige Tests nutzen",
-            "Tests mit Tags auswählen und datengetrieben ausführen",
-            "Erwartete Fehler mit TRY abfangen"
-          ],
-          "lektionen": [
-            {
-              "id": "if-for-und-try-in-robot",
-              "titel": "IF, FOR und TRY",
-              "dauer_min": 35,
-              "fuehrt_ein": [
-                "rf-kontrollfluss"
-              ]
-            },
-            {
-              "id": "setup-und-teardown",
-              "titel": "Setup und Teardown",
-              "dauer_min": 30,
-              "fuehrt_ein": [
-                "rf-setup"
-              ]
-            },
-            {
-              "id": "tags",
-              "titel": "Tags",
-              "dauer_min": 25,
-              "fuehrt_ein": [
-                "rf-tags"
-              ]
-            },
-            {
-              "id": "datengetriebene-tests",
-              "titel": "Datengetriebene Tests",
-              "dauer_min": 30,
-              "fuehrt_ein": [
-                "rf-daten"
-              ]
-            },
-            {
-              "id": "mini-projekt-regressionslauf",
-              "titel": "Mini-Projekt: Regressionslauf mit Tags und Daten",
-              "dauer_min": 40,
-              "fuehrt_ein": [],
-              "art": "projekt"
-            }
-          ]
-        },
-        {
-          "id": "web-tests-verstehen",
-          "fach": "robot",
-          "titel": "Web-Tests: Warten und Abschluss",
-          "kannst": [
-            "Statt fester Pausen auf den Zustand einer Seite warten",
-            "Einen vollständigen Web-Test für den Shop schreiben"
-          ],
-          "lektionen": [
-            {
-              "id": "warten-statt-schlafen",
-              "titel": "Warten statt schlafen",
-              "dauer_min": 35,
-              "fuehrt_ein": [
-                "rf-warten"
-              ]
-            },
-            {
-              "id": "abschluss-web-test-fuer-den-shop",
-              "titel": "Abschluss: Ein Web-Test für den Shop",
-              "dauer_min": 45,
-              "fuehrt_ein": [],
-              "art": "projekt"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titel": "Libraries in Python",
-      "art": "Vertiefung",
-      "ziel": "Du baust eigene Keywords in Python.",
-      "danach": [
-        "Fehler abfangen und verständlich melden",
-        "Eigene Keywords in Python schreiben",
-        "Venv und Pakete verstehen"
-      ],
-      "bloecke": [
-        {
           "id": "fehler-und-dateien",
           "fach": "python",
           "titel": "Fehler und Dateien",
+          "warum": "Ein gutes Keyword sagt, was schiefging. Dafür fängst du Fehler ab und meldest sie verständlich.",
           "kannst": [
             "Fehler abfangen und selbst mit raise melden",
             "Dateien und JSON lesen und schreiben"
@@ -743,6 +927,7 @@
           "id": "klassen",
           "fach": "python",
           "titel": "Klassen",
+          "warum": "Viele Libraries sind Klassen. Hier lernst du, sie zu lesen und selbst zu schreiben.",
           "kannst": [
             "Klassen mit Attributen und Methoden lesen und schreiben",
             "Entscheiden, wann sich eine Klasse lohnt"
@@ -785,7 +970,8 @@
         {
           "id": "bruecke-zu-robot-framework",
           "fach": "python",
-          "titel": "Brücke zu Robot Framework",
+          "titel": "Debugging und Pakete",
+          "warum": "Bevor du eigene Libraries baust: Fehler im eigenen Code finden und Pakete sauber installieren.",
           "kannst": [
             "Fehler systematisch eingrenzen, mit Logging statt print",
             "Erklären, wofür eine venv und pip da sind und Versionen lesen"
@@ -828,6 +1014,7 @@
           "id": "eigene-python-libraries",
           "fach": "robot",
           "titel": "Eigene Python-Libraries",
+          "warum": "Jetzt baust du Keywords in Python und benutzt sie in deinen Robot-Tests.",
           "kannst": [
             "Eigene Keywords in Python schreiben und in Tests nutzen",
             "Verständliche Meldungen und Fehler aus einer Library liefern"
@@ -865,61 +1052,17 @@
               "art": "projekt"
             }
           ]
-        }
-      ]
-    },
-    {
-      "titel": "Lokal und im Team",
-      "art": "Vertiefung",
-      "ziel": "Du schreibst einen echten Test für die Teamsuite, lokal und in der Pipeline.",
-      "danach": [
-        "Robot Framework auf dem eigenen Rechner einrichten",
-        "Einen echten Test für die Teamsuite schreiben",
-        "Den Test in die Pipeline bringen und übergeben"
-      ],
-      "bloecke": [
+        },
         {
-          "id": "auf-dem-eigenen-rechner",
+          "id": "libraries-testen",
           "fach": "lokal",
-          "titel": "Auf dem eigenen Rechner",
+          "titel": "Libraries testen",
+          "warum": "Auch eine Library hat Fehler. Mit pytest findest du sie, bevor ein Robot-Test rot wird.",
           "kannst": [
-            "Robot Framework und die Browser Library lokal einrichten",
-            "Tests im Terminal starten und Log und Report lesen",
-            "Eigene Libraries mit pytest testen"
+            "Eigene Libraries mit pytest testen",
+            "Einen Fehler in der Library finden, bevor ein Robot-Test rot wird"
           ],
           "lektionen": [
-            {
-              "id": "robot-framework-installieren",
-              "titel": "Robot Framework installieren",
-              "dauer_min": 30,
-              "fuehrt_ein": [
-                "rf-installation"
-              ]
-            },
-            {
-              "id": "vs-code-und-robotcode",
-              "titel": "VS Code und RobotCode",
-              "dauer_min": 25,
-              "fuehrt_ein": [
-                "rf-vscode"
-              ]
-            },
-            {
-              "id": "der-erste-lokale-lauf",
-              "titel": "Der erste lokale Lauf",
-              "dauer_min": 30,
-              "fuehrt_ein": [
-                "rf-lokaler-lauf"
-              ]
-            },
-            {
-              "id": "browser-library-einrichten",
-              "titel": "Browser Library einrichten",
-              "dauer_min": 30,
-              "fuehrt_ein": [
-                "rf-browser-einrichten"
-              ]
-            },
             {
               "id": "libraries-mit-pytest-testen",
               "titel": "Libraries mit pytest testen",
@@ -927,52 +1070,6 @@
               "fuehrt_ein": [
                 "rf-pytest"
               ]
-            }
-          ]
-        },
-        {
-          "id": "abschlussprojekt",
-          "fach": "lokal",
-          "titel": "Abschlussprojekt",
-          "kannst": [
-            "Einen echten Test für die Teamsuite planen, schreiben und stabilisieren",
-            "Den Test in die Pipeline bringen und im Review übergeben"
-          ],
-          "lektionen": [
-            {
-              "id": "testfall-planen",
-              "titel": "Abschlussprojekt: Testfall planen",
-              "dauer_min": 40,
-              "fuehrt_ein": [],
-              "art": "projekt"
-            },
-            {
-              "id": "test-schreiben",
-              "titel": "Abschlussprojekt: Test schreiben",
-              "dauer_min": 40,
-              "fuehrt_ein": [],
-              "art": "projekt"
-            },
-            {
-              "id": "stabil-machen",
-              "titel": "Abschlussprojekt: Stabil machen",
-              "dauer_min": 40,
-              "fuehrt_ein": [],
-              "art": "projekt"
-            },
-            {
-              "id": "in-die-pipeline",
-              "titel": "Abschlussprojekt: In die Pipeline",
-              "dauer_min": 40,
-              "fuehrt_ein": [],
-              "art": "projekt"
-            },
-            {
-              "id": "review-und-uebergabe",
-              "titel": "Abschlussprojekt: Review und Übergabe",
-              "dauer_min": 40,
-              "fuehrt_ein": [],
-              "art": "projekt"
             }
           ]
         }

@@ -15,7 +15,7 @@ Jetzt füllst du das Gerüst. Dabei hilft eine klare Aufteilung:
 
 - Die **Testdatei** in `tests/06__abschluss/` enthält nur fachliche Schritte, so wie im Plan.
 - Die **Resource-Datei** in `resources/` enthält die Keywords und oben die Selektoren als Variablen.
-- **Adressen und Zeitlimits** kommen aus der Variablendatei aus „Variablen und Daten“, das Passwort aus einer Umgebungsvariable.
+- **Adressen und Zeitlimits** kommen aus der Variablendatei aus „Umgebungen und Projektaufbau“, das Passwort aus einer Umgebungsvariable.
 
 So sieht das für die Anmeldung auf der Übungsseite aus:
 

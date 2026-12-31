@@ -397,7 +397,7 @@ log = ["ERROR login Timeout", "WARN suche langsam", "ERROR suche 500", "INFO log
 ```
 
 ```text tipp
-Mit `continue` überspringst du unpassende Zeilen früh. Was übrig bleibt, hängst du an die Trefferliste.
+Zwei Bedingungen ineinander: Erst muss das Level passen. Dann muss `dienst` `None` sein oder zum zweiten Wort der Zeile passen. Trifft beides zu, hängst du die Zeile an die Trefferliste.
 ```
 
 ```python check
@@ -416,11 +416,9 @@ def filtere(log, level="ERROR", dienst=None):
     treffer = []
     for zeile in log:
         teile = zeile.split()
-        if teile[0] != level:
-            continue
-        if dienst is not None and teile[1] != dienst:
-            continue
-        treffer.append(zeile)
+        if teile[0] == level:
+            if dienst is None or teile[1] == dienst:
+                treffer.append(zeile)
     return treffer
 
 print(filtere(log))

@@ -20,8 +20,12 @@ interface RohBlock {
   id: string;
   fach: Fach;
   titel: string;
+  /** Warum der Block jetzt dran ist: Verbindung zwischen Python und Robot Framework, auf der Startseite und nach dem Block davor. */
+  warum: string;
   /** 2 bis 3 Sätze „Das kannst du jetzt“ für den Abschluss des Blocks. */
   kannst: string[];
+  /** Eine Frage zum Erklären, für ein kurzes Gespräch mit Kollegen; in jedem Python-Block des Pflichtwegs. */
+  frage?: string;
   lektionen: PlanLektion[];
 }
 
@@ -32,7 +36,7 @@ export interface PlanBlock extends RohBlock {
 
 interface RohEtappe {
   titel: string;
-  /** Etappe 1 und 2 sind der gemeinsame Pflichtweg, 3 und 4 Vertiefung (Beschluss 28.12.2026, G-001). */
+  /** Etappe 1 und 2 sind der gemeinsame Pflichtweg, 3 bis 5 Vertiefung (Beschluss 31.12.2026). */
   art: 'Pflicht' | 'Vertiefung';
   ziel: string;
   /** Drei Sätze „Danach kannst du“ für die Startseite (UX-04); die Blöcke haben ihre eigenen. */
@@ -62,6 +66,9 @@ export const lehrplan = {
   /** Alle Blöcke in Lernreihenfolge, mit ihrer Etappe. */
   bloecke: plan.etappen.flatMap((e, i) => e.bloecke.map((b): PlanBlock => ({ ...b, etappe: i + 1 }))),
 };
+
+/** Letzte Etappe des Pflichtwegs: Danach haben alle im Team dasselbe Ziel erreicht, der Rest vertieft. */
+export const LETZTE_PFLICHT = Math.max(...lehrplan.etappen.filter((e) => e.art === 'Pflicht').map((e) => e.nummer));
 
 /** Etikett eines Blocks nach seinem Fach: So bleibt sichtbar, worum es geht (F118). */
 export const ETIKETT: Record<Fach, string> = { python: 'Python', robot: 'Robot Framework', lokal: 'Lokal' };

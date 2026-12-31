@@ -12,9 +12,9 @@ ziele:
 
 ## Vier Aufgaben, eine Empfehlung {id=vier-aufgaben typ=info}
 
-Hier prüfst du, ob die Etappe „Grundlagen“ sitzt, bevor die Etappe „Tests schreiben“ darauf aufbaut. Jede der vier Aufgaben gehört zu einem Block: „Wie Python tickt“, „Datenstrukturen“ und zweimal „Erste Tests“.
+Hier prüfst du, ob die Grundlagen sitzen, bevor es mit eigenen Web-Tests weitergeht. Jede der vier Aufgaben gehört zu einem Block: „Wie Python tickt“, „Dein erster Robot-Test“, „Datenstrukturen“ und „Tests starten und Fehler finden“.
 
-Es gibt keine Tipps. Die Musterlösung kannst du dir ansehen, die Aufgabe zählt dann aber als nicht gelöst. Am Ende siehst du pro Block, was gesessen hat. Sitzt alles, geht es mit „Tests schreiben“ weiter. Sonst empfiehlt der Abschluss, einen Block zu wiederholen. Gesperrt wird nichts, du entscheidest.
+Es gibt keine Tipps. Die Musterlösung kannst du dir ansehen, die Aufgabe zählt dann aber als nicht gelöst. Am Ende siehst du pro Block, was gesessen hat. Sitzt alles, geht es mit „Web-Tests schreiben“ weiter. Sonst empfiehlt der Abschluss, einen Block zu wiederholen. Gesperrt wird nichts, du entscheidest.
 
 ## Wartezeit aus der Konfiguration {id=wartezeit-aus-der-konfiguration typ=schreiben block=wie-python-tickt}
 
@@ -126,7 +126,7 @@ adressen = {"DEV": "https://dev.shop.test", "QA": "https://qa.shop.test", "PROD"
 print("PROD", adressen["PROD"])
 ```
 
-## Der rote Warenkorb {id=der-rote-warenkorb typ=bug sprache=robot block=erste-tests}
+## Der rote Warenkorb {id=der-rote-warenkorb typ=bug sprache=robot block=dein-erster-robot-test}
 
 Der Test prüft die Überschrift des Warenkorbs. Die Seite zeigt richtig `Warenkorb (3 Artikel)`, der Test ist trotzdem rot. Der Fehler liegt im Test.
 

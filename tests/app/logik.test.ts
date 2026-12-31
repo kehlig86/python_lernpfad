@@ -25,11 +25,11 @@ import {
   weiterpruefenNach,
   type Antwort,
 } from '../../src/lib/einstufung';
-import { etappeVon, kursRang, lehrplan } from '../../src/lib/lehrplan';
+import { etappeVon, kursRang, lehrplan, LETZTE_PFLICHT } from '../../src/lib/lehrplan';
 import { lektionen as alleLektionen } from '../../src/lib/lektionen';
 import { importiereFortschritt, leererFortschritt, type Fortschritt, type LektionStand } from '../../src/lib/fortschritt';
 import { fortschrittReducer } from '../../src/lib/fortschrittReducer';
-import { einfuehrungsLektionen, ersteLektion, etappenStand, etappenUmfang, lernpfadStand, meilensteinNach, naechsteLektion, offeneEinfuehrung, rhythmusText, wiederholungEmpfohlen } from '../../src/lib/lernweg';
+import { einfuehrungsLektionen, ersteLektion, etappenStand, etappenUmfang, lernpfadStand, meilensteinNach, naechsteLektion, offeneEinfuehrung, wiederholungEmpfohlen } from '../../src/lib/lernweg';
 import { mitNiveau, parseLektion, sichtbareSchritte } from '../../src/lib/lektion';
 import { lektionsNiveau, niveauVorschlag } from '../../src/lib/niveau';
 import { faelligeKarten, heute, kartenAnlegen, kartenBewerten, plusTage } from '../../src/lib/wiederholung';
@@ -238,8 +238,14 @@ describe('Einstufung', () => {
     const mittel = Object.fromEntries(block1.flatMap((l) => l.fuehrtEin.map((k) => [k, 'sicher' as const])));
     expect(istUeberspringbar(projekt1, mittel, alleLektionen)).toBe(true);
     expect(istUeberspringbar(projekt2, mittel, alleLektionen)).toBe(false);
-    expect(empfohlenerStart(alleLektionen, mittel)?.id).toBe('listen');
+    // Nach Block 1 kommt der erste Robot-Test: Die Einstufung prüft ihn in Teil 1 nicht, also wird er empfohlen, nicht übersprungen.
+    expect(empfohlenerStart(alleLektionen, mittel)?.blockId).toBe('dein-erster-robot-test');
     expect(praxisproben(alleLektionen, mittel)).toEqual([projekt1]);
+    // „Shop-Suite“ steht allein im Block: Hier entscheiden die Lektionen ihrer Etappe.
+    const shop = alleLektionen.find((l) => l.id === 'abschluss-web-test-fuer-den-shop')!;
+    const etappe3 = Object.fromEntries(alleLektionen.filter((l) => etappeVon(l)?.nummer === 3).flatMap((l) => l.fuehrtEin.map((k) => [k, 'sicher' as const])));
+    expect(istUeberspringbar(shop, etappe3, alleLektionen)).toBe(true);
+    expect(istUeberspringbar(shop, mittel, alleLektionen)).toBe(false);
     // Eine Lektion des Blocks fehlt noch: Das Mini-Projekt bleibt Pflicht.
     const ohneL01 = Object.fromEntries(Object.entries(mittel).filter(([k]) => !l01.fuehrtEin.includes(k)));
     expect(istUeberspringbar(projekt1, ohneL01, alleLektionen)).toBe(false);
@@ -451,7 +457,7 @@ describe('Stufe 2: Frage und Übung auf dem eigenen Rechner', () => {
   });
 
   it('Robot-Code in der Werkbank: sprache=robot nur bei Aufgaben, Standard ist Python', () => {
-    const datei = join(__dirname, '../../lessons/robot/erste-tests/der-erste-test.md');
+    const datei = join(__dirname, '../../lessons/robot/dein-erster-robot-test/der-erste-test.md');
     const text = readFileSync(datei, 'utf8');
     const l = parseLektion(text, datei);
     expect(l.schritte.find((s) => s.slug === 'erster-test-im-browser')?.sprache).toBe('robot');
@@ -495,16 +501,19 @@ describe('Stufe 2: Frage und Übung auf dem eigenen Rechner', () => {
     expect(mitNiveau(mitVariante)).toBe(true);
   });
 
-  it('Robot Framework im Browser hat Niveau-Wahl, Lokal nicht; „Erste Tests“ folgt auf die Python-Grundlagen', () => {
+  it('Robot Framework im Browser hat Niveau-Wahl, Lokal nicht; „Tests starten und Fehler finden“ folgt auf die Python-Grundlagen', () => {
     const robot = alleLektionen.filter((l) => l.fach === 'robot');
     expect(robot.length).toBeGreaterThan(0);
     // Der Etappen-Abschluss (F46) hat für alle Niveaus dieselben Aufgaben.
     expect(robot.filter((l) => l.blockId === 'erste-tests' && !l.etappenAbschluss).every((l) => mitNiveau(l))).toBe(true);
     expect(alleLektionen.filter((l) => l.fach === 'lokal').every((l) => !mitNiveau(l))).toBe(true);
-    // Lernreihenfolge nach Etappen: „Erste Tests“ folgt direkt auf „Datenstrukturen“, danach beginnt Etappe 2 mit „Web-Grundlagen“ (G-006).
+    // Lernreihenfolge nach Etappen: „Tests starten und Fehler finden“ folgt direkt auf „Datenstrukturen“, danach beginnt Etappe 2 mit „Web-Grundlagen“ (G-006).
     const letzteDaten = alleLektionen.filter((l) => l.blockId === 'datenstrukturen').at(-1)!;
-    expect(alleLektionen.indexOf(robot[0])).toBe(alleLektionen.indexOf(letzteDaten) + 1);
     const ersteTests = alleLektionen.filter((l) => l.blockId === 'erste-tests');
+    expect(alleLektionen.indexOf(ersteTests[0])).toBe(alleLektionen.indexOf(letzteDaten) + 1);
+    // Der allererste Robot-Test kommt früher, gleich nach „Wie Python tickt“: So ist von Anfang an klar, wofür Python da ist.
+    expect(robot[0].blockId).toBe('dein-erster-robot-test');
+    expect(alleLektionen[alleLektionen.indexOf(robot[0]) - 1].blockId).toBe('wie-python-tickt');
     expect(alleLektionen[alleLektionen.indexOf(ersteTests.at(-1)!) + 1].blockId).toBe('web-grundlagen');
   });
 });
@@ -547,9 +556,13 @@ describe('Einstufung blockweise: Teil 1, danach Block-Checks', () => {
     // Jeder nächste Block-Check ist der nächste Block im Lehrplan, der einen hat.
     const mitCheck = lehrplan.bloecke.filter((b) => einstufungsAufgaben(alleLektionen, [b.id]).length && !lehrplan.einstufungTeil1.includes(b.id));
     const teil1Ende = lehrplan.einstufungTeil1.at(-1)!;
-    expect(naechsterBlockCheck(teil1Ende, alleLektionen)).toBe(mitCheck[0].id);
-    for (let i = 0; i < mitCheck.length - 1; i++) expect(naechsterBlockCheck(mitCheck[i].id, alleLektionen)).toBe(mitCheck[i + 1].id);
-    expect(naechsterBlockCheck(mitCheck.at(-1)!.id, alleLektionen)).toBeNull();
+    // Teil 1 prüft zwei Python-Blöcke; dazwischen liegt „Dein erster Robot-Test“, er wird nicht übersprungen.
+    expect(mitCheck[0].id).toBe('dein-erster-robot-test');
+    expect(naechsterBlockCheck(lehrplan.einstufungTeil1, alleLektionen)).toBe(mitCheck[0].id);
+    for (let i = 0; i < mitCheck.length - 1; i++) expect(naechsterBlockCheck([mitCheck[i].id], alleLektionen)).toBe(mitCheck[i + 1].id);
+    expect(naechsterBlockCheck([mitCheck.at(-1)!.id], alleLektionen)).toBeNull();
+    // Schon geprüfte Blöcke kommen nicht noch einmal.
+    expect(naechsterBlockCheck([mitCheck[0].id], alleLektionen, blockErgebnis(mitCheck[1].id, () => 'basis'))).toBe(mitCheck[2].id);
     expect(weiterpruefenNach(lehrplan.einstufungTeil1, alleLektionen, blockErgebnis(teil1Ende, () => 'einstieg'))).toBeNull();
     expect(weiterpruefenNach(lehrplan.einstufungTeil1, alleLektionen, blockErgebnis(teil1Ende, () => 'basis'))).toBe(mitCheck[0].id);
   });
@@ -604,13 +617,13 @@ describe('Einstufung blockweise in Robot Framework: jeder Block ist ein Block-Ch
     expect(blockGeprueft('ablaufsteuerung', alleLektionen, blockErgebnis('variablen-und-daten', () => 'einstieg'))).toBe(false);
   });
 
-  it('„Erste Tests“ ist ein Block-Check, obwohl er in Etappe 1 liegt; angefangen wird er nicht mehr angeboten', () => {
+  it('„Tests starten und Fehler finden“ ist ein Block-Check, obwohl er in Etappe 1 liegt; angefangen wird er nicht mehr angeboten', () => {
     const f = leererFortschritt();
     expect(blockCheckAnbieten('erste-tests', alleLektionen, f)).toBe(true);
     const angefangen: Fortschritt = { ...f, lektionen: { [regulaerIn('erste-tests')[0].id]: { version: 2, schritte: {} } as LektionStand } };
     expect(blockCheckAnbieten('erste-tests', alleLektionen, angefangen)).toBe(false);
     expect(weiterpruefenNach(['variablen-und-daten'], alleLektionen, blockErgebnis('variablen-und-daten', () => 'basis'))).toBe(
-      naechsterBlockCheck('variablen-und-daten', alleLektionen),
+      naechsterBlockCheck(['variablen-und-daten'], alleLektionen),
     );
     expect(weiterpruefenNach(['variablen-und-daten'], alleLektionen, blockErgebnis('variablen-und-daten', () => 'einstieg'))).toBeNull();
   });
@@ -619,11 +632,11 @@ describe('Einstufung blockweise in Robot Framework: jeder Block ist ein Block-Ch
     const ergebnis = blockErgebnis('erste-tests', () => 'einstieg');
     expect(empfohlenerStart(alleLektionen, ergebnis)?.fach).toBe('python');
     expect(empfohlenerStart(alleLektionen, ergebnis, 'erste-tests')?.id).toBe(regulaerIn('erste-tests')[0].id);
-    // Sitzt nur „Erste Tests“, kommt der Abschluss von Etappe 1: Er prüft auch die Python-Blöcke (F46).
+    // Sitzt nur „Tests starten und Fehler finden“, kommt der Abschluss von Etappe 1: Er prüft auch die Python-Blöcke (F46).
     const sicher = blockErgebnis('erste-tests', () => 'sicher');
     expect(empfohlenerStart(alleLektionen, sicher, 'erste-tests')?.id).toBe('abschluss-etappe-1');
-    // Sitzt die ganze Etappe (Teil 1 und „Erste Tests“), geht es mit dem nächsten Block weiter.
-    const etappe = { ...blockErgebnis('wie-python-tickt', () => 'sicher'), ...blockErgebnis('datenstrukturen', () => 'sicher'), ...sicher };
+    // Sitzt die ganze Etappe, geht es mit dem nächsten Block weiter.
+    const etappe = { ...blockErgebnis('wie-python-tickt', () => 'sicher'), ...blockErgebnis('dein-erster-robot-test', () => 'sicher'), ...blockErgebnis('datenstrukturen', () => 'sicher'), ...sicher };
     const danach = lehrplan.bloecke[lehrplan.bloecke.findIndex((b) => b.id === 'erste-tests') + 1];
     expect(empfohlenerStart(alleLektionen, etappe, 'erste-tests')?.blockId).toBe(danach.id);
   });
@@ -634,8 +647,8 @@ describe('Einstufung blockweise in Robot Framework: jeder Block ist ein Block-Ch
       lektionen: b.length,
       minuten: b.reduce((m, l) => m + l.dauerMin, 0),
     });
-    expect(blockName('ablaufsteuerung')).toBe('„Ablaufsteuerung“');
-    expect(blockName('eigene-keywords-und-struktur')).toBe('„Eigene Keywords und Struktur“');
+    expect(blockName('ablaufsteuerung')).toBe('„Schleifen und Auswertung“');
+    expect(blockName('eigene-keywords-und-struktur')).toBe('„Eigene Keywords“');
   });
 });
 
@@ -651,9 +664,15 @@ describe('Lernpfad: Gesamtfortschritt und Wiederholung empfohlen (F53, O8)', () 
     const kurs = alleLektionen.filter((l) => !l.einfuehrung);
     expect(stand.gesamt).toBe(kurs.length);
     expect(stand.fertig).toBe(3);
-    expect(stand.proEtappe.map((s) => [s.etappe.nummer, s.fertig])).toEqual([[1, 2], [2, 1], [3, 0], [4, 0]]);
+    expect(stand.proEtappe.map((s) => [s.etappe.nummer, s.fertig])).toEqual([[1, 2], [2, 1], [3, 0], [4, 0], [5, 0]]);
     expect(stand.proEtappe.reduce((n, s) => n + s.gesamt, 0)).toBe(kurs.length);
-    expect(stand.proEtappe[0]).toMatchObject({ gesamt: 18, erreicht: false, perEinstufung: 0 });
+    expect(stand.proEtappe[0]).toMatchObject({ erreicht: false, perEinstufung: 0 });
+    // Der Pflichtteil zählt nur Etappe 1 und 2: Wer dort fertig ist, sieht keinen Rückstand durch die Vertiefung.
+    expect(stand.pflicht).toEqual({ gesamt: stand.proEtappe[0].gesamt + stand.proEtappe[1].gesamt, fertig: 3, ueberspringbar: 0, erreicht: false });
+    const pflicht = kurs.filter((l) => (etappeVon(l)?.nummer ?? 9) <= LETZTE_PFLICHT);
+    const amZiel: Fortschritt = { ...leererFortschritt(), lektionen: Object.fromEntries(pflicht.map((l) => fertig(l.id))) };
+    expect(lernpfadStand(amZiel, alleLektionen).pflicht.erreicht).toBe(true);
+    expect(meilensteinNach(pflicht.at(-1)!, amZiel, alleLektionen)).toMatchObject({ etappeGeschafft: true, pflichtGeschafft: true, naechsteEtappe: { nummer: LETZTE_PFLICHT + 1, art: 'Vertiefung' } });
     expect(stand.ueberspringbar).toBe(0);
   });
 
@@ -675,7 +694,7 @@ describe('Lernpfad: Gesamtfortschritt und Wiederholung empfohlen (F53, O8)', () 
     const ganz: Fortschritt = { ...leererFortschritt(), lektionen: Object.fromEntries(block.map((l) => fertig(l.id))) };
     expect(meilensteinNach(block[0], ganz, alleLektionen)).toBeNull();
     const m = meilensteinNach(letzte, ganz, alleLektionen)!;
-    expect(m.block.titel).toBe('Erste Tests');
+    expect(m.block.titel).toBe('Tests starten und Fehler finden');
     expect(m.block.kannst.length).toBeGreaterThanOrEqual(2);
     expect(m.naechsteEtappe).toBeUndefined();
     expect(m.etappeGeschafft).toBe(false);
@@ -684,7 +703,7 @@ describe('Lernpfad: Gesamtfortschritt und Wiederholung empfohlen (F53, O8)', () 
     // Sind auch die Python-Blöcke der Etappe geschafft, ist Etappe 1 erreicht: Angebot von Etappe 2.
     const etappe1 = alleLektionen.filter((l) => !l.einfuehrung && etappeVon(l)?.nummer === 1);
     const alle: Fortschritt = { ...leererFortschritt(), lektionen: Object.fromEntries(etappe1.map((l) => fertig(l.id))) };
-    expect(meilensteinNach(letzte, alle, alleLektionen)).toMatchObject({ etappe: { erreicht: true }, etappeGeschafft: true, naechsteEtappe: { nummer: 2 } });
+    expect(meilensteinNach(letzte, alle, alleLektionen)).toMatchObject({ etappe: { erreicht: true }, etappeGeschafft: true, pflichtGeschafft: false, naechsteEtappe: { nummer: 2 } });
     // Ein früherer Block derselben Etappe bleibt „Block geschafft“, auch wenn die Etappe schon erreicht ist.
     const block2 = alleLektionen.filter((l) => l.blockId === 'datenstrukturen').at(-1)!;
     expect(meilensteinNach(block2, alle, alleLektionen)).toMatchObject({ etappeGeschafft: false });
@@ -709,22 +728,22 @@ describe('Pflichtweg und Zeitangaben (Gutachten G-001, G-002)', () => {
       e.isDirectory() ? quellen(join(ordner, e.name)) : /\.tsx?$/.test(e.name) ? [join(ordner, e.name)] : [],
     );
 
-  it('Etappe 1 und 2 sind Pflicht, 3 und 4 Vertiefung', () => {
+  it('Etappe 1 und 2 sind Pflicht, 3 bis 5 Vertiefung', () => {
     expect(lehrplan.etappen.map((e) => [e.nummer, e.art])).toEqual([
       [1, 'Pflicht'],
       [2, 'Pflicht'],
       [3, 'Vertiefung'],
       [4, 'Vertiefung'],
+      [5, 'Vertiefung'],
     ]);
+    expect(LETZTE_PFLICHT).toBe(2);
   });
 
-  it('Umfang in Stunden aus dauer_min, Rhythmus nur als Beispiel', () => {
+  it('Umfang in Stunden aus dauer_min', () => {
     for (const e of lehrplan.etappen) {
       const u = etappenUmfang(e.nummer, alleLektionen);
       expect(u.stunden, `Etappe ${e.nummer}`).toBe(Math.max(1, Math.round(u.minuten / 60)));
     }
-    expect(rhythmusText(8)).toBe('mit 1 Stunde pro Woche etwa 2 Monate');
-    expect(rhythmusText(3)).toBe('mit 1 Stunde pro Woche etwa 3 Wochen');
   });
 
   it('kein Quelltext nennt feste Wochen, „Für alle“, „gesperrt“ oder „Allgemeines Niveau“', () => {

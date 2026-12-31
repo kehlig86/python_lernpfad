@@ -42,7 +42,7 @@ Räume Auf
 Ein Teardown läuft *immer*, auch wenn der Test rot war. Scheitert darin ein Schritt, laufen die übrigen trotzdem weiter. Scheitert dagegen das Suite Setup, laufen die Tests gar nicht erst: Sie sind alle rot mit `Parent suite setup failed`.
 
 ```markdown hintergrund
-`Run Keyword If Test Failed` gibt es nur im Test Teardown. Ein Bildschirmfoto bei jedem roten Test ist im Log viel wert; bei grünen Tests bläht es das Log nur auf. Im Block „Web-Tests: Warten und Abschluss“ steht dort `Take Screenshot` aus der Browser Library.
+`Run Keyword If Test Failed` gibt es nur im Test Teardown. Ein Bildschirmfoto bei jedem roten Test ist im Log viel wert; bei grünen Tests bläht es das Log nur auf. In einer Web-Suite steht dort `Take Screenshot` aus der Browser Library.
 
 `${TEST NAME}` und `${TEST MESSAGE}` sind eingebaute Variablen: der Name des laufenden Tests und seine Fehlermeldung.
 

@@ -31,7 +31,7 @@ In der App liegt `tests.robot` ganz oben, die anderen Dateien in ihren Ordnern d
 ```markdown hintergrund
 In der Pipeline (Etappe „Lokal und im Team“) sieht der Start meist so aus: `robot --outputdir results --variablefile variablen/umgebung.py:qa tests`. Den Ordner `results/` lädt die Pipeline danach als Artefakt hoch.
 
-Eine Datei `__init__.robot` in einem Testordner gilt für die ganze Suite dieses Ordners, etwa für ein gemeinsames Setup. Mehr zu Setups im Block „Ablauf und Organisation“.
+Eine Datei `__init__.robot` in einem Testordner gilt für die ganze Suite dieses Ordners, etwa für ein gemeinsames Setup. Setups kennst du aus dem Block „Eigene Keywords“.
 ```
 
 ## Was zeigt die Konsole? {id=was-zeigt-die-konsole typ=vorhersage sprache=robot}

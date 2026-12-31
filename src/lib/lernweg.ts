@@ -2,8 +2,7 @@
 // Die Einführung (art: einfuehrung) steht vor Stufe 1, zählt aber nur für alle, die sie angefangen haben.
 import { istUeberspringbar } from './einstufung';
 import type { Fortschritt } from './fortschritt';
-import { STUNDEN_PRO_WOCHE } from './kurs';
-import { etappeVon, lehrplan, planBlock, type PlanBlock, type PlanEtappe } from './lehrplan';
+import { etappeVon, LETZTE_PFLICHT, lehrplan, planBlock, type PlanBlock, type PlanEtappe } from './lehrplan';
 import type { Lektion } from './lektion';
 
 /** Lektionen der Einführung, in Reihenfolge. */
@@ -60,6 +59,8 @@ export interface LernpfadStand {
   gesamt: number;
   fertig: number;
   ueberspringbar: number;
+  /** Dasselbe nur für den Pflichtweg: Er ist das gemeinsame Ziel, die Vertiefung zählt nicht gegen einen. */
+  pflicht: { gesamt: number; fertig: number; ueberspringbar: number; erreicht: boolean };
   proEtappe: EtappenStand[];
 }
 
@@ -100,10 +101,15 @@ export function restText(minuten: number): string {
 export function lernpfadStand(f: Fortschritt, lektionen: Lektion[]): LernpfadStand {
   const kurs = kursLektionen(lektionen);
   const fertig = (l: Lektion) => !!f.lektionen[l.id]?.abgeschlossenAm;
+  const zaehle = (menge: Lektion[]) => ({
+    gesamt: menge.length,
+    fertig: menge.filter(fertig).length,
+    ueberspringbar: menge.filter((l) => !fertig(l) && istUeberspringbar(l, f.einstufung, lektionen)).length,
+  });
+  const pflicht = zaehle(kurs.filter((l) => (etappeVon(l)?.nummer ?? 0) <= LETZTE_PFLICHT));
   return {
-    gesamt: kurs.length,
-    fertig: kurs.filter(fertig).length,
-    ueberspringbar: kurs.filter((l) => !fertig(l) && istUeberspringbar(l, f.einstufung, lektionen)).length,
+    ...zaehle(kurs),
+    pflicht: { ...pflicht, erreicht: pflicht.gesamt > 0 && pflicht.fertig + pflicht.ueberspringbar === pflicht.gesamt },
     proEtappe: lehrplan.etappen.map((e) => etappenStand(e.nummer, f, lektionen)),
   };
 }
@@ -113,13 +119,6 @@ export function etappenUmfang(nummer: number, lektionen: Lektion[]): { lektionen
   const drin = kursLektionen(lektionen).filter((l) => etappeVon(l)?.nummer === nummer);
   const minuten = drin.reduce((m, l) => m + l.dauerMin, 0);
   return { lektionen: drin.length, minuten, stunden: Math.max(1, Math.round(minuten / 60)) };
-}
-
-/** Rhythmus als Beispiel: „mit 1 Stunde pro Woche etwa 2 Monate“ (ab etwa 7 Wochen in Monaten). */
-export function rhythmusText(stunden: number): string {
-  const wochen = Math.ceil(stunden / STUNDEN_PRO_WOCHE);
-  const monate = Math.round(wochen / 4.35);
-  return `mit ${STUNDEN_PRO_WOCHE} Stunde pro Woche etwa ${monate >= 2 ? `${monate} Monate` : `${wochen} Wochen`}`;
 }
 
 /**
@@ -138,6 +137,8 @@ export interface Meilenstein {
   etappe: EtappenStand;
   /** Letzter Block der Etappe und die Etappe erreicht: Die Karte wird zum Etappen-Abschluss. */
   etappeGeschafft: boolean;
+  /** Mit dieser Etappe ist der ganze Pflichtweg geschafft: eigener Moment, danach beginnt die Vertiefung. */
+  pflichtGeschafft: boolean;
   /** Nächste Etappe, beim Etappen-Abschluss. */
   naechsteEtappe?: PlanEtappe;
   /** Bilanz des Blocks (U10): selbst abgeschlossene Lektionen und aktive Lernzeit darin in Minuten. */
@@ -159,7 +160,8 @@ export function meilensteinNach(lektion: Lektion, f: Fortschritt, lektionen: Lek
   const letzterDerEtappe = lehrplan.bloecke.filter((b) => b.etappe === block.etappe).at(-1) === block;
   const etappeGeschafft = etappe.erreicht && letzterDerEtappe;
   const naechsteEtappe = etappeGeschafft ? lehrplan.etappen.find((e) => e.nummer === block.etappe + 1) : undefined;
+  const pflichtGeschafft = etappeGeschafft && block.etappe === LETZTE_PFLICHT && lernpfadStand(f, lektionen).pflicht.erreicht;
   const fertig = imBlock.filter((l) => f.lektionen[l.id]?.abgeschlossenAm);
   const sek = fertig.reduce((summe, l) => summe + Object.values(f.lektionen[l.id].schritte).reduce((s, st) => s + (st.aktivSek ?? 0), 0), 0);
-  return { block, etappe, etappeGeschafft, naechsteEtappe, bilanz: { lektionen: fertig.length, aktivMin: Math.round(sek / 60) } };
+  return { block, etappe, etappeGeschafft, pflichtGeschafft, naechsteEtappe, bilanz: { lektionen: fertig.length, aktivMin: Math.round(sek / 60) } };
 }

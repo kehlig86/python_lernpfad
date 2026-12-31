@@ -3,6 +3,7 @@ import { istHolprig, schrittStand } from '../lib/ablauf';
 import { dauerText } from '../lib/einstufung';
 import type { LektionStand, SchrittStand } from '../lib/fortschritt';
 import { ANTWORT_TYPEN, ausblickVon, mitNiveau, NIVEAUS, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
+import { ZIEL } from '../lib/kurs';
 import { planBlock } from '../lib/lehrplan';
 import { restText, type EtappenStand, type Meilenstein } from '../lib/lernweg';
 import { NIVEAU_INFO, niveauVorschlag } from '../lib/niveau';
@@ -234,7 +235,7 @@ function EinfuehrungGeschafft({ lektion, schritte, stand, sicherungFaellig, onEx
  */
 function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilenstein }) {
   const { lektion, schritte, stand, niveau, onZuSchritt, onNiveau, onLernpfad, sicherungFaellig, onExport, kursWeiter } = props;
-  const { block, etappe, etappeGeschafft, naechsteEtappe } = meilenstein;
+  const { block, etappe, etappeGeschafft, pflichtGeschafft, naechsteEtappe } = meilenstein;
   const vorschlag = mitNiveau(lektion) ? niveauVorschlag(niveau, schritte, stand) : null;
   const naechste = kursWeiter?.lektion;
   const naechsterBlock = naechste && planBlock(naechste.blockId);
@@ -245,9 +246,9 @@ function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilen
         {etappeGeschafft ? `Etappe ${etappe.etappe.nummer}: ${etappe.etappe.titel}` : `Etappe ${etappe.etappe.nummer}: ${etappe.fertig} von ${etappe.gesamt} Lektionen`}
       </p>
       <h1 ref={(h) => h?.focus({ preventScroll: true })} tabIndex={-1}>
-        {etappeGeschafft ? `Etappe ${etappe.etappe.nummer} geschafft` : 'Block geschafft'}
+        {pflichtGeschafft ? 'Pflichtteil geschafft' : etappeGeschafft ? `Etappe ${etappe.etappe.nummer} geschafft` : 'Block geschafft'}
       </h1>
-      <p className="abschluss-lead">{etappeGeschafft ? etappe.etappe.ziel : block.titel}</p>
+      <p className="abschluss-lead">{pflichtGeschafft ? ZIEL : etappeGeschafft ? etappe.etappe.ziel : block.titel}</p>
       {meilenstein.bilanz.lektionen > 0 && (
         <p className="abschluss-bilanz">
           {meilenstein.bilanz.lektionen === 1 ? '1 Lektion' : `${meilenstein.bilanz.lektionen} Lektionen`}
@@ -266,12 +267,28 @@ function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilen
         </ul>
       </section>
 
+      {block.frage && (
+        <section className="abschluss-frage" aria-labelledby="frage-titel">
+          <h2 id="frage-titel">Erklär es jemandem im Team</h2>
+          <Markdown text={block.frage} />
+        </section>
+      )}
+
       {naechsteEtappe && (
         <section className="abschluss-naechste-etappe" aria-labelledby="naechste-etappe-titel">
           <h2 id="naechste-etappe-titel">
             {naechsteEtappe.art === 'Pflicht' ? 'Weiter mit' : 'Als Vertiefung:'} Etappe {naechsteEtappe.nummer}, {naechsteEtappe.titel}
           </h2>
-          <p>{naechsteEtappe.ziel}</p>
+          <p>
+            {naechsteEtappe.ziel}
+            {pflichtGeschafft && ' Ab hier entscheidest du, was du für deine Arbeit brauchst.'}
+          </p>
+        </section>
+      )}
+      {!naechsteEtappe && naechsterBlock && naechsterBlock !== block && (
+        <section className="abschluss-naechste-etappe" aria-labelledby="naechster-block-titel">
+          <h2 id="naechster-block-titel">Als Nächstes: {naechsterBlock.titel}</h2>
+          <p>{naechsterBlock.warum}</p>
         </section>
       )}
       <Ausblick lektion={lektion} />

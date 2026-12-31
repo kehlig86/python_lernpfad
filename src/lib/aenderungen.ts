@@ -12,6 +12,14 @@ export interface Aenderung {
 
 const AENDERUNGEN: Aenderung[] = [
   {
+    datum: '2026-12-31',
+    punkte: [
+      'Neue Reihenfolge: Python kommt, kurz bevor du es brauchst.',
+      'Pflicht sind Etappe 1 und 2, beide komplett im Browser.',
+      'Dein Lernstand bleibt, erledigte Lektionen zählen weiter.',
+    ],
+  },
+  {
     datum: '2026-12-27',
     punkte: [
       'Robot-Konsole und Log lassen sich besser lesen.',

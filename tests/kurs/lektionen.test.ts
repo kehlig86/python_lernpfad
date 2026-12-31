@@ -38,7 +38,7 @@ import {
 
 // Schritte zum Lesen und Verstehen (für die Kursregel zum Verhältnis von Lesen und Schreiben).
 const LESE_TYPEN: readonly Schritt['typ'][] = ['info', 'vorhersage', 'robot', 'frage'];
-import { lehrplan as plan, planBlock } from '../../src/lib/lehrplan';
+import { lehrplan as plan, LETZTE_PFLICHT, planBlock } from '../../src/lib/lehrplan';
 import { pruefeSelektor, zieleEntfernen } from '../../src/lib/selektor';
 
 interface Ergebnis {
@@ -250,10 +250,24 @@ describe('Lehrplan', () => {
     expect(eingefuehrt.filter((k) => !(k in lehrplan.konzepte)), 'fehlt in "konzepte"').toEqual([]);
   });
 
-  it('Etappen: jede hat Blöcke, Etappe 1 endet mit Robot-Tests', () => {
+  it('Etappen: jede hat Blöcke, der Pflichtteil läuft komplett im Browser und endet mit Robot Framework', () => {
     for (const e of lehrplan.etappen) expect(lehrplan.bloecke.some((b) => b.etappe === e.nummer), `Etappe ${e.nummer} ohne Block`).toBe(true);
-    // Etappe 1 schließt mit dem Lesen von Log und Report: Ihr letzter Block ist Robot Framework.
-    expect(lehrplan.bloecke.filter((b) => b.etappe === 1).at(-1)?.fach).toBe('robot');
+    // Etappe 1 schließt mit dem Finden von Fehlern, Etappe 2 mit einem eigenen Web-Test.
+    for (const e of lehrplan.etappen.filter((x) => x.art === 'Pflicht')) {
+      const bloecke = lehrplan.bloecke.filter((b) => b.etappe === e.nummer);
+      expect(bloecke.at(-1)?.fach, e.titel).toBe('robot');
+      expect(bloecke.filter((b) => b.fach === 'lokal').map((b) => b.id), e.titel).toEqual([]);
+    }
+    expect(lehrplan.etappen.map((e) => e.art)).toEqual(['Pflicht', 'Pflicht', 'Vertiefung', 'Vertiefung', 'Vertiefung']);
+  });
+
+  it('jeder Block sagt in ein bis zwei Sätzen, warum er jetzt dran ist; Python-Blöcke der Pflicht haben eine Frage zum Erklären', () => {
+    for (const b of lehrplan.bloecke) {
+      expect(b.warum, b.titel).toMatch(/\.$/);
+      expect(b.warum.length, b.warum).toBeLessThanOrEqual(130);
+      expect(!!b.frage, b.titel).toBe(b.fach === 'python' && b.etappe <= LETZTE_PFLICHT);
+      if (b.frage) expect(b.frage, b.titel).toMatch(/\?$|\.$/);
+    }
   });
 
   it('jeder Block hat 2 bis 3 Sätze „Das kannst du jetzt“, je höchstens 80 Zeichen (F119)', () => {
@@ -276,24 +290,23 @@ describe('Lehrplan', () => {
     }
   });
 
-  it('Lokal: Abschlussprojekt nur im letzten Block und dort durchgehend, alle anderen Lektionen führen Neues ein', () => {
-    const bloecke = lehrplan.bloecke.filter((b) => b.fach === 'lokal');
-    const letzter = bloecke.at(-1)!;
-    for (const block of bloecke) {
+  it('Lokal: Abschlussprojekt nur im Block „abschlussprojekt“ und dort durchgehend, alle anderen Lektionen führen Neues ein', () => {
+    for (const block of lehrplan.bloecke.filter((b) => b.fach === 'lokal')) {
       for (const l of block.lektionen) {
-        const projekt = block === letzter;
+        const projekt = block.id === 'abschlussprojekt';
         expect([l.id, l.art === 'projekt', l.titel.startsWith('Abschlussprojekt:')]).toEqual([l.id, projekt, projekt]);
         expect(l.fuehrt_ein.length > 0, `${l.id}: neue Konzepte nur außerhalb des Abschlussprojekts`).toBe(!projekt);
       }
     }
   });
 
-  it('Robot Framework: jeder Block endet mit genau einem Mini-Projekt oder Abschluss, alle anderen Lektionen führen Neues ein', () => {
+  it('Robot Framework: jeder Block mit mehr als drei Lektionen endet mit genau einem Mini-Projekt, alle anderen Lektionen führen Neues ein', () => {
     for (const block of lehrplan.bloecke.filter((b) => b.fach === 'robot')) {
       // Ein Etappen-Abschluss (F46) darf nach dem Mini-Projekt stehen; eigene Regel unten.
       const reihe = block.lektionen.filter((l) => l.art !== 'abschluss');
       const projekte = reihe.filter((l) => l.art === 'projekt');
-      expect(projekte.map((l) => l.id), block.id).toEqual([reihe.at(-1)!.id]);
+      // Kurze Blöcke dürfen ohne Mini-Projekt auskommen: „Dein erster Robot-Test“ soll nach einer Sitzung geschafft sein.
+      if (projekte.length || reihe.length > 3) expect(projekte.map((l) => l.id), block.id).toEqual([reihe.at(-1)!.id]);
       for (const l of block.lektionen) {
         expect(l.titel.startsWith('Mini-Projekt:') || l.titel.startsWith('Abschluss:'), l.id).toBe(l.art === 'projekt' || l.art === 'abschluss');
         expect(l.fuehrt_ein.length > 0, `${l.id}: neue Konzepte nur außerhalb von Mini-Projekt und Abschluss`).toBe(!l.art);
@@ -301,13 +314,12 @@ describe('Lehrplan', () => {
     }
   });
 
-  it('Etappen-Abschluss (F46): ganz am Ende des letzten Blocks einer Etappe, nach dem Mini-Projekt; prüft jeden Block der Etappe', () => {
+  it('Etappen-Abschluss (F46): ganz am Ende des letzten Blocks einer Etappe; prüft jeden Block der Etappe', () => {
     for (const block of lehrplan.bloecke) {
       for (const [i, l] of block.lektionen.entries()) {
         if (l.art !== 'abschluss') continue;
         const letzter = lehrplan.bloecke.filter((b) => b.etappe === block.etappe).at(-1);
         expect([l.id, block.id, i]).toEqual([l.id, letzter!.id, block.lektionen.length - 1]);
-        expect(block.lektionen[i - 1]?.art, `${l.id}: vor dem Abschluss steht das Mini-Projekt`).toBe('projekt');
         const datei = lektionen.find((x) => x.id === l.id)!;
         const geprueft = new Set(datei.schritte.flatMap((s) => (s.block ? [s.block] : [])));
         const bloeckeDerEtappe = lehrplan.bloecke.filter((b) => b.etappe === block.etappe).map((b) => b.id);

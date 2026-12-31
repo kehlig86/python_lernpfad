@@ -104,14 +104,16 @@ export function haeufigstesNiveau(auswertung: Auswertung): Niveau {
 
 /**
  * Überspringbar: Alle Konzepte der Lektion sitzen laut Einstufung. Ein Mini-Projekt führt nichts Neues ein; es ist
- * überspringbar, wenn jede reguläre Lektion seines Blocks es ist, ein Etappen-Abschluss, wenn das für alle geprüften Blöcke
+ * überspringbar, wenn jede reguläre Lektion seines Blocks es ist (steht es allein im Block, die seiner Etappe), ein Etappen-Abschluss, wenn das für alle geprüften Blöcke
  * gilt. Wird nur angezeigt, nicht abgehakt.
  */
 export function istUeberspringbar(lektion: Lektion, einstufung: Fortschritt['einstufung'], lektionen: Lektion[]): boolean {
   if (!lektion.projekt && !lektion.etappenAbschluss) return lektion.fuehrtEin.length > 0 && lektion.fuehrtEin.every((k) => einstufung?.[k] === 'sicher');
   // Mini-Projekt: die regulären Lektionen seines Blocks. Etappen-Abschluss (F46): die aller Blöcke, die er prüft.
   const bloecke = lektion.etappenAbschluss ? new Set(lektion.schritte.flatMap((s) => (s.block ? [s.block] : []))) : new Set([lektion.blockId]);
-  const regulaer = lektionen.filter((l) => !l.projekt && !l.etappenAbschluss && !l.einfuehrung && bloecke.has(l.blockId));
+  const lehrt = lektionen.filter((l) => !l.projekt && !l.etappenAbschluss && !l.einfuehrung);
+  let regulaer = lehrt.filter((l) => bloecke.has(l.blockId));
+  if (!regulaer.length && lektion.projekt) regulaer = lehrt.filter((l) => planBlock(l.blockId)?.etappe === planBlock(lektion.blockId)?.etappe);
   return regulaer.length > 0 && regulaer.every((l) => istUeberspringbar(l, einstufung, lektionen));
 }
 
@@ -198,13 +200,18 @@ export function blockCheckMoeglich(block: string, lektionen: Lektion[]): boolean
 }
 
 /**
- * Nächster Block nach `block` in der Lernreihenfolge (Etappen), für den es einen Block-Check gibt; null nach dem letzten.
- * Über die Fächer hinweg: Nach Teil 1 kommt „Erste Tests“ (Robot Framework), danach „Ablaufsteuerung“ (Python).
+ * Nächster Block nach `bloecke` in der Lernreihenfolge (Etappen), für den es einen Block-Check gibt; null nach dem letzten.
+ * Über die Fächer hinweg und ohne Lücke: Teil 1 prüft zwei Python-Blöcke, dazwischen liegt „Dein erster Robot-Test“.
+ * Der kommt darum zuerst, danach „Tests starten und Fehler finden“.
  */
-export function naechsterBlockCheck(block: string, lektionen: Lektion[]): string | null {
+export function naechsterBlockCheck(bloecke: readonly string[], lektionen: Lektion[], einstufung: Fortschritt['einstufung'] = undefined): string | null {
   const reihe = lehrplan.bloecke;
-  const ab = reihe.findIndex((b) => b.id === block);
-  return reihe.slice(ab + 1).find((b) => blockCheckMoeglich(b.id, lektionen))?.id ?? null;
+  const ab = reihe.findIndex((b) => bloecke.includes(b.id));
+  return (
+    reihe
+      .slice(ab + 1)
+      .find((b) => !bloecke.includes(b.id) && blockCheckMoeglich(b.id, lektionen) && !blockGeprueft(b.id, lektionen, einstufung))?.id ?? null
+  );
 }
 
 /**
@@ -214,7 +221,7 @@ export function naechsterBlockCheck(block: string, lektionen: Lektion[]): string
 export function weiterpruefenNach(bloecke: readonly string[], lektionen: Lektion[], einstufung: Fortschritt['einstufung']): string | null {
   const letzter = [...bloecke].sort((a, b) => lehrplan.bloecke.findIndex((x) => x.id === a) - lehrplan.bloecke.findIndex((x) => x.id === b)).at(-1);
   if (!letzter || !blockSitzt(letzter, lektionen, einstufung)) return null;
-  return naechsterBlockCheck(letzter, lektionen);
+  return naechsterBlockCheck(bloecke, lektionen, einstufung);
 }
 
 /**

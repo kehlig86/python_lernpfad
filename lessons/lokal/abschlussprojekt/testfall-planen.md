@@ -266,7 +266,7 @@ Fang mit dem Test an und lass ihn laufen: Robot meldet jedes Keyword, das noch f
 ```
 
 ```text tipp
-Der Lauf hält beim ersten roten Keyword an. Meldet er später `Variable '${PASSWORT}' not found.`, leg die Variable wie in „Variablen und Daten“ mit `${PASSWORT: Secret}    %{TESTPASS}` an.
+Der Lauf hält beim ersten roten Keyword an. Meldet er später `Variable '${PASSWORT}' not found.`, leg die Variable wie in „Umgebungen und Projektaufbau“ mit `${PASSWORT: Secret}    %{TESTPASS}` an.
 ```
 
 ```markdown merksatz

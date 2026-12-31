@@ -3,8 +3,8 @@
 import { blockCheckAnbieten, einstufungsAufgaben, geschaetzteMinuten, istUeberspringbar } from '../lib/einstufung';
 import type { Fortschritt } from '../lib/fortschritt';
 import { ETAPPEN_HINWEIS, WARUM_PYTHON, ZIEL } from '../lib/kurs';
-import { ETIKETT, etappeVon, etappenBloecke, lehrplan, type PlanBlock, type PlanEtappe } from '../lib/lehrplan';
-import { einfuehrungsLektionen, etappenRest, etappenUmfang, lernpfadStand, naechsteLektion, restText, rhythmusText, wiederholungEmpfohlen } from '../lib/lernweg';
+import { ETIKETT, etappeVon, etappenBloecke, LETZTE_PFLICHT, lehrplan, type PlanBlock, type PlanEtappe } from '../lib/lehrplan';
+import { einfuehrungsLektionen, etappenRest, etappenUmfang, lernpfadStand, naechsteLektion, restText, wiederholungEmpfohlen } from '../lib/lernweg';
 import { faelligeKarten } from '../lib/wiederholung';
 import { sichtbareSchritte, type Lektion, type Niveau } from '../lib/lektion';
 import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
@@ -112,7 +112,7 @@ function ZeitleisteEtappe({ etappe, lektionen, fortschritt, onOeffne }: { etappe
           Etappe {etappe.nummer}: {etappe.titel}
         </p>
         <p className="weg-meta">{umfangText(etappe, lektionen)}</p>
-        {erste && <p className="weg-rhythmus">Zum Beispiel {rhythmusText(etappenUmfang(1, lektionen).stunden)}.</p>}
+        {erste && <p className="weg-rhythmus">In deinem Tempo, dein Stand bleibt gespeichert.</p>}
         <details className="etappe-mehr">
           {/* Bei jeder Etappe gleich: Drin steckt überall dasselbe (Ziel, Danach kannst du, Blöcke, Lektionen). */}
           <summary>Was du lernst und die Lektionen</summary>
@@ -127,7 +127,7 @@ function ZeitleisteEtappe({ etappe, lektionen, fortschritt, onOeffne }: { etappe
             <p className="weg-warum">
               {erste && (
                 <>
-                  <strong>Warum zuerst Python?</strong> {WARUM_PYTHON}
+                  <strong>Warum Python?</strong> {WARUM_PYTHON}
                 </>
               )}
               {ETAPPEN_HINWEIS[etappe.nummer]}
@@ -163,7 +163,7 @@ export function WegKurz({ lektionen, fortschritt, onOeffne, einstufungMinuten }:
     <section id="etappen" className="start-abschnitt" aria-labelledby="weg-titel">
       <div className="abschnitt-kopf">
         <h2 id="weg-titel">Dein Weg</h2>
-        <p>Etappe 1 und 2 sind der gemeinsame Weg für alle im Team. Etappe 3 und 4 vertiefen.</p>
+        <p>Etappe 1 und 2 sind der gemeinsame Weg für alle im Team. Danach vertiefst du, was du für deine Arbeit brauchst.</p>
       </div>
       <div className="weg-kurz">
         <ol className="zeitleiste">
@@ -175,18 +175,22 @@ export function WegKurz({ lektionen, fortschritt, onOeffne, einstufungMinuten }:
               <p className="weg-meta">{einstufungMinuten !== null ? `${einfuehrung} oder etwa ${einstufungMinuten} Minuten` : einfuehrung}</p>
             </div>
           </li>
-          {lehrplan.etappen.map((e) => (
+          {lehrplan.etappen.slice(0, LETZTE_PFLICHT).map((e) => (
             <ZeitleisteEtappe key={e.nummer} etappe={e} lektionen={lektionen} fortschritt={fortschritt} onOeffne={onOeffne} />
           ))}
+          {/* Das Ziel steht dort, wo der gemeinsame Weg endet, nicht hinter der Vertiefung. */}
           <li>
             <span className="zeitleiste-marke zeitleiste-marke-ziel" aria-hidden="true">
               <Fahne />
             </span>
             <div>
-              <p className="zeitleiste-titel">Am Ziel</p>
+              <p className="zeitleiste-titel">Am Ziel: Pflichtteil geschafft</p>
               <p>{ZIEL}</p>
             </div>
           </li>
+          {lehrplan.etappen.slice(LETZTE_PFLICHT).map((e) => (
+            <ZeitleisteEtappe key={e.nummer} etappe={e} lektionen={lektionen} fortschritt={fortschritt} onOeffne={onOeffne} />
+          ))}
         </ol>
       </div>
     </section>
@@ -259,6 +263,7 @@ function EinfuehrungsKarte({ fortschritt, lektionen, verfuegbar, onOeffne }: Omi
     id: 'einfuehrung',
     fach: 'python',
     etappe: 0,
+    warum: '',
     kannst: [],
     titel: lehrplan.einfuehrung.titel,
     lektionen: lehrplan.einfuehrung.lektionen.map((l) => ({ ...l, fuehrt_ein: [] })),
@@ -284,7 +289,7 @@ function EinfuehrungsKarte({ fortschritt, lektionen, verfuegbar, onOeffne }: Omi
 
 /**
  * Fortschritt oben im Lernpfad (UX-21): das nahe Ziel, die Etappe der nächsten Lektion, mit Restzeit. Ihr Balken steht
- * direkt darunter an der Etappe. Der Gesamtstand steht klein: Er wächst bei einer Stunde pro Woche nur langsam.
+ * direkt darunter an der Etappe. Der Gesamtstand steht klein und zählt nur den Pflichtteil: Vertiefung ist kein Rückstand.
  */
 function Gesamtfortschritt({ fortschritt, lektionen }: { fortschritt: Fortschritt; lektionen: Lektion[] }) {
   const stand = lernpfadStand(fortschritt, lektionen);
@@ -303,8 +308,14 @@ function Gesamtfortschritt({ fortschritt, lektionen }: { fortschritt: Fortschrit
         </p>
       )}
       <p className="weg-gesamt-text">
-        Insgesamt {stand.fertig} von {stand.gesamt} Lektionen abgeschlossen
-        {stand.ueberspringbar > 0 && `, ${stand.ueberspringbar} laut Einstufung überspringbar`}.
+        {stand.pflicht.erreicht ? (
+          `Pflichtteil geschafft. Vertiefung: ${stand.fertig - stand.pflicht.fertig} von ${stand.gesamt - stand.pflicht.gesamt} Lektionen abgeschlossen.`
+        ) : (
+          <>
+            Pflichtteil: {stand.pflicht.fertig} von {stand.pflicht.gesamt} Lektionen abgeschlossen
+            {stand.pflicht.ueberspringbar > 0 && `, ${stand.pflicht.ueberspringbar} laut Einstufung überspringbar`}.
+          </>
+        )}
       </p>
     </div>
   );
@@ -376,6 +387,7 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
             <summary className="weg-stufe-kopf">
               <h3 className="weg-stufe-titel">
                 Etappe {etappe.nummer}: {etappe.titel}
+                <span className="weg-art">{etappe.art}</span>
               </h3>
               <span className="weg-stufe-stand">{erreicht ? '✓ geschafft' : `${fertig} von ${gesamt}`}</span>
               {gesamt > 0 && (
@@ -386,7 +398,7 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
             </summary>
             <div className="weg-stufe-inhalt">
               <p className="weg-stufe-hinweis">
-                {etappe.art}: {etappe.ziel}
+                {etappe.ziel}
                 {hinweis && ` ${hinweis}`}
               </p>
               {bloecke.map(karte)}

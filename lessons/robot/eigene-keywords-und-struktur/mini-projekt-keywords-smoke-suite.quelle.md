@@ -12,7 +12,7 @@ ziele:
 
 ## Die Suite mit Keywords {id=die-suite-mit-keywords typ=info niveau=einstieg}
 
-Die Smoke-Suite aus dem Block „Erste Tests“ hat ein Kollege umgebaut: Die Prüfungen stecken jetzt in Keywords in `smoke.resource`, die Tests in `tests.robot` lesen sich wie eine Checkliste. Alles aus diesem Block steckt drin: eigene Keywords mit `[Documentation]`, `[Arguments]` und `RETURN`, Variablen und Libraries in der Resource-Datei.
+Die Smoke-Suite aus dem Block „Tests starten und Fehler finden“ hat ein Kollege umgebaut: Die Prüfungen stecken jetzt in Keywords in `smoke.resource`, die Tests in `tests.robot` lesen sich wie eine Checkliste. Alles aus diesem Block steckt drin: eigene Keywords mit `[Documentation]`, `[Arguments]` und `RETURN`, Variablen und Libraries in der Resource-Datei.
 
 Lies zuerst die Tests, dann die Keywords. Frag dich bei jedem Aufruf: Welche Werte gehen hinein, was kommt heraus?
 
