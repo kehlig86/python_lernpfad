@@ -57,7 +57,7 @@ UMGEBUNGEN = {
 }
 
 def get_variables(umgebung="dev"):
-    werte = dict(GEMEINSAM)
+    werte = GEMEINSAM.copy()
     werte.update(UMGEBUNGEN[umgebung])
     return werte
 ```
@@ -105,7 +105,7 @@ UMGEBUNGEN = {
 }
 
 def get_variables(umgebung="dev"):
-    werte = dict(GEMEINSAM)
+    werte = GEMEINSAM.copy()
     werte.update(UMGEBUNGEN[umgebung])
     return werte
 ```
@@ -117,7 +117,7 @@ Grün: Der Benutzer kommt aus `GEMEINSAM`, `get_variables` übernimmt ihn für j
 ```text wahl
 Rot mit `Variable '${BENUTZER}' not found.`
 ---
-`werte = dict(GEMEINSAM)` startet mit allen gemeinsamen Werten. `update` ergänzt nur, es löscht nichts.
+`werte = GEMEINSAM.copy()` startet mit allen gemeinsamen Werten. `update` ergänzt nur, es löscht nichts.
 ```
 
 ```text wahl

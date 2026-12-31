@@ -1,7 +1,7 @@
 ---
 titel: Aufbau eines Testprojekts
 dauer_min: 30
-version: 2
+version: 3
 fuehrt_ein: [rf-projekt]
 ziele:
   - Ein Testprojekt in Ordner für Tests, Resource-Dateien und Variablen gliedern
@@ -260,108 +260,143 @@ Anmeldung
 
 ## Tests aus Bausteinen {id=tests-aus-bausteinen typ=schreiben sprache=robot}
 
-Neben `tests.robot` liegen `resources/login.resource` mit dem Keyword `Melde An` und `variablen/umgebung.py` mit `BENUTZER` und `STARTSEITE`.
+Neben `tests.robot` liegen `resources/konto.resource` mit dem Keyword `Melde Kunden An` und `variablen/umgebung.py` mit `KUNDE` und `PUNKTE`.
 
-**Aufgabe:** Binde beide Dateien ein und schreib den Test `Admin landet auf der Startseite`:
+**Aufgabe:** Binde beide Dateien ein und schreib den Test `Testkunde sieht seine Punkte`:
 
-- Er ruft `Melde An` mit `${BENUTZER}` auf und speichert die Rückgabe.
-- Er prüft mit `Should Be Equal`, dass sie `${STARTSEITE}` ist.
+- Er meldet `${KUNDE}` an.
+- Er prüft, dass in `id=punkte` der Text `${PUNKTE}` steht.
 
 ```robot start-einstieg
 *** Settings ***
-Resource     ___/login.resource
+Resource     ___/konto.resource
 Variables    ___/umgebung.py
 
 *** Test Cases ***
-Admin landet auf der Startseite
-    ${seite}=    Melde An    ${BENUTZER}
-    Should Be Equal    ${seite}    ${STARTSEITE}
+Testkunde sieht seine Punkte
+    Melde Kunden An    ${KUNDE}
+    ___
 ```
 
 ```robot start
 *** Settings ***
-Resource     resources/login.resource
+Resource     resources/konto.resource
 Variables    variablen/umgebung.py
 
 *** Test Cases ***
-# Test „Admin landet auf der Startseite“
+# Test „Testkunde sieht seine Punkte“
 ```
 
 ```robot start-sicher
 *** Test Cases ***
-# Einbinden und Test „Admin landet auf der Startseite“
+# Einbinden und Test „Testkunde sieht seine Punkte“
 ```
 
-```robot beilage resources/login.resource
+```robot beilage resources/konto.resource
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Keywords ***
-Melde An
-    [Arguments]    ${name}
-    Log    ${name} meldet sich an
-    RETURN    /home
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
 ```
 
 ```python beilage variablen/umgebung.py
-BENUTZER = "admin"
-STARTSEITE = "/home"
+KUNDE = "ben"
+PUNKTE = "120 Punkte"
+```
+
+```robot beilage konto.html
+<html><head><title>Shop - Konto</title></head><body>
+<h1>Dein Konto</h1>
+<form>
+  <label for="benutzer">Benutzer</label>
+  <input id="benutzer">
+  <label for="passwort">Passwort</label>
+  <input id="passwort" type="password">
+  <button id="anmelden" type="submit">Anmelden</button>
+</form>
+<p id="gruss" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=*; passwort=geheim">Hallo {benutzer}</p>
+<p id="punkte" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=*; passwort=geheim">120 Punkte</p>
+<p id="fehler" data-erscheint-nach="id=anmelden" data-nur-wenn="passwort!=geheim">Passwort ist falsch</p>
+</body></html>
 ```
 
 ```text tipp
-Eine Zeile pro Datei unter `*** Settings ***`: `Resource` für Keywords, `Variables` für die Variablendatei.
+Eine Zeile pro Datei unter `*** Settings ***`: `Resource` für Keywords, `Variables` für die Variablendatei. Die Ordner stehen vor den Dateinamen.
 ```
 
 ```text tipp
-`${seite}=    Melde An    ${BENUTZER}` speichert die Rückgabe.
+Der Test hat zwei Schritte. Der erste ruft das Keyword mit `${KUNDE}` auf. Der zweite liest und prüft: `Get Text`, dann der Selektor, `==` und `${PUNKTE}`, immer mit vier Leerzeichen dazwischen.
 ```
 
 ```python check
-t = test("Admin landet auf der Startseite")
-pruefe(t is not None, f"Es gibt noch keinen Test „Admin landet auf der Startseite“. Gefunden: {namen()}")
-pruefe(benutzt(t, "Melde An"), "Rufe Melde An auf.")
+t = test("Testkunde sieht seine Punkte")
+pruefe(t is not None, f"Es gibt noch keinen Test „Testkunde sieht seine Punkte“. Gefunden: {namen()}")
+pruefe(benutzt(t, "Melde Kunden An"), "Ruf Melde Kunden An aus der Resource-Datei auf.")
 pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
-pruefe("${STARTSEITE}" in code.split("*** Test Cases ***")[1] and "${BENUTZER}" in code, "Nutze ${BENUTZER} und ${STARTSEITE} aus der Variablendatei.")
+pruefe("${KUNDE}" in code and "${PUNKTE}" in code, "Nimm ${KUNDE} und ${PUNKTE} aus der Variablendatei, keine festen Werte.")
+pruefe(rote_auf("konto.html", {"120 Punkte": "0 Punkte"}), "Zeigt die Seite andere Punkte, wäre dein Test trotzdem grün. Prüf id=punkte mit ==.")
 ```
 
 ```robot loesung
 *** Settings ***
-Resource     resources/login.resource
+Resource     resources/konto.resource
 Variables    variablen/umgebung.py
 
 *** Test Cases ***
-Admin landet auf der Startseite
-    ${seite}=    Melde An    ${BENUTZER}
-    Should Be Equal    ${seite}    ${STARTSEITE}
+Testkunde sieht seine Punkte
+    Melde Kunden An    ${KUNDE}
+    Get Text    id=punkte    ==    ${PUNKTE}
 ```
 
 ```robot richtig
 *** Settings ***
+Resource     resources/konto.resource
 Variables    variablen/umgebung.py
-Resource     resources/login.resource
 
 *** Test Cases ***
-Admin landet auf der Startseite
-    ${seite}    Melde An    ${BENUTZER}
-    Should Be Equal    ${seite}    ${STARTSEITE}
+Testkunde sieht seine Punkte
+    Melde Kunden An    ${KUNDE}
+    ${text}=    Get Text    id=punkte
+    Should Be Equal    ${text}    ${PUNKTE}
 ```
 
 ```robot falsch
 *** Settings ***
-Resource     resources/login.resource
+Resource     resources/konto.resource
 Variables    variablen/umgebung.py
 
 *** Test Cases ***
-Admin landet auf der Startseite
-    ${seite}=    Melde An    ${BENUTZER}
-    Should Be Equal    ${seite}    /home
+Testkunde sieht seine Punkte
+    Melde Kunden An    ben
+    Get Text    id=punkte    ==    120 Punkte
 ```
 
 ```robot falsch
 *** Settings ***
-Resource     resources/login.resource
+Resource     resources/konto.resource
+Variables    variablen/umgebung.py
 
 *** Test Cases ***
-Admin landet auf der Startseite
-    ${seite}=    Melde An    ${BENUTZER}
-    Should Be Equal    ${seite}    ${STARTSEITE}
+Testkunde sieht seine Punkte
+    Melde Kunden An    ${KUNDE}
+    Get Text    id=punkte
+```
+
+```robot falsch
+*** Settings ***
+Resource     konto.resource
+Variables    variablen/umgebung.py
+
+*** Test Cases ***
+Testkunde sieht seine Punkte
+    Melde Kunden An    ${KUNDE}
+    Get Text    id=punkte    ==    ${PUNKTE}
 ```
 
 ```markdown merksatz

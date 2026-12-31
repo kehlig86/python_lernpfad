@@ -12,7 +12,7 @@ ziele:
 
 ## Die Shop-Suite {id=die-shop-suite typ=info niveau=einstieg}
 
-Vor dir liegt eine Web-Testsuite, wie sie im Team aussieht. Alles aus den Robot-Blöcken steckt drin: eine Resource-Datei mit Keywords, Setup und Teardown (Block „Eigene Keywords“), Tags (Block „Tags, Ablauf und Testdaten“), stabile Selektoren (Block „Web-Grundlagen“) und Warten statt Schlafen (Block „Warten“).
+Vor dir liegt eine Web-Testsuite, wie sie im Team aussieht. Alles aus den Robot-Blöcken steckt drin: eine Resource-Datei mit Keywords, Setup und Teardown (Block „Eigene Keywords“), Tags (Block „Tags, Ablauf und Testdaten“), stabile Selektoren (Block „Web-Grundlagen“) und Warten statt Schlafen (Block „Warten und Abschluss“).
 
 ```robot
 *** Settings ***
@@ -251,7 +251,7 @@ Warenkorb
   <button type="submit" class="btn btn-primary" data-testid="login-absenden">Anmelden</button>
   <button type="button" class="btn">Passwort vergessen</button>
 </form>
-<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]">Willkommen im Shop</p>
+<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]" data-nur-wenn="benutzer=anna; passwort=geheim">Willkommen im Shop</p>
 </body></html>
 ```
 ```robot beilage bestellungen.html
@@ -622,7 +622,7 @@ Nach Dem Test
   <button type="submit" class="btn btn-primary" data-testid="login-absenden">Anmelden</button>
   <button type="button" class="btn">Passwort vergessen</button>
 </form>
-<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]">Willkommen im Shop</p>
+<p id="gruss" class="meldung" data-erscheint-nach="css=[data-testid=&quot;login-absenden&quot;]" data-nur-wenn="benutzer=anna; passwort=geheim">Willkommen im Shop</p>
 </body></html>
 ```
 ```robot beilage bestellungen.html

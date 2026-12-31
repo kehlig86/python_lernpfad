@@ -1,7 +1,7 @@
 ---
 titel: Resource-Dateien – Keywords für mehrere Testdateien
 dauer_min: 35
-version: 2
+version: 3
 fuehrt_ein: [rf-resources]
 ziele:
   - Keywords und Variablen in eine Resource-Datei auslagern und mit Resource einbinden
@@ -247,100 +247,170 @@ Melde Benutzer An
 Eine Resource-Datei hat `*** Keywords ***`, nie `*** Test Cases ***`. Sonst lädt Robot Framework keins ihrer Keywords.
 ```
 
-## Eine Resource-Datei schreiben {id=eine-resource-datei-schreiben typ=schreiben sprache=robot datei=keywords.resource}
+## Eine Resource-Datei schreiben {id=eine-resource-datei-schreiben typ=schreiben sprache=robot datei=konto.resource}
 
-Die Testdatei daneben nutzt die Variable `${BASIS_URL}` und das Keyword `Adresse Für`.
+Die Tests zum Konto stehen fertig in `tests.robot`. Ihre Keywords sollen in `konto.resource` liegen, damit auch andere Testdateien sie nutzen können. Diese Datei steht im Editor.
 
-**Aufgabe:** Schreib `keywords.resource`: Die Variable `${BASIS_URL}` hat den Wert `https://qa.example.test`. Das Keyword `Adresse Für` bekommt einen `${pfad}` und gibt `${BASIS_URL}${pfad}` zurück.
+**Aufgabe:** Ergänze `konto.resource`:
+
+- Das Keyword `Melde Kunden An` ist schon da.
+- Schreib das Keyword `Punkte Sollten Sein`: Es bekommt `${erwartet}` und prüft damit den Text in `id=punkte`.
 
 ```robot start-einstieg
-*** Variables ***
-${BASIS_URL}    ___
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
 *** Keywords ***
-Adresse Für
-    [Arguments]    ${pfad}
-    RETURN    ___
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+
+Punkte Sollten Sein
+    [Arguments]    ___
+    Get Text     id=punkte    ==    ___
 ```
 
 ```robot start
-*** Variables ***
-${BASIS_URL}    https://qa.example.test
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-# *** Keywords *** mit „Adresse Für“
+*** Keywords ***
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+
+# Keyword „Punkte Sollten Sein“
 ```
 
 ```robot start-sicher
-# Variable BASIS_URL und Keyword „Adresse Für“
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+# Keywords „Melde Kunden An“ und „Punkte Sollten Sein“
 ```
 
 ```robot beilage tests.robot
 *** Settings ***
-Resource    keywords.resource
+Resource         konto.resource
+Test Teardown    Close Page
 
 *** Test Cases ***
-Login-Adresse
-    ${url}=    Adresse Für    /login
-    Should Be Equal    ${url}    https://qa.example.test/login
+Anna sieht ihren Gruß
+    Melde Kunden An    anna
+    Get Text     id=gruss    ==    Hallo anna
 
-Basis
-    Should Start With    ${BASIS_URL}    https://
+Ben sieht seine Punkte
+    Melde Kunden An    ben
+    Punkte Sollten Sein    120 Punkte
+```
+
+```robot beilage konto.html
+<html><head><title>Shop - Konto</title></head><body>
+<h1>Dein Konto</h1>
+<form>
+  <label for="benutzer">Benutzer</label>
+  <input id="benutzer">
+  <label for="passwort">Passwort</label>
+  <input id="passwort" type="password">
+  <button id="anmelden" type="submit">Anmelden</button>
+</form>
+<p id="gruss" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=*; passwort=geheim">Hallo {benutzer}</p>
+<p id="punkte" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=*; passwort=geheim">120 Punkte</p>
+<p id="fehler" data-erscheint-nach="id=anmelden" data-nur-wenn="passwort!=geheim">Passwort ist falsch</p>
+</body></html>
 ```
 
 ```text tipp
-Die Datei hat zwei Abschnitte: `*** Variables ***` und `*** Keywords ***`.
+Öffne `tests.robot` daneben: Dort siehst du, wie das Keyword aufgerufen wird und welchen Wert es bekommt.
 ```
 
 ```text tipp
-`RETURN    ${BASIS_URL}${pfad}` hängt den Pfad direkt an.
+Zwei Zeilen reichen: `[Arguments]    ${erwartet}` und `Get Text     id=punkte    ==    ${erwartet}`.
 ```
 
 ```python check
-pruefe(len(tests) == 2 and alle_gruen(), f"Beide Tests sollen grün sein: {rote()}")
 pruefe("*** Test Cases ***" not in code, "In eine Resource-Datei gehören keine Tests.")
+pruefe(len(tests) == 2 and alle_gruen(), f"Noch rot: {rote()}")
+pruefe("Ben sieht seine Punkte" in rote_auf("konto.html", {"120 Punkte": "0 Punkte"}), "Zeigt die Seite andere Punkte, bleibt der Test grün. Vergleiche id=punkte mit ==    ${erwartet}.")
 ```
 
 ```robot loesung
-*** Variables ***
-${BASIS_URL}    https://qa.example.test
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
 *** Keywords ***
-Adresse Für
-    [Arguments]    ${pfad}
-    RETURN    ${BASIS_URL}${pfad}
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+
+Punkte Sollten Sein
+    [Arguments]    ${erwartet}
+    Get Text     id=punkte    ==    ${erwartet}
 ```
 
 ```robot richtig
-*** Keywords ***
-Adresse Für
-    [Documentation]    Hängt einen Pfad an die Basisadresse.
-    [Arguments]    ${pfad}
-    VAR    ${url}    ${BASIS_URL}${pfad}
-    RETURN    ${url}
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
-*** Variables ***
-${BASIS_URL}    https://qa.example.test
+*** Keywords ***
+Punkte Sollten Sein
+    [Documentation]    Prüft den Punktestand.
+    [Arguments]    ${erwartet}
+    ${text}=    Get Text    id=punkte
+    Should Be Equal    ${text}    ${erwartet}
+
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
 ```
 
 ```robot falsch
-*** Variables ***
-${BASIS_URL}    https://qa.example.test
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
 
 *** Keywords ***
-Adresse Für
-    [Arguments]    ${pfad}
-    RETURN    https://qa.example.test
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+
+Punkte Sollten Sein
+    [Arguments]    ${erwartet}
+    Get Text     id=punkte
 ```
 
 ```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Keywords ***
-Adresse Für
-    [Arguments]    ${pfad}
-    RETURN    https://qa.example.test${pfad}
+Melde Kunden An
+    [Arguments]    ${name}    ${passwort}=geheim
+    New Page     konto.html
+    Fill Text    id=benutzer    ${name}
+    Fill Text    id=passwort    ${passwort}
+    Click        id=anmelden
+
+Punkte Sollten Sein
+    Get Text     id=punkte    ==    120 Punkte
 ```
 
 ```markdown merksatz
-In die Resource-Datei gehört, was mehrere Testdateien brauchen: Variablen und Keywords. Die Tests bleiben in den Testdateien.
+In die Resource-Datei gehört, was mehrere Testdateien brauchen: Libraries, Variablen und Keywords. Die Tests bleiben in den Testdateien.
 ```
 
 ## Herausforderung: zwei Resource-Dateien {id=herausforderung-zwei-resource-dateien typ=schreiben sprache=robot niveau=sicher}

@@ -1637,6 +1637,26 @@ test('Etappe 1 geschafft: am Etappen-Abschluss, Weiche bereit, mit Angebot von E
   await expect(page.locator('details.weg-stufe').nth(0).locator('.weg-stufe-stand')).toHaveText('✓ geschafft');
 });
 
+test('Eigener Web-Test am Ende der Pflicht: ohne Lücken, Zeile für Zeile, ein Test ohne echte Prüfung besteht nicht', async ({ page }) => {
+  test.setTimeout(180_000);
+  const lektion = blockAlle('warten-und-abschluss').at(-1)!;
+  const slug = 'dein-test-gutschein';
+  const vorher = lektion.schritte.slice(0, lektion.schritte.findIndex((s) => s.slug === slug));
+  await mitFortschritt(page, {
+    [lektion.id]: { version: lektion.version, aktiv: slug, schritte: Object.fromEntries(vorher.map((s) => [s.slug, { erledigt: true, versuche: 1, vorhersageRichtig: true }])) },
+  });
+  await page.goto(`./#/lektion/${lektion.id}`);
+  await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit', { timeout: 60_000 });
+  const aufgabe = lektion.schritte.find((s) => s.slug === slug)!;
+  // Nur bedient, am Ende nicht geprüft: grün in der Konsole, die Aufgabe ist trotzdem nicht gelöst.
+  await fuegeCodeEin(page, aufgabe.falsch[1]);
+  await expect(await ausfuehren(page)).toHaveText('NOCH NICHT');
+  await expect(page.locator('.werkbank .protokoll')).toContainText('wäre dein Test trotzdem grün');
+  await fuegeCodeEin(page, aufgabe.loesung!);
+  await expect(await ausfuehren(page)).toHaveText('GELÖST');
+  await expect(page.locator('.merksatz')).toContainText('Vorher prüfen, handeln, nachher prüfen');
+});
+
 test('Pflichtteil geschafft: eigener Moment am Ende von Etappe 2, danach die Vertiefung', async ({ page }) => {
   const pflicht = BLOECKE.filter((b) => PFLICHT.includes(b.etappe));
   const letzte = blockAlle(pflicht.at(-1)!.id).at(-1)!;
@@ -1968,6 +1988,7 @@ test('Übungsseiten zum Testen mit der echten Browser Library: dieselben Seiten 
   await page.getByRole('link', { name: 'anmeldung.html' }).click();
   await expect(page.locator('#gruss')).toHaveCount(0);
   await page.locator('[data-testid="benutzername"]').fill('anna');
+  await page.locator('[data-testid="passwort"]').fill('geheim');
   await page.locator('[data-testid="login-absenden"]').click();
   await expect(page.locator('#gruss')).toHaveText('Willkommen im Shop');
   await expect(page.locator('[data-testid="benutzername"]')).toHaveValue('anna');

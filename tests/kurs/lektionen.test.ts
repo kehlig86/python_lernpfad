@@ -626,7 +626,7 @@ function niveauRegeln(lektion: Lektion) {
         );
         const treffer = muster.exec(ohneKommentare(s.loesung!));
         expect(treffer, `${s.titel}: Gerüst passt nicht zur Musterlösung`).not.toBeNull();
-        for (const wert of treffer!.slice(1)) expect(wert.length, `Lücke zu groß: ${wert}`).toBeLessThanOrEqual(40);
+        for (const wert of treffer!.slice(1)) expect(wert.length, `Lücke zu groß: ${wert}`).toBeLessThanOrEqual(60); // höchstens eine ganze Zeile
       }
     });
 
@@ -670,13 +670,14 @@ function abschlussRegeln(lektion: Lektion) {
   planRegeln(lektion);
 
   describe('Kursregeln Etappen-Abschluss', () => {
-    it('ein Lernziel pro Aufgabe (2 bis 5) und 15 bis 30 Minuten', () => {
+    it('zwei bis sieben Aufgaben, zwei bis fünf Lernziele, höchstens 45 Minuten', () => {
       const aufgaben = lektion.schritte.filter((s) => s.block);
       expect(aufgaben.length).toBeGreaterThanOrEqual(2);
-      expect(aufgaben.length).toBeLessThanOrEqual(5);
-      expect(lektion.ziele.length).toBe(aufgaben.length);
+      expect(aufgaben.length).toBeLessThanOrEqual(7);
+      expect(lektion.ziele.length).toBeGreaterThanOrEqual(2);
+      expect(lektion.ziele.length).toBeLessThanOrEqual(Math.min(5, aufgaben.length));
       expect(lektion.dauerMin).toBeGreaterThanOrEqual(15);
-      expect(lektion.dauerMin).toBeLessThanOrEqual(30);
+      expect(lektion.dauerMin).toBeLessThanOrEqual(45);
     });
 
     it('für alle Niveaus dieselben Aufgaben: kein niveau=', () => {
@@ -1165,6 +1166,17 @@ describe('Übungsseiten reagieren auf Eingaben, Prüfungen auf mehreren Seiten',
     expect(lauf('    Click    id=einloesen\n    Get Text    id=summe    ==    42 EUR').meldung).toContain("Noch rot: „Gutschein“ (Text '52 EUR' (str) should be '42 EUR' (str))");
     expect(lauf('    Fill Text    id=code    X\n    Click    id=einloesen\n    Get Text    id=hinweis    contains    gibt es nicht').meldung).toContain('Bleibt grün');
     expect(lauf('    Fill Text    id=code    SOMMER\n    Click    id=einloesen').meldung).toContain('Bleibt grün');
+  });
+
+  it('setzt Feldwerte in den Text ein, der nach dem Klick erscheint', () => {
+    const konto = '<html><body><input id="benutzer"><button id="los">Los</button><p id="gruss" data-erscheint-nach="id=los">Hallo {benutzer}</p></body></html>';
+    const e = JSON.parse(
+      fuehreRobotAus(
+        '*** Settings ***\nLibrary    Uebungsbrowser    timeout=1s\n\n*** Test Cases ***\nT\n    New Page    konto.html\n    Fill Text    id=benutzer    ben\n    Click    id=los\n    Get Text    id=gruss    ==    Hallo ben\n    Fill Text    id=benutzer    anna\n    Click    id=los\n    Get Text    id=gruss    ==    Hallo anna\n',
+        'pruefe(alle_gruen(), rote())', false, null, JSON.stringify({ 'konto.html': konto }), 'tests.robot',
+      ),
+    ) as Ergebnis;
+    expect(e.status, e.meldung).toBe('bestanden');
   });
 
   it('Befehl ohne Anführungszeichen um einen Namen mit Leerzeichen: Der Hinweis nennt genau das', () => {

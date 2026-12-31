@@ -25,6 +25,7 @@ Verhalten der Übungsseiten, über Attribute im HTML:
     data-text-nach="SEL"         der Text wird nach einem Klick auf SEL zu data-neuer-text
     data-nur-wenn="code=SOMMER"  ... aber nur, wenn das Feld mit der id code beim Klick genau diesen Wert hat.
                                  Mehrere Bedingungen trennt ;, != heißt ungleich, * steht für „irgendetwas eingetragen“.
+    Hallo {benutzer}             in einem Text, der nach einem Klick erscheint: der Wert aus dem Feld mit der id benutzer
 """
 
 import os
@@ -37,6 +38,8 @@ from robot.api import logger
 __version__ = "1.0"
 
 _LEER = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+# {benutzer} in einem Text, der nach einem Klick erscheint: der Wert aus dem Feld mit dieser id.
+_PLATZHALTER = re.compile(r"\{([\w-]+)\}")
 _OHNE_TEXT = {"script", "style", "head", "title", "template", "noscript"}
 
 
@@ -494,6 +497,7 @@ class Uebungsbrowser:
         self._titel = _normal(titel.text()) if titel else ""
         self._ereignisse = []
         self._versteckt = []
+        self._vorlagen = {}
         for k in list(self._seite.elemente()):
             if "data-erscheint-nach" in k.attrs and k.eltern is not None:
                 pos = k.eltern.kinder.index(k)
@@ -515,15 +519,30 @@ class Uebungsbrowser:
                 if sel and geklickt in _finde(self._seite, sel) and self._erfuellt(k.attrs.get("data-nur-wenn", "")):
                     verzoegerung = k.attrs.get("data-verzoegerung-weg") if aktion == "verschwindet" else None
                     warte = int(verzoegerung or k.attrs.get("data-verzoegerung", "0")) / 1000
-                    self._ereignisse.append((jetzt + warte, aktion, k))
+                    self._ereignisse.append((jetzt + warte, aktion, k, self._neuer_text(k, aktion)))
         self._ereignisse.sort(key=lambda e: e[0])
         self._zeit_vergeht()
+
+    def _feld(self, name):
+        k = next((x for x in self._seite.elemente() if x.attrs.get("id") == name), None)
+        return k.wert.strip() if k is not None else ""
+
+    def _neuer_text(self, k, aktion):
+        """Text nach dem Klick, mit eingesetzten Feldwerten; None, wenn er bleibt, wie er ist."""
+        if aktion == "text":
+            vorlage = k.attrs.get("data-neuer-text", "")
+        elif aktion == "erscheint":
+            vorlage = self._vorlagen.setdefault(id(k), k.text())
+            if not _PLATZHALTER.search(vorlage):
+                return None
+        else:
+            return None
+        return _PLATZHALTER.sub(lambda m: self._feld(m.group(1)), vorlage)
 
     def _erfuellt(self, bedingung):
         """Stehen in den Feldern gerade die Werte aus data-nur-wenn? Ohne Angabe immer ja."""
         for feld, gleich, soll in _bedingungen(bedingung):
-            k = next((x for x in self._seite.elemente() if x.attrs.get("id") == feld), None)
-            ist = k.wert.strip() if k is not None else ""
+            ist = self._feld(feld)
             passt = bool(ist) if soll == "*" else ist == soll
             if passt != gleich:
                 return False
@@ -532,10 +551,12 @@ class Uebungsbrowser:
     def _zeit_vergeht(self):
         jetzt = time.monotonic()
         offen = []
-        for zeitpunkt, aktion, k in self._ereignisse:
+        for zeitpunkt, aktion, k, text in self._ereignisse:
             if zeitpunkt > jetzt:
-                offen.append((zeitpunkt, aktion, k))
+                offen.append((zeitpunkt, aktion, k, text))
                 continue
+            if text is not None:
+                k.kinder = [text]
             if aktion == "erscheint":
                 for eintrag in list(self._versteckt):
                     if eintrag[0] is k:
@@ -546,8 +567,6 @@ class Uebungsbrowser:
                 k.eltern.kinder.remove(k)
             elif aktion == "aktiv":
                 k.attrs.pop("disabled", None)
-            elif aktion == "text":
-                k.kinder = [k.attrs.get("data-neuer-text", "")]
         self._ereignisse = offen
 
     def _alle(self, selector):

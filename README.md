@@ -12,8 +12,8 @@ Der Kurs hat fünf Etappen. Etappe 1 und 2 sind der gemeinsame Pflichtweg für a
 
 | Etappe | Blöcke | Lektionen | Zeit | Läuft |
 | --- | --- | --- | --- | --- |
-| 1 Python und erste Tests, Pflicht | „Wie Python tickt“, „Dein erster Robot-Test“, „Datenstrukturen“, „Tests starten und Fehler finden“ | 18; dazu die Einführung | etwa 8 Stunden | im Browser |
-| 2 Web-Tests schreiben, Pflicht | „Web-Grundlagen“, „Variablen“, „if, for und Funktionen“, „Eigene Keywords“, „Umgebungen und Projektaufbau“, „Warten“ | 21 | etwa 12 Stunden | im Browser |
+| 1 Python und erste Tests, Pflicht | „Wie Python tickt“, „Dein erster Robot-Test“, „Datenstrukturen“, „Tests starten und Fehler finden“ | 18; dazu die Einführung | etwa 9 Stunden | im Browser |
+| 2 Web-Tests schreiben, Pflicht | „Web-Grundlagen“, „Variablen“, „if, for und Funktionen“, „Eigene Keywords“, „Umgebungen und Projektaufbau“, „Warten und Abschluss“ | 22 | etwa 12 Stunden | im Browser |
 | 3 Testsuite ausbauen, Vertiefung | „Tags, Ablauf und Testdaten“, „Web-Suite für den Shop“ | 5 | etwa 3 Stunden | im Browser |
 | 4 Lokal und im Team, Vertiefung | „Auf dem eigenen Rechner“, „Abschlussprojekt“ | 9 | etwa 5 Stunden | auf dem eigenen Rechner |
 | 5 Keywords in Python, Vertiefung | „Schleifen und Auswertung“, „Module“, „Fehler und Dateien“, „Klassen“, „Debugging und Pakete“, „Eigene Python-Libraries“, „Libraries testen“ | 28 | etwa 13 Stunden | im Browser, der letzte Block auf dem eigenen Rechner |
@@ -29,7 +29,7 @@ Jede Lektion gehört zu einem Fach: Python, Robot Framework (im Browser, mit ech
 - **Drei Niveaus** (Einstieg, Basis, Sicher) im Browser: Alle lernen dasselbe; das Niveau bestimmt, wie viel erklärt wird und wie viel man selbst schreibt.
 - **Einstufung**, freiwillig: Teil 1 zu Beginn (etwa 30 Minuten), danach ein Block-Check am Block, der an der Reihe ist. Was schon sitzt, ist danach als überspringbar markiert, und jede eingestufte Lektion startet auf dem passenden Niveau.
 - **Mini-Projekt** am Ende jedes größeren Blocks: ein fremdes Skript oder eine fremde Testsuite lesen, reparieren und erweitern. Danach zeigt die Karte „Block geschafft“, was man jetzt kann, und bei Python-Blöcken eine Frage zum Erklären im Team.
-- **Abschluss von Etappe 1:** eine Aufgabe aus jedem Block der Etappe. Danach empfiehlt die App, mit Etappe 2 weiterzumachen oder zuerst einen Block zu wiederholen. Gesperrt wird nichts.
+- **Abschluss von Etappe 1 und 2:** Aufgaben aus jedem Block der Etappe. Der zweite endet mit zwei eigenen Web-Tests ohne Lücken. Danach empfiehlt die App, weiterzumachen oder zuerst einen Block zu wiederholen. Gesperrt wird nichts.
 - **Web-Tests** im Browser übt man mit einem Übungsbrowser, der einige Keywords der Browser Library an Übungsseiten nachbildet.
 - **Etappe 4** wechselt auf den eigenen Rechner: einrichten, VS Code, der erste lokale Lauf, echte Browser Library, Pipeline; Übungen mit Selbstcheck. Am Ende steht ein eigener Test in der Pipeline des Teams.
 - **Wiederholungskarten** kommen in wachsenden Abständen wieder.
@@ -39,7 +39,7 @@ Jede Lektion gehört zu einem Fach: Python, Robot Framework (im Browser, mit ech
 
 ## Pilot
 
-Der Pilot umfasst Etappe 1. Die App misst dafür die aktive Zeit pro Schritt und protokolliert Fehlversuche, nur im Browser. Teilnehmende geben ihre Datei („Für die Auswertung exportieren“) selbst an die Pilotleitung weiter. Ausgewertet wird auf der Seite **Pilot auswerten** (https://kehlig86.github.io/python_lernpfad/auswertung.html), ohne Installation und ohne Upload. Details: [docs/pilot.md](docs/pilot.md).
+Vor dem Pilot testet eine Person den ganzen Pflichtteil durch: [docs/testanleitung.md](docs/testanleitung.md). Der Pilot selbst umfasst Etappe 1. Die App misst dafür die aktive Zeit pro Schritt und protokolliert Fehlversuche, nur im Browser. Teilnehmende geben ihre Datei („Für die Auswertung exportieren“) selbst an die Pilotleitung weiter. Ausgewertet wird auf der Seite **Pilot auswerten** (https://kehlig86.github.io/python_lernpfad/auswertung.html), ohne Installation und ohne Upload. Details: [docs/pilot.md](docs/pilot.md).
 
 ## Mitarbeiten
 
@@ -51,6 +51,7 @@ Der Pilot umfasst Etappe 1. Die App misst dafür die aktive Zeit pro Schritt und
 | Lokal starten, Tests, Pipelines | [docs/dev-setup.md](docs/dev-setup.md) |
 | Ausliefern, zurückrollen, häufige Fragen | [docs/betrieb.md](docs/betrieb.md) |
 | Messwerte, Export und Auswertung im Pilot | [docs/pilot.md](docs/pilot.md) |
+| Den Pflichtteil vor dem Pilot durchtesten | [docs/testanleitung.md](docs/testanleitung.md) |
 
 Zum Lernen muss niemand etwas installieren. Lokal starten braucht man nur, um Lektionen zu schreiben oder an der App zu arbeiten. Jede Änderung prüft die Pipeline, bevor sie live geht.
 

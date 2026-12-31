@@ -32,16 +32,16 @@ describe('Weiche am Ende einer Etappe (F46)', () => {
   it('Musterlösung, zu viele Fehlversuche oder eine falsche Antwort: der erste betroffene Block wird empfohlen', () => {
     const [python, daten] = ['wie-python-tickt', 'datenstrukturen'].map((b) => aufgaben.find((s) => s.block === b)!);
     expect(weiche(abschluss, stand({ ...alleGut, [daten.slug]: { mitLoesung: true } }))!.wiederholen?.id).toBe('datenstrukturen');
-    expect(weiche(abschluss, stand({ ...alleGut, [python.slug]: { versuche: 4 } }))!.wiederholen?.id).toBe('wie-python-tickt');
+    expect(weiche(abschluss, stand({ ...alleGut, [python.slug]: { versuche: 10 } }))!.wiederholen?.id).toBe('wie-python-tickt');
     const frage = aufgaben.find((s) => s.typ === 'frage')!;
     expect(weiche(abschluss, stand({ ...alleGut, [frage.slug]: { vorhersageRichtig: false } }))!.wiederholen?.id).toBe('erste-tests');
   });
 
-  it('gelöst: zwei Fehlversuche sind erlaubt, bei typ=bug zählt der erste Lauf nicht mit', () => {
+  it('gelöst: beim Schreiben acht, sonst zwei Fehlversuche; bei typ=bug zählt der erste Lauf nicht mit', () => {
     const schreiben = aufgaben.find((s) => s.typ === 'schreiben')!;
     const bug = aufgaben.find((s) => s.typ === 'bug')!;
-    expect(geloest(schreiben, { erledigt: true, versuche: 3 })).toBe(true);
-    expect(geloest(schreiben, { erledigt: true, versuche: 4 })).toBe(false);
+    expect(geloest(schreiben, { erledigt: true, versuche: 9 })).toBe(true);
+    expect(geloest(schreiben, { erledigt: true, versuche: 10 })).toBe(false);
     expect(geloest(bug, { erledigt: true, versuche: 4 })).toBe(true);
     expect(geloest(bug, { erledigt: true, versuche: 5 })).toBe(false);
     expect(geloest(schreiben, { erledigt: false, versuche: 1 })).toBe(false);

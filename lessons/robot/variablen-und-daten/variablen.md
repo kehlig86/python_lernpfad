@@ -1,10 +1,10 @@
 ---
 titel: Variablen
-dauer_min: 30
-version: 2
+dauer_min: 35
+version: 3
 fuehrt_ein: [rf-variablen]
 ziele:
-  - Werte im Abschnitt *** Variables *** ablegen und in Tests einsetzen
+  - Werte im Abschnitt *** Variables *** ablegen und in einem Web-Test einsetzen
   - Zahlen und Text unterscheiden: ${30} ist eine Zahl, 30 ist Text
   - Eine Variable beim Start mit --variable überschreiben
 ---
@@ -15,25 +15,34 @@ Steht derselbe Wert in vielen Tests, gehört er in eine **Variable**. Für die g
 
 ```robot
 *** Variables ***
-${UMGEBUNG}    QA
-${HOST}        qa.example.test
+${BENUTZER}    anna
 ${TIMEOUT}     ${30}
 
 *** Test Cases ***
-Adresse zusammensetzen
-    ${url}=    Set Variable    https://${HOST}/login
-    Should Be Equal    ${url}    https://qa.example.test/login
-    Should Be True    ${TIMEOUT} > 10
-    Log To Console    Teste ${UMGEBUNG}
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Fill Text    id=benutzer    ${BENUTZER}
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ${BENUTZER}
 ```
 
-- `${NAME}` steht für einen einzelnen Wert. Variablen der ganzen Datei schreibt man groß, damit man sie erkennt.
-- Mitten im Text setzt Robot Framework den Wert ein: `https://${HOST}/login` wird zu `https://qa.example.test/login`, wie ein f-String in Python.
-- Werte sind **Text**. `${30}` ist dagegen die **Zahl** 30. Das zählt beim Vergleichen: `30 (string) != 30 (integer)`.
+`${BENUTZER}` steht hier zweimal. Heißt der Testbenutzer morgen anders, änderst du nur eine Zeile. Variablen kennst du aus Python, nur die Schreibweise ist neu:
+
+| Python | Robot Framework |
+| --- | --- |
+| `benutzer = "anna"` | `${BENUTZER}    anna` |
+| `f"Hallo {benutzer}"` | `Hallo ${BENUTZER}` |
+| `timeout = 30` | `${TIMEOUT}    ${30}` |
+
+- Variablen der ganzen Datei schreibt man groß, damit man sie erkennt.
+- Werte sind ohne Anführungszeichen **Text**. `${30}` ist dagegen die **Zahl** 30. Das zählt beim Vergleichen: `30 (string) != 30 (integer)`.
 
 Von außen überschreibst du eine Variable beim Start: `robot --variable UMGEBUNG:INT tests.robot` setzt `${UMGEBUNG}` auf `INT`, egal was in der Datei steht.
 
 ```markdown hintergrund
+Anführungszeichen gehören in Robot Framework zum Text dazu: `${BENUTZER}    "anna"` speichert die Zeichen `"anna"`. Eine Ausnahme sind Selektoren der Browser Library. Dort heißt `Click    "Anmelden"`: das Element mit genau diesem Text.
+
 Im Test angelegte Variablen (`${url}=`) schreibt man klein. Sie gelten nur in diesem Test; mehr dazu in der Lektion „VAR und Gültigkeit“.
 
 `Should Be True` wertet seinen Ausdruck wie Python aus. Robot Framework setzt den Wert vorher ein: `${TIMEOUT} > 10` wird zu `30 > 10`.
@@ -141,46 +150,98 @@ Werte von der Kommandozeile gewinnen gegen den Abschnitt `*** Variables ***`. So
 
 ## Den Benutzer ablegen {id=den-benutzer-ablegen typ=luecke sprache=robot}
 
-**Aufgabe:** Lege den Benutzer `admin` als Variable ab. Ersetze die Lücke.
+Der Benutzer steht im Test an zwei Stellen. Beide nutzen schon die Variable, nur ihr Wert fehlt noch.
+
+**Aufgabe:** Leg den Benutzer `anna` als Variable ab. Ersetze die Lücke.
 
 ```robot start
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Variables ***
 ${BENUTZER}    ___
 
 *** Test Cases ***
-Benutzer prüfen
-    Should Be Equal    ${BENUTZER}    admin
-    Log To Console    Angemeldet als ${BENUTZER}
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Fill Text    id=benutzer    ${BENUTZER}
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ${BENUTZER}
+```
+
+```robot beilage login.html
+<html><head><title>Shop - Login</title></head><body>
+<h1>Willkommen zurück</h1>
+<form>
+  <label for="benutzer">Benutzer</label>
+  <input id="benutzer">
+  <label for="passwort">Passwort</label>
+  <input id="passwort" type="password">
+  <button id="anmelden" type="submit">Anmelden</button>
+</form>
+<p id="gruss" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=anna; passwort=geheim">Hallo anna</p>
+<p id="fehler" data-erscheint-nach="id=anmelden" data-nur-wenn="passwort!=geheim">Passwort ist falsch</p>
+</body></html>
 ```
 
 ```text tipp
-Im Abschnitt `*** Variables ***` steht nach dem Namen der Wert, wieder mit mindestens zwei Leerzeichen dazwischen.
+Im Abschnitt `*** Variables ***` steht nach dem Namen der Wert, wieder mit mindestens zwei Leerzeichen dazwischen und ohne Anführungszeichen.
 ```
 
 ```python check
-t = test("Benutzer prüfen")
-pruefe(t is not None, "Der Test soll weiter „Benutzer prüfen“ heißen.")
+t = test("Anmelden zeigt den Gruß")
+pruefe(t is not None, "Der Test soll weiter „Anmelden zeigt den Gruß“ heißen.")
+pruefe('"' not in code, "Lass die Anführungszeichen weg: Sie gehören in Robot Framework zum Text dazu.")
 pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}")
 ```
 
 ```robot loesung
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Variables ***
-${BENUTZER}    admin
+${BENUTZER}    anna
 
 *** Test Cases ***
-Benutzer prüfen
-    Should Be Equal    ${BENUTZER}    admin
-    Log To Console    Angemeldet als ${BENUTZER}
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Fill Text    id=benutzer    ${BENUTZER}
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ${BENUTZER}
 ```
 
 ```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Variables ***
-${BENUTZER}    Admin
+${BENUTZER}    Anna
 
 *** Test Cases ***
-Benutzer prüfen
-    Should Be Equal    ${BENUTZER}    admin
-    Log To Console    Angemeldet als ${BENUTZER}
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Fill Text    id=benutzer    ${BENUTZER}
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ${BENUTZER}
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Variables ***
+${BENUTZER}    "anna"
+
+*** Test Cases ***
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Fill Text    id=benutzer    ${BENUTZER}
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ${BENUTZER}
 ```
 
 ```markdown merksatz
@@ -312,110 +373,169 @@ Läuft gegen QA
 `robot --variable NAME:Wert tests.robot` überschreibt eine Variable für einen Lauf. Die Datei bleibt, wie sie ist.
 ```
 
-## Adresse aus Variablen {id=adresse-aus-variablen typ=schreiben sprache=robot}
+## Zugangsdaten nach oben {id=zugangsdaten-nach-oben typ=schreiben sprache=robot}
 
-**Aufgabe:** Lege im Abschnitt `*** Variables ***` die Variablen `${HOST}` mit `stage.example.test` und `${PORT}` mit der **Zahl** 8443 an.
+Ein Test läuft auf DEV mit einem anderen Testbenutzer als auf INT. Darum gehören Benutzer und Passwort nach oben in die Datei, nicht mitten in den Test.
 
-Schreib dann den Test `Adresse stimmt`:
+**Aufgabe:** Schreib den Test `Anmelden zeigt den Gruß` mit Variablen:
 
-1. Setze `${url}` auf `https://${HOST}:${PORT}`.
-2. Prüfe mit `Should Be Equal`, dass das `https://stage.example.test:8443` ergibt.
-3. Prüfe mit `Should Be True`, dass `${PORT}` größer als 1024 ist.
+- `${BENUTZER}` mit `anna` und `${PASSWORT}` mit `geheim` unter `*** Variables ***`.
+- Im Test stehen die Werte selbst nicht mehr, auch nicht im Gruß.
 
 ```robot start-einstieg
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Variables ***
-${HOST}    ___
-${PORT}    ${8443}
+${BENUTZER}    anna
+${PASSWORT}    ___
 
 *** Test Cases ***
-Adresse stimmt
-    ${url}=    Set Variable    https://${HOST}:___
-    Should Be Equal    ${url}    https://stage.example.test:8443
-    Should Be True    ${PORT} > 1024
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Fill Text    id=benutzer    ${BENUTZER}
+    Fill Text    id=passwort    ___
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ___
 ```
 
 ```robot start
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Variables ***
-${HOST}    stage.example.test
+${BENUTZER}    anna
 
 *** Test Cases ***
-Adresse stimmt
-    # ${url} zusammensetzen, Should Be Equal, Should Be True
+Anmelden zeigt den Gruß
+    New Page     login.html
+    # Beide Felder füllen, anmelden, Gruß prüfen
 ```
 
 ```robot start-sicher
-*** Test Cases ***
-# Variablen HOST und PORT, Test „Adresse stimmt“
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+# Variablen und Test
+```
+
+```robot beilage login.html
+<html><head><title>Shop - Login</title></head><body>
+<h1>Willkommen zurück</h1>
+<form>
+  <label for="benutzer">Benutzer</label>
+  <input id="benutzer">
+  <label for="passwort">Passwort</label>
+  <input id="passwort" type="password">
+  <button id="anmelden" type="submit">Anmelden</button>
+</form>
+<p id="gruss" data-erscheint-nach="id=anmelden" data-nur-wenn="benutzer=anna; passwort=geheim">Hallo anna</p>
+<p id="fehler" data-erscheint-nach="id=anmelden" data-nur-wenn="passwort!=geheim">Passwort ist falsch</p>
+</body></html>
 ```
 
 ```text tipp
-Die Zahl schreibst du in Klammern: `${PORT}    ${8443}`.
+Der Ablauf ist derselbe wie im Beispiel oben: `New Page`, zweimal `Fill Text`, `Click`, `Get Text`. Neu ist nur, dass statt der Werte die Variablen dastehen.
 ```
 
 ```text tipp
-`${url}=    Set Variable    https://${HOST}:${PORT}` setzt die Adresse zusammen.
+`Fill Text    id=passwort    ${PASSWORT}` füllt das Feld. Im Gruß steht die Variable mitten im Text: `Hallo ${BENUTZER}`.
 ```
 
 ```python check
-t = test("Adresse stimmt")
-pruefe(t is not None, "Der Test soll „Adresse stimmt“ heißen.")
-pruefe("*** Variables ***" in code, "Lege HOST und PORT im Abschnitt *** Variables *** an.")
-pruefe("${8443}" in code, "PORT soll die Zahl 8443 sein: ${PORT}    ${8443}.")
-pruefe(benutzt(t, "Should Be Equal") and benutzt(t, "Should Be True"), "Prüfe mit Should Be Equal und Should Be True.")
+t = test("Anmelden zeigt den Gruß")
+pruefe(t is not None, f"Der Test soll „Anmelden zeigt den Gruß“ heißen. Gefunden: {namen()}")
+pruefe("*** Variables ***" in code, "Leg die Werte im Abschnitt *** Variables *** an.")
+pruefe('"' not in code, "Lass die Anführungszeichen weg: Sie gehören in Robot Framework zum Text dazu.")
+im_test = code.split("*** Test Cases ***")[1]
+pruefe("anna" not in im_test and "geheim" not in im_test, "Im Test stehen noch feste Werte. Setz ${BENUTZER} und ${PASSWORT} ein, auch im Gruß.")
 pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
-pruefe("${HOST}" in code.split("*** Test Cases ***")[1], "Setze die Adresse aus ${HOST} und ${PORT} zusammen, nicht als festen Text.")
+pruefe(rote_auf("login.html", {">Hallo anna<": ">Fehler 500<"}), "Erscheint nach der Anmeldung ein anderer Text, wäre dein Test trotzdem grün. Prüf den Gruß in id=gruss.")
 ```
 
 ```robot loesung
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Variables ***
-${HOST}    stage.example.test
-${PORT}    ${8443}
+${BENUTZER}    anna
+${PASSWORT}    geheim
 
 *** Test Cases ***
-Adresse stimmt
-    ${url}=    Set Variable    https://${HOST}:${PORT}
-    Should Be Equal    ${url}    https://stage.example.test:8443
-    Should Be True    ${PORT} > 1024
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Fill Text    id=benutzer    ${BENUTZER}
+    Fill Text    id=passwort    ${PASSWORT}
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo ${BENUTZER}
 ```
 
 ```robot richtig
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Variables ***
-${PORT}    ${8443}
-${HOST}    stage.example.test
+${PASSWORT}    geheim
+${BENUTZER}    anna
+${GRUSS}       Hallo ${BENUTZER}
 
 *** Test Cases ***
-Adresse stimmt
-    Should Be True    ${PORT} > 1024
-    ${url}    Set Variable    https://${HOST}:${PORT}
-    Should Be Equal    ${url}    https://stage.example.test:8443
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Fill Text    id=benutzer    ${BENUTZER}
+    Fill Text    id=passwort    ${PASSWORT}
+    Click        id=anmelden
+    Get Text     id=gruss    ==    ${GRUSS}
 ```
 
 ```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Variables ***
-${HOST}    stage.example.test
-${PORT}    8443
+${BENUTZER}    anna
+${PASSWORT}    geheim
 
 *** Test Cases ***
-Adresse stimmt
-    ${url}=    Set Variable    https://${HOST}:${PORT}
-    Should Be Equal    ${url}    https://stage.example.test:8443
-    Should Be True    ${PORT} > 1024
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Fill Text    id=benutzer    ${BENUTZER}
+    Fill Text    id=passwort    ${PASSWORT}
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo anna
 ```
 
 ```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
 *** Variables ***
-${HOST}    stage.example.test
-${PORT}    ${8443}
+${BENUTZER}    anna
+${PASSWORT}    geheim
 
 *** Test Cases ***
-Adresse stimmt
-    ${url}=    Set Variable    https://stage.example.test:8443
-    Should Be Equal    ${url}    https://stage.example.test:8443
-    Should Be True    ${PORT} > 1024
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Fill Text    id=benutzer    ${BENUTZER}
+    Fill Text    id=passwort    ${PASSWORT}
+    Click        id=anmelden
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Anmelden zeigt den Gruß
+    New Page     login.html
+    Fill Text    id=benutzer    anna
+    Fill Text    id=passwort    geheim
+    Click        id=anmelden
+    Get Text     id=gruss    ==    Hallo anna
 ```
 
 ```markdown merksatz
-Werte, die sich ändern können, stehen als Variable oben in der Datei. Zahlen in Klammern (`${8443}`) bleiben Zahlen.
+Werte, die sich ändern können, stehen als Variable oben in der Datei. Der Test darunter beschreibt nur noch den Ablauf.
 ```
 
 ## Herausforderung: nächste Version berechnen {id=herausforderung-naechste-version typ=schreiben sprache=robot niveau=sicher}
