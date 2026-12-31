@@ -30,7 +30,7 @@ describe('Weiche am Ende einer Etappe (F46)', () => {
   });
 
   it('Musterlösung, zu viele Fehlversuche oder eine falsche Antwort: der erste betroffene Block wird empfohlen', () => {
-    const [python, daten] = aufgaben;
+    const [python, daten] = ['wie-python-tickt', 'datenstrukturen'].map((b) => aufgaben.find((s) => s.block === b)!);
     expect(weiche(abschluss, stand({ ...alleGut, [daten.slug]: { mitLoesung: true } }))!.wiederholen?.id).toBe('datenstrukturen');
     expect(weiche(abschluss, stand({ ...alleGut, [python.slug]: { versuche: 4 } }))!.wiederholen?.id).toBe('wie-python-tickt');
     const frage = aufgaben.find((s) => s.typ === 'frage')!;

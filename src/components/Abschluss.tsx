@@ -82,6 +82,7 @@ function beschreibe(typ: SchrittTyp, s: SchrittStand): string {
   if (typ === 'vorhersage') return s.vorhersageRichtig ? 'Vorhersage richtig' : 'Vorhersage daneben';
   if (typ === 'frage') return s.vorhersageRichtig ? 'Antwort richtig' : 'Antwort daneben';
   if (typ === 'lokal') return 'abgehakt';
+  if (typ === 'bericht') return 'geschrieben und verglichen';
   if (s.mitLoesung) return 'mit Musterlösung';
   const versuche = s.versuche === 1 ? 'beim ersten Versuch' : `nach ${s.versuche} Versuchen`;
   const tipps = s.tippsGezeigt ? `, ${s.tippsGezeigt} ${s.tippsGezeigt === 1 ? 'Tipp' : 'Tipps'}` : '';

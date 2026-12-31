@@ -80,7 +80,18 @@ Die Tests laufen von oben nach unten. Drei schreiben in die Konsole: `Startseite
 
 ## Welcher Test meldet was? {id=welcher-test-meldet-was typ=frage niveau=einstieg,basis}
 
-Jemand ändert in `Umgebungen vollständig` die Zeile zu `Split String    INT,QA    ,`. Was meldet die Suite?
+Jemand ändert in `Umgebungen vollständig` die erste Zeile. `PROD` fehlt jetzt:
+
+```robot
+Umgebungen vollständig
+    ${umgebungen}=    Split String    INT,QA    ,
+    ${anzahl}=    Get Length    ${umgebungen}
+    Should Be Equal As Integers    ${anzahl}    3
+    List Should Contain Value    ${umgebungen}    QA
+    Log To Console    ${anzahl} Umgebungen
+```
+
+Was meldet die Suite?
 
 ```text wahl-richtig
 `Umgebungen vollständig` ist rot mit `2 != 3`, die anderen drei bleiben grün.

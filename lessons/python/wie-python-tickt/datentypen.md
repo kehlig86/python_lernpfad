@@ -206,6 +206,7 @@ print("Doppelte Wartezeit:", timeout * 2)
 ```
 
 ```python check
+pruefe("Doppelte Wartezeit: 60.0" not in ausgabe.splitlines(), "Fast: float() macht eine Kommazahl daraus, darum steht da 60.0. Für ganze Sekunden nimm int().")
 pruefe("Doppelte Wartezeit: 60" in ausgabe.splitlines(), "Die Zeile Doppelte Wartezeit: 60 fehlt noch.")
 fall = nochmal(timeout="45")
 pruefe("Doppelte Wartezeit: 90" in fall.ausgabe.splitlines(), "timeout kommt als Text an, daran lässt sich nichts ändern. Wandle ihn beim Rechnen um.")
@@ -229,6 +230,11 @@ print("Doppelte Wartezeit:", 60)
 ```python falsch
 timeout = "30"
 print("Doppelte Wartezeit:", str(timeout) * 2)
+```
+
+```python falsch
+timeout = "30"
+print("Doppelte Wartezeit:", float(timeout) * 2)
 ```
 
 ```python richtig

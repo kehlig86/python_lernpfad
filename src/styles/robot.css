@@ -94,8 +94,71 @@
 }
 
 .werkbank-frage .erklaerung,
-.werkbank-lokal .merksatz {
+.werkbank-lokal .merksatz,
+.werkbank-bericht .merksatz {
   margin: 0 16px 14px;
+}
+
+/* Bericht schreiben: ein Feld pro Teil, das Beispiel erscheint erst nach dem Vergleichen direkt darunter. */
+.bericht-felder {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 16px;
+}
+
+.bericht-feld label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bericht-frage {
+  margin: 2px 0 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--werkbank-text-2);
+}
+
+.bericht-feld textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--werkbank-linie);
+  border-radius: 6px;
+  background: var(--werkbank-2);
+  color: var(--werkbank-text);
+  font: 400 15px/1.5 var(--sans);
+  resize: vertical;
+  field-sizing: content;
+  min-height: 3.6em;
+}
+
+.bericht-feld textarea:focus-visible {
+  outline: 3px solid #7cb7ff;
+  outline-offset: 1px;
+}
+
+.bericht-beispiel {
+  margin-top: 8px;
+  padding: 2px 0 2px 12px;
+  border-left: 3px solid var(--gelb);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.bericht-beispiel > span:first-child {
+  display: block;
+  font-size: 14px;
+  color: var(--werkbank-text-2);
+}
+
+.bericht-pruefen {
+  margin: 0;
+  padding: 0 16px;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .selbstcheck {

@@ -65,7 +65,8 @@
     "rf-keywords": "Eigene Keywords",
     "rf-resources": "Resource-Dateien",
     "rf-kontrollfluss": "IF, FOR und TRY in Robot",
-    "rf-browser": "Tests mit der Browser Library lesen",
+    "rf-browser": "Ein Web-Test mit der Browser Library",
+    "rf-browser-keywords": "Keywords der Browser Library",
     "rf-devtools": "Elemente untersuchen",
     "rf-selektoren": "Stabile Selektoren",
     "rf-warten": "Warten statt schlafen",
@@ -187,13 +188,22 @@
           "titel": "Dein erster Robot-Test",
           "warum": "Bevor es mit Python weitergeht, siehst du, wofür du es lernst: Du startest deinen ersten Test.",
           "kannst": [
-            "Einen Robot-Test lesen, starten und seine Ausgabe deuten",
-            "Erkennen, ob in einem Test Leerzeichen zwischen den Teilen fehlen"
+            "Einen Robot-Test lesen, starten und seine Meldung deuten",
+            "Erkennen, ob in einem Test Leerzeichen zwischen den Teilen fehlen",
+            "Einen kurzen Test mit einer Prüfung schreiben"
           ],
           "lektionen": [
             {
+              "id": "dein-erster-web-test",
+              "titel": "Dein erster Web-Test",
+              "dauer_min": 25,
+              "fuehrt_ein": [
+                "rf-browser"
+              ]
+            },
+            {
               "id": "der-erste-test",
-              "titel": "Der erste Test",
+              "titel": "Aufbau eines Tests",
               "dauer_min": 30,
               "fuehrt_ein": [
                 "rf-testfall"
@@ -298,7 +308,7 @@
             {
               "id": "fehler-beschreiben",
               "titel": "Fehler beschreiben",
-              "dauer_min": 30,
+              "dauer_min": 35,
               "fuehrt_ein": [
                 "rf-fehlerbericht"
               ]
@@ -347,7 +357,7 @@
               "titel": "Tests mit der Browser Library lesen",
               "dauer_min": 35,
               "fuehrt_ein": [
-                "rf-browser"
+                "rf-browser-keywords"
               ]
             },
             {

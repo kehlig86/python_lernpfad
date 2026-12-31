@@ -1216,10 +1216,52 @@ const bisErsterTestImBrowser = {
   },
 };
 
+test('Dein erster Web-Test: von Hand anmelden, dann macht es der Test; am Ende darf er rot bleiben', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('./#/lektion/dein-erster-web-test');
+  await page.getByRole('button', { name: /^Weiter zu Schritt 2/ }).click();
+  // Die Übungsseite lässt sich bedienen: Der Gruß erscheint nur mit den richtigen Daten.
+  const seite = page.locator('.seiten');
+  await seite.locator('#benutzer').fill('anna');
+  await seite.locator('#passwort').fill('geheim');
+  await seite.locator('#anmelden').click();
+  await expect(seite.getByText('Hallo anna')).toBeVisible();
+  await page.locator('.frage-wahl', { hasText: 'Hallo anna' }).click();
+  await page.getByRole('button', { name: /^Weiter zu Schritt 3|Nächster Schritt|^Weiter/ }).first().click();
+  await expect(page.locator('.schritt-kopf h1')).toHaveText('Jetzt macht es der Test');
+});
+
+test('Fehlerbeschreibung schreiben: Felder, Beispiel erst danach, Selbstcheck, Text bleibt erhalten', async ({ page }) => {
+  const lektion = blockAlle('erste-tests').find((l) => l.id === 'fehler-beschreiben')!;
+  const bis = lektion.schritte.findIndex((s) => s.typ === 'bericht');
+  await mitFortschritt(page, {
+    [lektion.id]: {
+      version: lektion.version,
+      aktiv: lektion.schritte[bis].slug,
+      schritte: Object.fromEntries(lektion.schritte.slice(0, bis).map((s) => [s.slug, { erledigt: true, versuche: 1, vorhersageRichtig: true }])),
+    },
+  });
+  await page.goto(`./#/lektion/${lektion.id}`);
+  const felder = page.locator('.bericht-feld textarea');
+  await expect(felder).toHaveCount(5);
+  await expect(page.getByRole('button', { name: 'Mit dem Beispiel vergleichen (noch 5 Felder leer)' })).toBeDisabled();
+  await expect(page.locator('.bericht-beispiel')).toHaveCount(0);
+  for (let i = 0; i < 5; i++) await felder.nth(i).fill(`Text ${i + 1}`);
+  // Der Entwurf übersteht das Neuladen.
+  await page.reload();
+  await expect(felder.nth(4)).toHaveValue('Text 5');
+  await page.getByRole('button', { name: 'Mit dem Beispiel vergleichen' }).click();
+  await expect(page.locator('.bericht-beispiel')).toHaveCount(5);
+  await expect(page.getByRole('button', { name: /^Fertig \(noch \d offen\)$/ })).toBeDisabled();
+  for (const haken of await page.locator('.selbstcheck input').all()) await haken.check();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.locator('.merksatz')).toContainText('spart eine Rückfrage');
+});
+
 test('Stufe 2 im Browser: Robot Framework kommt vom eigenen Server und läuft, auch auf dem iPhone', { tag: ['@live', '@iphone'] }, async ({ page }) => {
   test.setTimeout(120_000);
   await mitFortschritt(page, bisErsterTestImBrowser, { niveau: 'basis' });
-  await oeffneLektion(page, 'Der erste Test');
+  await oeffneLektion(page, 'Aufbau eines Tests');
   await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit');
   // Startcode auf Basis unverändert: Der Test enthält nur einen Kommentar, Robot meldet ihn rot.
   await expect(await ausfuehren(page)).toHaveText('NOCH NICHT');
@@ -1229,7 +1271,7 @@ test('Stufe 2 im Browser: Robot Framework kommt vom eigenen Server und läuft, a
 test('Stufe 2 im Browser: echtes Robot Framework, Prüfung über das Ergebnis, ein Leerzeichen zu wenig wird erklärt', async ({ page }) => {
   await mitFortschritt(page, bisErsterTestImBrowser);
   const geoeffnet = Date.now();
-  await oeffneLektion(page, 'Der erste Test');
+  await oeffneLektion(page, 'Aufbau eines Tests');
   // Der Status über dem Code nennt Robot Framework und ist erst grün, wenn es geladen ist.
   await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit');
   console.log(`Lektion öffnen bis Robot Framework bereit, mit Python-Start: ${Date.now() - geoeffnet} ms`);
@@ -1255,7 +1297,7 @@ test('Stufe 2 im Browser: echtes Robot Framework, Prüfung über das Ergebnis, e
 test('Stufe 2: Robot-Lauf endlos, nach 20 Sekunden abgebrochen; Entwurf bleibt, Robot Framework lädt neu (F63)', async ({ page }) => {
   test.setTimeout(150_000);
   await mitFortschritt(page, bisErsterTestImBrowser);
-  await oeffneLektion(page, 'Der erste Test');
+  await oeffneLektion(page, 'Aufbau eines Tests');
   await expect(page.locator('.werkbank .py-status')).toHaveText('Robot Framework bereit', { timeout: 60_000 });
   await fuegeCodeEin(page, '*** Test Cases ***\nUmgebung stimmt\n    WHILE    True    limit=NONE\n        No Operation\n    END\n');
   await page.getByRole('button', { name: /^Prüfen|^Ausführen/ }).click();

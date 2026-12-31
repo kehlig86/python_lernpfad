@@ -1,12 +1,12 @@
 ---
 titel: "Abschluss: Sitzen die Grundlagen?"
 dauer_min: 20
-version: 1
+version: 2
 art: abschluss
 ziele:
   - Werte aus einer Konfiguration umwandeln und damit rechnen
+  - Entscheiden, ob der Test oder die Anwendung falsch liegt, und den Test reparieren
   - Einen IndexError deuten und die Ursache reparieren
-  - Im Log den roten Schritt finden und den Test reparieren
   - Einen roten Test so beschreiben, dass andere ihn nachstellen können
 ---
 
@@ -14,7 +14,7 @@ ziele:
 
 Hier prüfst du, ob die Grundlagen sitzen, bevor es mit eigenen Web-Tests weitergeht. Jede der vier Aufgaben gehört zu einem Block: „Wie Python tickt“, „Dein erster Robot-Test“, „Datenstrukturen“ und „Tests starten und Fehler finden“.
 
-Es gibt keine Tipps. Die Musterlösung kannst du dir ansehen, die Aufgabe zählt dann aber als nicht gelöst. Am Ende siehst du pro Block, was gesessen hat. Sitzt alles, geht es mit „Web-Tests schreiben“ weiter. Sonst empfiehlt der Abschluss, einen Block zu wiederholen. Gesperrt wird nichts, du entscheidest.
+Tipps gibt es wie immer, sie kosten nichts. Nur mit der Musterlösung zählt eine Aufgabe als nicht gelöst. Am Ende siehst du pro Block, was gesessen hat. Sonst empfiehlt der Abschluss, einen Block zu wiederholen. Gesperrt wird nichts, du entscheidest.
 
 ## Wartezeit aus der Konfiguration {id=wartezeit-aus-der-konfiguration typ=schreiben block=wie-python-tickt}
 
@@ -25,9 +25,25 @@ Ein Testskript liest Timeout und Anzahl der Versuche aus einer Konfiguration. Be
 - Ausgabe genau `Wartezeit: 90 Sekunden` für die Werte unten
 - rechne mit den Variablen, damit es auch mit anderen Werten stimmt
 
+```python start-einstieg
+timeout_text = " 30 "
+versuche_text = "3"
+timeout = ___(timeout_text)
+versuche = ___(versuche_text)
+print(f"Wartezeit: {___} Sekunden")
+```
+
 ```python start
 timeout_text = " 30 "
 versuche_text = "3"
+```
+
+```text tipp
+Beide Werte sind Text. Erst wenn sie Zahlen sind, kann Python damit rechnen. Welche Funktion macht aus Text eine ganze Zahl?
+```
+
+```text tipp
+`int(" 30 ")` ergibt 30, die Leerzeichen stören dabei nicht. In die geschweiften Klammern gehört die Rechnung: `timeout * versuche`.
 ```
 
 ```python check
@@ -39,7 +55,7 @@ pruefe("Wartezeit: 40 Sekunden" in anders.ausgabe.splitlines(), "Mit Timeout 10 
 ```python loesung
 timeout_text = " 30 "
 versuche_text = "3"
-timeout = int(timeout_text.strip())
+timeout = int(timeout_text)
 versuche = int(versuche_text)
 print(f"Wartezeit: {timeout * versuche} Sekunden")
 ```
@@ -73,6 +89,109 @@ versuche_text = "3"
 print(f"Wartezeit: {timeout_text.strip() * 3} Sekunden")
 ```
 
+## Der rote Warenkorb {id=der-rote-warenkorb typ=bug sprache=robot block=dein-erster-robot-test}
+
+Der Test prüft die Summe im Warenkorb und ist rot. Entscheide zuerst, wer recht hat: Rechne die Preise auf der Seite nach und vergleiche mit der Meldung.
+
+**Aufgabe:** Liegt der Fehler im Test, repariere ihn. Er soll weiter Titel und Summe prüfen.
+
+```robot start
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Summe im Warenkorb stimmt
+    New Page     warenkorb.html
+    Get Title    ==    Shop - Warenkorb
+    Get Text     id=summe    ==    54 EUR
+```
+
+```robot beilage warenkorb.html
+<html><head><title>Shop - Warenkorb</title></head><body>
+<h1>Warenkorb</h1>
+<ul id="artikel">
+  <li class="artikel" data-testid="artikel">Buch <span class="preis">12 EUR</span></li>
+  <li class="artikel" data-testid="artikel">Stift <span class="preis">3 EUR</span></li>
+  <li class="artikel" data-testid="artikel">Lampe <span class="preis">40 EUR</span></li>
+</ul>
+<p>Summe: <strong id="summe" data-testid="summe">55 EUR</strong></p>
+<button class="btn" data-testid="gutschein">Gutschein einlösen</button>
+<button class="btn btn-primary" data-testid="kasse">Zur Kasse</button>
+</body></html>
+```
+
+```text tipp
+Auf der Seite stehen drei Artikel: 12 EUR, 3 EUR und 40 EUR. Welche Summe ist richtig, die auf der Seite oder die im Test?
+```
+
+```text tipp
+Die Seite rechnet richtig: 12 + 3 + 40 sind 55. Also erwartet der Test den falschen Wert. Ändere nur, was hinter `==` steht.
+```
+
+```python check
+pruefe(len(tests) == 1, f"Es soll bei einem Test bleiben. Gefunden: {namen()}")
+pruefe(alle_gruen(), f"Der Test ist noch rot: {tests[0]['message']}")
+pruefe(rote_auf("warenkorb.html", {">55 EUR<": ">54 EUR<"}), "Rechnet die Seite falsch, wäre dein Test trotzdem grün. Prüf die ganze Summe mit ==.")
+pruefe(rote_auf("warenkorb.html", {"<title>Shop - Warenkorb": "<title>Wartung"}), "Der Test soll weiter den Titel prüfen.")
+```
+
+```robot loesung
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Summe im Warenkorb stimmt
+    New Page     warenkorb.html
+    Get Title    ==    Shop - Warenkorb
+    Get Text     id=summe    ==    55 EUR
+```
+
+```robot richtig
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Summe im Warenkorb stimmt
+    New Page     warenkorb.html
+    Get Text     id=summe    ==    55 EUR
+    Get Title    ==    Shop - Warenkorb
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Summe im Warenkorb stimmt
+    New Page     warenkorb.html
+    Get Title    ==    Shop - Warenkorb
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Summe im Warenkorb stimmt
+    New Page     warenkorb.html
+    Get Title    ==    Shop - Warenkorb
+    Get Text     id=summe    contains    EUR
+```
+
+```robot falsch
+*** Settings ***
+Library    Uebungsbrowser    timeout=2s
+
+*** Test Cases ***
+Summe im Warenkorb stimmt
+    New Page     warenkorb.html
+    Get Text     id=summe    ==    55 EUR
+```
+
+```markdown merksatz
+Erst entscheiden, dann ändern: Stimmt die Anwendung, reparierst du den Test. Stimmt der Test, meldest du den Fehler.
+```
+
 ## Die letzte Umgebung {id=die-letzte-umgebung typ=bug block=datenstrukturen}
 
 Das Skript soll die letzte Umgebung aus der Liste nehmen und ihre Adresse ausgeben. Es stürzt ab.
@@ -81,6 +200,14 @@ Das Skript soll die letzte Umgebung aus der Liste nehmen und ihre Adresse ausgeb
 
 - Ausgabe `PROD https://shop.test` für die Daten unten
 - es soll immer die letzte Umgebung der Liste sein, auch wenn die Liste kürzer oder länger wird
+
+```text tipp
+Die Meldung heißt `IndexError: list index out of range`: Diese Position gibt es nicht. Python zählt ab 0.
+```
+
+```text tipp
+Mit einem negativen Index zählst du von hinten: `-1` ist das letzte Element.
+```
 
 ```python start
 umgebungen = ["DEV", "QA", "PROD"]
@@ -124,61 +251,6 @@ print(letzte, adressen[letzte])
 umgebungen = ["DEV", "QA", "PROD"]
 adressen = {"DEV": "https://dev.shop.test", "QA": "https://qa.shop.test", "PROD": "https://shop.test"}
 print("PROD", adressen["PROD"])
-```
-
-## Der rote Warenkorb {id=der-rote-warenkorb typ=bug sprache=robot block=dein-erster-robot-test}
-
-Der Test prüft die Überschrift des Warenkorbs. Die Seite zeigt richtig `Warenkorb (3 Artikel)`, der Test ist trotzdem rot. Der Fehler liegt im Test.
-
-**Aufgabe:** Starte den Test und such im Log den roten Schritt. Repariere ihn:
-
-- der Test wird grün
-- er prüft weiter, dass die Überschrift `3 Artikel` enthält
-
-```robot start
-*** Test Cases ***
-Warenkorb zeigt die Anzahl
-    ${ueberschrift}=    Set Variable    Warenkorb (3 Artikel)
-    Should Contain    ${ueberschrift}    Warenkorb
-    Should Contain    ${ueberschrift}    3 Artikeln
-```
-
-```python check
-t = test("Warenkorb zeigt die Anzahl")
-pruefe(t is not None, f"Der Test soll weiter „Warenkorb zeigt die Anzahl“ heißen. Gefunden: {namen()}")
-pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}")
-erwartet = []
-for aufruf in argumente(t, "Should Contain"):
-    erwartet.append(aufruf[-1])
-pruefe("3 Artikel" in erwartet, f"Der Test soll weiter prüfen, dass die Überschrift 3 Artikel enthält. Er prüft jetzt nur: {erwartet}")
-pruefe(not ungeprueft(), f"Diese Tests prüfen nichts mehr: {ungeprueft()}.")
-```
-
-```robot loesung
-*** Test Cases ***
-Warenkorb zeigt die Anzahl
-    ${ueberschrift}=    Set Variable    Warenkorb (3 Artikel)
-    Should Contain    ${ueberschrift}    Warenkorb
-    Should Contain    ${ueberschrift}    3 Artikel
-```
-
-```robot falsch
-*** Test Cases ***
-Warenkorb zeigt die Anzahl
-    ${ueberschrift}=    Set Variable    Warenkorb (3 Artikel)
-    Should Contain    ${ueberschrift}    Warenkorb
-```
-
-```markdown merksatz
-Ist ein Test rot, zeigt das Log den Schritt und die Meldung. Repariere die Ursache, nicht die Prüfung: Die Prüfung bleibt stehen.
-```
-
-```robot falsch
-*** Test Cases ***
-Warenkorb zeigt die Anzahl
-    ${ueberschrift}=    Set Variable    Warenkorb (3 Artikeln)
-    Should Contain    ${ueberschrift}    Warenkorb
-    Should Contain    ${ueberschrift}    3 Artikeln
 ```
 
 ## Die Meldung an die Entwicklung {id=die-meldung-an-die-entwicklung typ=frage block=erste-tests}

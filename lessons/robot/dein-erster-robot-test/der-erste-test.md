@@ -1,7 +1,7 @@
 ---
-titel: Der erste Test
+titel: Aufbau eines Tests
 dauer_min: 30
-version: 2
+version: 3
 fuehrt_ein: [rf-testfall]
 ziele:
   - Den Aufbau einer .robot-Datei mit Abschnitt, Testfällen und Keywords lesen
@@ -11,7 +11,36 @@ ziele:
 
 ## Aufbau einer .robot-Datei {id=aufbau-einer-robot-datei typ=info}
 
-Hier läuft echtes Robot Framework, direkt im Browser. Installieren musst du nichts. Eine Testdatei endet auf `.robot` und besteht aus Abschnitten, die mit drei Sternen beginnen:
+Den ersten Test hast du gestartet. Jetzt schaust du dir an, woraus so eine Datei besteht. Sie endet auf `.robot` und ist in Abschnitte geteilt, die mit drei Sternen beginnen:
+
+```robot
+*** Settings ***
+Library    Uebungsbrowser
+
+*** Test Cases ***
+Titel stimmt
+    New Page     login.html
+    Get Title    ==    Shop - Login
+```
+
+- `*** Settings ***` sagt, welche Libraries der Test benutzt. Eine **Library** ist eine Sammlung fertiger Befehle.
+- `*** Test Cases ***` leitet die Tests ein. Der Name jedes Tests steht ganz links.
+- Darunter, eingerückt, die Schritte. Jeder Schritt ist ein **Keyword**, gefolgt von seinen **Argumenten**: Bei `New Page     login.html` ist `New Page` das Keyword und `login.html` das Argument.
+- Zwischen Keyword und Argumenten stehen *mindestens zwei Leerzeichen*. Üblich sind vier, damit man es sieht.
+
+Der Editor färbt ein: Abschnitte wie `*** Test Cases ***` gelb, Variablen wie `${text}` blau, Kommentare grau.
+
+```markdown hintergrund
+Keyword-Namen sind unabhängig von Groß- und Kleinschreibung und Leerzeichen: `Should Be Equal`, `should be equal` und `ShouldBeEqual` meinen dasselbe. Üblich ist die Schreibweise mit großen Anfangsbuchstaben.
+
+Ein einzelnes Leerzeichen gehört zum Text. Darum ist `Hallo Welt` **ein** Argument. Robot Framework trennt nur bei zwei oder mehr Leerzeichen oder einem Tabulator.
+
+Es gibt noch drei weitere Abschnitte: `*** Variables ***`, `*** Keywords ***` und `*** Comments ***`. Sie kommen später dran.
+```
+
+## Werte speichern und vergleichen {id=werte-speichern-und-vergleichen typ=info}
+
+Manche Keywords sind immer da, ganz ohne Library-Zeile und ohne Webseite. Drei davon brauchst du ständig:
 
 ```robot
 *** Test Cases ***
@@ -21,20 +50,14 @@ Begrüßung stimmt
     Log To Console    Alles gut
 ```
 
-- `*** Test Cases ***` leitet die Testfälle ein. Daneben gibt es `*** Settings ***`, `*** Variables ***`, `*** Keywords ***` und `*** Comments ***`.
-- Der **Name des Tests** steht ganz links: `Begrüßung stimmt`.
-- Darunter, eingerückt, die **Schritte**. Jeder Schritt ist ein **Keyword**, gefolgt von seinen Argumenten.
-- Zwischen Keyword und Argumenten stehen *mindestens zwei Leerzeichen*. Üblich sind vier, damit man es sieht.
-- `${text}=    Set Variable    Hallo Welt` speichert einen Wert, so wie `text = "Hallo Welt"` in Python.
+- `Set Variable` speichert einen Wert unter einem Namen. Variablen stehen in `${…}`. Ist eine im Editor nicht blau, stimmt meist eine Klammer nicht.
+- `Should Be Equal` vergleicht zwei Werte.
+- `Log To Console` schreibt etwas in die Konsole.
 
-`Set Variable`, `Should Be Equal` und `Log To Console` kommen aus der Library BuiltIn, die immer da ist. `Log To Console` schreibt in die Konsole, wie `print()` in Python. Ein Test ist grün (`PASS`), wenn alle Schritte durchlaufen. Scheitert ein Schritt, ist er rot (`FAIL`), und die folgenden Schritte laufen nicht mehr.
-
-Auch hier färbt der Editor ein: Abschnitte wie `*** Test Cases ***` gelb, Variablen wie `${text}` blau, Kommentare grau. Ist eine Variable nicht blau, stimmt meist eine Klammer nicht.
+Ein Test ist grün (`PASS`), wenn alle Schritte durchlaufen. Scheitert ein Schritt, ist er rot (`FAIL`), und die folgenden Schritte dieses Tests laufen nicht mehr.
 
 ```markdown hintergrund
-Keyword-Namen sind unabhängig von Groß- und Kleinschreibung und Leerzeichen: `Should Be Equal`, `should be equal` und `ShouldBeEqual` meinen dasselbe. Üblich ist die Schreibweise mit großen Anfangsbuchstaben.
-
-Ein einzelnes Leerzeichen gehört zum Text. Darum ist `Hallo Welt` **ein** Argument. Robot Framework trennt nur bei zwei oder mehr Leerzeichen oder einem Tabulator.
+Diese Keywords kommen aus der Library BuiltIn, die Robot Framework von selbst lädt.
 
 Das `=` hinter `${text}` ist freiwillig, auch `${text}    Set Variable    …` speichert den Wert. Mit `=` ist sofort klar, dass hier etwas gespeichert wird.
 ```
@@ -171,6 +194,7 @@ Titel stimmt
 ```python check
 t = test("Titel stimmt")
 pruefe(t is not None, "Der Test soll weiter „Titel stimmt“ heißen und ganz links stehen.")
+pruefe('"' not in code, "Lass die Anführungszeichen weg: In Robot Framework gehören sie zum Text dazu.")
 pruefe(benutzt(t, "Should Be Equal"), "Prüfe den Titel mit Should Be Equal.")
 pruefe(t["status"] == "PASS", f"Der Test ist noch rot: {t['message']}")
 ```
@@ -187,6 +211,13 @@ Titel stimmt
 Titel stimmt
     ${titel}=    Set Variable    Anmeldung
     Should Be Equal    ${titel}    anmeldung
+```
+
+```robot falsch
+*** Test Cases ***
+Titel stimmt
+    ${titel}=    Set Variable    Anmeldung
+    Should Be Equal    ${titel}    "Anmeldung"
 ```
 
 ```markdown merksatz
@@ -282,6 +313,7 @@ Die zweite Zeile prüft: `Should Be Equal    ${umgebung}    INT`. Beide Zeilen s
 ```python check
 pruefe(test("Umgebung stimmt") is not None, "Der Test soll „Umgebung stimmt“ heißen und ganz links stehen.")
 t = test("Umgebung stimmt")
+pruefe('"' not in code, "Lass die Anführungszeichen weg: In Robot Framework steht Text ohne. Mit ihnen wäre der Wert \"INT\" statt INT.")
 pruefe(benutzt(t, "Set Variable"), "Speichere den Text mit Set Variable in ${umgebung}.")
 pruefe(benutzt(t, "Should Be Equal"), "Prüfe den Wert mit Should Be Equal. Stehen zwischen Keyword und Argumenten mindestens zwei Leerzeichen?")
 pruefe(t["status"] == "PASS", f"Dein Test ist rot: {t['message']}")
@@ -321,6 +353,13 @@ Umgebung stimmt
 Umgebung stimmt
     ${umgebung}=    Set Variable    INT
     Should Be Equal    ${umgebung}    QA
+```
+
+```robot falsch
+*** Test Cases ***
+Umgebung stimmt
+    ${umgebung}=    Set Variable    "INT"
+    Should Be Equal    ${umgebung}    "INT"
 ```
 
 ```markdown merksatz
@@ -403,6 +442,21 @@ Benutzer ist gesetzt
 ```markdown merksatz
 Jeder Test beginnt mit seinem Namen ganz links. Was eingerückt darunter steht, gehört zu ihm, bis der nächste Name kommt.
 ```
+
+## Was davon ist Python? {id=was-davon-ist-python typ=info}
+
+Fast alles hier hat ein Gegenstück, das du schon kennst:
+
+| Robot Framework | Python |
+| --- | --- |
+| `${text}=    Set Variable    Hallo` | `text = "Hallo"` |
+| `Log To Console    ${text}` | `print(text)` |
+| `Should Be Equal    ${a}    ${b}` | prüft `a == b` und bricht ab, wenn es nicht stimmt |
+| ein Keyword mit Argumenten | eine Funktion mit Klammern, etwa `int("5")` |
+
+Das ist kein Zufall: Hinter jedem Keyword steckt Python-Code. Zwei Unterschiede fallen auf. Text steht in Robot Framework ohne Anführungszeichen, und statt Klammern und Kommas trennen Leerzeichen.
+
+Als Nächstes geht es darum mit Python weiter: Testdaten wie Benutzer und Adressen stehen in Listen und Dictionaries, in beiden Sprachen.
 
 ## Wiederholung {typ=karten}
 

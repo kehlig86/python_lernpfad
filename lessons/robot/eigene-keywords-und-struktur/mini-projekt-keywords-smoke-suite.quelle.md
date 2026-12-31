@@ -99,6 +99,17 @@ Ein Keyword, das zweimal aufgerufen wird, schreibt auch zweimal. `${rolle}` enth
 
 Was liefert `Umgebung Sollte Bekannt Sein    QA`, wenn man den Rückgabewert speichert?
 
+So sieht das Keyword aus:
+
+```robot
+*** Keywords ***
+Umgebung Sollte Bekannt Sein
+    [Documentation]    Prüft, dass es die Umgebung gibt.
+    [Arguments]    ${umgebung}
+    List Should Contain Value    ${UMGEBUNGEN}    ${umgebung}
+    Log To Console    ${umgebung} bekannt
+```
+
 ```text wahl-richtig
 `None`, das Keyword hat kein `RETURN`.
 ```

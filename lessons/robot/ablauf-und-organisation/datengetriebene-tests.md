@@ -127,7 +127,19 @@ Mit `[Template]` gelten alle Zeilen als ein Test, und Robot Framework prüft jed
 
 ## Wie viele Tests im Report? {id=wie-viele-tests-im-report typ=frage niveau=einstieg,basis}
 
-Das Beispiel aus der Erklärung hat drei Datenzeilen und nutzt `Test Template`. Was zeigt der Report?
+Das Beispiel aus der Erklärung hat drei Datenzeilen und nutzt `Test Template`:
+
+```robot
+*** Settings ***
+Test Template    Anmeldung Sollte Melden
+
+*** Test Cases ***    BENUTZER    PASSWORT    MELDUNG
+Leerer Benutzer       ${EMPTY}    geheim      Benutzer fehlt
+Leeres Passwort       anna        ${EMPTY}    Passwort fehlt
+Falsches Passwort     anna        falsch      Anmeldung fehlgeschlagen
+```
+
+Was zeigt der Report?
 
 ```text wahl-richtig
 Drei Tests mit den Namen aus der ersten Spalte.

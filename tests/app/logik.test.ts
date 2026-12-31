@@ -32,7 +32,7 @@ import { fortschrittReducer } from '../../src/lib/fortschrittReducer';
 import { einfuehrungsLektionen, ersteLektion, etappenStand, etappenUmfang, lernpfadStand, meilensteinNach, naechsteLektion, offeneEinfuehrung, wiederholungEmpfohlen } from '../../src/lib/lernweg';
 import { mitNiveau, parseLektion, sichtbareSchritte } from '../../src/lib/lektion';
 import { lektionsNiveau, niveauVorschlag } from '../../src/lib/niveau';
-import { faelligeKarten, heute, kartenAnlegen, kartenBewerten, plusTage } from '../../src/lib/wiederholung';
+import { faelligeKarten, heute, kartenAnlegen, kartenBewerten, KARTEN_PRO_RUNDE, plusTage, runde, rundeText } from '../../src/lib/wiederholung';
 
 const lektion = parseLektion(
   readFileSync(join(__dirname, '../../lessons/python/datenstrukturen/dictionaries.md'), 'utf8'),
@@ -147,6 +147,13 @@ describe('Wiederholung', () => {
     expect(faelligeKarten(fortschritt, [lektion], lektion.id)).toHaveLength(0);
     const morgen: Fortschritt = { ...leererFortschritt(), karten: kartenAnlegen(undefined, lektion, false) };
     expect(faelligeKarten(morgen, [lektion])).toHaveLength(0);
+  });
+
+  it('eine Runde bleibt kurz: höchstens sechs Karten, die Zeitangabe zählt nur die Runde', () => {
+    expect(runde([1, 2, 3])).toEqual([1, 2, 3]);
+    expect(runde(Array.from({ length: 14 }, (_, i) => i))).toHaveLength(KARTEN_PRO_RUNDE);
+    expect(rundeText(1)).toBe('1 Karte, etwa 1 Minute');
+    expect(rundeText(14)).toBe('6 Karten, etwa 6 Minuten');
   });
 });
 
@@ -782,5 +789,26 @@ describe('Lernreihenfolge nur aus dem Lehrplan (F150)', () => {
     const erwartet = [...plan.einfuehrung.lektionen, ...plan.etappen.flatMap((e) => e.bloecke.flatMap((b) => b.lektionen))].map((l) => l.id);
     expect(alleLektionen.map((l) => l.id)).toEqual(erwartet);
     expect([...erwartet].sort((a, b) => kursRang(a) - kursRang(b))).toEqual(erwartet);
+  });
+});
+
+describe('Bericht schreiben (typ=bericht)', () => {
+  const kopf = '---\ntitel: T\ndauer_min: 10\nfuehrt_ein: [print]\nziele: [Z]\n---\n\n';
+  const bericht = (felder: string, loesung: string, check = '- passt') =>
+    `${kopf}## Melden {id=melden typ=bericht}\n\nText\n\n\`\`\`text felder\n${felder}\n\`\`\`\n\n\`\`\`text loesung\n${loesung}\n\`\`\`\n\n\`\`\`text selbstcheck\n${check}\n\`\`\`\n`;
+
+  it('liest Felder mit Frage und Beispiel; ein Doppelpunkt im Beispiel stört nicht', () => {
+    const [s] = parseLektion(bericht('- Titel: Was ist kaputt?\n- Schritte: Wie?', '- Titel: Versand: falsch\n- Schritte: 1. Kasse öffnen'), 't').schritte;
+    expect(s.felder).toEqual([
+      { name: 'Titel', frage: 'Was ist kaputt?', beispiel: 'Versand: falsch' },
+      { name: 'Schritte', frage: 'Wie?', beispiel: '1. Kasse öffnen' },
+    ]);
+    expect(s.selbstcheck).toEqual(['passt']);
+  });
+
+  it('meldet fehlende oder vertauschte Felder', () => {
+    expect(() => parseLektion(bericht('- Titel: A\n- Schritte: B', '- Schritte: B\n- Titel: A'), 't')).toThrow(/dieselben Felder/);
+    expect(() => parseLektion(bericht('- Titel: A', '- Titel: A'), 't')).toThrow(/mindestens zwei/);
+    expect(() => parseLektion(bericht('- Titel: A\n- B: C', '- Titel: A\n- B: C', 'nichts'), 't')).toThrow(/selbstcheck/);
   });
 });

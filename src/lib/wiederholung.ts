@@ -5,6 +5,20 @@ import type { Lektion, Sprache } from './lektion';
 /** Tage bis zur nächsten Wiederholung je Box. */
 const ABSTAND_TAGE = [1, 3, 7, 14, 30];
 
+/** Höchstens so viele Karten am Stück: Aufwärmen soll kurz bleiben. Der Rest bleibt fällig und kommt beim nächsten Mal. */
+export const KARTEN_PRO_RUNDE = 6;
+
+/** Karten einer Runde, die am längsten fälligen zuerst. */
+export function runde<T>(karten: T[]): T[] {
+  return karten.slice(0, KARTEN_PRO_RUNDE);
+}
+
+/** „6 Karten, etwa 6 Minuten“: eine Karte lesen, vorhersagen und vergleichen dauert etwa eine Minute. */
+export function rundeText(faellig: number): string {
+  const n = Math.min(faellig, KARTEN_PRO_RUNDE);
+  return `${n} ${n === 1 ? 'Karte' : 'Karten'}, etwa ${n} ${n === 1 ? 'Minute' : 'Minuten'}`;
+}
+
 export interface Karte {
   schluessel: string;
   lektion: Lektion;
