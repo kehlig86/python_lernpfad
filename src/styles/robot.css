@@ -484,3 +484,40 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
 }
+
+/* Übungsseiten einer Aufgabe in der Lesespalte (Rückmeldung Kai): links ist Platz, die Seite steht neben dem Code. */
+.seiten {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.seiten-vorschau .uebungsseite-quelle pre {
+  max-height: 320px;
+  overflow: auto;
+}
+
+.seiten-vorschau {
+  padding: 14px 16px 6px;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: #f8fafb;
+  color: var(--tinte);
+}
+
+.seiten-vorschau .uebungsseite-inhalt {
+  border-color: var(--linie);
+}
+
+.seiten-vorschau .werkbank-hinweis {
+  color: var(--tinte-2);
+}
+
+.seiten-vorschau .uebungsseite-quelle pre {
+  color: #e6ebf0;
+}
+
+.seiten-vorschau .datei {
+  color: var(--tinte);
+  font-weight: 600;
+}

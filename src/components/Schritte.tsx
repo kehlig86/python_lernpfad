@@ -7,7 +7,7 @@ import { NIVEAU_INFO } from '../lib/niveau';
 import { pyRunner, type Ergebnis, type RunnerZustand } from '../lib/pyRunner';
 import { AUSFUEHREN_TASTE } from '../lib/tasten';
 import { BefehlZeile } from './BefehlZeile';
-import { Beilagen } from './Beilagen';
+import { Beilagen, Seiten } from './Beilagen';
 import { CodeEditor } from './CodeEditor';
 import { ErstHinweis, hinweisErledigt } from './ErstHinweis';
 import { Markdown, MarkdownZeile } from './Markdown';
@@ -178,6 +178,7 @@ export function VorhersageSchritt({ schritt, stand, niveau, pyZustand, weiterTex
       <section className="lesen">
         <Markdown text={schritt.text} />
         <Hintergrund text={schritt.hintergrund} niveau={niveau} />
+        <Seiten beilagen={schritt.beilagen} />
         {!schmal && tippLeiste}
       </section>
       <section className="werkbank" aria-label="Werkbank" ref={werkbankRef}>
@@ -293,6 +294,7 @@ export function AufgabeSchritt({ schritt, stand, niveau, pyZustand, weiterText, 
       <section className="lesen">
         <Markdown text={schritt.text} />
         <Hintergrund text={schritt.hintergrund} niveau={niveau} />
+        <Seiten beilagen={schritt.beilagen} />
         {/* Breit: Tipps unter dem Aufgabentext, wo man liest, wenn man hängt (UX-13). Schmal: unter der Werkbank. */}
         {!schmal && tippLeiste}
       </section>

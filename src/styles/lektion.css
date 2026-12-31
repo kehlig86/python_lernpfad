@@ -348,8 +348,10 @@
 
 .schritt-ort {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
+  white-space: nowrap;
   margin: 0 0 6px;
   font-size: 14px;
   color: var(--tinte-2);
@@ -980,4 +982,40 @@
 @keyframes status-lauf {
   from { transform: translateX(-100%); }
   to { transform: translateX(300%); }
+}
+
+/* Spickzettel der Lektion: rechts in der Zeile über dem Schritttitel, öffnet ein Flyout wie das Glossar. */
+.spickzettel-knopf {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin-left: auto;
+  padding: 4px 12px;
+  border: 1px solid #8796a5;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--tinte);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dauer-kurz) var(--kurve);
+}
+
+.spickzettel-knopf:hover {
+  background: var(--papier);
+}
+
+.spickzettel-knopf[aria-expanded='true'] {
+  border-color: var(--tinte);
+}
+
+.spickzettel-flyout table {
+  width: 100%;
+  font-size: 14px;
+}
+
+.spickzettel-flyout section + section {
+  margin-top: 20px;
 }
