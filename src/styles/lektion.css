@@ -759,6 +759,14 @@
   pointer-events: none;
 }
 
+.editor-nur-lesen:focus-within::after {
+  content: 'Nur lesen';
+}
+
+.editor-nur-lesen .monaco-editor [class~='cursors-layer'] {
+  display: none;
+}
+
 .werkbank-aktionen {
   display: flex;
   flex-wrap: wrap;

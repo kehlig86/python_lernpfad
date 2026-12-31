@@ -459,6 +459,7 @@ print("Anzahl Tests: " + tests)
 ```
 
 ```python check
+pruefe("Anzahl Tests:  12" not in ausgabe.splitlines(), "Fast: Da stehen zwei Leerzeichen. Beim Komma setzt print() selbst eines, lösch das Leerzeichen hinter dem Doppelpunkt im Text.")
 pruefe("Anzahl Tests: 12" in ausgabe.splitlines(), "Die Zeile Anzahl Tests: 12 fehlt noch.")
 fall = nochmal(tests=5)
 pruefe("Anzahl Tests: 5" in fall.ausgabe.splitlines(), "Gib den Wert der Variable aus, nicht eine feste Zahl.")
@@ -467,6 +468,16 @@ pruefe("Anzahl Tests: 5" in fall.ausgabe.splitlines(), "Gib den Wert der Variabl
 ```python loesung
 tests = 12
 print("Anzahl Tests: " + str(tests))
+```
+
+```python richtig
+tests = 12
+print("Anzahl Tests:", tests)
+```
+
+```python falsch
+tests = 12
+print("Anzahl Tests: ", tests)
 ```
 
 ```python falsch
