@@ -24,7 +24,7 @@ function LaufzeitStatus({ robot }: { robot: boolean }) {
  * Solange geladen wird: sagen, dass das nur beim ersten Mal dauert, ohne Technik (UX-11). Sonst wirkt die Seite wie
  * hängengeblieben. Nach dem ersten Start in diesem Browser kommt der Hinweis nicht wieder.
  */
-const GESTARTET = 'python-lernpfad:werkbank-gestartet';
+const GESTARTET = 'python-lernpfad-vier:werkbank-gestartet';
 
 function schonGestartet(): boolean {
   try {

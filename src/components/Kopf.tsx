@@ -34,6 +34,7 @@ export function Kopf({ bereich, seiteOffen, breit, ungesichert, onLernpfad, onFo
             ›_
           </span>
           <span className="marke-text">Python-Lernpfad</span>
+          <span className="marke-variante">4 Etappen</span>
         </button>
         <div className="kopf-rechts">
         <button

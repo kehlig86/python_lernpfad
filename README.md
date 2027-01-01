@@ -1,3 +1,5 @@
+> **Eingefrorene Variante mit vier Etappen** (Stand #92, vor dem Umbau auf fünf Etappen), nur zum Vergleich im Team. Die Pipeline von `main` liefert sie unter https://kehlig86.github.io/python_lernpfad/vier-etappen/ aus. Hier wird nicht weiterentwickelt.
+
 # Python-Lernpfad
 
 Ein geführter Lernweg in die Testautomatisierung: erst Python lesen und schreiben, dann Robot Framework im Browser, zuletzt auf dem eigenen Rechner. Für Testerinnen und Tester im Team, die noch nicht programmieren oder erste Erfahrung mit Robot Framework haben.

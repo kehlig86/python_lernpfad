@@ -59,10 +59,10 @@ describe('Fehlerprotokoll', () => {
   });
 
   it('übersteht kaputte oder fremde Daten im Speicher', () => {
-    localStorage.setItem('python-lernpfad:protokoll:v1', '{kaputt');
+    localStorage.setItem('python-lernpfad-vier:protokoll:v1', '{kaputt');
     expect(ladeProtokoll()).toEqual([]);
     localStorage.setItem(
-      'python-lernpfad:protokoll:v1',
+      'python-lernpfad-vier:protokoll:v1',
       JSON.stringify([{ zeit: '2026-12-22T10:00:00Z', art: 'app', meldung: 'ok', boese: '<script>' }, { art: 'unbekannt' }, 42]),
     );
     expect(ladeProtokoll()).toEqual([{ zeit: '2026-12-22T10:00:00Z', art: 'app', meldung: 'ok' }]);

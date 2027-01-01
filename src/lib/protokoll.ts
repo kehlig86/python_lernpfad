@@ -21,7 +21,7 @@ export interface ProtokollEintrag {
   stapel?: string;
 }
 
-const SCHLUESSEL = 'python-lernpfad:protokoll:v1';
+const SCHLUESSEL = 'python-lernpfad-vier:protokoll:v1';
 export const MAX_EINTRAEGE = 200;
 const MAX_CODE = 2000;
 const MAX_MELDUNG = 500;

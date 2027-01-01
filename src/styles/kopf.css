@@ -53,6 +53,15 @@
   font: 600 15px/1 var(--mono);
 }
 
+/* Eingefrorene Variante: in jeder Ansicht erkennbar, welche Fassung offen ist. */
+.marke-variante {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fdf1d2;
+  color: var(--warn);
+  font-size: 13px;
+}
+
 .kopf-rechts {
   display: flex;
   align-items: center;
@@ -320,6 +329,17 @@
 .banner-warn {
   background: #fdf1d2;
   color: var(--warn);
+}
+
+.banner-variante {
+  background: #fdf1d2;
+  color: var(--warn);
+  text-align: center;
+}
+
+.banner-variante a {
+  color: inherit;
+  font-weight: 600;
 }
 
 .banner-fehler {

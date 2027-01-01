@@ -6,7 +6,7 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 import { parseLektion } from '../../src/lib/lektion';
 import { aufErwartetenStandWarten, ERWARTETE_VERSION, ohneCspVerstoesse } from './hilfen';
 
-const SPEICHER = 'python-lernpfad:fortschritt:v3';
+const SPEICHER = 'python-lernpfad-vier:fortschritt:v3';
 const LEHRPLAN = JSON.parse(readFileSync(join(process.cwd(), 'lessons', 'lehrplan.json'), 'utf8')) as {
   etappen: { bloecke: { id: string; fach: string; lektionen: { id: string; art?: string }[] }[] }[];
 };
@@ -203,7 +203,7 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg in Etappen
   await expect(page.locator('.zielbild-meilensteine li').first()).toContainText('Lesen und Bruchstelle finden');
   await expect(page.locator('.zielbild-meilensteine li').nth(1)).toContainText('Selbst schreiben');
   await expect(page.locator('.zielbild figcaption')).toHaveText('PASS heißt: alle Schritte grün.');
-  await expect(page).toHaveTitle('Lernpfad Testautomatisierung: Python und Robot Framework');
+  await expect(page).toHaveTitle('Variante mit 4 Etappen: Python und Robot Framework');
   // Jede Etappe genau einmal beschrieben (UX-01): aufklappbar in der Zeitleiste, kein zweiter Abschnitt darunter.
   await expect(page.getByRole('heading', { name: 'Was du in den Etappen lernst' })).toHaveCount(0);
   await expect(page.locator('.start-lead')).toHaveText('Am Ende schreibst, startest und reparierst du die Robot-Tests deines Teams selbst.');
@@ -876,10 +876,10 @@ test('Sicher: Herausforderung mit versteckten Testfällen', async ({ page }) => 
 
 test('alter Fortschritt aus der Zeit vor dem neuen Lehrplan wird nicht gelesen und bleibt liegen (G-010)', async ({ page }) => {
   const alt = JSON.stringify({ version: 2, geaendertAm: '2026-12-01T00:00:00Z', lektionen: { 's1-b02-l03': { schritte: { x: { erledigt: true, versuche: 1 } } } } });
-  await page.addInitScript((wert) => localStorage.setItem('python-lernpfad:fortschritt:v1', wert), alt);
+  await page.addInitScript((wert) => localStorage.setItem('python-lernpfad-vier:fortschritt:v1', wert), alt);
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Wo fängst du an?' })).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('python-lernpfad:fortschritt:v1'))).toBe(alt);
+  expect(await page.evaluate(() => localStorage.getItem('python-lernpfad-vier:fortschritt:v1'))).toBe(alt);
   await page.goto('./#/lektion/s1-b02-l03');
   await expect(page.getByRole('heading', { name: 'Wo fängst du an?' })).toBeVisible();
 });
@@ -1814,7 +1814,7 @@ test('Unlesbarer Fortschritt: Die App sichert eine Kopie und bietet sie zum Heru
   await expect(hinweis).toBeVisible();
   await page.getByRole('button', { name: 'Kopie verwerfen' }).click();
   await expect(hinweis).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage.getItem('python-lernpfad:fortschritt:defekt'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('python-lernpfad-vier:fortschritt:defekt'))).toBeNull();
 });
 
 test('Barrierefreiheit: axe findet keine Verstöße gegen WCAG 2.1 AA in den wichtigsten Ansichten (T5)', async ({ page }) => {

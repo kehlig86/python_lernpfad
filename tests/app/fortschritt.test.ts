@@ -164,7 +164,7 @@ describe('Erinnerung zum Sichern', () => {
 });
 
 describe('ladeFortschritt', () => {
-  const SCHLUESSEL = 'python-lernpfad:fortschritt:v3';
+  const SCHLUESSEL = 'python-lernpfad-vier:fortschritt:v3';
   function speicher(start: Record<string, string>) {
     const daten = new Map(Object.entries(start));
     vi.stubGlobal('localStorage', {
@@ -207,10 +207,10 @@ describe('ladeFortschritt', () => {
 
   it('liest einen alten Stand unter dem alten Schlüssel nicht und lässt ihn liegen (G-010)', () => {
     const alt = JSON.stringify({ version: 2, geaendertAm: '2026-12-01T00:00:00Z', lektionen: { 's1-b01-l01': { schritte: {} } } });
-    const daten = speicher({ 'python-lernpfad:fortschritt:v1': alt });
+    const daten = speicher({ 'python-lernpfad-vier:fortschritt:v1': alt });
     expect(ladeFortschritt().lektionen).toEqual({});
     expect(defekterStand()).toBeNull();
-    expect(daten.get('python-lernpfad:fortschritt:v1')).toBe(alt);
+    expect(daten.get('python-lernpfad-vier:fortschritt:v1')).toBe(alt);
   });
 });
 

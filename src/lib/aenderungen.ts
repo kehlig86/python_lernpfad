@@ -37,7 +37,7 @@ const AENDERUNGEN: Aenderung[] = [
   },
 ];
 
-const SCHLUESSEL = 'python-lernpfad:aenderungen-gesehen';
+const SCHLUESSEL = 'python-lernpfad-vier:aenderungen-gesehen';
 
 /**
  * Einträge seit dem letzten Besuch. Wer „Gelesen“ geklickt hat, sieht nur Neueres. Wer es noch nie geklickt hat,

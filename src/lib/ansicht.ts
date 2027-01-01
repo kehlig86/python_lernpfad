@@ -1,6 +1,6 @@
 // Ansichts-Vorlieben, getrennt vom Lernfortschritt: Sie wandern nicht in den Export und überleben ein Zurücksetzen.
 
-const SCHLUESSEL = 'python-lernpfad:ansicht:v1';
+const SCHLUESSEL = 'python-lernpfad-vier:ansicht:v1';
 
 interface Ansicht {
   /** Seitenleiste in Lektionen auf breiten Bildschirmen eingeklappt. */
@@ -46,7 +46,7 @@ export function beobachteSchmal(rueckruf: (schmal: boolean) => void): () => void
 
 /** Betriebssystem für Befehle auf dem eigenen Rechner (UX-20): einmal gewählt, gilt es in allen Lektionen. */
 export type Betriebssystem = 'windows' | 'unix';
-const OS_SCHLUESSEL = 'python-lernpfad:betriebssystem';
+const OS_SCHLUESSEL = 'python-lernpfad-vier:betriebssystem';
 const osHoerer = new Set<() => void>();
 
 export function betriebssystem(): Betriebssystem {
@@ -75,7 +75,7 @@ export function beobachteBetriebssystem(hoerer: () => void): () => void {
  * Hinweise beim ersten Kontakt (UX-28): einmal gezeigt, wo ein Bedienelement zum ersten Mal auftaucht, danach nie
  * wieder. Gemerkt pro Browser, getrennt vom Lernfortschritt.
  */
-const HINWEISE_SCHLUESSEL = 'python-lernpfad:hinweise-gesehen';
+const HINWEISE_SCHLUESSEL = 'python-lernpfad-vier:hinweise-gesehen';
 const hinweisHoerer = new Set<() => void>();
 let hinweiseCache: string | null = null;
 

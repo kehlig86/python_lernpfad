@@ -186,6 +186,10 @@
     padding: 0 16px;
   }
 
+  .marke-variante {
+    display: none;
+  }
+
   .marke-text {
     position: absolute;
     width: 1px;

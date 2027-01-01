@@ -493,6 +493,12 @@ export function App() {
           .wasm-Dateien vom Proxy blockiert werden.
         </p>
       )}
+      {ansicht.art === 'start' && (
+        <p className="banner banner-variante">
+          Variante mit 4 Etappen, zum Vergleich. Dein Lernstand hier ist getrennt von der aktuellen Fassung.{' '}
+          <a href="../">Zur Fassung mit 5 Etappen</a>
+        </p>
+      )}
       {inhalt}
       {(ansicht.art === 'start' || ansicht.art === 'fortschritt') && (
         // Drittsoftware mit Lizenzen (G-016): eigene Seite, beim Build erzeugt.

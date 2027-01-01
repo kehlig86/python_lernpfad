@@ -83,7 +83,7 @@ export interface Fortschritt {
 
 // Mit dem neuen Lehrplan (Lektions-IDs aus Dateinamen, G-010) beginnt der Fortschritt neu: Format 3 unter einem neuen
 // Schlüssel. Stände unter dem alten Schlüssel (Format 1 und 2) bleiben unangetastet liegen und werden nicht gelesen.
-export const SCHLUESSEL = 'python-lernpfad:fortschritt:v3';
+export const SCHLUESSEL = 'python-lernpfad-vier:fortschritt:v3';
 /** Formatversion, die diese App schreibt und liest. */
 const FORMAT = 3;
 
@@ -190,7 +190,7 @@ function bereinige(f: Fortschritt): Fortschritt {
 }
 
 /** Hier landet ein gespeicherter Stand, den die App nicht lesen konnte, statt beim nächsten Speichern verloren zu gehen. */
-const SCHLUESSEL_DEFEKT = 'python-lernpfad:fortschritt:defekt';
+const SCHLUESSEL_DEFEKT = 'python-lernpfad-vier:fortschritt:defekt';
 
 export function ladeFortschritt(): Fortschritt {
   let roh: string | null = null;
