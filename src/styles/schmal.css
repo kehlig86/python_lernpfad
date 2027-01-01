@@ -84,15 +84,9 @@
     padding: 14px 18px;
   }
 
-  .weg-bloecke {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-
   .start {
     gap: 48px;
   }
-
 
   .rumpf {
     grid-template-columns: minmax(0, 1fr);

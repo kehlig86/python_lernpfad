@@ -11,7 +11,7 @@ export function einfuehrungsLektionen(lektionen: Lektion[]): Lektion[] {
 }
 
 /** Lektionen ab Stufe 1, ohne Einführung. */
-function kursLektionen(lektionen: Lektion[]): Lektion[] {
+export function kursLektionen(lektionen: Lektion[]): Lektion[] {
   return lektionen.filter((l) => !l.einfuehrung);
 }
 

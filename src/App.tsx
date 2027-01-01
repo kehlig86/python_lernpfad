@@ -395,6 +395,7 @@ export function App() {
           onWiederholen={starteWiederholung}
           onExport={exportieren}
           onImport={(datei) => void importieren(datei)}
+          onFenster={() => setGlossarOffen(false)}
         />
       </main>
     );

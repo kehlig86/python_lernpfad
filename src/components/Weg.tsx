@@ -3,8 +3,8 @@
 import { Fragment } from 'react';
 import { blockCheckAnbieten, einstufungsAufgaben, geschaetzteMinuten, istUeberspringbar } from '../lib/einstufung';
 import type { Fortschritt } from '../lib/fortschritt';
-import { ENDZIEL, ETAPPEN_HINWEIS, TEAMZIEL, WARUM_PYTHON } from '../lib/kurs';
-import { ETIKETT, etappeVon, etappenBloecke, LETZTE_PFLICHT, lehrplan, type PlanBlock, type PlanEtappe } from '../lib/lehrplan';
+import { ENDZIEL, ETAPPEN_HINWEIS, TEAMZIEL } from '../lib/kurs';
+import { ETIKETT, etappeVon, LETZTE_PFLICHT, lehrplan, type PlanBlock, type PlanEtappe } from '../lib/lehrplan';
 import { einfuehrungsLektionen, etappenRest, etappenUmfang, lernpfadStand, naechsteLektion, restText, wiederholungEmpfohlen } from '../lib/lernweg';
 import { faelligeKarten } from '../lib/wiederholung';
 import { sichtbareSchritte, type Lektion, type Niveau } from '../lib/lektion';
@@ -91,82 +91,47 @@ function umfangText(etappe: PlanEtappe, lektionen: Lektion[]): string {
 }
 
 /** Fach eines Blocks als kleines Etikett: Python, Robot Framework oder Lokal (F118). */
-function Etikett({ block }: { block: PlanBlock }) {
+export function Etikett({ block }: { block: PlanBlock }) {
   return <span className={`block-etikett block-etikett-${block.fach}`}>{ETIKETT[block.fach]}</span>;
 }
 
 /**
- * Eine Etappe in der Zeitleiste (UX-01, UX-04): Titel, Ziel und Umfang immer sichtbar, aufgeklappt drei Sätze
- * „Danach kannst du“, die Blöcke und auf Wunsch die Lektionen. So beschreibt die Startseite jede Etappe genau einmal.
+ * Eine Etappe in der Zeitleiste (UX-01, UX-04): Titel, Ziel und Umfang, mehr nicht. Die Inhalte öffnen in einem Fenster
+ * (Inhalte.tsx), damit „Wo fängst du an?“ daneben stehen bleibt und die Startseite kurz ist.
  */
-function ZeitleisteEtappe({ etappe, lektionen, fortschritt, onOeffne }: { etappe: PlanEtappe } & WegProps) {
+function ZeitleisteEtappe({ etappe, lektionen, onInhalte }: { etappe: PlanEtappe; lektionen: Lektion[]; onInhalte: (nummer: number) => void }) {
   const erste = etappe.nummer === 1;
-  const bloecke = etappenBloecke(etappe.nummer);
-  const verfuegbar = new Map(lektionen.map((l) => [l.id, l]));
   return (
     <li className={erste ? 'zeitleiste-ziel-erst' : undefined}>
       <span className={`zeitleiste-marke ${erste ? 'zeitleiste-marke-voll' : 'zeitleiste-marke-rand'}`} aria-hidden="true">
         {etappe.nummer}
       </span>
-      <div>
+      <button type="button" className="zeitleiste-knopf" aria-haspopup="dialog" onClick={() => onInhalte(etappe.nummer)}>
         {erste && <span className="etappe-marke">Dein erstes Ziel</span>}
-        <p className="zeitleiste-titel">
+        <span className="zeitleiste-titel">
           Etappe {etappe.nummer}: {etappe.titel}
-        </p>
+        </span>
         {/* Was die Etappe bringt, steht offen da: Bei der Vertiefung ist das der Grund, weiterzumachen. */}
-        <p>{etappe.ziel}</p>
-        <p className="weg-meta">{umfangText(etappe, lektionen)}</p>
-        {erste && <p className="weg-rhythmus">In deinem Tempo, dein Stand bleibt gespeichert.</p>}
-        <details className="etappe-mehr">
-          {/* Bei jeder Etappe gleich: Drin steckt überall dasselbe (Danach kannst du, Blöcke, Lektionen). */}
-          <summary>Was du lernst und die Lektionen</summary>
-          <p className="weg-zwischen">Danach kannst du</p>
-          <ul className="weg-nutzen">
-            {etappe.danach.map((d) => (
-              <li key={d}>{d}</li>
-            ))}
-          </ul>
-          {(erste || ETAPPEN_HINWEIS[etappe.nummer]) && (
-            <p className="weg-warum">
-              {erste && (
-                <>
-                  <strong>Warum Python?</strong> {WARUM_PYTHON}
-                </>
-              )}
-              {ETAPPEN_HINWEIS[etappe.nummer]}
-            </p>
-          )}
-          <ul className="weg-bloecke" aria-label={`Blöcke von Etappe ${etappe.nummer}`}>
-            {bloecke.map((b) => (
-              <li key={b.id} className="weg-block">
-                <Etikett block={b} />
-                {b.titel}
-              </li>
-            ))}
-          </ul>
-          <details className="lektionen-liste">
-            <summary>Lektionen von Etappe {etappe.nummer} ansehen</summary>
-            {bloecke.map((b) => (
-              <div key={b.id} className="lektionen-block">
-                <h4>{b.titel}</h4>
-                <Lektionsliste block={b} verfuegbar={verfuegbar} fortschritt={fortschritt} onOeffne={onOeffne} />
-              </div>
-            ))}
-          </details>
-        </details>
-      </div>
+        <span>{etappe.ziel}</span>
+        <span className="weg-meta">{umfangText(etappe, lektionen)}</span>
+        {erste && <span className="weg-rhythmus">In deinem Tempo, dein Stand bleibt gespeichert.</span>}
+        <svg className="zeitleiste-pfeil" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
     </li>
   );
 }
 
-/** Für den ersten Besuch, neben „Wo fängst du an?“: der Weg als Zeitleiste der Etappen, jede zum Aufklappen. */
-export function WegKurz({ lektionen, fortschritt, onOeffne, einstufungMinuten }: WegProps & { einstufungMinuten: number | null }) {
+/** Für den ersten Besuch, neben „Wo fängst du an?“: der Weg als Zeitleiste der Etappen, jede öffnet ihre Inhalte. */
+export function WegKurz({ lektionen, einstufungMinuten, onInhalte }: { lektionen: Lektion[]; einstufungMinuten: number | null; onInhalte: (nummer: number) => void }) {
   const einfuehrung = einfuehrungsDauer(einfuehrungsLektionen(lektionen));
   return (
     <section id="etappen" className="start-abschnitt" aria-labelledby="weg-titel">
       <div className="abschnitt-kopf">
         <h2 id="weg-titel">Dein Weg</h2>
         <p>Etappe 1 und 2 sind der gemeinsame Weg für alle im Team. Danach vertiefst du, was du für deine Arbeit brauchst.</p>
+        <p>Wähle eine Etappe, um ihre Inhalte zu sehen.</p>
       </div>
       <div className="weg-kurz">
         <ol className="zeitleiste">
@@ -179,7 +144,7 @@ export function WegKurz({ lektionen, fortschritt, onOeffne, einstufungMinuten }:
             </div>
           </li>
           {lehrplan.etappen.slice(0, LETZTE_PFLICHT).map((e) => (
-            <ZeitleisteEtappe key={e.nummer} etappe={e} lektionen={lektionen} fortschritt={fortschritt} onOeffne={onOeffne} />
+            <ZeitleisteEtappe key={e.nummer} etappe={e} lektionen={lektionen} onInhalte={onInhalte} />
           ))}
           {/* Zwei Ziele: das Teamziel, wo der gemeinsame Weg endet, und das Endziel hinter der Vertiefung. */}
           <li>
@@ -192,7 +157,7 @@ export function WegKurz({ lektionen, fortschritt, onOeffne, einstufungMinuten }:
             </div>
           </li>
           {lehrplan.etappen.slice(LETZTE_PFLICHT).map((e) => (
-            <ZeitleisteEtappe key={e.nummer} etappe={e} lektionen={lektionen} fortschritt={fortschritt} onOeffne={onOeffne} />
+            <ZeitleisteEtappe key={e.nummer} etappe={e} lektionen={lektionen} onInhalte={onInhalte} />
           ))}
           <li>
             <span className="zeitleiste-marke zeitleiste-marke-endziel" aria-hidden="true">

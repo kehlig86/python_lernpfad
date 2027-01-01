@@ -1,0 +1,324 @@
+/* Inhalte des Lernpfads: Fenster von rechts, aus „Dein Weg“ beim ersten Besuch. Modal, die Seite dahinter ist abgedunkelt. */
+
+html:has(.inhalte[open]) {
+  overflow: hidden;
+}
+
+.inhalte {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(560px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  color: var(--tinte);
+  box-shadow: -8px 0 24px rgb(24 33 43 / 16%);
+  animation: inhalte-auf var(--dauer) var(--kurve);
+}
+
+.inhalte::backdrop {
+  background: rgb(24 33 43 / 42%);
+}
+
+@keyframes inhalte-auf {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+.inhalte-rahmen {
+  --rand: 32px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.inhalte-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px calc(var(--rand) - 13px) 10px var(--rand);
+}
+
+.inhalte-kopf h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.inhalte-zu {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--knopf-radius);
+  background: none;
+  cursor: pointer;
+}
+
+.inhalte-zu:hover {
+  background: var(--papier);
+}
+
+/* Die fünf Etappen auf einer Linie, wie in der Zeitleiste. */
+.inhalte-etappen {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--rand) 14px;
+}
+
+.inhalte-etappen::before {
+  content: '';
+  position: absolute;
+  top: 21px;
+  left: calc(var(--rand) + 22px);
+  right: calc(var(--rand) + 22px);
+  height: 2px;
+  background: var(--linie);
+}
+
+.inhalte-etappen button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--pass);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--pass);
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.inhalte-etappen button:hover {
+  background: var(--papier);
+}
+
+.inhalte-etappen button[aria-pressed='true'] {
+  background: var(--pass);
+  color: #fff;
+}
+
+.inhalte-titel {
+  padding: 0 var(--rand) 8px;
+}
+
+.inhalte-titel h3 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.inhalte-titel p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--tinte-3);
+}
+
+.inhalte-reiter {
+  display: flex;
+  gap: 24px;
+  padding: 0 var(--rand);
+  border-bottom: 1px solid var(--linie);
+}
+
+.inhalte-reiter button {
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--tinte-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.inhalte-reiter button:hover {
+  color: var(--tinte);
+}
+
+.inhalte-reiter button[aria-selected='true'] {
+  border-bottom-color: var(--pass);
+  color: var(--tinte);
+}
+
+.inhalte-inhalt {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px var(--rand) 24px;
+}
+
+.inhalte-inhalt:focus-visible {
+  outline-offset: -3px;
+}
+
+.inhalte-inhalt h4 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+}
+
+.inhalte-inhalt ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.inhalte-ziel {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.inhalte-danach li {
+  position: relative;
+  padding: 2px 0 2px 28px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Haken als gezeichnete Ecke: reine Zierde, der Text trägt die Aussage. */
+.inhalte-danach li::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  width: 6px;
+  height: 11px;
+  border: solid var(--pass);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+
+.inhalte-bloecke li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  padding: 5px 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.inhalte-bloecke strong,
+.inhalte-lektionen strong {
+  font-weight: 600;
+}
+
+.inhalte-fach,
+.inhalte-zeit {
+  font-size: 14px;
+  color: var(--tinte-3);
+}
+
+.inhalte-zeit {
+  white-space: nowrap;
+}
+
+/* Wie groß die Blöcke im Verhältnis zueinander sind; das Fach steht daneben als Wort. */
+.inhalte-balken {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--papier);
+}
+
+.inhalte-balken > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--knopf-rand);
+}
+
+.inhalte-balken > .inhalte-balken-python {
+  background: var(--gelb);
+}
+
+.inhalte-balken > .inhalte-balken-robot {
+  background: var(--blau);
+}
+
+.inhalte-hinweis {
+  margin: 18px 0 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--papier);
+  font-size: 15px;
+}
+
+.inhalte-suche {
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.inhalte-suche input {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--knopf-rand);
+  border-radius: var(--knopf-radius);
+  font: inherit;
+  font-weight: 400;
+  color: var(--tinte);
+}
+
+.inhalte-anzahl {
+  min-height: 8px;
+  margin: 12px 0 8px;
+  font-size: 15px;
+  color: var(--tinte-2);
+}
+
+.inhalte-abschnitt + .inhalte-abschnitt {
+  margin-top: 28px;
+}
+
+.inhalte-abschnitt h4 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.inhalte-abschnitt p {
+  margin: 4px 0 8px;
+  font-size: 15px;
+  color: var(--tinte-2);
+}
+
+.inhalte-lektionen li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+  border-top: 1px solid var(--linie);
+  font-size: 15px;
+}
+
+.inhalte-ort {
+  display: block;
+  font-size: 14px;
+  color: var(--tinte-3);
+}
+
+.inhalte-fuss {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px var(--rand);
+  border-top: 1px solid var(--linie);
+  background: var(--flaeche);
+}
+
+@media (max-width: 600px) {
+  .inhalte-rahmen {
+    --rand: 18px;
+  }
+}
