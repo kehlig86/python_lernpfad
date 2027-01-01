@@ -216,13 +216,15 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg in Etappen
   const [w, d] = [(await wahl.boundingBox())!, (await weg.boundingBox())!];
   if (page.viewportSize()!.width > 820) expect([d.x > w.x, Math.abs(d.y - w.y) < 4]).toEqual([true, true]);
   else expect(d.y).toBeGreaterThan(w.y);
-  // Zeitleiste in Etappen: Pflicht, dann das Ziel, danach die Vertiefung; Umfang in Stunden, keine Hochrechnung auf Wochen (G-001, G-002, G-024).
+  // Zeitleiste in Etappen: Pflicht bis zum Teamziel, danach die Vertiefung bis zum Endziel; Umfang in Stunden, keine Hochrechnung auf Wochen (G-001, G-002, G-024).
   await expect(page.locator('.zeitleiste-bloecke')).toHaveCount(0);
   await expect(page.locator('.start')).not.toContainText(/\bbereit\b/);
   await expect(page.locator('.start-wahl-weg')).toContainText('Etappe 1 und 2 sind der gemeinsame Weg für alle im Team.');
   await expect(page.locator('.start-wahl-weg')).not.toContainText(/\d+ (Wochen|Monate)/);
-  await expect(page.locator('.zeitleiste .zeitleiste-titel')).toHaveText(['Vorab, freiwillig', ...PFLICHT.map(etappenTitel), 'Am Ziel: Pflichtteil geschafft', ...ETAPPEN.slice(PFLICHT.length).map(etappenTitel)]);
-  await expect(page.locator('.zeitleiste-ziel-erst > div > :not(details)')).toHaveText(['Dein erstes Ziel', etappenTitel(1), `Pflicht, etwa ${stundenIn(1)} Stunden`, 'In deinem Tempo, dein Stand bleibt gespeichert.']);
+  await expect(page.locator('.zeitleiste .zeitleiste-titel')).toHaveText(['Vorab, freiwillig', ...PFLICHT.map(etappenTitel), 'Teamziel: Pflichtteil geschafft', ...ETAPPEN.slice(PFLICHT.length).map(etappenTitel), 'Endziel: Du gestaltest die Testsuite mit']);
+  // Was jede Etappe bringt, steht offen da, nicht erst aufgeklappt.
+  for (const e of LEHRPLAN.etappen) await expect(page.locator('.zeitleiste > li > div > p', { hasText: e.ziel })).toBeVisible();
+  await expect(page.locator('.zeitleiste-ziel-erst > div > :not(details)')).toHaveText(['Dein erstes Ziel', etappenTitel(1), LEHRPLAN.etappen[0].ziel, `Pflicht, etwa ${stundenIn(1)} Stunden`, 'In deinem Tempo, dein Stand bleibt gespeichert.']);
   await expect(page.locator('.zeitleiste .weg-meta')).toHaveText([/minuten/i, ...ETAPPEN.map((n) => `${LEHRPLAN.etappen[n - 1].art}, etwa ${stundenIn(n)} Stunden`)]);
   await expect(page.locator('.zeitleiste')).not.toContainText(/Stufe \d/);
   await expect(page.locator('.start-fakten')).toContainText('Etappe 1 bis 3 komplett im Browser');
@@ -1686,9 +1688,26 @@ test('Pflichtteil geschafft: eigener Moment am Ende von Etappe 2, danach die Ver
   await page.goto(`./#/lektion/${letzte.id}`);
   await expect(page.getByRole('heading', { level: 1, name: 'Pflichtteil geschafft' })).toBeFocused();
   await expect(page.locator('.abschluss-lead')).toContainText('schreibst eigene Web-Tests');
-  await expect(page.locator('.abschluss-naechste-etappe')).toContainText(`Als Vertiefung: ${etappenTitel(3).replace(':', ',')}`);
+  // Hier entscheidet sich, ob jemand weitermacht: alle Etappen der Vertiefung mit ihrem Nutzen, am Ende das Endziel.
+  await expect(page.locator('.abschluss-naechste-etappe')).toHaveCount(0);
+  await expect(page.locator('.abschluss-vertiefung .zeitleiste-titel')).toHaveText([...ETAPPEN.slice(PFLICHT.length).map(etappenTitel), 'Endziel: Du gestaltest die Testsuite mit']);
+  await expect(page.locator('.abschluss-vertiefung')).toContainText(LEHRPLAN.etappen[PFLICHT.length].ziel);
   await nav(page, 'Lernpfad').click();
-  await expect(page.locator('.weg-gesamt-text')).toContainText('Pflichtteil geschafft. Vertiefung: 0 von');
+  await expect(page.locator('.weg-gesamt-text')).toContainText('Teamziel erreicht. Vertiefung bis zum Endziel: 0 von');
+  // Beide Ziele bleiben im Lernpfad sichtbar, das erreichte abgehakt.
+  await expect(page.locator('.weg-zielzeile strong')).toHaveText(['Teamziel: Pflichtteil geschafft ✓ erreicht', 'Endziel: Du gestaltest die Testsuite mit']);
+});
+
+test('Endziel erreicht: eigener Abschluss nach der letzten Etappe', async ({ page }) => {
+  const letzte = blockAlle(BLOECKE.at(-1)!.id).at(-1)!;
+  const fertig = { schritte: {}, version: 2, abgeschlossenAm: '2026-12-20T10:00:00Z' };
+  const abschluss = { ...fertig, aktiv: '__abschluss', schritte: Object.fromEntries(letzte.schritte.map((x) => [x.slug, { erledigt: true, versuche: 1, vorhersageRichtig: true }])) };
+  await mitFortschritt(page, { ...Object.fromEntries(BLOECKE.flatMap((b) => b.lektionen.map((l) => [l.id, fertig]))), [letzte.id]: abschluss }, { startweg: 'lektion-1', gesichertAm: '2026-12-26T00:00:00Z' });
+  await page.goto(`./#/lektion/${letzte.id}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Endziel erreicht' })).toBeFocused();
+  await expect(page.locator('.abschluss-lead')).toContainText('Deine Tests laufen in der Pipeline des Teams.');
+  await nav(page, 'Lernpfad').click();
+  await expect(page.locator('.weg-gesamt-text')).toHaveText('Endziel erreicht: alle Etappen geschafft.');
 });
 
 test('Frage zum Erklären nach einem Python-Block, dazu warum der nächste Block kommt', async ({ page }) => {

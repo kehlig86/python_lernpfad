@@ -405,6 +405,7 @@
 
 .zeitleiste > li > div > p.zeitleiste-titel {
   margin: 0;
+  text-wrap: balance;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.35;
@@ -448,6 +449,41 @@
 .zeitleiste-marke-ziel {
   background: var(--tinte);
   color: var(--gelb);
+}
+
+/* Endziel: umgekehrt und damit auffälliger als das Teamziel auf halber Strecke. */
+.zeitleiste-marke-endziel {
+  background: var(--gelb);
+  color: var(--tinte);
+}
+
+/* Teamziel und Endziel zwischen den Etappen im Lernpfad für Wiederkehrende. */
+.weg-zielzeile {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 16px 4px;
+}
+
+.weg-zielzeile p {
+  margin: 0;
+  padding-top: 4px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--tinte-2);
+}
+
+.weg-zielzeile strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tinte);
+}
+
+.weg-zielzeile-ok {
+  font-weight: 500;
+  color: var(--pass);
 }
 
 /* Karten für Wege, etwa am Ende der Einführung. */
@@ -625,11 +661,6 @@
   margin-bottom: 2px;
 }
 
-.etappe-ziel {
-  margin: 0;
-  font-size: 15px;
-}
-
 .lektionen-liste > summary {
   cursor: pointer;
   font-size: 15px;
@@ -788,6 +819,23 @@
 
 .abschluss-naechste-etappe p {
   margin: 0;
+}
+
+.abschluss-vertiefung {
+  margin: 20px 0;
+  padding: 20px 22px;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--flaeche);
+}
+
+.abschluss-vertiefung h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.abschluss-vertiefung > p {
+  margin: 0 0 18px;
 }
 
 .weiter-seite {

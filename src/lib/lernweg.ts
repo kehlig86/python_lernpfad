@@ -139,8 +139,12 @@ export interface Meilenstein {
   etappeGeschafft: boolean;
   /** Mit dieser Etappe ist der ganze Pflichtweg geschafft: eigener Moment, danach beginnt die Vertiefung. */
   pflichtGeschafft: boolean;
+  /** Alle Etappen sind erreicht, auch die Vertiefung: das Endziel. */
+  endzielErreicht: boolean;
   /** Nächste Etappe, beim Etappen-Abschluss. */
   naechsteEtappe?: PlanEtappe;
+  /** Was die Vertiefung bringt, mit Umfang; nur wenn der Pflichtweg gerade geschafft ist. */
+  vertiefung: { etappe: PlanEtappe; stunden: number }[];
   /** Bilanz des Blocks (U10): selbst abgeschlossene Lektionen und aktive Lernzeit darin in Minuten. */
   bilanz: { lektionen: number; aktivMin: number };
 }
@@ -160,8 +164,13 @@ export function meilensteinNach(lektion: Lektion, f: Fortschritt, lektionen: Lek
   const letzterDerEtappe = lehrplan.bloecke.filter((b) => b.etappe === block.etappe).at(-1) === block;
   const etappeGeschafft = etappe.erreicht && letzterDerEtappe;
   const naechsteEtappe = etappeGeschafft ? lehrplan.etappen.find((e) => e.nummer === block.etappe + 1) : undefined;
-  const pflichtGeschafft = etappeGeschafft && block.etappe === LETZTE_PFLICHT && lernpfadStand(f, lektionen).pflicht.erreicht;
+  const stand = lernpfadStand(f, lektionen);
+  const pflichtGeschafft = etappeGeschafft && block.etappe === LETZTE_PFLICHT && stand.pflicht.erreicht;
+  const endzielErreicht = etappeGeschafft && stand.proEtappe.every((e) => e.erreicht);
+  const vertiefung = pflichtGeschafft
+    ? lehrplan.etappen.slice(LETZTE_PFLICHT).map((e) => ({ etappe: e, stunden: etappenUmfang(e.nummer, lektionen).stunden }))
+    : [];
   const fertig = imBlock.filter((l) => f.lektionen[l.id]?.abgeschlossenAm);
   const sek = fertig.reduce((summe, l) => summe + Object.values(f.lektionen[l.id].schritte).reduce((s, st) => s + (st.aktivSek ?? 0), 0), 0);
-  return { block, etappe, etappeGeschafft, pflichtGeschafft, naechsteEtappe, bilanz: { lektionen: fertig.length, aktivMin: Math.round(sek / 60) } };
+  return { block, etappe, etappeGeschafft, pflichtGeschafft, endzielErreicht, naechsteEtappe, vertiefung, bilanz: { lektionen: fertig.length, aktivMin: Math.round(sek / 60) } };
 }

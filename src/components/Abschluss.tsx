@@ -3,12 +3,13 @@ import { istHolprig, schrittStand } from '../lib/ablauf';
 import { dauerText } from '../lib/einstufung';
 import type { LektionStand, SchrittStand } from '../lib/fortschritt';
 import { ANTWORT_TYPEN, ausblickVon, mitNiveau, NIVEAUS, type Lektion, type Niveau, type Schritt, type SchrittTyp } from '../lib/lektion';
-import { ZIEL } from '../lib/kurs';
+import { ENDZIEL, TEAMZIEL } from '../lib/kurs';
 import { LETZTE_PFLICHT, planBlock } from '../lib/lehrplan';
 import { restText, type EtappenStand, type Meilenstein } from '../lib/lernweg';
 import { NIVEAU_INFO, niveauVorschlag } from '../lib/niveau';
 import { weiche as weicheVon, type Weiche } from '../lib/weiche';
 import { Markdown } from './Markdown';
+import { Fahne } from './Weg';
 
 /** Wie es nach einer Lektion der Einführung weitergeht. */
 export interface EinfuehrungWeiter {
@@ -232,12 +233,50 @@ function EinfuehrungGeschafft({ lektion, schritte, stand, sicherungFaellig, onEx
 }
 
 /**
+ * Nach dem Pflichtteil: Hier entscheidet sich, ob jemand weitermacht. Darum alle Etappen der Vertiefung mit dem, was sie
+ * bringen, und das Endziel, statt nur der nächsten. Freiwillig bleibt es.
+ */
+function WieWeiter({ vertiefung }: Pick<Meilenstein, 'vertiefung'>) {
+  return (
+    <section className="abschluss-vertiefung" aria-labelledby="vertiefung-titel">
+      <h2 id="vertiefung-titel">Wie weit willst du gehen?</h2>
+      <p>Das Teamziel hast du erreicht. Ab hier entscheidest du, was du für deine Arbeit brauchst.</p>
+      <ol className="zeitleiste">
+        {vertiefung.map(({ etappe, stunden }) => (
+          <li key={etappe.nummer}>
+            <span className="zeitleiste-marke zeitleiste-marke-rand" aria-hidden="true">
+              {etappe.nummer}
+            </span>
+            <div>
+              <p className="zeitleiste-titel">
+                Etappe {etappe.nummer}: {etappe.titel}
+              </p>
+              <p>{etappe.ziel}</p>
+              <p className="weg-meta">etwa {stunden} Stunden</p>
+            </div>
+          </li>
+        ))}
+        <li>
+          <span className="zeitleiste-marke zeitleiste-marke-endziel" aria-hidden="true">
+            <Fahne />
+          </span>
+          <div>
+            <p className="zeitleiste-titel">Endziel: {ENDZIEL.titel}</p>
+            <p>{ENDZIEL.text}</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+  );
+}
+
+/**
  * Block geschafft (F119): ersetzt den Abschluss der letzten Lektion im Block. Was man jetzt kann, steht als 2 bis 3 Sätze
  * im Lehrplan; ist damit die Etappe erreicht, wird die Karte zum Etappen-Abschluss mit dem Angebot der nächsten Etappe.
  */
 function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilenstein }) {
   const { lektion, schritte, stand, niveau, onZuSchritt, onNiveau, onLernpfad, sicherungFaellig, onExport, kursWeiter } = props;
-  const { block, etappe, etappeGeschafft, pflichtGeschafft, naechsteEtappe } = meilenstein;
+  const { block, etappe, etappeGeschafft, pflichtGeschafft, endzielErreicht, naechsteEtappe, vertiefung } = meilenstein;
   const vorschlag = mitNiveau(lektion) ? niveauVorschlag(niveau, schritte, stand) : null;
   const naechste = kursWeiter?.lektion;
   const naechsterBlock = naechste && planBlock(naechste.blockId);
@@ -248,9 +287,9 @@ function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilen
         {etappeGeschafft ? `Etappe ${etappe.etappe.nummer}: ${etappe.etappe.titel}` : `Etappe ${etappe.etappe.nummer}: ${etappe.fertig} von ${etappe.gesamt} Lektionen`}
       </p>
       <h1 ref={(h) => h?.focus({ preventScroll: true })} tabIndex={-1}>
-        {pflichtGeschafft ? 'Pflichtteil geschafft' : etappeGeschafft ? `Etappe ${etappe.etappe.nummer} geschafft` : 'Block geschafft'}
+        {endzielErreicht ? 'Endziel erreicht' : pflichtGeschafft ? TEAMZIEL.titel : etappeGeschafft ? `Etappe ${etappe.etappe.nummer} geschafft` : 'Block geschafft'}
       </h1>
-      <p className="abschluss-lead">{pflichtGeschafft ? ZIEL : etappeGeschafft ? etappe.etappe.ziel : block.titel}</p>
+      <p className="abschluss-lead">{endzielErreicht ? `${ENDZIEL.titel}. ${ENDZIEL.text}` : pflichtGeschafft ? TEAMZIEL.text : etappeGeschafft ? etappe.etappe.ziel : block.titel}</p>
       {meilenstein.bilanz.lektionen > 0 && (
         <p className="abschluss-bilanz">
           {meilenstein.bilanz.lektionen === 1 ? '1 Lektion' : `${meilenstein.bilanz.lektionen} Lektionen`}
@@ -276,15 +315,13 @@ function BlockGeschafft({ meilenstein, ...props }: Props & { meilenstein: Meilen
         </section>
       )}
 
-      {naechsteEtappe && (
+      {!endzielErreicht && pflichtGeschafft && <WieWeiter vertiefung={vertiefung} />}
+      {naechsteEtappe && !pflichtGeschafft && !endzielErreicht && (
         <section className="abschluss-naechste-etappe" aria-labelledby="naechste-etappe-titel">
           <h2 id="naechste-etappe-titel">
             {naechsteEtappe.art === 'Pflicht' ? 'Weiter mit' : 'Als Vertiefung:'} Etappe {naechsteEtappe.nummer}, {naechsteEtappe.titel}
           </h2>
-          <p>
-            {naechsteEtappe.ziel}
-            {pflichtGeschafft && ' Ab hier entscheidest du, was du für deine Arbeit brauchst.'}
-          </p>
+          <p>{naechsteEtappe.ziel}</p>
         </section>
       )}
       {!naechsteEtappe && naechsterBlock && naechsterBlock !== block && (

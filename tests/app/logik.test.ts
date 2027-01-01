@@ -679,7 +679,13 @@ describe('Lernpfad: Gesamtfortschritt und Wiederholung empfohlen (F53, O8)', () 
     const pflicht = kurs.filter((l) => (etappeVon(l)?.nummer ?? 9) <= LETZTE_PFLICHT);
     const amZiel: Fortschritt = { ...leererFortschritt(), lektionen: Object.fromEntries(pflicht.map((l) => fertig(l.id))) };
     expect(lernpfadStand(amZiel, alleLektionen).pflicht.erreicht).toBe(true);
-    expect(meilensteinNach(pflicht.at(-1)!, amZiel, alleLektionen)).toMatchObject({ etappeGeschafft: true, pflichtGeschafft: true, naechsteEtappe: { nummer: LETZTE_PFLICHT + 1, art: 'Vertiefung' } });
+    expect(meilensteinNach(pflicht.at(-1)!, amZiel, alleLektionen)).toMatchObject({ etappeGeschafft: true, pflichtGeschafft: true, endzielErreicht: false, naechsteEtappe: { nummer: LETZTE_PFLICHT + 1, art: 'Vertiefung' } });
+    expect(meilensteinNach(pflicht.at(-1)!, amZiel, alleLektionen)!.vertiefung.map((v) => v.etappe.nummer)).toEqual(lehrplan.etappen.slice(LETZTE_PFLICHT).map((e) => e.nummer));
+    // Endziel: erst wenn jede Etappe erreicht ist. Fehlt eine Lektion in der Mitte, bleibt es „Etappe 5 geschafft“.
+    const alles: Fortschritt = { ...leererFortschritt(), lektionen: Object.fromEntries(kurs.map((l) => fertig(l.id))) };
+    expect(meilensteinNach(kurs.at(-1)!, alles, alleLektionen)).toMatchObject({ etappeGeschafft: true, endzielErreicht: true, vertiefung: [] });
+    const luecke = { ...alles, lektionen: Object.fromEntries(Object.entries(alles.lektionen).filter(([id]) => id !== 'selbst-probieren' && id !== pflicht[0].id)) };
+    expect(meilensteinNach(kurs.at(-1)!, luecke, alleLektionen)).toMatchObject({ etappeGeschafft: true, endzielErreicht: false });
     expect(stand.ueberspringbar).toBe(0);
   });
 

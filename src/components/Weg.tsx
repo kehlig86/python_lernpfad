@@ -1,8 +1,9 @@
 // „Dein Weg“ auf der Startseite: für Neue eine kurze Zeitleiste der Etappen und darunter, was jede Etappe bringt,
 // für Wiederkehrende der Lernpfad mit Fortschritt, gegliedert nach Etappen und Blöcken.
+import { Fragment } from 'react';
 import { blockCheckAnbieten, einstufungsAufgaben, geschaetzteMinuten, istUeberspringbar } from '../lib/einstufung';
 import type { Fortschritt } from '../lib/fortschritt';
-import { ETAPPEN_HINWEIS, WARUM_PYTHON, ZIEL } from '../lib/kurs';
+import { ENDZIEL, ETAPPEN_HINWEIS, TEAMZIEL, WARUM_PYTHON } from '../lib/kurs';
 import { ETIKETT, etappeVon, etappenBloecke, LETZTE_PFLICHT, lehrplan, type PlanBlock, type PlanEtappe } from '../lib/lehrplan';
 import { einfuehrungsLektionen, etappenRest, etappenUmfang, lernpfadStand, naechsteLektion, restText, wiederholungEmpfohlen } from '../lib/lernweg';
 import { faelligeKarten } from '../lib/wiederholung';
@@ -70,7 +71,8 @@ interface WegProps {
   onOeffne: (id: string) => void;
 }
 
-const Fahne = () => (
+/** Zielfahne: am Teamziel und am Endziel. */
+export const Fahne = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
   </svg>
@@ -94,7 +96,7 @@ function Etikett({ block }: { block: PlanBlock }) {
 }
 
 /**
- * Eine Etappe in der Zeitleiste (UX-01, UX-04): Titel und Umfang immer sichtbar, aufgeklappt Ziel, drei Sätze
+ * Eine Etappe in der Zeitleiste (UX-01, UX-04): Titel, Ziel und Umfang immer sichtbar, aufgeklappt drei Sätze
  * „Danach kannst du“, die Blöcke und auf Wunsch die Lektionen. So beschreibt die Startseite jede Etappe genau einmal.
  */
 function ZeitleisteEtappe({ etappe, lektionen, fortschritt, onOeffne }: { etappe: PlanEtappe } & WegProps) {
@@ -111,12 +113,13 @@ function ZeitleisteEtappe({ etappe, lektionen, fortschritt, onOeffne }: { etappe
         <p className="zeitleiste-titel">
           Etappe {etappe.nummer}: {etappe.titel}
         </p>
+        {/* Was die Etappe bringt, steht offen da: Bei der Vertiefung ist das der Grund, weiterzumachen. */}
+        <p>{etappe.ziel}</p>
         <p className="weg-meta">{umfangText(etappe, lektionen)}</p>
         {erste && <p className="weg-rhythmus">In deinem Tempo, dein Stand bleibt gespeichert.</p>}
         <details className="etappe-mehr">
-          {/* Bei jeder Etappe gleich: Drin steckt überall dasselbe (Ziel, Danach kannst du, Blöcke, Lektionen). */}
+          {/* Bei jeder Etappe gleich: Drin steckt überall dasselbe (Danach kannst du, Blöcke, Lektionen). */}
           <summary>Was du lernst und die Lektionen</summary>
-          <p className="etappe-ziel">{etappe.ziel}</p>
           <p className="weg-zwischen">Danach kannst du</p>
           <ul className="weg-nutzen">
             {etappe.danach.map((d) => (
@@ -178,19 +181,28 @@ export function WegKurz({ lektionen, fortschritt, onOeffne, einstufungMinuten }:
           {lehrplan.etappen.slice(0, LETZTE_PFLICHT).map((e) => (
             <ZeitleisteEtappe key={e.nummer} etappe={e} lektionen={lektionen} fortschritt={fortschritt} onOeffne={onOeffne} />
           ))}
-          {/* Das Ziel steht dort, wo der gemeinsame Weg endet, nicht hinter der Vertiefung. */}
+          {/* Zwei Ziele: das Teamziel, wo der gemeinsame Weg endet, und das Endziel hinter der Vertiefung. */}
           <li>
             <span className="zeitleiste-marke zeitleiste-marke-ziel" aria-hidden="true">
               <Fahne />
             </span>
             <div>
-              <p className="zeitleiste-titel">Am Ziel: Pflichtteil geschafft</p>
-              <p>{ZIEL}</p>
+              <p className="zeitleiste-titel">Teamziel: {TEAMZIEL.titel}</p>
+              <p>{TEAMZIEL.text}</p>
             </div>
           </li>
           {lehrplan.etappen.slice(LETZTE_PFLICHT).map((e) => (
             <ZeitleisteEtappe key={e.nummer} etappe={e} lektionen={lektionen} fortschritt={fortschritt} onOeffne={onOeffne} />
           ))}
+          <li>
+            <span className="zeitleiste-marke zeitleiste-marke-endziel" aria-hidden="true">
+              <Fahne />
+            </span>
+            <div>
+              <p className="zeitleiste-titel">Endziel: {ENDZIEL.titel}</p>
+              <p>{ENDZIEL.text}</p>
+            </div>
+          </li>
         </ol>
       </div>
     </section>
@@ -309,13 +321,35 @@ function Gesamtfortschritt({ fortschritt, lektionen }: { fortschritt: Fortschrit
       )}
       <p className="weg-gesamt-text">
         {stand.pflicht.erreicht ? (
-          `Pflichtteil geschafft. Vertiefung: ${stand.fertig - stand.pflicht.fertig} von ${stand.gesamt - stand.pflicht.gesamt} Lektionen abgeschlossen.`
+          stand.proEtappe.every((e) => e.erreicht) ? (
+            'Endziel erreicht: alle Etappen geschafft.'
+          ) : (
+            `Teamziel erreicht. Vertiefung bis zum Endziel: ${stand.fertig - stand.pflicht.fertig} von ${stand.gesamt - stand.pflicht.gesamt} Lektionen abgeschlossen.`
+          )
         ) : (
           <>
             Pflichtteil: {stand.pflicht.fertig} von {stand.pflicht.gesamt} Lektionen abgeschlossen
             {stand.pflicht.ueberspringbar > 0 && `, ${stand.pflicht.ueberspringbar} laut Einstufung überspringbar`}.
           </>
         )}
+      </p>
+    </div>
+  );
+}
+
+/** Ziel zwischen den Etappen im Lernpfad: bleibt auch nach dem ersten Besuch sichtbar. */
+function ZielZeile({ art, ziel, erreicht }: { art: 'Teamziel' | 'Endziel'; ziel: { titel: string; text: string }; erreicht: boolean }) {
+  return (
+    <div className="weg-zielzeile">
+      <span className={`zeitleiste-marke ${art === 'Endziel' ? 'zeitleiste-marke-endziel' : 'zeitleiste-marke-ziel'}`} aria-hidden="true">
+        <Fahne />
+      </span>
+      <p>
+        <strong>
+          {art}: {ziel.titel}
+          {erreicht && <span className="weg-zielzeile-ok"> ✓ erreicht</span>}
+        </strong>
+        {ziel.text}
       </p>
     </div>
   );
@@ -383,7 +417,8 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
         const bloecke = weg.filter((b) => b.etappe === etappe.nummer);
         const hinweis = ETAPPEN_HINWEIS[etappe.nummer];
         return (
-          <details key={etappe.nummer} className="weg-stufe" open={etappe.nummer === aktuelleEtappe}>
+          <Fragment key={etappe.nummer}>
+          <details className="weg-stufe" open={etappe.nummer === aktuelleEtappe}>
             <summary className="weg-stufe-kopf">
               <h3 className="weg-stufe-titel">
                 Etappe {etappe.nummer}: {etappe.titel}
@@ -404,8 +439,11 @@ export function WegFortschritt({ fortschritt, lektionen, onOeffne, onNiveau, onE
               {bloecke.map(karte)}
             </div>
           </details>
+          {etappe.nummer === LETZTE_PFLICHT && <ZielZeile art="Teamziel" ziel={TEAMZIEL} erreicht={stand.pflicht.erreicht} />}
+          </Fragment>
         );
       })}
+      <ZielZeile art="Endziel" ziel={ENDZIEL} erreicht={stand.proEtappe.every((e) => e.erreicht)} />
     </section>
   );
 }
