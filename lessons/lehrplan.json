@@ -598,7 +598,7 @@
     {
       "titel": "Testsuite ausbauen",
       "art": "Vertiefung",
-      "ziel": "Du hältst eine wachsende Suite übersichtlich.",
+      "ziel": "Deine Tests bleiben übersichtlich, auch wenn es viele werden.",
       "danach": [
         "Tests mit Tags auswählen",
         "Einen Ablauf mit vielen Testdaten ausführen",
@@ -673,7 +673,7 @@
     {
       "titel": "Lokal und im Team",
       "art": "Vertiefung",
-      "ziel": "Du schreibst einen echten Test für die Teamsuite, lokal und in der Pipeline.",
+      "ziel": "Du bringst einen echten Test in die Testsuite deines Teams, bis in die Pipeline.",
       "danach": [
         "Robot Framework auf dem eigenen Rechner einrichten",
         "Einen echten Test für die Teamsuite schreiben",
@@ -776,7 +776,7 @@
     {
       "titel": "Keywords in Python",
       "art": "Vertiefung",
-      "ziel": "Du baust eigene Keywords in Python.",
+      "ziel": "Du baust eigene Keywords in Python, wenn die fertigen nicht reichen.",
       "danach": [
         "Fehler abfangen und verständlich melden",
         "Eigene Keywords in Python schreiben",

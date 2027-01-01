@@ -8,8 +8,14 @@ export const ZIELBILD = {
   schritte: [['Öffne Stage Client', '${ENV}'], ['Melde Benutzer An'], ['Dashboard Sollte Sichtbar Sein']] as string[][],
 };
 
-/** Ziel des Pflichtwegs, in „Dein Weg“ nach Etappe 2 und auf der Karte „Pflichtteil geschafft“. */
-export const ZIEL = 'Du verstehst rote Tests, reparierst vorhandene und schreibst eigene Web-Tests.';
+/** Teamziel: Ende des Pflichtwegs, in „Dein Weg“ nach Etappe 2 und auf der Karte „Pflichtteil geschafft“. */
+export const TEAMZIEL = { titel: 'Pflichtteil geschafft', text: 'Du verstehst rote Tests, reparierst vorhandene und schreibst eigene Web-Tests.' };
+
+/** Endziel nach der letzten Etappe: Der Weg hört nicht beim Teamziel auf, wer weitermacht, sieht wofür. */
+export const ENDZIEL = {
+  titel: 'Du gestaltest die Testsuite mit',
+  text: 'Deine Tests laufen in der Pipeline des Teams. Fehlt ein Keyword, schreibst du es selbst in Python.',
+};
 
 /** Warum Etappe 1 mit Python beginnt, obwohl das Ziel Robot-Tests sind. */
 export const WARUM_PYTHON =

@@ -12,6 +12,13 @@ export interface Aenderung {
 
 const AENDERUNGEN: Aenderung[] = [
   {
+    datum: '2027-01-01',
+    punkte: [
+      'Nach dem Pflichtteil führt die Vertiefung zu einem Endziel.',
+      'Jede Etappe zeigt gleich, was sie dir bringt.',
+    ],
+  },
+  {
     datum: '2026-12-31',
     punkte: [
       'Neue Reihenfolge: Python kommt, kurz bevor du es brauchst.',
