@@ -168,6 +168,26 @@ test('ausgeliefert ist der erwartete Stand', { tag: ['@live', '@iphone'] }, asyn
   await aufErwartetenStandWarten(page, './');
 });
 
+test('Variante mit vier Etappen: eigene Adresse, Code läuft, eigener Lernstand', { tag: ['@live'] }, async ({ page }) => {
+  test.skip(!process.env.CI, 'Die Variante baut nur die Pipeline (pages.yml).');
+  await page.goto('./vier-etappen/');
+  await expect(page).toHaveTitle('Variante mit 4 Etappen: Python und Robot Framework');
+  await expect(page.locator('.zeitleiste .zeitleiste-titel').filter({ hasText: /^Etappe \d/ })).toHaveCount(4);
+  await page.getByRole('button', { name: 'Mit der Einführung starten' }).click();
+  await page.getByRole('button', { name: 'Weiter zu Schritt 2' }).click();
+  await pythonBereit(page);
+  await page.getByLabel('Deine Vorhersage').fill('Browser öffnen\nBenutzer anmelden\nAbmelden');
+  await page.getByRole('button', { name: /Ausführen und vergleichen/ }).click();
+  await expect(page.getByText('Vorhersage stimmt')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('python-lernpfad-vier:fortschritt:v3'))).toContain('was-ist-ein-programm');
+  // Gleiche Domain, gleicher Speicher: Die aktuelle Fassung darf davon nichts sehen.
+  await nav(page, 'Lernpfad').click();
+  await page.getByRole('link', { name: 'Zur Fassung mit 5 Etappen' }).click();
+  await expect(page).toHaveTitle('Lernpfad Testautomatisierung: Python und Robot Framework');
+  await expect(page.getByRole('heading', { name: 'Wo fängst du an?' })).toBeVisible();
+  expect(await page.evaluate((k) => localStorage.getItem(k) ?? '', SPEICHER)).not.toContain('was-ist-ein-programm');
+});
+
 test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg in Etappen, ohne Python und Editor', { tag: ['@live', '@iphone'] }, async ({ page }) => {
   const anfragen: string[] = [];
   page.on('request', (r) => anfragen.push(r.url()));
