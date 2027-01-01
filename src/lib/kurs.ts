@@ -17,11 +17,7 @@ export const ENDZIEL = {
   text: 'Deine Tests laufen in der Pipeline des Teams. Fehlt ein Keyword, schreibst du es selbst in Python.',
 };
 
-/** Warum Etappe 1 mit Python beginnt, obwohl das Ziel Robot-Tests sind. */
-export const WARUM_PYTHON =
-  'Robot Framework ist in Python gebaut, unter jedem Testschritt läuft Python. Python kommt darum immer kurz bevor du es in einem Robot-Test brauchst, der erste Test schon im zweiten Block.';
-
-/** Hinweis über den Blöcken einer Etappe im Lernpfad; nur, wo er etwas sagt. */
+/** Hinweis zu einer Etappe, im Lernpfad und im Fenster mit den Inhalten; nur, wo er etwas sagt. */
 export const ETAPPEN_HINWEIS: Record<number, string> = {
   4: 'Läuft auf deinem eigenen Rechner: Du brauchst Python (getestet mit 3.14) und das Recht, Pakete zu installieren.',
   5: 'Der letzte Block läuft auf deinem eigenen Rechner, alles davor im Browser.',

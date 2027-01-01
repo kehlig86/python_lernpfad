@@ -8,7 +8,7 @@ import { aufErwartetenStandWarten, ERWARTETE_VERSION, ohneCspVerstoesse } from '
 
 const SPEICHER = 'python-lernpfad:fortschritt:v3';
 const LEHRPLAN = JSON.parse(readFileSync(join(process.cwd(), 'lessons', 'lehrplan.json'), 'utf8')) as {
-  etappen: { titel: string; art: string; ziel: string; bloecke: { id: string; fach: string; titel: string; warum: string; lektionen: { id: string; art?: string; dauer_min: number }[] }[] }[];
+  etappen: { titel: string; art: string; ziel: string; danach: string[]; bloecke: { id: string; fach: string; titel: string; warum: string; lektionen: { id: string; titel: string; art?: string; dauer_min: number }[] }[] }[];
 };
 /** Blöcke in Lernreihenfolge; Lektionen heißen wie ihre Datei unter lessons/<fach>/<block>/ (G-010). */
 const BLOECKE = LEHRPLAN.etappen.flatMap((e, i) => e.bloecke.map((b) => ({ ...b, etappe: i + 1 })));
@@ -21,7 +21,6 @@ const etappenTitel = (etappe: number) => `Etappe ${etappe}: ${LEHRPLAN.etappen[e
 const ETAPPEN = LEHRPLAN.etappen.map((_, i) => i + 1);
 const PFLICHT = ETAPPEN.filter((n) => LEHRPLAN.etappen[n - 1].art === 'Pflicht');
 const FACH_NAME: Record<string, string> = { python: 'Python', robot: 'Robot Framework', lokal: 'Lokal' };
-const STUFE_LEKTIONEN = { bloecke: BLOECKE.length, lektionen: BLOECKE.reduce((n, b) => n + b.lektionen.length, 0) };
 
 ohneCspVerstoesse();
 const LEKTION = 'dictionaries';
@@ -54,8 +53,7 @@ const bisQa = {
 
 /** Alle eingeklappten Listen im Lernpfad aufklappen. Die Menge schrumpft mit jedem Klick, darum immer die erste. */
 async function allesAufklappen(page: Page) {
-  // Auf der Startseite stecken die Lektionen in den aufklappbaren Etappen (UX-01): nur sichtbare Zeichen klicken.
-  const zu = page.locator('details.etappe-mehr:not([open]) > summary, details.weg-stufe:not([open]) > summary, details.lektionen-liste:not([open]) > summary >> visible=true');
+  const zu = page.locator('details.weg-stufe:not([open]) > summary, details.lektionen-liste:not([open]) > summary >> visible=true');
   // Aufklapper öffnen weich (Übergang 7): nach jedem Klick kurz warten, bis darin liegende Aufklapper sichtbar sind.
   for (let runde = 0; runde < 2; runde++) {
     while (await zu.count()) {
@@ -70,10 +68,16 @@ async function allesAufklappen(page: Page) {
 async function oeffneLektion(page: Page, titel = 'Dictionaries') {
   await page.goto('./');
   await page.locator('.start').waitFor();
-  // Beim ersten Besuch stehen die Lektionen in aufklappbaren Listen, danach im Lernpfad; Blöcke nach der nächsten Lektion sind eingeklappt.
   const zeile = page.locator('button.pfad-zeile', { hasText: titel }).first();
-  if (!(await zeile.isVisible())) await allesAufklappen(page);
-  await zeile.click();
+  if (await zeile.count()) {
+    // Im Lernpfad sind Blöcke nach der nächsten Lektion eingeklappt.
+    if (!(await zeile.isVisible())) await allesAufklappen(page);
+    await zeile.click();
+  } else {
+    // Beim ersten Besuch gibt es keine Liste zum Öffnen, nur die drei Wege: über die Adresse der Lektion.
+    const id = BLOECKE.flatMap((b) => b.lektionen).find((l) => l.titel.includes(titel))!.id;
+    await page.evaluate((h) => (window.location.hash = h), `#/lektion/${id}`);
+  }
   await expect(page.locator('.schritt-kopf h1')).toBeVisible();
   // Der Python-Status steht über dem Code; ein reiner Erklärschritt oder ein Selektor-Schritt hat keinen.
   if (await page.locator('.werkbank .py-status').count()) await pythonBereit(page);
@@ -223,8 +227,8 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg in Etappen
   await expect(page.locator('.start-wahl-weg')).not.toContainText(/\d+ (Wochen|Monate)/);
   await expect(page.locator('.zeitleiste .zeitleiste-titel')).toHaveText(['Vorab, freiwillig', ...PFLICHT.map(etappenTitel), 'Teamziel: Pflichtteil geschafft', ...ETAPPEN.slice(PFLICHT.length).map(etappenTitel), 'Endziel: Du gestaltest die Testsuite mit']);
   // Was jede Etappe bringt, steht offen da, nicht erst aufgeklappt.
-  for (const e of LEHRPLAN.etappen) await expect(page.locator('.zeitleiste > li > div > p', { hasText: e.ziel })).toBeVisible();
-  await expect(page.locator('.zeitleiste-ziel-erst > div > :not(details)')).toHaveText(['Dein erstes Ziel', etappenTitel(1), LEHRPLAN.etappen[0].ziel, `Pflicht, etwa ${stundenIn(1)} Stunden`, 'In deinem Tempo, dein Stand bleibt gespeichert.']);
+  for (const e of LEHRPLAN.etappen) await expect(page.locator('.zeitleiste-knopf', { hasText: e.ziel })).toBeVisible();
+  await expect(page.locator('.zeitleiste-ziel-erst .zeitleiste-knopf > span')).toHaveText(['Dein erstes Ziel', etappenTitel(1), LEHRPLAN.etappen[0].ziel, `Pflicht, etwa ${stundenIn(1)} Stunden`, 'In deinem Tempo, dein Stand bleibt gespeichert.']);
   await expect(page.locator('.zeitleiste .weg-meta')).toHaveText([/minuten/i, ...ETAPPEN.map((n) => `${LEHRPLAN.etappen[n - 1].art}, etwa ${stundenIn(n)} Stunden`)]);
   await expect(page.locator('.zeitleiste')).not.toContainText(/Stufe \d/);
   await expect(page.locator('.start-fakten')).toContainText('Etappe 1 bis 3 komplett im Browser');
@@ -234,22 +238,11 @@ test('Startseite beim ersten Besuch: Ziel, drei Wege, daneben der Weg in Etappen
   await expect(page.locator('.zielbild-meilensteine li').nth(1)).toContainText('Selbst schreiben');
   await expect(page.locator('.zielbild figcaption')).toHaveText('PASS heißt: alle Schritte grün.');
   await expect(page).toHaveTitle('Lernpfad Testautomatisierung: Python und Robot Framework');
-  // Jede Etappe genau einmal beschrieben (UX-01): aufklappbar in der Zeitleiste, kein zweiter Abschnitt darunter.
-  await expect(page.getByRole('heading', { name: 'Was du in den Etappen lernst' })).toHaveCount(0);
   await expect(page.locator('.start-lead')).toHaveText('Am Ende schreibst, startest und reparierst du die Robot-Tests deines Teams selbst.');
-  // Jede Etappe klappt mit derselben Beschriftung auf: Drin steckt überall dasselbe.
-  await expect(page.locator('details.etappe-mehr > summary')).toHaveText(Array(ETAPPEN.length).fill('Was du lernst und die Lektionen'));
-  const etappe1 = page.locator('.zeitleiste-ziel-erst details.etappe-mehr');
-  await etappe1.locator('> summary').click();
-  await expect(etappe1.locator('.weg-nutzen li')).toHaveCount(3);
-  await expect(etappe1).toContainText('Im Log den Schritt finden, an dem ein Test gebrochen ist');
-  // Etappe 1: Python und Robot Framework im Wechsel, der erste Test kommt schon im zweiten Block; Blöcke mit Fach-Etikett statt Nummer, neutral (UX-03).
-  await expect(etappe1.locator('.weg-block')).toHaveText(BLOECKE.filter((b) => b.etappe === 1).map((b) => `${FACH_NAME[b.fach]}${b.titel}`));
+  // Die Seite bleibt kurz: nichts zum Aufklappen, die Inhalte jeder Etappe öffnen in einem Fenster.
+  await expect(page.locator('#etappen details')).toHaveCount(0);
+  await expect(page.locator('.zeitleiste-knopf')).toHaveCount(ETAPPEN.length);
   await expect(page.locator('#etappen')).not.toContainText(/Stufe \d|Block \d/);
-  for (const n of ETAPPEN.slice(1)) await page.locator('details.etappe-mehr > summary').nth(n - 1).click();
-  for (const n of ETAPPEN) await page.getByText(`Lektionen von Etappe ${n} ansehen`).click();
-  await expect(page.locator('details[open] button.pfad-zeile')).toHaveCount(STUFE_LEKTIONEN.lektionen);
-  await expect(page.locator('button.pfad-zeile', { hasText: 'Abschlussprojekt: Review und Übergabe' })).toBeVisible();
   // Kopf: Navigation als Knopfgruppe, Startseite gewählt, nichts zu sichern, kein Python-Status.
   await expect(nav(page, 'Lernpfad')).toHaveAttribute('aria-current', 'page');
   await expect(nav(page, 'Fortschritt')).toHaveAccessibleName('Fortschritt');
@@ -1787,6 +1780,74 @@ test('Adresse: Zurück in der Einstufung mit offenen Antworten fragt erst nach (
   await expect(page).toHaveURL(/#\/$/);
 });
 
+test('Inhalte der Etappen: Fenster mit Überblick, allen Lektionen und Suche, nur zum Ansehen', async ({ page }) => {
+  await page.goto('./');
+  const ausloeser = page.locator('.zeitleiste-knopf').nth(1);
+  const fenster = page.getByRole('dialog', { name: 'Inhalte des Lernpfads' });
+  const bloecke = (n: number) => BLOECKE.filter((b) => b.etappe === n);
+
+  // Nur ein Fenster: Das Glossar schließt, wenn die Inhalte aufgehen. Mit der Tastatur geöffnet.
+  await page.getByRole('button', { name: 'Glossar' }).click();
+  await ausloeser.focus();
+  await page.keyboard.press('Enter');
+  await expect(fenster).toBeVisible();
+  await expect(page.locator('.glossar')).toHaveCount(0);
+
+  // Überblick: was die Etappe bringt und ihre Blöcke mit grober Zeit, ohne Minuten.
+  await expect(fenster.locator('h3')).toHaveText(etappenTitel(2));
+  await expect(fenster.locator('.inhalte-titel p')).toHaveText(`Pflicht, ${anzahlIn(2)} Lektionen, etwa ${stundenIn(2)} Stunden`);
+  await expect(fenster.locator('.inhalte-danach li')).toHaveText(LEHRPLAN.etappen[1].danach);
+  await expect(fenster.locator('.inhalte-bloecke strong')).toHaveText(bloecke(2).map((b) => b.titel));
+  await expect(fenster.locator('.inhalte-bloecke')).not.toContainText('Min');
+
+  // Alle Lektionen: mit Pfeiltaste erreichbar, mit Minuten, nicht anklickbar.
+  await fenster.getByRole('tab', { name: 'Überblick' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(fenster.getByRole('tab', { name: 'Alle Lektionen' })).toBeFocused();
+  await expect(fenster.locator('.inhalte-lektionen li')).toHaveCount(anzahlIn(2));
+  await expect(fenster.locator('.inhalte-abschnitt h4')).toHaveText(bloecke(2).map((b) => `${b.titel} ${FACH_NAME[b.fach]}`));
+  await expect(fenster.locator('.inhalte-abschnitt p')).toHaveText(bloecke(2).map((b) => b.warum));
+  await expect(fenster.locator('.inhalte-lektionen button, .inhalte-lektionen a')).toHaveCount(0);
+
+  // Die Suche geht über alle Etappen und nennt den Ort.
+  await fenster.getByRole('searchbox').fill('dictionaries');
+  await expect(fenster.getByRole('status')).toHaveText(/^\d+ Lektion(en)? gefunden$/);
+  await expect(fenster.locator('.inhalte-lektionen li').first()).toContainText('Dictionaries');
+  await expect(fenster.locator('.inhalte-ort').first()).toHaveText(/^Etappe \d, /);
+  await fenster.getByRole('searchbox').fill('gibtesnicht');
+  await expect(fenster.getByRole('status')).toHaveText('0 Lektionen gefunden');
+
+  // Wechsel der Etappe im Fenster, am Ende geht es nicht weiter.
+  await fenster.getByRole('button', { name: 'Etappe 3 ansehen' }).click();
+  await expect(fenster.locator('h3')).toHaveText(etappenTitel(3));
+  await fenster.getByRole('button', { name: etappenTitel(5) }).click();
+  await expect(fenster.getByRole('button', { name: /^Etappe \d ansehen$/ })).toHaveCount(0);
+
+  // Esc schließt und führt zurück zur Etappe; ein Klick daneben schließt auch.
+  await page.keyboard.press('Escape');
+  await expect(fenster).toHaveCount(0);
+  await expect(ausloeser).toBeFocused();
+  await ausloeser.click();
+  await expect(fenster).toBeVisible();
+  await page.mouse.click(200, 400);
+  await expect(fenster).toHaveCount(0);
+
+  // „Einstieg wählen“ führt zu den drei Wegen.
+  await ausloeser.click();
+  await fenster.getByRole('button', { name: 'Einstieg wählen' }).click();
+  await expect(fenster).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Wo fängst du an?' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Wo fängst du an?' })).toBeInViewport();
+
+  // Handy: volle Breite, ohne seitliches Scrollen.
+  await page.setViewportSize({ width: 320, height: 640 });
+  await ausloeser.click();
+  for (const reiter of ['Überblick', 'Alle Lektionen']) {
+    await fenster.getByRole('tab', { name: reiter }).click();
+    expect(await fenster.evaluate((d) => [d.clientWidth, ...[...d.querySelectorAll('*')].map((e) => Math.ceil(e.getBoundingClientRect().right))].reduce((a, b) => Math.max(a, b)))).toBeLessThanOrEqual(320);
+  }
+});
+
 test('Glossar: aus jeder Ansicht als Flyout, Suche, Sprung in die Lektion, Esc schließt (F71)', async ({ page }) => {
   await mitFortschritt(page, bisQa);
   await page.goto('./');
@@ -1979,6 +2040,13 @@ test('Barrierefreiheit: axe findet keine Verstöße gegen WCAG 2.1 AA in den wic
   await page.goto('./');
   await page.locator('.start').waitFor();
   await pruefe('Startseite neu');
+  await page.locator('.zeitleiste-knopf').first().click();
+  // Erst messen, wenn das Fenster ganz da ist: Beim Einblenden stimmen die Kontraste noch nicht.
+  await page.locator('.inhalte').evaluate((d) => Promise.all(d.getAnimations().map((a) => a.finished)).then(() => undefined));
+  await pruefe('Inhalte Überblick');
+  await page.getByRole('tab', { name: 'Alle Lektionen' }).click();
+  await pruefe('Inhalte Lektionen');
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Meinen Stand prüfen' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Einstufung: Was kannst du schon?' })).toBeVisible();
   await pruefe('Einstufung Start');

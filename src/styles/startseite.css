@@ -396,14 +396,16 @@
   padding-top: 4px;
 }
 
-.zeitleiste > li > div > p {
+.zeitleiste > li > div > p,
+.zeitleiste-knopf > span {
   margin: 4px 0 0;
   font-size: 15px;
   line-height: 1.5;
   color: var(--tinte-2);
 }
 
-.zeitleiste > li > div > p.zeitleiste-titel {
+.zeitleiste > li > div > .zeitleiste-titel,
+.zeitleiste-knopf > .zeitleiste-titel {
   margin: 0;
   text-wrap: balance;
   font-size: 16px;
@@ -412,9 +414,40 @@
   color: var(--tinte);
 }
 
-.zeitleiste > li > div > p.weg-meta {
+.zeitleiste > li > div > .weg-meta,
+.zeitleiste-knopf > .weg-meta {
   font-size: 14px;
   color: var(--tinte-3);
+}
+
+/* Etappe als Ganzes klickbar, öffnet ihre Inhalte im Fenster; der Pfeil sagt das auch ohne Zeiger. */
+.zeitleiste-knopf {
+  position: relative;
+  display: block;
+  width: calc(100% + 10px);
+  margin: -4px 0 -8px -10px;
+  padding: 8px 40px 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.zeitleiste-knopf > span {
+  display: block;
+}
+
+.zeitleiste-knopf:hover {
+  background: var(--papier);
+}
+
+.zeitleiste-pfeil {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  margin-top: -9px;
+  color: var(--blau);
 }
 
 .zeitleiste-marke {
@@ -568,41 +601,6 @@
   color: var(--tinte-3);
 }
 
-.weg-zwischen {
-  margin: 0 0 -6px;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.weg-nutzen {
-  margin: 0;
-  padding-left: 1.1em;
-  font-size: 15px;
-  line-height: 1.65;
-}
-
-.weg-warum {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--tinte-2);
-}
-
-.weg-warum strong {
-  font-weight: 600;
-  color: var(--tinte);
-}
-
-.weg-bloecke {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  /* So viele Spalten, wie mit mindestens 12rem passen: Titel brechen nicht in Silben, egal wie viele Blöcke. */
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-  gap: 8px;
-}
-
 /* Fach eines Blocks (F118): Python, Robot Framework oder Lokal, statt „Stufe 2, Block 1“. */
 .block-etikett {
   display: inline-block;
@@ -623,60 +621,11 @@
   color: var(--blau);
 }
 
-.weg-block .block-etikett {
-  display: table;
-  margin: 0 0 4px;
-}
-
-/* Block-Kachel vor dem Start: neutral, Grün nur für Begonnenes und Geschafftes (UX-03). */
-.weg-block {
-  padding: 8px 10px 10px;
-  border: 1px solid var(--linie);
-  border-radius: 6px;
-  background: #fff;
-  font-size: 13px;
-  line-height: 1.35;
-  color: var(--tinte);
-}
-
-/* Aufklappbare Etappe in der Zeitleiste (UX-01). */
-.etappe-mehr {
-  margin-top: 6px;
-}
-
-.etappe-mehr > summary {
-  cursor: pointer;
-  font-size: 14px;
-  color: var(--blau);
-}
-
-.etappe-mehr[open] {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-bottom: 6px;
-}
-
-.etappe-mehr[open] > summary {
-  margin-bottom: 2px;
-}
-
 .lektionen-liste > summary {
   cursor: pointer;
   font-size: 15px;
   font-weight: 500;
   color: var(--blau);
-}
-
-.lektionen-block {
-  margin-top: 16px;
-}
-
-.lektionen-block h4 {
-  margin: 0 0 6px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--tinte-2);
 }
 
 .start-fuss {

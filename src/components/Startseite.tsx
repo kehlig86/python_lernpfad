@@ -1,6 +1,6 @@
 // Startseite in zwei Zuständen: Beim ersten Besuch geht es um eine Entscheidung (Wo fängst du an?, drei Wege)
 // und daneben den Weg, danach um „Weiter, wo du warst“.
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { aenderungenAlsGelesen, aenderungenGesehen, neueAenderungen } from '../lib/aenderungen';
 import { ablauf } from '../lib/ablauf';
 import { geschaetzteMinuten, type EinstufungsAufgabe } from '../lib/einstufung';
@@ -13,6 +13,7 @@ import { lektionsNiveau, NIVEAU_INFO } from '../lib/niveau';
 import { angelegteKarten, faelligeKarten, KARTEN_PRO_RUNDE, rundeText } from '../lib/wiederholung';
 import { ImportKnopf } from './ImportKnopf';
 import { vorladenBeiAbsicht } from '../lib/vorladen';
+import { Inhalte } from './Inhalte';
 import { einfuehrungsDauer, WegFortschritt, WegKurz } from './Weg';
 
 /** Die zwei Meilensteine unter „Dein Ziel“: Etappe und was man danach kann. */
@@ -36,6 +37,8 @@ interface Props {
   onWiederholen: (alle: boolean) => void;
   onExport: () => void;
   onImport: (datei: File) => void;
+  /** Ein Fenster auf der Startseite geht auf: Andere Fenster (Glossar) schließen. */
+  onFenster: () => void;
 }
 
 function datumText(tag: string): string {
@@ -94,7 +97,10 @@ function WahlZeile({ satz, text, fuss, knopf, onClick, marke, uhr = true, haupt 
   );
 }
 
-function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung, onLektion1, onEinstufung, onImport }: Props) {
+function StartNeu({ lektionen, einstufung, onEinfuehrung, onLektion1, onEinstufung, onImport, onFenster }: Props) {
+  /** Etappe, deren Inhalte im Fenster offen sind. */
+  const [inhalte, setInhalte] = useState<number | null>(null);
+  const wahl = useRef<HTMLHeadingElement>(null);
   const erste = ersteLektion(lektionen);
   const einfuehrung = einfuehrungsLektionen(lektionen);
   const dauer = lektionen.map((l) => l.dauerMin);
@@ -176,7 +182,9 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
       <div className="start-wahl-weg">
         <section className="start-abschnitt" aria-labelledby="wahl-titel">
           <div className="abschnitt-kopf">
-            <h2 id="wahl-titel">Wo fängst du an?</h2>
+            <h2 id="wahl-titel" ref={wahl} tabIndex={-1}>
+              Wo fängst du an?
+            </h2>
             <p>Welcher Satz passt am besten zu dir?</p>
           </div>
           <ul className="wahl-liste">
@@ -225,8 +233,27 @@ function StartNeu({ fortschritt, lektionen, einstufung, onOeffne, onEinfuehrung,
             </ImportKnopf>
           </div>
         </section>
-        <WegKurz lektionen={lektionen} fortschritt={fortschritt} onOeffne={onOeffne} einstufungMinuten={einstufung ? geschaetzteMinuten(einstufung) : null} />
+        <WegKurz
+          lektionen={lektionen}
+          einstufungMinuten={einstufung ? geschaetzteMinuten(einstufung) : null}
+          onInhalte={(nummer) => {
+            onFenster();
+            setInhalte(nummer);
+          }}
+        />
       </div>
+      {inhalte !== null && (
+        <Inhalte
+          start={inhalte}
+          lektionen={lektionen}
+          onZu={(einstieg) => {
+            setInhalte(null);
+            if (!einstieg) return;
+            wahl.current?.scrollIntoView({ block: 'center' });
+            wahl.current?.focus({ preventScroll: true });
+          }}
+        />
+      )}
 
       <p className="start-fuss">
         Dein Fortschritt liegt nur in diesem Browser. Sichere ihn unter „Fortschritt“, bevor du das Gerät wechselst.
