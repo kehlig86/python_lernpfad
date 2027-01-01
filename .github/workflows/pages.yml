@@ -50,6 +50,18 @@ jobs:
       - name: Größe der Startseite prüfen
         run: npm run check:bundle
 
+      # Vergleich im Team: eingefrorene Fassung mit vier Etappen (Branch variante-vier-etappen) unter vier-etappen/.
+      # Wieder entfernen: docs/dev-setup.md, „Variante mit vier Etappen“.
+      - name: Variante mit vier Etappen holen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: b629bba0fce77f709637a2a6195bbd8e1a84525d
+          path: variante
+
+      - name: Variante mit vier Etappen bauen
+        working-directory: variante
+        run: npm ci --no-audit --no-fund && npm run build && cp -r dist ../dist/vier-etappen
+
       # Chromium vollständig, Firefox nur die Tests mit @live (Smoke). Das iPhone läuft im Live-Check (G-029).
       - name: End-to-End-Tests (Chrome, Firefox-Smoke)
         timeout-minutes: 12

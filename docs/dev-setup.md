@@ -81,6 +81,15 @@ Merken Teilnehmende eine Änderung (neue Inhalte, andere Bedienung), kommt ein k
 - Einmalig: *Settings → Pages → Source: GitHub Actions*.
 - URL: https://kehlig86.github.io/python_lernpfad/
 
+### Variante mit vier Etappen
+
+Zum Vergleich im Team liefert dieselbe Pipeline die Fassung vor dem Umbau auf fünf Etappen mit aus (Stand #92): https://kehlig86.github.io/python_lernpfad/vier-etappen/
+
+- **Quelle:** Branch `variante-vier-etappen`, in `pages.yml` auf einen Commit festgelegt. Der Branch bleibt eingefroren und darf nicht gelöscht werden, solange die Variante ausgeliefert wird.
+- **Lernstand:** Beide Fassungen liegen auf derselben Domain und teilen sich den Browser-Speicher. Die Variante nutzt deshalb eigene Schlüssel (`python-lernpfad-vier:…`).
+- **Erkennbar:** Marke „4 Etappen“ im Kopf und ein Hinweis auf der Startseite mit Link zur aktuellen Fassung. Die aktuelle Fassung verlinkt die Variante nicht.
+- **Entfernen nach der Entscheidung:** die beiden Schritte in `pages.yml`, den End-to-End-Test „Variante mit vier Etappen“ und diesen Abschnitt löschen, danach den Branch.
+
 ### Browser in den Pipelines
 
 Alle Jobs mit Browser-Tests laufen im Playwright-Image `mcr.microsoft.com/playwright:v<Version>-noble`. Chromium, Firefox, WebKit und ihre Systempakete sind dort schon installiert; kein Job holt etwas per `apt-get`, weil langsame Paketquellen Jobs sonst hängen lassen.
